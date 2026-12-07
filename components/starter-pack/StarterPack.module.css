@@ -154,41 +154,63 @@
   border-radius: 20px;
   background: var(--window);
 }
-/* Progressive blur without a live filter: the pre-blurred copy underneath,
-   the sharp figure on top fading out toward the bottom, so the blur takes
-   over; then a tint and a still grain over the fade, into the panel. */
-.blurred,
+/* Progressive blur without a live filter: three pre-blurred copies, each in
+   its own band down the card and blurrier than the one above it, under the
+   sharp figure, which fades out where they begin. Card height 368: the sharp
+   figure holds to about 155, the light blur takes over to about 210, the
+   frost to about 250, and the heavy blur meets the panel at 270. Each band is
+   masked both ways so no blurred halo shows around the sharp figure above it. */
+.blurLight,
+.blurFrost,
+.blurHeavy,
 .sharp {
   position: absolute;
   inset: 0;
 }
-.blurred {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0 60%, #000 78%);
-  mask-image: linear-gradient(180deg, transparent 0 60%, #000 78%);
-}
 .sharp {
-  -webkit-mask-image: linear-gradient(180deg, #000 0 64%, transparent 84%);
-  mask-image: linear-gradient(180deg, #000 0 64%, transparent 84%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 56%);
+  mask-image: linear-gradient(180deg, #000 0 42%, transparent 56%);
 }
+.blurLight {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 40%, #000 52% 58%, transparent 66%);
+  mask-image: linear-gradient(180deg, transparent 0 40%, #000 52% 58%, transparent 66%);
+}
+.blurFrost {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 56%, #000 64% 68%, transparent 76%);
+  mask-image: linear-gradient(180deg, transparent 0 56%, #000 64% 68%, transparent 76%);
+}
+.blurHeavy {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 66%, #000 74%);
+  mask-image: linear-gradient(180deg, transparent 0 66%, #000 74%);
+}
+/* The tint only right above the panel, so the blur shows; the grain over the
+   whole blur. Both start well above the panel (bottom: 0, sized by height). */
 .veil,
 .grain {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 180px;
   pointer-events: none;
 }
 .veil {
-  background: linear-gradient(180deg, #ffffff00, color-mix(in oklch, var(--paper) 62%, transparent) 45%, var(--paper) 56%);
+  height: 140px;
+  background: linear-gradient(
+    180deg,
+    #ffffff00 0,
+    color-mix(in oklch, var(--paper) 30%, transparent) 18%,
+    color-mix(in oklch, var(--paper) 70%, transparent) 28%,
+    var(--paper) 32%
+  );
 }
 /* A still noise texture (no live filter), strongest over the fade. */
 .grain {
   opacity: 0.26;
   mix-blend-mode: multiply;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 45%, transparent);
+  height: 220px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%);
+  mask-image: linear-gradient(180deg, transparent, #000 30%);
 }
 
 /* ---------- Holographic strip ----------

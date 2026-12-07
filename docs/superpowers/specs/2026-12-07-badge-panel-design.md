@@ -8,12 +8,12 @@ Shashwat wants the badge to say he is available and to make the bubbles toggle a
 
 ## Approaches
 
-- **Chosen:** fake the progressive blur with what exists: the pre-blurred `mascot-frost.webp` under the sharp figure, the sharp one fading out toward the bottom, then a static grain and tint, onto a solid paper panel.
-- Rejected: a live `filter` / `backdrop-filter` blur (the badge's rule against live blur; it dropped frames), and a second, heavier blur render (more bytes for a difference invisible at 160 CSS px).
+- **Chosen:** fake the progressive blur with pre-rendered copies: three blur levels stacked in bands under the sharp figure, then a static grain and a tint only just above a solid paper panel. (A first build used the one frost copy and a heavy tint; the blur did not show, so it became three levels with a lighter tint.)
+- Rejected: a live `filter` / `backdrop-filter` blur (the badge's rule against live blur; it dropped frames), and a single blurred copy crossfaded in (it reads as a fade, not a progressive blur).
 
 ## Decisions
 
-1. **Bottom panel.** The figure goes sharp to blurred toward the bottom, a light tint and a static grain (an SVG noise data URI) rise over the fade, and a solid paper panel holds the bottom 98 card units of the window. Text sits only on solid paper: never grey, never over the see-through blur.
+1. **Bottom panel.** The figure goes sharp to blurred toward the bottom as a visible progressive blur: three pre-blurred copies (`light` σ2.5, `frost` σ6.5, `heavy` σ13 in the half-size image, `npm run badge:frost`) in bands down the card under the sharp figure, each blurrier than the one above, a light tint and a static grain (an SVG noise data URI) rise over the fade, and a solid paper panel holds the bottom 98 card units of the window. Text sits only on solid paper: never grey, never over the see-through blur.
 2. **On the panel:** "OPEN TO WORK" in the dot face (Doto, as `font-label`), amber 700, led by the hero's 3x3 live glyph (centre lit, the ring pulsing out; the hero's `--duration-live-pulse` / `--duration-live-ring`; still under reduced motion). Under it, the toggle as an **ink pill** across the window: a bubbles icon (three circles that fill with logo colours when on), "SHIPPED" and the count "08" in the dot face; "HIDE" when on. Its accessible name stays "Show what I shipped", with `aria-pressed`.
 3. **No role or name line** on the panel.
 4. **The strip** holds only "offcod8." in the dot face, regular, 46 card units, ink with an amber full stop, centred on the holo glass. The dot mark, its deep foil and the strip's count are removed (this reverses decision 6 of the holo spec). `lib/brandBitmap.ts` loses its last user and is deleted.

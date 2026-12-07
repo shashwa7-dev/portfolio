@@ -7,13 +7,19 @@ import s from "./StarterPack.module.css";
 /** The sharp figure and its frosted copies share one box, so they line up. */
 const FIGURE_BOX: CSSProperties = { left: FIGURE.x, width: FIGURE.w, height: FIGURE.h };
 const FOIL_BOX: CSSProperties = { left: FOIL_LAYER.x, top: FOIL_LAYER.y, width: FOIL_LAYER.w, height: FOIL_LAYER.h };
+/** Bottom to top: the heavy blur, the frost, the light blur; the sharp figure goes over them. */
+const BLUR_BANDS = [
+  ["blurHeavy", starterPack.mascot.blurHeavy],
+  ["blurFrost", starterPack.mascot.frost],
+  ["blurLight", starterPack.mascot.blurLight],
+] as const;
 /** The hero's 3x3 live glyph: the centre lit, the ring pulsing outward (corners a beat after the edges). */
 const GLYPH = [1, 0, 1, 0, -1, 0, 1, 0, 1];
 
 /**
  * The badge face. The figure runs the whole card and goes from sharp to
- * blurred toward the bottom (the pre-blurred copy under the sharp one, no live
- * blur), into a solid paper panel holding "Open to work" and the shipped
+ * blurred toward the bottom (three pre-blurred copies in bands under the sharp
+ * one, no live blur), into a solid paper panel holding "Open to work" and the shipped
  * button. Over the figure's left edge, the strip is frosted holographic glass
  * with the name in the dot face; the simulation hook slides its `data-foil`
  * and `data-glint` layers with the swing and the mouse tilt (transforms only).
@@ -46,10 +52,13 @@ export default function Card({
       <div className={s.face}>
         <span className={s.hole} />
         <div className={s.figureLayer}>
-          <div className={s.blurred} aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element -- pre-blurred WebP, placed in card units like the figure */}
-            <img className={s.figure} style={FIGURE_BOX} src={c.mascot.frost} alt="" draggable={false} loading="lazy" decoding="async" />
-          </div>
+          {/* The progressive blur: each copy blurrier than the one above it, in bands down the card. */}
+          {BLUR_BANDS.map(([band, src]) => (
+            <div key={band} className={s[band]} aria-hidden>
+              {/* eslint-disable-next-line @next/next/no-img-element -- pre-blurred WebP, placed in card units like the figure */}
+              <img className={s.figure} style={FIGURE_BOX} src={src} alt="" draggable={false} loading="lazy" decoding="async" />
+            </div>
+          ))}
           <div className={s.sharp}>
             {/* eslint-disable-next-line @next/next/no-img-element -- inside a 3D layer, cropped by CSS; already sized WebP */}
             <img
