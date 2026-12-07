@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Doto, Fredoka } from "next/font/google";
+import { DM_Sans, Doto } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import "./globals.css";
 import { baseUrl } from "./sitemap";
@@ -34,13 +34,6 @@ const doto = Doto({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-label",
-});
-
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-  variable: "--font-display",
 });
 
 /**
@@ -136,7 +129,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`bg-background text-foreground border-border ${dmSans.variable} ${fredoka.variable} ${doto.variable} ${plexMono.variable} ${cardHand.variable} ${cardSticker.variable} font-sans`}
+        className={`bg-background text-foreground border-border ${dmSans.variable} ${doto.variable} ${plexMono.variable} ${cardHand.variable} ${cardSticker.variable} font-sans`}
       >
         <NoScript />
         <MotionConfig reducedMotion="user">

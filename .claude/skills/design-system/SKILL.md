@@ -12,8 +12,7 @@ Full reference: `docs/design-system.md`. This skill gives you the fast rules.
 - Brand / accent: `bg-accent` for CTAs; `hover:bg-accent-hover` on hover; `text-accent` for inline highlights
 - Borders: `border-border` (default hairline); `border-border-strong` (emphasis, button outlines)
 - Never use raw hex. Dark mode is the default (`dark` class on `<html>`).
-- Two live themes, light and dark. Candy is disabled (`CANDY_ENABLED = false` in `lib/theme.ts`); its `candy:` classes stay but are inert.
-- No dividers in Candy.
+- Two themes only, light and dark (`lib/theme.ts`). Do not add a third.
 
 ## Typography
 

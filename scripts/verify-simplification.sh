@@ -75,13 +75,15 @@ absent C13 "CardNav gone"                components/ui/CardNav
 echo ""
 echo "Palette"
 count C14 "no indigo hue in tokens"      0 grep -rEoh "24[12] [0-9]+%|--accent: *24" app/globals.css
-count C15 "sticker elements keep their edge and shadow" 0 grep -rEoh "sticker[^\"'\`]*candy:(border-0|shadow-none)|candy:(border-0|shadow-none)[^\"'\`]*sticker" --include=*.tsx app components
 
 echo ""
 echo "Minimal home"
 absent C16 "Rails component gone"        components/layout/Rails.tsx
 count C17 "Rails not rendered"           0 grep -rEoh "<Rails" --include=*.tsx app components
-count C18 "Candy disabled"               1 grep -rEoh "CANDY_ENABLED = false" lib/theme.ts
+# C18: the Candy theme is gone. Catches its variant, selector, tokens, flag,
+# module and the sticker/tilt helper classes; allows the Vice Hunt "Candy
+# gator", the card's sticker drawing code and "sticker" in prose comments.
+count C18 "Candy theme removed"          0 grep -rnIE 'candy:|\[data-theme="candy"\]|--candy-|--sticker-|CANDY_[A-Z_]+ *=|lib/candy|class(Name)?=.*\bsticker(-sm|-flat|-hover)?\b|\btilt-(md-)?[a-i]\b' app components lib tailwind.config.ts
 count C19 "no section numbering"        0 grep -rEoh "HOMEPAGE_SECTION_TOTAL|number=\\{?\"0[0-9]\"" --include=*.tsx --include=*.ts app components lib
 absent C19 "sections constant gone"     lib/sections.ts
 count C20 "no band gutters or tick"      0 grep -rEoh "band-gutters|band-tick|--dot-gap|var\\(--gutter\\)" --include=*.tsx --include=*.ts --include=*.css app components lib
