@@ -198,6 +198,7 @@ export default function StackIcon({
 
   return (
     <span
+      data-tone={tone}
       className={cn(
         /* `bg-card`, not `bg-secondary`. In dark mode secondary is
            hsl(30 6% 15%) and the border is hsl(30 6% 16%): one percent apart,
@@ -214,8 +215,11 @@ export default function StackIcon({
 
            `rounded-sm` (8px) is set here and nowhere else.
 
-           `chip-tactile` gives it the CTA button's bevel and drop shadow at
-           chip scale (app/globals.css), so the pills and buttons read as a set. */
+           `chip-tactile` paints it with the CTA buttons' surface recipe
+           (app/globals.css), so the pills and buttons read as a set. That
+           rule is unlayered and so outranks the bg/border classes here: on
+           screen the fill is the card surface, and a tone's tint comes
+           through `data-tone`, not through `toneClass`'s bg and border. */
         "chip-tactile group inline-flex h-7 items-center gap-1.5 rounded-sm border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
         tone && toneClass[tone],
         className

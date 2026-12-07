@@ -1220,38 +1220,49 @@ table {
 /* ── Tactile button ────────────────────────────────────────────────────────
    Every CTA's look: components/ui/button.tsx gives its `default`,
    `secondary` and `outline` variants the class `btn-tactile`, and the paint
-   lives here. Fill, bevel, edge and drop shadow sit on a ::before layer
-   behind the label, driven by three variables: --fill (the face), --ink (the
-   label, and what hover leans towards) and --edge (the 1px rim). Tokens are
-   read as hsl(var(--x)), so dark mode needs no rule of its own: the solid
-   button turns light ink with a darker edge.
+   lives here. The labelled stack pills (StackIcon, `chip-tactile`) share it.
+
+   The "surface" recipe Shashwat picked on 2026-12-07 (spec
+   docs/superpowers/specs/2026-12-07-surface-cta-paint-design.md): one input,
+   --surface-fill, mixed in oklch into a top-to-bottom gradient face, a 1px
+   highlight along the top, a 1px lip along the bottom, a translucent ring
+   for the edge, and two shadows tinted from the page colours rather than
+   black. Dark mode has its own mixes, keyed on the same selector that
+   switches the tokens (`.dark`, and the always-dark bare route).
 
    Outside every @layer on purpose, like the Dock. The global `a { transition }`
    and `a:hover { opacity }` rules are unlayered, so they beat anything
    layered: a layered button rendered as a link (`asChild`) would lose its
    press transition and dim on hover. `a.btn-tactile:hover` puts the opacity
-   back. Reduced motion needs nothing here: the global reduce rule drops the
-   transform transition, so the 1px press becomes an instant step.
-
-   --tactile-bevel and --tactile-drop are shared with the stack pills
-   (.chip-tactile, below), so the two can never drift apart. */
-:root {
-  --tactile-bevel: inset 0 1px 1px #ffffff61, inset 0 5px 7px -5px #ffffff52, inset 0 -5px 7px -4px #0000003b;
-  --tactile-drop: 0 1px 2px #00000026, 0 4px 6px -3px #00000038;
-  /* The same light at chip scale: on a 28px pill the button's 5px insets and
-     4px drop read as a heavy rim, so both are roughly halved. */
-  --tactile-bevel-sm: inset 0 1px 1px #ffffff61, inset 0 3px 4px -3px #ffffff52, inset 0 -3px 4px -3px #00000033;
-  --tactile-drop-sm: 0 1px 1px #0000001f, 0 2px 3px -2px #0000002e;
+   back. Being unlayered also means Tailwind classes cannot repaint these
+   surfaces; the tinted pills go through `data-tone` below for that reason.
+   Reduced motion needs nothing here: the global reduce rule drops the
+   transform transition, so the 1px press becomes an instant step. */
+.btn-tactile,
+.chip-tactile {
+  --surface-fill: hsl(var(--secondary));
+  --surface-top: color-mix(in oklch, var(--surface-fill) 62%, hsl(var(--background)));
+  --surface-bottom: color-mix(in oklch, var(--surface-fill) 94%, hsl(var(--foreground)));
+  --surface-highlight: color-mix(in oklch, hsl(var(--background)) 85%, transparent);
+  --surface-lip: color-mix(in oklch, hsl(var(--foreground)) 7%, transparent);
+  --surface-ring: color-mix(in oklch, hsl(var(--foreground)) 12%, transparent);
+  --surface-shadow-sm: color-mix(in oklch, hsl(var(--foreground)) 10%, transparent);
+  --surface-shadow-lg: color-mix(in oklch, hsl(var(--foreground)) 8%, transparent);
 }
+:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile) {
+  --surface-top: color-mix(in oklch, var(--surface-fill) 92%, hsl(var(--foreground)));
+  --surface-bottom: color-mix(in oklch, var(--surface-fill) 86%, hsl(var(--background)));
+  --surface-highlight: color-mix(in oklch, hsl(var(--foreground)) 14%, transparent);
+  --surface-lip: color-mix(in oklch, hsl(var(--background)) 42%, transparent);
+  --surface-ring: color-mix(in oklch, hsl(var(--foreground)) 13%, transparent);
+  --surface-shadow-sm: color-mix(in oklch, hsl(var(--background)) 78%, transparent);
+  --surface-shadow-lg: color-mix(in oklch, hsl(var(--background)) 55%, transparent);
+}
+
 .btn-tactile {
-  --fill: hsl(var(--foreground));
-  --ink: hsl(var(--background));
-  --edge: color-mix(in srgb, var(--fill), black 28%);
-  --bevel: var(--tactile-bevel);
-  --shadow: 0 0 0 1px var(--edge), var(--tactile-drop);
   position: relative;
   isolation: isolate;
-  color: var(--ink);
+  color: hsl(var(--foreground));
   background: none;
   border: 0;
   /* 9px: between rounded-md (10px) and rounded-sm (8px). The preview's 15px
@@ -1260,7 +1271,9 @@ table {
   opacity: 1;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--duration-fast) var(--ease-out);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 .btn-tactile::before {
   content: "";
@@ -1268,43 +1281,69 @@ table {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--fill);
-  box-shadow: var(--bevel), var(--shadow);
+  background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    inset 0 -1px 0 var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 2px var(--surface-shadow-sm),
+    0 3px 8px -2px var(--surface-shadow-lg);
   transition:
-    background-color var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
 }
-.btn-tactile[data-variant="secondary"] {
-  --fill: hsl(var(--secondary));
-  --ink: hsl(var(--secondary-foreground));
+/* The solid button. The paste only defined the soft surface; this is the
+   same recipe on a dark fill, as previewed and picked. */
+.btn-tactile[data-variant="default"] {
+  --surface-fill: hsl(var(--foreground));
+  --surface-top: color-mix(in oklch, var(--surface-fill) 88%, hsl(var(--background)));
+  --surface-bottom: var(--surface-fill);
+  --surface-highlight: color-mix(in oklch, hsl(var(--background)) 22%, transparent);
+  --surface-lip: color-mix(in oklch, black 25%, transparent);
+  --surface-ring: color-mix(in oklch, hsl(var(--foreground)) 80%, black);
+  color: hsl(var(--background));
 }
-.btn-tactile[data-variant="outline"] {
-  --fill: hsl(var(--background));
-  --ink: hsl(var(--foreground));
-  --edge: hsl(var(--border-strong));
+:is(.dark, body:has([data-bare])) .btn-tactile[data-variant="default"] {
+  --surface-top: var(--surface-fill);
+  --surface-bottom: color-mix(in oklch, var(--surface-fill) 86%, hsl(var(--background)));
+  --surface-highlight: color-mix(in oklch, white 60%, transparent);
+  --surface-lip: color-mix(in oklch, black 25%, transparent);
+  --surface-ring: color-mix(in oklch, hsl(var(--foreground)) 70%, hsl(var(--background)));
+}
+/* `secondary` and `outline` paint the same soft surface (the default
+   --surface-fill above), as previewed. Icon buttons on it carry a muted
+   glyph that comes up to full ink on hover. */
+.btn-tactile:not([data-variant="default"])[data-size^="icon"] {
+  color: hsl(var(--muted-foreground));
 }
 @media (hover: hover) and (pointer: fine) {
   .btn-tactile:not([aria-disabled="true"]):hover::before {
-    background: color-mix(in srgb, var(--fill), var(--ink) 7%);
+    filter: brightness(0.985);
+  }
+  .btn-tactile:not([data-variant="default"])[data-size^="icon"]:hover {
+    color: hsl(var(--foreground));
   }
   a.btn-tactile:hover {
     opacity: 1;
   }
 }
-/* Press: down 1px, the bevel flattens to a slight inset. Not on the Swoopy
+/* Press: down 1px, the face sinks (shadows close in). Not on the Swoopy
    "Coming soon" span, which wears the look but is not a control. */
 .btn-tactile:not([aria-disabled="true"]):active {
   transform: translateY(1px);
 }
 .btn-tactile:not([aria-disabled="true"]):active::before {
-  box-shadow: inset 0 1px 2px #0000002e, 0 0 0 1px var(--edge), 0 1px 1px #0000001f;
+  box-shadow:
+    inset 0 1px 2px var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 1px var(--surface-shadow-sm);
 }
 /* Disabled: restated here because, being unlayered, this block beats
    Tailwind's `disabled:opacity-50` from the Button's base classes. */
 .btn-tactile:disabled {
   opacity: 0.5;
 }
-/* Focus: a ring 4px outside the edge, so it never reads as part of the bevel. */
+/* Focus: a ring 4px outside the edge, so it never reads as part of the face. */
 .btn-tactile:focus-visible {
   outline: none;
 }
@@ -1316,13 +1355,31 @@ table {
   box-shadow: 0 0 0 2px hsl(var(--ring));
   pointer-events: none;
 }
-/* The labelled stack pills (StackIcon) wear the button's bevel and drop
-   shadow, but not its paint layer: the pill keeps its own Tailwind border and
-   fill, so the backend and testing tints still colour it, and its border is
-   the edge. Static: a pill is not a control, so no press. The small
-   variants of the bevel and drop, to suit its 28px height. */
+
+/* The labelled stack pills (StackIcon): the same surface on the card colour,
+   painted on the pill itself (no ::before; it is not a control, so no press
+   and no large shadow). The ring is the edge, so its Tailwind border goes
+   transparent; the text colour stays Tailwind's, so the tones still ink it.
+   The backend and testing tints come through data-tone, because this rule
+   beats the pill's Tailwind bg-* and border-* classes. The tone rules lead
+   with `:root` so they outrank the dark mixes above, which also set the ring. */
 .chip-tactile {
-  box-shadow: var(--tactile-bevel-sm), var(--tactile-drop-sm);
+  --surface-fill: hsl(var(--card));
+  background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    inset 0 -1px 0 var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 2px var(--surface-shadow-sm);
+}
+:root .chip-tactile[data-tone="backend"] {
+  --surface-fill: color-mix(in oklch, hsl(var(--backend)) 10%, hsl(var(--card)));
+  --surface-ring: color-mix(in oklch, hsl(var(--backend)) 30%, transparent);
+}
+:root .chip-tactile[data-tone="testing"] {
+  --surface-fill: color-mix(in oklch, hsl(var(--testing)) 10%, hsl(var(--card)));
+  --surface-ring: color-mix(in oklch, hsl(var(--testing)) 30%, transparent);
 }
 
 /* ── Live link shimmer ──────────────────────────────────────────────────

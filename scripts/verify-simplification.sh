@@ -106,6 +106,9 @@ count C26 "shadcn CLI not on lucide"      0 grep -rEoh '"iconLibrary": "lucide"'
 CTA_FILES=(components/About.tsx components/Closing.tsx components/CardNudge.tsx app/swoopy/page.tsx app/cv/page.tsx components/common/CopyMarkdown.tsx app/not-found.tsx)
 count C27 "CTAs use the Button"           0 grep -L "components/ui/button" "${CTA_FILES[@]}"
 count C27 "no size overrides on LinkCTA"  0 grep -rEoh "<LinkCTA[^>]*h-fit" --include=*.tsx app components
+# C28: the CTAs and stack pills are painted by the --surface-* recipe; the
+# earlier tactile bevel and drop tokens must not come back beside it.
+count C28 "surface paint replaced the tactile bevel" 0 grep -rEoh -- "--tactile-(bevel|drop)" app components
 
 if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
   FAILED=1
