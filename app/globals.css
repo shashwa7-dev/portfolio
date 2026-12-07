@@ -249,26 +249,6 @@
   body { counter-reset: section; }
   .section-no { counter-increment: section; }
   .section-no::before { content: counter(section, decimal-leading-zero); }
-  /* The closing section's dot-matrix sign (DotMarquee.tsx). Each cell holds
-     one round dot at 60% of the cell; unlit dots stay faintly visible so the
-     strip reads as a display panel. No transition: an LED steps, it does
-     not fade. */
-  /* Both ends fade out, so letters slide in from and out into nothing
-     rather than being cut at the strip's edge. */
-  .dot-marquee {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  }
-  .dot-marquee > span { display: grid; place-items: center; }
-  .dot-marquee > span::before {
-    content: "";
-    width: 60%;
-    aspect-ratio: 1;
-    border-radius: 9999px;
-    background: currentColor;
-    opacity: 0.1;
-  }
-  .dot-marquee > span[data-on]::before { opacity: 0.8; }
   /* "Open to work" (About.tsx): the centre dot holds, the edges then the
      corners pulse after it, so the glyph reads as a live signal. */
   .live-glyph > span { opacity: 0.25; animation: live-pulse var(--duration-live-pulse) ease-in-out infinite; animation-delay: calc(var(--ring) * var(--duration-live-ring)); }
