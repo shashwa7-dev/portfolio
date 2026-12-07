@@ -24,6 +24,22 @@ Not done: a look in the browser (Shashwat checks). Worth checking: the hero pair
 
 See that branch's commits `1f8a353..72ce468`; verified and reviewed in the previous session. `tactile-cta-button` contains it.
 
+### Later the same day (all on `tactile-cta-button`, committed)
+
+- Button corners 9px (`calc(var(--radius) - 3px)`); hero "Get in touch" is `secondary`; hero socials are 32px `outline` icon Buttons.
+- Paint is now the "surface" recipe Shashwat picked (spec `docs/superpowers/specs/2026-12-07-surface-cta-paint-design.md`, plan `docs/superpowers/plans/2026-12-07-surface-cta-paint.md`, both done): `--surface-*` in oklch, light and dark, verify check C28.
+- Stack pills: one 28px size, `gap-2` rows, same surface on the card colour, no border (it caused a doubled bottom line), tints via `data-tone`.
+- Gates after the last commit: tsc clean, lint 0 errors, verify all pass; build and both bundle checks passed after the surface repaint.
+
+## In progress: compact starter pack badge (brainstorming, nothing built)
+
+Shashwat wants the hanging starter pack card (`lib/starter-pack/config.ts`, `components/starter-pack/`) simplified and made **very compact and smaller**: only the figure (mascot), **OFFCOD8** as the name, essential information only, and the shipped-logo bubbles reduced to **one small tactile button on the card**. Reference: a black ID-badge hard case on an orange strap (slot at the top, two screws, light panels in a grid, big lowercase "beyond." name, a vertical "07" with an orange dot). Use the Visual Companion for the redesign.
+
+- Three directions are on screen in the companion (`.superpowers/brainstorm/20686-1796647692/content/badge-compact.html`): A = the reference small (black frame, panel, name, dark figure window, side strip with dot + button), B = light card-stock tag, C = black frame with the figure filling it and the name vertical. Waiting on his pick.
+- Open question, asked and not yet answered: what pressing the small bubble button does (do the eight shipped logos still live in it, or is it a press toy?).
+- Lanyard physics, the drop-in, desktop-only and the bundle check stay. Drops (unless he says otherwise): pods, ticket/QR, warning line, greeting, stamp, subtitle.
+- Next: get the pick and the button answer, then the short design doc in `docs/superpowers/specs/`, his approval, then `superpowers:writing-plans`.
+
 ## Gotchas learned
 
 - A plain `npx shadcn add <x>` serves **v3** files here (it sees `tailwind.config` in `components.json`). Add from `https://ui.shadcn.com/r/styles/new-york-v4/<x>.json`, then check the `cn` import: the CLI once rewrote it to an npm package named `cn` and installed that.
