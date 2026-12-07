@@ -32,8 +32,8 @@ export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 
 export const CARD_W = CARD.w;
 export const HANG_BOX_H = 900;
-/** 0.5 is the size Shashwat approved (the badge 128 CSS px wide); every desktop margin fits it. */
-export const HANG_SCALE = { min: 0.4, max: 0.5 } as const;
+/** 0.625 is the size Shashwat asked for (the badge 160 CSS px wide, 25% up on 128); every desktop margin fits it. */
+export const HANG_SCALE = { min: 0.5, max: 0.625 } as const;
 /** CSS px kept clear between the card and the hero column. */
 export const HANG_CLEARANCE = 40;
 /** CSS px from the card's right edge to the screen's right edge. */

@@ -19,7 +19,7 @@ describe("desktop card placement", () => {
   it("hangs the badge at its previewed size", () => {
     for (let width = 1280; width <= 2560; width += 16) {
       const { scale } = layout("hang", width, MEASURE);
-      expect(CARD_W * scale, `width ${width}`).toBeCloseTo(128, 3);
+      expect(CARD_W * scale, `width ${width}`).toBeCloseTo(160, 3);
     }
   });
 
