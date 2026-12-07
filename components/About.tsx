@@ -276,19 +276,19 @@ export default function About() {
               them by name. Each still carries an `sr-only` name and a `title`,
               so nothing is reachable only by a pointer.
 
-              Each is the site's Button as a 36px `outline` icon, the same
-              tactile face and height as the CTAs below, so the corner reads as
-              part of the same set. Its edge is visible now, so the row sits
+              Each is the site's Button as a 32px `outline` icon (`icon-sm`,
+              16px mark): the same surface as the CTAs below, a step smaller so
+              the corner stays quieter than the actions. Its edge is visible now, so the row sits
               flush right (`right-0`); the old `-right-2` only pulled in the
               padding of a borderless hover box. */}
-          <ul className="hidden items-center gap-2 sm:absolute sm:right-0 sm:top-0 sm:flex sm:mt-0!">
+          <ul className="hidden items-center gap-1.5 sm:absolute sm:right-0 sm:top-0 sm:flex sm:mt-0!">
             {socialLinks.map(({ name, href }) => {
               const Icon = SOCIAL_ICONS[name];
               return (
                 <li key={name}>
-                  <Button asChild variant="outline" size="icon">
+                  <Button asChild variant="outline" size="icon-sm">
                     <a href={href} target="_blank" rel="noopener noreferrer" title={name}>
-                      <Icon aria-hidden="true" className="size-4.5" />
+                      <Icon aria-hidden="true" className="size-4" />
                       <span className="sr-only">{name}</span>
                     </a>
                   </Button>
