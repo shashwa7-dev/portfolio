@@ -63,7 +63,7 @@ export default function Currently() {
         <div className={ROW}>
           <dt className="text-subtle">Stack</dt>
           <dd>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {GROUPS.flatMap(({ group }) =>
                 currently.stack[group].map((name) => (
                   <StackIcon
@@ -71,7 +71,6 @@ export default function Currently() {
                     name={name}
                     size={12}
                     tone={group === "core" ? undefined : group}
-                    className="px-3 py-1.5 sm:px-3.5 sm:py-2"
                   />
                 )),
               )}

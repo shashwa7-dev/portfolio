@@ -1238,6 +1238,10 @@ table {
 :root {
   --tactile-bevel: inset 0 1px 1px #ffffff61, inset 0 5px 7px -5px #ffffff52, inset 0 -5px 7px -4px #0000003b;
   --tactile-drop: 0 1px 2px #00000026, 0 4px 6px -3px #00000038;
+  /* The same light at chip scale: on a 28px pill the button's 5px insets and
+     4px drop read as a heavy rim, so both are roughly halved. */
+  --tactile-bevel-sm: inset 0 1px 1px #ffffff61, inset 0 3px 4px -3px #ffffff52, inset 0 -3px 4px -3px #00000033;
+  --tactile-drop-sm: 0 1px 1px #0000001f, 0 2px 3px -2px #0000002e;
 }
 .btn-tactile {
   --fill: hsl(var(--foreground));
@@ -1315,9 +1319,10 @@ table {
 /* The labelled stack pills (StackIcon) wear the button's bevel and drop
    shadow, but not its paint layer: the pill keeps its own Tailwind border and
    fill, so the backend and testing tints still colour it, and its border is
-   the edge. Static: a pill is not a control, so no press. */
+   the edge. Static: a pill is not a control, so no press. The small
+   variants of the bevel and drop, to suit its 28px height. */
 .chip-tactile {
-  box-shadow: var(--tactile-bevel), var(--tactile-drop);
+  box-shadow: var(--tactile-bevel-sm), var(--tactile-drop-sm);
 }
 
 /* ── Live link shimmer ──────────────────────────────────────────────────

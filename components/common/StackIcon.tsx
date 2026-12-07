@@ -205,19 +205,18 @@ export default function StackIcon({
            hsl(30 7% 8.5%), darker than the border on a dark page and lighter
            than it on a light one, so the outline does its job in both themes.
 
-           The rest is breathing room. 4px of vertical padding around a 14px
-           icon left a 26px pill with 18px of usable height, which is why these
-           felt cramped next to the same component's larger variants.
+           One size everywhere: a fixed 28px (`h-7`), 10px each side, 6px
+           between mark and label. Callers do not resize it. With the tactile
+           shadow the 34px pill read as a row of buttons; at 28px it reads as
+           a tag again, and the rows around it space pills 8px apart (`gap-2`)
+           so each shadow has room. The height is fixed rather than padded so
+           a pill with a mark and one without stand exactly level.
 
-           `rounded-sm` is 8px against a 34px pill. The radius is set here and
-           nowhere else: callers scale the pill by overriding padding and type
-           size only, so every stack chip on the site keeps the same corner and
-           the set reads as one component at three sizes rather than three
-           components.
+           `rounded-sm` (8px) is set here and nowhere else.
 
-           `chip-tactile` gives it the CTA button's bevel and drop shadow
-           (app/globals.css), so the pills and the buttons read as one set. */
-        "chip-tactile group inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
+           `chip-tactile` gives it the CTA button's bevel and drop shadow at
+           chip scale (app/globals.css), so the pills and buttons read as a set. */
+        "chip-tactile group inline-flex h-7 items-center gap-1.5 rounded-sm border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
         tone && toneClass[tone],
         className
       )}
