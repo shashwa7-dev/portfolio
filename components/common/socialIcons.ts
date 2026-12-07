@@ -5,7 +5,8 @@ import type { SocialLink } from "@/lib/siteLinks";
 /**
  * The mark for each social account, in one place.
  *
- * Two surfaces render this list now, the hero and the footer, and a second
+ * Three surfaces render this list now (the starter pack badge, the closing section and
+ * the footer), and a second
  * hand-kept copy of the map is how adding a fourth account ends up showing an
  * icon on one of them and a crash on the other. `Record` over
  * `SocialLink["name"]` rather than a loose object, so adding a name to

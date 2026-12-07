@@ -27,6 +27,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { baseUrl } from "@/app/sitemap";
 import Container from "@/components/layout/Container";
+import { Button } from "@/components/ui/button";
 import Label from "@/components/layout/Label";
 import Section from "@/components/layout/Section";
 import {
@@ -279,21 +280,27 @@ const swoopyLd = {
 
 const linkClass = "text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground";
 
+/* The site's Button in both states. The "Coming soon" span wears the look
+   but is not a control: `aria-disabled` turns off its hover fill and press
+   (the tactile block in app/globals.css). */
 function InstallButton({ compact = false }: { compact?: boolean }) {
-  const base = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-accent px-5 py-2 text-sm font-medium text-accent-foreground";
   if (!STORE_URL) {
     return (
-      <span className={`${base} cursor-default`} aria-disabled="true">
-        {compact ? "Coming soon to Chrome" : "Coming soon to the Chrome Web Store"}
-      </span>
+      <Button asChild>
+        <span aria-disabled="true">
+          {compact ? "Coming soon to Chrome" : "Coming soon to the Chrome Web Store"}
+        </span>
+      </Button>
     );
   }
   return (
-    <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className={`${base} transition-colors duration-fast ease-out hover:bg-accent-hover`}>
-      <ChromeMark className="size-4" />
-      Add to Chrome
-      <ArrowUpRight size={16} weight="bold" aria-hidden />
-    </a>
+    <Button asChild>
+      <a href={STORE_URL} target="_blank" rel="noopener noreferrer">
+        <ChromeMark className="size-4" />
+        Add to Chrome
+        <ArrowUpRight size={16} weight="bold" aria-hidden />
+      </a>
+    </Button>
   );
 }
 
@@ -393,13 +400,12 @@ export default function SwoopyPage() {
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <InstallButton />
-          <a
-            href="#moments"
-            className="inline-flex items-center gap-2 rounded-md border border-border-strong px-5 py-2 text-sm text-foreground transition-colors duration-fast ease-out hover:bg-muted"
-          >
-            See it in action
-            <ArrowDown size={16} aria-hidden />
-          </a>
+          <Button asChild variant="outline">
+            <a href="#moments">
+              See it in action
+              <ArrowDown size={16} aria-hidden />
+            </a>
+          </Button>
         </div>
         <Image
           src="/swoopy/screens/right-click-menu.webp"
@@ -499,13 +505,12 @@ export default function SwoopyPage() {
             <p className="mt-2 text-sm text-muted-foreground">No account, no tracking, nothing uploaded. It all runs in your browser.</p>
             <div className="mt-5 flex flex-col gap-2">
               <InstallButton compact />
-              <a
-                href="/swoopy/support.html"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-border-strong px-5 py-2 text-sm text-foreground transition-colors duration-fast ease-out hover:bg-card"
-              >
-                <Coffee size={16} aria-hidden />
-                Buy me a coffee
-              </a>
+              <Button asChild variant="outline">
+                <a href="/swoopy/support.html">
+                  <Coffee size={16} aria-hidden />
+                  Buy me a coffee
+                </a>
+              </Button>
             </div>
           </div>
           <ul className="grid content-center gap-x-6 gap-y-3 p-6 sm:grid-cols-2">

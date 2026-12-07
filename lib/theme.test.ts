@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
+import * as themeModule from "./theme";
 import {
-  CANDY_ENABLED,
   THEMES,
   THEME_STORAGE_KEY,
   isTheme,
@@ -8,22 +8,19 @@ import {
   nextTheme,
   applyTheme,
   themeLabel,
-  toggleIcon,
   toggleCowl,
   THEME_BOOT_SCRIPT,
 } from "./theme";
 
 describe("theme names", () => {
-  it("Candy is disabled for now", () => {
-    expect(CANDY_ENABLED).toBe(false);
-  });
-  it("cycles only light and dark while Candy is off", () => {
+  it("has exactly two themes", () => {
     expect(THEMES).toEqual(["light", "dark"]);
+    expect("CANDY_ENABLED" in themeModule).toBe(false);
   });
   it("uses the same storage key as before", () => {
     expect(THEME_STORAGE_KEY).toBe("theme");
   });
-  it("does not recognise candy while it is off", () => {
+  it("recognises only light and dark", () => {
     expect(isTheme("light")).toBe(true);
     expect(isTheme("dark")).toBe(true);
     expect(isTheme("candy")).toBe(false);
@@ -41,7 +38,7 @@ describe("resolveTheme", () => {
     expect(resolveTheme("light", true)).toBe("light");
     expect(resolveTheme("dark", false)).toBe("dark");
   });
-  it("sends a stored candy back to the system theme", () => {
+  it("sends an unknown stored value, an old candy included, to the system theme", () => {
     expect(resolveTheme("candy", true)).toBe("dark");
     expect(resolveTheme("candy", false)).toBe("light");
   });
@@ -145,22 +142,9 @@ describe("THEME_BOOT_SCRIPT", () => {
   });
 });
 
-describe("toggleIcon", () => {
-  it("shows the theme the button will switch to", () => {
-    expect(toggleIcon(nextTheme("light"))).toBe("moon");
-    expect(toggleIcon(nextTheme("dark"))).toBe("sun");
-  });
-  it("shows the candy treat only when candy is next", () => {
-    expect(toggleIcon("candy")).toBe("treat");
-  });
-});
-
 describe("toggleCowl", () => {
   it("shows the cowl of the theme the click switches to", () => {
     expect(toggleCowl("dark")).toBe("white");
     expect(toggleCowl("light")).toBe("black");
-  });
-  it("treats candy as a light theme", () => {
-    expect(toggleCowl("candy")).toBe("black");
   });
 });

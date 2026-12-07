@@ -1,0 +1,100 @@
+# Handoff
+
+Updated 2026-12-07 (night).
+
+## Where things stand
+
+### Latest: badge panel, socials on the badge, closing sign removed (branch `compact-badge`, PR to `master`)
+
+All on `compact-badge`, after the holo strip below. Spec `docs/superpowers/specs/2026-12-07-badge-panel-design.md` (no plan: small iterative changes picked in the Visual Companion).
+
+- Bottom of the badge: a progressive blur from three pre-blurred copies (`npm run badge:frost`, `BLUR_SIGMA` in `lib/starter-pack/frost.ts`), no fill, an ink pill "SHIPPED 08" / "HIDE". The strip shows only "offcod8." in the dot face.
+- The hero's social row is gone; GitHub, LinkedIn and X are bare icons in the badge's top-right corner (and stay in the footer and closing section).
+- A pointer or keyboard focus on a link or the toggle steadies the badge (`CALM`, `CALM_TARGET`); calming the whole badge killed throws, so never do that.
+- `.hang` is `pointer-events: none`, `.card` `auto`: the 3D-turned card's top-right corner sat behind `.hang`'s plane and ate real clicks on GitHub.
+- The photo is grayscale (static `filter` on `.figure` and `.frost`).
+- The closing section's dot-matrix "LET'S BUILD" sign (`DotMarquee`) is deleted.
+- Final review (fresh reviewer, whole branch): no critical issues; both important ones fixed (the calm/throw bug above, stale `data/agent-memory.md` badge line), plus small cleanups. Gates on the committed state in a clean worktree: vitest all pass, tsc clean, lint 0 errors (18 warnings, 19 on master), verify all pass, `npm run build` ok, both bundle checks pass.
+
+### Done: tactile CTA button (branch `tactile-cta-button`, off `remove-candy-theme`, not pushed)
+
+Spec `docs/superpowers/specs/2026-12-07-tactile-cta-button-design.md`, plan `docs/superpowers/plans/2026-12-07-tactile-cta-button.md` (all four tasks complete).
+
+| Commit | What |
+|---|---|
+| `645540a` | Stock shadcn Button (new-york-v4, `radix-ui`); `components.json` iconLibrary `phosphor`; `@radix-ui/react-slot` dropped. |
+| `1588708` | The tactile look: `btn-tactile` on `default` / `secondary` / `outline`, paint in an unlayered block in `app/globals.css`; verify check C26. |
+| `a94812b` | Every CTA in the spec moved onto `<Button>`; verify check C27. |
+| `d2f21d2` | CLAUDE.md convention, design-system doc and skill, the plan. |
+| `00a2341` | Review fixes: disabled dim, copyable closing email, sm icon on the book link, stale docs. |
+
+Verified (after `00a2341` unless noted): `npm test` 510/510, `npm run lint` 0 errors (18 old warnings), `npx tsc --noEmit` clean, `./scripts/verify-simplification.sh` all pass (C26 and C27 each seen failing before the fix). On `d2f21d2`: `npm run build` OK, both bundle check scripts exit 0, and `.btn-tactile` sits outside every layer in the built CSS. A fresh reviewer read `72ce468..d2f21d2`: ready to merge, no critical or important findings; its minors were fixed in `00a2341`.
+
+Not done: a look in the browser (Shashwat checks). Worth checking: the hero pair, the closing email and Mint your souvenir, /swoopy, /cv, a blog post footer, a book page and the 404, in light and dark.
+
+### Earlier: Candy theme removed (branch `remove-candy-theme`, 4 commits, not pushed)
+
+See that branch's commits `1f8a353..72ce468`; verified and reviewed in the previous session. `tactile-cta-button` contains it.
+
+### Later the same day (all on `tactile-cta-button`, committed)
+
+- Button corners 9px (`calc(var(--radius) - 3px)`); hero "Get in touch" is `secondary`; hero socials were 32px `outline` icon Buttons (since removed: the socials moved onto the badge).
+- Paint is now the "surface" recipe Shashwat picked (spec `docs/superpowers/specs/2026-12-07-surface-cta-paint-design.md`, plan `docs/superpowers/plans/2026-12-07-surface-cta-paint.md`, both done): `--surface-*` in oklch, light and dark, verify check C28.
+- Stack pills: one 28px size, `gap-2` rows, same surface on the card colour, no border (it caused a doubled bottom line), tints via `data-tone`.
+- Gates after the last commit: tsc clean, lint 0 errors, verify all pass; build and both bundle checks passed after the surface repaint.
+
+## Done: compact starter pack badge (branch `compact-badge`, off `tactile-cta-button`, not pushed)
+
+Spec `docs/superpowers/specs/2026-12-07-compact-badge-design.md`, plan `docs/superpowers/plans/2026-12-07-compact-badge.md` (all three tasks done, built with subagents, each task reviewed, then a whole-branch review and one fix wave).
+
+| Commit | What |
+|---|---|
+| `9046ba7` | Pure physics: open floor (`Box.floor`), entering balls (`Ball.inside`), `spawnBalls`, `hasFallen`, and `lib/starter-pack/tray.ts` (open, close, step, settle). |
+| `655b057` | The paper badge: geometry in `layout.ts` (256 x 368 card units, scale 0.4 to 0.5, so 128 CSS px), new Card, strap and metal clip, hook wired to the tray, old pods/ticket/fonts/themes/assets deleted. `BREEZE.strength` 70 to 88 (the shorter arm stood still). |
+| `ea89927`, `214180f` | Bundle check patterns, CLAUDE.md bullet, agent memory line. |
+| `216abac` | Review fixes: quick reopen keeps resting bubbles, per-token colour test, badge wording. |
+
+Verified after `216abac`: `npm test` 524/524, tsc clean, lint 0 errors (18 old warnings), verify all pass. After `ea89927`: `npm run build` OK, `check-starter-pack-bundle.sh` and `check-gta6-bundle.sh` exit 0, and the badge patterns match its own lazy chunk (not vacuous).
+
+**Not done, and the merge gate:** Shashwat's hand check on `npm run dev` (port 3001) at 1280px and wider, light and dark: drop-in, breeze (is 88 right?), holding, the button by mouse and keyboard (no drag or poke on press), open, poke, close mid-drop, double-press, reduced motion.
+
+Rulings made during the build (check these):
+- Breeze 88 and the lanyard anchor test lengthened to 3600 steps: accepted; the "keeps swaying" test margin is thin (0.146 vs 0.15).
+- The eight logo backgrounds load when the badge mounts, not on first open (about 68 KB): left as is.
+- A double-press 0.2 to 0.3 s apart can pop a mostly clipped bubble back up onto the floor: accepted as smaller than the old respawn jump.
+- Parked for the next plan's first task: the garbled comment at `lib/starter-pack/lanyard.test.ts:12` (should say 2400 steps, about 20 s) and "card" wording left in `bubbles.ts` comments.
+
+## Done: holographic glass strip (branch `compact-badge`, not pushed)
+
+Spec `docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md`, plan `docs/superpowers/plans/2026-12-07-badge-holo-glass.md` (all four tasks, built natively in one session).
+
+| Commit | What |
+|---|---|
+| `e755b2e` | Background brand mark removed (components, CSS, tokens, GTA rule, CLAUDE.md bullet); verify check C29; `brandBitmap.ts` moved to `lib/` with `markMaskUrl()`. |
+| `431cedc` | `lib/starter-pack/holo.ts` (foil layer, reach, mark, `foilShift`, `foilMoved`) and `FIGURE` in `layout.ts`, tested. |
+| `67bfb94` | The face: figure across the whole card, frosted strip (`mascot-frost.webp` from `npm run badge:frost`), tint, foil, glint, the dot mark with its deep foil, bright edge. |
+| Task 4 | The loop slides the foils and glint with the swing and mouse tilt (transform only, unchanged writes skipped); CLAUDE.md badge bullet. |
+
+Verified after Task 4: `npm test` 535/535, tsc clean, lint 0 errors (18 old warnings), verify all pass (C29 seen failing first), `npm run build` OK, `check-starter-pack-bundle.sh` and `check-gta6-bundle.sh` exit 0, and `mascot-frost.webp` is named in the badge's lazy chunk (the check is not vacuous).
+
+Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for float error).
+
+**Not done, and the merge gate:** Shashwat's hand check on `npm run dev` (port 3001) at 1280px and wider, light and dark: the face clears the strip; the frost lines up with the sharp figure at the strip's edge; the foil's colour and strength; the sweep while it swings, when dragged hard and under the mouse; the mark reads as etched (unlit dots faint); reduced motion keeps it still; the homepage header without the background mark; GTA mode still fine. The compact badge's own hand checks (above) still stand.
+
+## Gotchas learned
+
+- A plain `npx shadcn add <x>` serves **v3** files here (it sees `tailwind.config` in `components.json`). Add from `https://ui.shadcn.com/r/styles/new-york-v4/<x>.json`, then check the `cn` import: the CLI once rewrote it to an npm package named `cn` and installed that.
+- The tactile CSS is unlayered, so Tailwind classes passed to a tactile Button cannot change colour, background, border, radius, opacity, position or transition. Layout classes work.
+- `components/gta6/track.ts` has an unrelated uncommitted change. Stage by name, never `git add -A components`.
+
+## Open decisions for Shashwat
+
+- The hang-position trial (badge in the hero column's top-right corner, its bottom on the big headline's bottom, about 121 CSS px wide) is uncommitted in `components/About.tsx` (`data-badge-clear`) and `components/starter-pack/StarterPack.tsx`: keep (build it properly with tests; the layout clearance test will need rethinking) or revert with `git checkout components/About.tsx components/starter-pack/StarterPack.tsx`.
+- Review minors left open: the toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3, label in name); the badge mounts before `<About>` in `app/page.tsx`, so its four controls come first in tab order; `frost.ts` still saturates copies that are now shown grayscale; a few weak tests (`socials.test.ts` About check, `PANEL.h` literal, the frost "new figure" check covers one level).
+- Pull any of the borderline controls onto the Button (chat send, card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
+- Merge the three duplicate public assets (about 45 KB)?
+
+## Uncommitted changes
+
+- `components/gta6/track.ts` (unrelated, pre-existing).
+- The hang-position trial in `components/About.tsx` and `components/starter-pack/StarterPack.tsx` (see Open decisions).

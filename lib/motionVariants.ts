@@ -68,11 +68,6 @@ export const duration = {
   phraseStart: 1.5,
   phraseHold: 3.5,
   /**
-   * One step of the closing section's dot-matrix sign (DotMarquee.tsx): the
-   * text moves one dot column per step. Ambient, so outside the UI budget.
-   */
-  marqueeStep: 0.12,
-  /**
    * One cycle of the Live link's shimmer (LiveLink.tsx): a sweep, then a
    * rest. Ambient and looping on purpose, since that link is meant to be
    * noticed, so outside the UI budget. Stops under reduced motion.

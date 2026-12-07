@@ -114,10 +114,10 @@ const RollPill = forwardRef<HTMLButtonElement, RollPillProps>(function RollPill(
             the right edge instead of sitting beside the label in flow, so
             the two are no longer a group to centre.
 
-            font-semibold, sentence case: how every other primary action in
-            the app labels itself (components/ui/button.tsx's base class;
-            components/Navbar.tsx's CV link; components/Closing.tsx's email
-            CTA; components/About.tsx's hero CTAs). The uppercase mono label
+            font-semibold, sentence case: sentence case is how every other
+            primary action in the app labels itself (components/ui/button.tsx,
+            the tactile Button every CTA uses, at font-medium; the pill keeps
+            semibold for its larger stage). The uppercase mono label
             this replaced read as a different design language next to
             those. Sized text-lg, up from text-sm: quiet was right for an
             ordinary button, too quiet for the only control on the stage.

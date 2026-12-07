@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breeze, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
+import { breeze, CALM, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
 import { STEP } from "./loop";
 
 const run = (s: ReturnType<typeof createLanyard>, n: number, drag: { x: number; y: number } | null = null) => {
@@ -9,7 +9,7 @@ const run = (s: ReturnType<typeof createLanyard>, n: number, drag: { x: number; 
 describe("lanyard", () => {
   it("settles hanging straight", () => {
     const s = createLanyard({ x: 200, y: -40 });
-    // The opening swing dies out in about 20 s at 120 Hz.
+    // The opening swing dies out within 2400 steps, about 20 s at 120 Hz.
     run(s, 2400);
     const { clip, angle } = cardPose(s);
     expect(Math.abs(angle)).toBeLessThan(0.01);
@@ -40,7 +40,8 @@ describe("lanyard", () => {
   it("follows a moved anchor", () => {
     const s = createLanyard({ x: 200, y: -40 });
     setAnchor(s, { x: 500, y: -40 });
-    run(s, 1200);
+    // Long enough for the swing the move starts to die out (about 20 s at 120 Hz, as above).
+    run(s, 3600);
     expect(Math.abs(cardPose(s).clip.x - 500)).toBeLessThan(1);
   });
 
@@ -110,5 +111,22 @@ describe("natural dangling", () => {
     // A gentle brake (under 12,000 px/s²): the old drop lost about 2,600 px/s in a tenth of a second.
     expect(maxJerk).toBeLessThan(100);
     expect(Math.abs(s.arm.y - (restY + strap + LANYARD.armLen))).toBeLessThan(1);
+  });
+
+  it("steadies under the pointer: calmed, it barely sways after half a second", () => {
+    const sway = (p: typeof LANYARD) => {
+      const s = createLanyard({ x: 200, y: -40 }, 60);
+      for (let i = 0; i < 240; i++) stepLanyard(s, STEP, null, undefined, breeze(i * STEP));
+      for (let i = 0; i < 60; i++) stepLanyard(s, STEP, null, p, 0);
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < 120; i++) {
+        stepLanyard(s, STEP, null, p, 0);
+        lo = Math.min(lo, s.arm.x);
+        hi = Math.max(hi, s.arm.x);
+      }
+      return hi - lo;
+    };
+    expect(sway(LANYARD)).toBeGreaterThan(20);
+    expect(sway(CALM)).toBeLessThan(8);
   });
 });

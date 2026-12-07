@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ballsAtRest, CLACK_MIN_SPEED, createBalls, frameGravity, poke, stepBalls, type Ball, type Box } from "./bubbles";
+import { ballsAtRest, CLACK_MIN_SPEED, createBalls, frameGravity, hasFallen, poke, spawnBalls, stepBalls, type Ball, type Box } from "./bubbles";
 import { STEP } from "./loop";
 
 /** Deterministic stand-in for Math.random. */
@@ -12,7 +12,7 @@ function seeded(seed = 7) {
 }
 
 const ball = (id: string, r: number, x: number, y: number, vx = 0, vy = 0): Ball => ({
-  id, r, m: r * r, x, y, vx, vy, angle: 0, spin: 0, squash: 0,
+  id, r, m: r * r, x, y, vx, vy, angle: 0, spin: 0, squash: 0, inside: true,
 });
 
 describe("bubbles", () => {
@@ -107,5 +107,23 @@ describe("clack impacts", () => {
       loud += stepBalls(balls, box, STEP, g).filter((v) => v >= CLACK_MIN_SPEED).length;
     }
     expect(loud).toBe(0);
+  });
+
+  it("a spawned ball falls in through the top", () => {
+    const box: Box = { w: 196, h: 368 };
+    const balls = spawnBalls([{ id: "a", r: 18 }], box, seeded());
+    expect(balls[0].y + balls[0].r).toBeLessThanOrEqual(0);
+    expect(balls[0].inside).toBe(false);
+    for (let i = 0; i < 360; i++) stepBalls(balls, box, STEP, frameGravity(0, { x: 0, y: 0 }));
+    expect(balls[0].inside).toBe(true);
+    expect(balls[0].y).toBeGreaterThanOrEqual(18);
+    expect(balls[0].y).toBeLessThanOrEqual(box.h - 18);
+  });
+
+  it("an open floor lets balls fall through", () => {
+    const box: Box = { w: 196, h: 368, floor: false };
+    const balls = [ball("a", 18, 98, 340)];
+    for (let i = 0; i < 120; i++) stepBalls(balls, box, STEP, frameGravity(0, { x: 0, y: 0 }));
+    expect(hasFallen(balls[0], box)).toBe(true);
   });
 });

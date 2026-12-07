@@ -4,6 +4,7 @@ import path from "path";
 import Image from "next/image";
 import { DownloadSimple } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
+import { Button } from "@/components/ui/button";
 import { baseUrl } from "@/app/sitemap";
 import { ogUrl, breadcrumbLd } from "@/lib/seo";
 import { parseCv, inlineHtml, displayName, dotSeparated, headerFacts, type CvBlock } from "@/lib/cv";
@@ -81,14 +82,12 @@ export default function CvPage() {
             </p>
             <p className="font-label text-xs text-subtle">One page · PDF · {pdfKb} KB</p>
           </div>
-          <a
-            href={PDF}
-            download
-            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-accent-hover active:scale-[0.97] sm:self-auto"
-          >
-            <DownloadSimple aria-hidden className="h-3.5 w-3.5" />
-            Download PDF
-          </a>
+          <Button asChild size="sm" className="self-start sm:self-auto">
+            <a href={PDF} download>
+              <DownloadSimple aria-hidden />
+              Download PDF
+            </a>
+          </Button>
         </header>
 
         {/* The sheet: one plain page. It used to be a receipt, with a wavy

@@ -1,6 +1,6 @@
 import Container from "@/components/layout/Container";
 import CardNudge from "@/components/CardNudge";
-import DotMarquee from "@/components/common/DotMarquee";
+import { Button } from "@/components/ui/button";
 import { SOCIAL_ICONS } from "@/components/common/socialIcons";
 import { socialLinks, contactEmail } from "@/lib/siteLinks";
 
@@ -9,25 +9,21 @@ import { socialLinks, contactEmail } from "@/lib/siteLinks";
  * label: it closes the page rather than opening a section. The visitor-card
  * nudge stays beside the address, where someone who scrolled this far finds it.
  *
- * A dot-matrix sign (DotMarquee) scrolls "LET'S BUILD" across the full
- * column, in the same dot language as the section glyphs. It is the section's
- * only headline (the written "Let's build something good." was dropped as a
- * repeat of it), so it carries an accessible name.
- * It replaced the graffiti hand, then a 9x9 panel.
+ * It has no headline: the scrolling dot-matrix "LET'S BUILD" sign
+ * (DotMarquee) was removed on 2026-12-07, after the graffiti hand and a 9x9
+ * panel before it. Do not bring any of them back.
  */
 export default function Closing() {
   return (
     <section id="contact">
       <Container width="reading" className="pt-9 pb-4 md:pt-11">
         <div>
-        <DotMarquee className="mb-6 h-16 text-foreground sm:h-21" />
         <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={`mailto:${contactEmail}`}
-            className="inline-block rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-opacity duration-base ease-out hover:opacity-90"
-          >
-            {contactEmail}
-          </a>
+          {/* select-text: the address must stay copyable for anyone with no
+              mail client set up (the Button is select-none by default). */}
+          <Button asChild className="select-text">
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          </Button>
           <CardNudge />
         </div>
         <ul className="mt-6 flex gap-5 text-sm text-muted-foreground">

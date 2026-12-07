@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, ArrowRight, Coffee } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
+import { Button } from "@/components/ui/button";
 import AvatarHover from "@/components/AvatarHover";
 import SpinAvatar from "@/components/common/SpinAvatar";
 import DiwaliAvatar from "@/components/diwali/DiwaliAvatarLazy";
@@ -14,10 +15,8 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { SOCIAL_ICONS } from "@/components/common/socialIcons";
 import StatsTicker from "@/components/common/StatsTicker";
 import HeroPhrase from "@/components/common/HeroPhrase";
-import { socialLinks } from "@/lib/siteLinks";
 
 /**
  * The hero.
@@ -58,7 +57,7 @@ export default function About() {
   return (
     // `relative isolate` holds the GTA 6 mode's backdrop (z -10) inside the
     // header, behind the content, without letting it sink under the page.
-    <header className="relative isolate pt-10 md:pt-14 candy:pb-6">
+    <header className="relative isolate pt-10 md:pt-14">
       {GTA6_ENABLED && <GtaModeMount />}
       <Container width="reading">
         <div className="relative space-y-6 sm:space-y-7">
@@ -124,7 +123,7 @@ export default function About() {
               <span className="hero-name whitespace-nowrap font-semibold text-foreground">
                 Shashwat
                 <span
-                  className="ml-1.5 inline-grid h-4 w-4 place-items-center rounded-full bg-foreground align-[0.2em] text-background candy:h-[18px] candy:w-[18px] candy:bg-candy-mint candy:text-foreground candy:outline-solid candy:outline-[1.5px] candy:outline-foreground"
+                  className="ml-1.5 inline-grid h-4 w-4 place-items-center rounded-full bg-foreground align-[0.2em] text-background"
                   title="Verified engineer"
                   /* An aria-label on a bare span is a prohibited attribute, so
                      without a role the label is dropped. */
@@ -181,9 +180,9 @@ export default function About() {
           <p className="mt-7! text-balance text-[clamp(1.625rem,3.4vw,2.3rem)] font-medium sm:mt-9! leading-[1.08] tracking-tighter text-foreground">
             {/* Emphasis by contrast: the frame of the sentence drops to muted
                 and the claim stays in full foreground, set in DM Sans's real
-                italic (loaded in app/layout.tsx). Candy keeps its butter chip. */}
+                italic (loaded in app/layout.tsx). */}
             <span className="text-muted-foreground">I build interfaces that </span>
-            <HeroPhrase className="font-semibold italic candy:bg-candy-butter candy:px-2 candy:rounded-tag candy:[box-decoration-break:clone]" />
+            <HeroPhrase className="font-semibold italic" />
             <span className="text-muted-foreground"> to millions.</span>
           </p>
 
@@ -197,31 +196,30 @@ export default function About() {
             products with top AI and Web3 teams. Reach me at{" "}
             <a
               href="mailto:contact@shashwa7.in"
-              className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground candy:no-underline candy:bg-[linear-gradient(transparent_55%,hsl(var(--candy-butter))_55%)] candy:font-semibold hover:candy:bg-[linear-gradient(transparent_0%,hsl(var(--candy-pink))_0%)]"
+              className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground"
             >
               contact@shashwa7.in
             </a>
             .
           </p>
 
-          {/* A filled action and an outlined one.
+          {/* A solid action and a soft one.
 
               The second was a bare text link for a while, on the argument that
               two buttons of equal weight is no decision. It read as an
               afterthought beside a solid button: contacting him is half the
               point of the page, and a link with no edge did not look like
-              something to press. An outline is the middle setting. Fill still
-              beats border, so the hierarchy survives, but both now look
+              something to press. A softer button is the middle setting. The
+              solid face still beats the soft one, so the hierarchy survives, but both now look
               pressable and the pair reads as a set rather than a button with a
               stray link next to it.
 
-              Same `rounded-md` and `px-5 py-2.5` as the primary, deliberately,
-              and the primary carries `border border-transparent` for the same
-              reason. Without it the outlined button stood 42px against the
-              filled one's 40: with `box-sizing: border-box` and an auto height,
-              a 1px border still adds its two pixels to the box. Matching
-              padding is not enough; both buttons have to agree on whether they
-              have a border at all.
+              Both are the site's one Button (components/ui/button.tsx), the
+              tactile look at its default 36px. The second is the `secondary`
+              variant (a soft filled face) rather than `outline`: still clearly
+              second to the solid button, but it reads as a button rather than
+              a bordered gap. The two differ in paint only, so the pair always
+              stands the same height.
 
               `Coffee`, not `Envelope` and not a paper plane. Both of those
               describe the mechanism, and the mechanism is the least interesting
@@ -230,18 +228,16 @@ export default function About() {
               and a shelf section behind it, so the icon points at something the
               site can actually back up. */}
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="/#experience"
-              className="inline-flex items-center gap-2 rounded-md border border-transparent bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-accent-hover active:scale-[0.97] sticker candy:rounded-full candy:border-white candy:bg-candy-pink candy:text-foreground candy:font-bold hover:candy:bg-candy-pink tilt-md-e candy:px-4 candy:py-2"
-            >
-              View selected work <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
-              href="mailto:contact@shashwa7.in"
-              className="inline-flex items-center gap-2 rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-foreground hover:bg-elevated active:scale-[0.97] sticker candy:rounded-full candy:font-bold hover:candy:bg-white hover:candy:border-white tilt-md-b candy:px-4 candy:py-2"
-            >
-              <Coffee className="h-4 w-4" /> Get in touch
-            </a>
+            <Button asChild>
+              <a href="/#experience">
+                View selected work <ArrowRight />
+              </a>
+            </Button>
+            <Button asChild variant="secondary">
+              <a href="mailto:contact@shashwa7.in">
+                <Coffee /> Get in touch
+              </a>
+            </Button>
           </div>
 
           {/* The proof points, as one slow line at the column's width. It
@@ -251,51 +247,6 @@ export default function About() {
             <StatsTicker />
           </div>
 
-          {/* Socials, desktop only.
-
-              Two phone placements were tried and both were worse than nothing.
-              Hung off the identity row it read as orphaned, indented into the
-              middle of the block with dead space beside it. Moved under the
-              actions it became a third row of controls in a hero that already
-              has two. The footer carries all three on a phone, in full, with
-              labels, which is where a reader looks for them anyway.
-
-              It stays below the actions in source order rather than back up in
-              the identity row: that is the reading order it would take if it
-              ever returned to the flow, and `top-0` of this stack is the
-              identity row's top edge either way.
-
-              From `sm` it lifts out of the flow to the stack's top right
-              corner, level with the portrait. No magic numbers hold that
-              alignment, so changing the row's height cannot break it.
-
-              `mt-0!` is not a shortcut. `space-y-7` sets `margin-top` through
-              `.space-y-7 > :not([hidden]) ~ :not([hidden])`, which outranks a
-              plain `mt-0` on specificity, and on an absolutely positioned box
-              that margin offsets it below the `top-0` it was just given.
-
-              Icon only, because this is a corner and the footer already lists
-              them by name. Each still carries an `sr-only` name and a `title`,
-              so nothing is reachable only by a pointer. */}
-          <ul className="hidden items-center gap-1 sm:absolute sm:-right-2 sm:top-0 sm:flex sm:mt-0!">
-            {socialLinks.map(({ name, href }) => {
-              const Icon = SOCIAL_ICONS[name];
-              return (
-                <li key={name}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={name}
-                    className="grid h-10 w-10 place-items-center rounded-lg text-subtle transition-colors duration-fast ease-out hover:bg-elevated hover:text-foreground sticker sticker-sm candy:rounded-full candy:text-foreground hover:candy:bg-white"
-                  >
-                    <Icon aria-hidden="true" className="h-5.5 w-5.5" />
-                    <span className="sr-only">{name}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </Container>
 

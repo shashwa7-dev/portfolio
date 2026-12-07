@@ -81,7 +81,7 @@ export default function NotFound() {
 
             <nav
               aria-label="Other pages"
-              className="border-t border-border pt-5 candy:border-t-0 md:min-w-44 md:border-l md:border-t-0 md:pb-1 md:pl-8 md:pt-0"
+              className="border-t border-border pt-5 md:min-w-44 md:border-l md:border-t-0 md:pb-1 md:pl-8 md:pt-0"
             >
               <p className="font-label text-2xs uppercase tracking-label text-subtle">
                 Or try

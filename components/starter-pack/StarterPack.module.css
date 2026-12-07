@@ -1,12 +1,21 @@
 /*
- * The starter pack card. A printed object, so it keeps its own colours in both
- * site themes. Sizes are in card pixels (the card is 470 x 650); the world is
- * scaled as a whole by StarterPack.tsx. Spec:
- * docs/superpowers/specs/2026-11-13-starter-pack-design.md
+ * The starter pack badge: a small paper ID card on a strap. Sizes are in card
+ * units (the badge is 256 x 368, twice the spec's design units); the world is
+ * scaled as a whole by StarterPack.tsx, to 0.625 on every desktop.
+ *
+ * The badge is a paper object, so it keeps the light theme's colours on the
+ * dark page too. A CSS module cannot read the light values of the site tokens
+ * while `.dark` is on, so they are written here as literals, each named after
+ * its token; config.test.ts holds them equal to `:root` in app/globals.css.
+ * Spec: docs/superpowers/specs/2026-12-07-compact-badge-design.md
  */
 
 .root {
-  --ink: #17151c;
+  --paper: hsl(40 33% 98.5%); /* --background */
+  --ink: hsl(35 9% 11%); /* --foreground */
+  --window: hsl(38 20% 95.5%); /* --secondary */
+  --edge: hsl(36 14% 81%); /* --border-strong */
+  --amber: #b45309; /* amber 700, the name's full stop */
   position: relative;
   width: 100%;
   height: 100%;
@@ -35,7 +44,7 @@
   perspective: 1600px;
 }
 
-/* ---------- Lanyard ---------- */
+/* ---------- Strap ---------- */
 
 .rope {
   /* Sized and placed every time the strap leaves its box (useStarterPackSim). */
@@ -50,508 +59,275 @@
   /* WebKit otherwise paints the 3D card over the strap and clip. */
   transform: translateZ(0);
 }
-.ropeFill {
-  stroke: var(--rope);
+.ropeEdge {
+  stroke: color-mix(in oklch, var(--ink) 70%, black);
 }
+.ropeFill {
+  stroke: var(--ink);
+}
+/* Ink on the near-black page would vanish: lift the strap a little, as previewed. */
+:global(.dark) .ropeFill {
+  stroke: hsl(35 9% 18%);
+}
+
 .hang {
   position: absolute;
   left: 0;
   top: 0;
-  width: 470px;
-  height: 650px;
+  width: 256px;
+  height: 368px;
   z-index: 1;
-  transform-origin: 235px 8px;
+  transform-origin: 128px 17px;
   transform-style: preserve-3d;
   cursor: grab;
   touch-action: none;
-  /* The page box around the card ignores the pointer; the card does not. */
-  pointer-events: auto;
+  /* Not even this box catches the pointer, only the card inside it (.card).
+     The card is turned in 3D here, so its top-right corner sits behind this
+     box's own flat plane: a box that caught the pointer took real clicks on
+     the top social link there (elementsFromPoint misses it; clicks do not). */
+  pointer-events: none;
 }
 .hang[data-dragging] {
   cursor: grabbing;
 }
 
-/* ---------- Card ---------- */
+/* ---------- Badge ---------- */
 
 .card {
   position: relative;
-  width: 470px;
-  height: 650px;
+  width: 256px;
+  height: 368px;
   margin: 0;
+  color: var(--ink);
   transform-style: preserve-3d;
   transform: rotateY(-14deg) rotateX(4deg);
   transition: transform var(--duration-fast) var(--ease-out);
-  --mk: var(--sp-marker), cursive;
-  --lb: var(--sp-label), system-ui, sans-serif;
-  /* One fixed light from the top-left: the plastic's gloss sits toward it and
-     every shadow falls away. Constant on purpose: updating these every frame
-     restyled and repainted the whole card, which dropped frames on phones. */
+  /* The card, not .hang around it, catches the pointer (see .hang). */
+  pointer-events: auto;
+  /* One fixed light from the top-left, read by the bubbles' shine. Constant on
+     purpose: updating these every frame restyled and repainted the whole card,
+     which dropped frames on phones. */
   --lx: -0.85;
   --ly: -0.53;
-  --la: 122deg;
 }
 
-/* A: card stock. Cream board, one amber corner, dots fading up. */
-.cardStock {
-  --face: #f3eee4;
-  --edge: #ddd5c6;
-  --edge2: #c4baa6;
-  --t1: #3a6df0;
-  --t2: #ff5a7a;
-  --side: #c8264f;
-  --side-star: #ffb400;
-  --chip: #e9ff4f;
-  --badge: #e2412f;
-  --badge-fg: #fff;
-  --stamp: #fff;
-  --warn: #d9342b;
-  --warn-bg: #fff4ef;
-  --rope: #3a6df0;
-  /* Outlines and drops: deeper shades and the design system's amber 700, never black. */
-  --t1-line: #1d3d9c;
-  --t2-line: #a3203f;
-  --pop: #b45309;
-  --pop2: #b45309;
-  --badge-line: #a3203f;
-  --pod-label: #17151c;
-}
-/*
- * B: sky and navy. A soft sky board, light enough for the clear plastic to
- * read; cream title on a peach drop; one navy for every label, the badge and
- * the strap. No black anywhere.
- */
-.sky {
-  --face: #a9cdf0;
-  --edge: #cfe0f1;
-  --edge2: #a3bfdc;
-  --t1: #fffaf0;
-  --t2: #22306e;
-  --side: #22306e;
-  --side-star: #ff9a6b;
-  --chip: #ff9a6b;
-  --badge: #22306e;
-  --badge-fg: #fffaf0;
-  --stamp: #fffaf0;
-  --warn: #22306e;
-  --warn-bg: #fffaf0;
-  --rope: #22306e;
-  --t1-line: #22306e;
-  --t2-line: #fffaf0;
-  --pop: #ff9a6b;
-  --pop2: #ff9a6b;
-  --badge-line: #141d47;
-  --pod-label: #22306e;
-}
-
-.layer {
+/* A couple of millimetres of board behind the face, seen when it tilts. */
+.board {
   position: absolute;
   inset: 0;
-  border-radius: 14px;
+  border-radius: 20px;
+  background: color-mix(in oklch, var(--paper) 86%, var(--ink));
 }
-/*
- * Material: a printed card a couple of millimetres thick, hanging a little
- * way in front of the page. Thin board edge, no outline, a faint laminate
- * sheen, and a soft shadow thrown on the page behind it.
- */
-.castShadow {
-  /* A pre-blurred rounded rectangle (card-shadow.webp, padded 60px all round),
-     not a live blur filter, which is redone every frame the card moves. Keeps
-     the card's corners in its shadow. */
-  inset: -60px;
-  border-radius: 0;
-  background: url(/starter-pack/card-shadow.webp) center / 100% 100% no-repeat;
-  opacity: 0.22;
-  transform: translateZ(-60px) translate(calc(var(--lx) * -18px), calc(var(--ly) * -40px)) scale(0.98);
-}
-/* The shadow is the one thing that adapts to the site theme. */
-:global(.dark) .castShadow {
-  opacity: 0.55;
-}
-.edge {
-  background: var(--edge);
-}
-.edgeBack {
-  background: var(--edge2);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
+
 .face {
-  background: var(--face);
-  overflow: hidden;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-.sheen {
-  background: linear-gradient(
-    118deg,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.08) 28%,
-    rgba(255, 255, 255, 0) 45%,
-    rgba(0, 0, 0, 0) 70%,
-    rgba(0, 0, 0, 0.07) 100%
-  );
-  pointer-events: none;
-}
-.face > div {
   position: absolute;
   inset: 0;
-}
-.dots {
-  background-image: radial-gradient(rgba(23, 21, 28, 0.16) 1.2px, transparent 1.6px);
-  background-size: 7px 7px;
-}
-.rule {
-  inset: 10px !important;
-  border: 2px solid rgba(23, 21, 28, 0.18);
-  border-radius: 12px;
-}
-.rays,
-.band {
-  display: none;
-}
-.cardStock .band {
-  display: block;
-  background: #ffc93c;
-  clip-path: polygon(0 0, 64% 0, 40% 22%, 0 30%);
-}
-.cardStock .dots {
-  -webkit-mask-image: linear-gradient(to top, #000 0, rgba(0, 0, 0, 0.6) 35%, transparent 70%);
-  mask-image: linear-gradient(to top, #000 0, rgba(0, 0, 0, 0.6) 35%, transparent 70%);
-}
-.sky .rays {
-  display: block;
-  background:
-    radial-gradient(ellipse at 26% 52%, rgba(255, 255, 255, 0.4), transparent 60%),
-    repeating-conic-gradient(from 0deg at 26% 52%, rgba(255, 255, 255, 0.22) 0 8deg, transparent 8deg 20deg);
-}
-.sky .dots {
-  background-image: radial-gradient(rgba(34, 48, 110, 0.14) 1.2px, transparent 1.6px);
-  -webkit-mask-image: radial-gradient(ellipse at 70% 80%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(ellipse at 70% 80%, #000 10%, transparent 75%);
+  border-radius: 20px;
+  background: var(--paper);
+  /* The site's surface recipe: a top highlight, a ring in --border-strong, a
+     soft drop and a contact drop. */
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    0 0 0 1px color-mix(in oklch, var(--edge) 70%, transparent),
+    0 24px 44px -20px #0000005c,
+    0 4px 6px #00000026;
 }
 
-/* Everything placed on the card. */
-.z {
-  position: absolute;
-  transform-style: preserve-3d;
-}
-
-.tab {
-  left: 50%;
-  margin-left: -44px;
-  top: -16px;
-  width: 88px;
-  height: 40px;
-  background: var(--face);
-  border-radius: 20px 20px 0 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-  transform: translateZ(0.5px);
-}
-/* The punched slot: the page shows through, with the board's cut edge inside it. */
-.tab::after {
-  content: "";
+/* The punched slot for the clip: the page shows through it. */
+.hole {
   position: absolute;
   left: 50%;
   top: 12px;
-  margin-left: -20px;
-  width: 40px;
-  height: 11px;
-  border-radius: 6px;
-  background: #e9e6ec;
-  box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-:global(.dark) .tab::after {
-  background: #1b1a1e;
+  z-index: 4;
+  width: 52px;
+  height: 10px;
+  margin-left: -26px;
+  border-radius: 18px;
+  background: hsl(var(--background));
+  box-shadow: inset 0 2px 4px #00000059;
 }
 
-.title {
-  left: 18px;
-  top: 40px;
-  margin: 0;
-  font: 400 56px/0.82 var(--mk);
-  color: var(--t1);
-  /* Outlined in a deeper shade of its own ink, with a coloured drop instead of
-     black, so the lettering pops like a sticker print. */
-  -webkit-text-stroke: 3px var(--t1-line);
-  paint-order: stroke fill;
-  text-shadow: 4px 5px 0 var(--pop);
-  transform: translateZ(8px) rotate(-4deg);
-}
-.subtitle {
-  display: block;
-  margin: 4px 0 0 10px;
-  font-size: 36px;
-  color: var(--t2);
-  -webkit-text-stroke: 3px var(--t2-line);
-  text-shadow: 3px 4px 0 var(--pop2);
-}
-
-.label {
-  font-family: var(--lb);
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: 0.6px;
-}
-
-.badge {
-  right: 16px;
-  top: 30px;
-  width: 92px;
-  text-align: center;
-  font-size: 15px;
-  line-height: 0.95;
-  color: var(--badge-fg);
-  background: var(--badge);
-  border: 3px solid var(--badge-line);
-  border-radius: 8px;
-  padding: 6px 4px;
-  transform: translateZ(10px) rotate(4deg);
-  box-shadow: 3px 4px 0 var(--pop);
-}
-.stamp {
-  right: 36px;
-  top: 78px;
-  width: 46px;
-  height: 46px;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--stamp);
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  transform: translateZ(12px) rotate(-10deg);
-}
-/*
- * Printed labels: ESSENTIALS, HI :) and SHIPPED are all ink on the card,
- * the same face, colour and depth (translateZ 14px, under every blister's
- * plastic at 24px), with no box or shadow of their own.
- */
-.speech {
-  left: 112px;
-  top: 133px;
-  font-size: 27px;
-  letter-spacing: 1.5px;
-  color: var(--side);
-  white-space: nowrap;
-  transform: translateZ(14px) rotate(-3deg);
-}
-.side {
-  left: 196px;
-  top: 520px;
-  font-size: 27px;
-  letter-spacing: 1.5px;
-  color: var(--side);
-  white-space: nowrap;
-  transform: translateZ(14px) rotate(-90deg);
-  transform-origin: left top;
-}
-.side::after {
-  content: " \2605";
-  color: var(--side-star);
-}
-.warn {
-  left: 20px;
-  bottom: 10px;
-  border: 3px solid var(--warn);
-  background: var(--warn-bg);
-  color: var(--warn);
-  font-size: 12px;
-  line-height: 1.1;
-  padding: 3px 6px;
-  text-align: center;
-  transform: translateZ(9px) rotate(-2deg);
-}
-.struck {
-  position: relative;
-  opacity: 0.55;
-}
-.struck::after {
-  content: "";
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  top: 50%;
-  height: 2px;
-  background: currentColor;
-  transform: rotate(-12deg);
-}
-
-/* ---------- Plastic ---------- */
-
-.pod {
-  border-radius: 30px;
-  transform: translateZ(24px);
-  /* A thin veil: the art behind it must keep its colour (full-colour 3D renders wash out under more). */
-  background: linear-gradient(var(--la), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.1));
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    inset 0 0 0 4px rgba(255, 255, 255, 0.18),
-    inset calc(var(--lx) * 10px) calc(var(--ly) * 12px) 18px rgba(0, 0, 0, 0.16),
-    0 0 0 1px rgba(0, 0, 0, 0.12),
-    calc(var(--lx) * -9px) calc(var(--ly) * -12px) 14px rgba(0, 0, 0, 0.18);
-}
-/*
- * How moulded plastic catches light: no hard glint, but a bright rim along
- * the edge that faces the light, fading round to nothing on the far side,
- * and a soft, diffuse bloom on the curved face toward the light. Both follow
- * --lx / --ly / --la, so they slide round as the card swings.
- */
-.pod::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: inherit;
-  padding: 2px;
-  background: linear-gradient(var(--la), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.35) 30%, rgba(255, 255, 255, 0) 60%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-.pod::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: inherit;
-  background: radial-gradient(
-    ellipse 75% 60% at calc(50% + var(--lx) * 34%) calc(50% + var(--ly) * 38%),
-    rgba(255, 255, 255, 0.26),
-    rgba(255, 255, 255, 0.07) 45%,
-    rgba(255, 255, 255, 0) 72%
-  );
-  pointer-events: none;
-}
-/* The side wall: clear rings stepping down to the card, brighter on the
-   side facing the light, so the blister reads as a raised 3D shell. */
-.walls {
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-.walls i {
+/* The figure runs the whole card, under the strip and the window. Placed in
+   card units (inline, from FIGURE in layout.ts): cropped cap to waist, a
+   little right of centre so the face clears the strip. */
+.figureLayer {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  border-top-color: rgba(255, 255, 255, calc(0.22 - var(--ly) * 0.25));
-  border-left-color: rgba(255, 255, 255, calc(0.22 - var(--lx) * 0.25));
-  border-bottom-color: rgba(255, 255, 255, calc(0.12 + var(--ly) * 0.1));
-  border-right-color: rgba(255, 255, 255, calc(0.12 + var(--lx) * 0.1));
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--window);
 }
-/* A soft pill of reflected light on the face, toward the light. Blurred and
-   faded at its ends so it reads as a reflection, not a sticker. */
-.glint {
-  position: absolute;
-  top: 9px;
-  left: 14px;
-  width: 38%;
-  max-width: 70px;
-  height: 9px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0) 100%);
-  transform: translateZ(1px) translate(calc((var(--lx) + 0.85) * 26px), calc((var(--ly) + 0.53) * 18px)) rotate(-14deg);
-}
-.walls i:last-of-type {
-  /* The flange where the blister meets the card. */
-  border-width: 2px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
-}
-/* Contents sit behind the plastic. */
-.item {
+/* Progressive blur without a live filter: three pre-blurred copies, each in
+   its own band down the card and blurrier than the one above it, under the
+   sharp figure, which fades out where they begin. Card height 368: the sharp
+   figure holds to about 258, below the shirt's logo (y 206 to 258 at this
+   crop: keep it sharp), then the light blur, the frost and the heavy blur ramp
+   behind the button. Each band is masked both ways so no
+   blurred halo shows around the sharp figure above it. */
+.blurLight,
+.blurFrost,
+.blurHeavy,
+.sharp {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: var(--pod-label);
-  font-size: 13px;
-  font-weight: 800;
-  transform: translateZ(-8px);
 }
-.art {
-  width: 90px;
-  height: 90px;
-  /* Makes up for the plastic in front, which washes full-colour 3D renders
-     out. Static (never changes per frame), so it is drawn once, not every frame. */
-  filter: saturate(1.3) contrast(1.08);
+.sharp {
+  -webkit-mask-image: linear-gradient(180deg, #000 0 70%, transparent 77%);
+  mask-image: linear-gradient(180deg, #000 0 70%, transparent 77%);
 }
-
-/* The mascot's dome. */
-.figure {
-  left: 14px;
-  top: 160px;
-  width: 166px;
-  height: 436px;
-  border-radius: 44px 44px 28px 28px;
+.blurLight {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 69%, #000 75% 79%, transparent 84%);
+  mask-image: linear-gradient(180deg, transparent 0 69%, #000 75% 79%, transparent 84%);
 }
-/* The tall dome: a long, soft sheen down the side facing the light. */
-.figure::after {
-  inset: 4px;
-  border-radius: inherit;
-  background: radial-gradient(
-    ellipse 45% 80% at calc(50% + var(--lx) * 38%) calc(50% + var(--ly) * 20%),
-    rgba(255, 255, 255, 0.38),
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0) 75%
-  );
+.blurFrost {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 78%, #000 83% 87%, transparent 91%);
+  mask-image: linear-gradient(180deg, transparent 0 78%, #000 83% 87%, transparent 91%);
 }
-.mascot,
-.mascotShadow {
-  left: 30px;
-  top: 176px;
-  width: 140px;
-  height: 410px;
+.blurHeavy {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 86%, #000 91%);
+  mask-image: linear-gradient(180deg, transparent 0 86%, #000 91%);
 }
-.mascot img,
-.mascotShadow img {
+/* The tint and the grain over the blur, sized by height from the bottom. */
+.veil,
+.grain {
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 0;
-  height: 410px;
-  width: auto;
+  pointer-events: none;
 }
-.mascot img {
-  transform: translateZ(12px);
+/* A soft, partial tint at the very bottom, under the button;
+   never solid. */
+.veil {
+  height: 110px;
+  background: linear-gradient(
+    180deg,
+    #ffffff00 0,
+    color-mix(in oklch, var(--paper) 22%, transparent) 40%,
+    color-mix(in oklch, var(--paper) 48%, transparent) 100%
+  );
 }
-.mascotShadow {
-  left: 34px;
-  transform: translateZ(6px);
+/* A still noise texture (no live filter), strongest over the fade. */
+.grain {
+  opacity: 0.26;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  height: 120px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%);
+  mask-image: linear-gradient(180deg, transparent, #000 30%);
 }
-.mascotShadow img {
-  /* The silhouette pre-blurred (no live filter), padded 24px of its 829px
-     height so the blur fades out instead of stopping at the image's edge. */
-  left: -11.9px;
-  bottom: -11.9px;
-  height: 433.7px;
-  transform: translate(calc(var(--lx) * -16px), calc(var(--ly) * -22px));
+
+/* ---------- Holographic strip ----------
+   Frosted glass over the figure's left edge. Back to front: a pre-blurred copy
+   of the figure (no live blur), a white tint, the foil, a glint, the type, and
+   a bright edge on the right. The foil and the glint are moved only by
+   transform (useStarterPackSim); every colour here is a literal, so the strip
+   looks the same on the dark page. Spec:
+   docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md */
+.strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 60px;
+  overflow: hidden;
+  border-radius: 20px 0 0 20px;
+  background: var(--window);
+  border-right: 1px solid #ffffffb0;
+  box-shadow: 1px 0 0 color-mix(in oklch, var(--ink) 10%, transparent);
+}
+.frost,
+.figure {
+  position: absolute;
+  top: 0;
+  max-width: none;
+  /* The photo is black and white: the sharp figure, its blur bands and the
+     strip's frosted copy. The paper, veil and foil around it keep their
+     colour. Static, so it is drawn once, not every frame. */
+  filter: grayscale(1);
+}
+.tint,
+.foil,
+.glint {
+  position: absolute;
+  pointer-events: none;
+}
+.tint {
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
+}
+/* The reference foil: periwinkle base, a pink bloom at the heart, yellow-green
+   and aqua bands crossing in an X. Oversized (FOIL_LAYER in holo.ts) so it can
+   slide without showing an edge. */
+.foil {
+  opacity: 0.82;
+  will-change: transform;
+  background:
+    radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
+    radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
+    conic-gradient(from 210deg at 50% 50%, #a7b6f4 0deg, #c4a9f3 35deg, #f2a7e3 70deg, #f6eea4 105deg, #bdf1ac 135deg, #92ecd9 165deg, #9ccaf5 200deg, #a7b6f4 230deg, #c4a9f3 265deg, #f2a7e3 290deg, #f6eea4 315deg, #92ecd9 340deg, #a7b6f4 360deg);
+}
+.glint {
+  top: 0;
+  bottom: 0;
+  will-change: transform;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(100deg, #ffffff00 30%, #ffffffa0 48%, #ffffff00 62%);
+}
+/* The name in the dot face (the site's label face, as `font-label`), reading
+   up the strip, centred below the clip's slot. */
+.name {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 12px);
+  transform: translate(-50%, -50%) rotate(-90deg);
+  white-space: nowrap;
+  font-family: var(--font-label), ui-monospace, monospace;
+  font-variation-settings: "wght" 900, "ROND" 100;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.name i {
+  font-style: normal;
+  color: var(--amber);
+}
+
+/* The window right of the strip, over the figure. The bubbles live in it. */
+.win {
+  position: absolute;
+  left: 60px;
+  top: 0;
+  z-index: 3;
+  width: 196px;
+  height: 368px;
+  overflow: hidden;
+  border-radius: 0 20px 20px 0;
 }
 
 /* ---------- Bubbles ---------- */
 
-.shippedPod {
-  left: 226px;
-  top: 150px;
-  width: 222px;
-  height: 150px;
-  pointer-events: none;
-}
+/* Sized to the bubbles' box (WINDOW.h, inline) and clipped: a bubble falling
+   out drops out of sight at the panel's top edge. */
 .balls {
   position: absolute;
-  inset: 7px;
-  transform: translateZ(-8px);
-  transform-style: preserve-3d;
+  left: 0;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
 }
 .ball {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 50%;
+  /* Shown by useStarterPackSim while the bubble is in the window. */
+  visibility: hidden;
   pointer-events: auto;
   cursor: pointer;
   touch-action: none;
@@ -572,81 +348,127 @@
     inset 2px 2px 5px rgba(255, 255, 255, 0.35),
     0 0 0 1.5px rgba(23, 21, 28, 0.7);
 }
-.chip {
-  left: 236px;
-  top: 116px;
-  font-size: 27px;
-  letter-spacing: 1.5px;
-  color: var(--side);
-  white-space: nowrap;
-  transform: translateZ(14px) rotate(-3deg);
-}
-.chip::after {
-  content: " \2605";
-  color: var(--side-star);
-}
 
-/* ---------- Ticket ---------- */
-
-.ticket {
-  right: 16px;
-  bottom: 12px;
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  background: #fff;
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  padding: 5px 5px 4px;
-  transform: translateZ(3px);
-  text-decoration: none;
-  color: var(--ink);
-  cursor: pointer;
-  box-shadow: 3px 4px 0 rgba(23, 21, 28, 0.25);
-}
-.ticket:focus-visible {
-  outline: 3px solid var(--rope);
-  outline-offset: 3px;
-}
-.bars {
-  display: block;
-  width: 78px;
-}
-.bars i {
-  display: block;
-  height: 44px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 2px,
-    #fff 2px 4px,
-    var(--ink) 4px 5px,
-    #fff 5px 8px,
-    var(--ink) 8px 11px,
-    #fff 11px 12px
-  );
-}
-.bars b {
-  display: block;
-  font: 700 8px/1.4 ui-monospace, monospace;
-  text-align: center;
-}
-.qr {
-  width: 62px;
-  height: 62px;
-  display: block;
-  image-rendering: pixelated;
-}
-.tag {
+/* ---------- Panel ----------
+   The window's bottom (PANEL in layout.ts): the button sits
+   straight on the blurred figure, no fill behind it. The bubbles rest on its
+   top edge; their box is clipped there, so they drop out of sight into it. */
+.panel {
   position: absolute;
-  right: 6px;
-  top: -15px;
-  font-size: 11px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 98px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+/* The social links: bare ink icons in a column down the window's top-right
+   corner (clear of the clip and the cap), above the bubbles and the panel.
+   Each hit box is 52 card units (about 27 CSS px at the badge's size), much
+   bigger than the 24-unit icon in it. */
+.socials {
+  position: absolute;
+  top: 8px;
+  right: 2px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--ink);
+  pointer-events: auto;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.social:active {
+  transform: translateY(1px);
+}
+.social:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+/* The toggle: an ink pill across the window, paper when on. */
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 16px 0 11px;
+  border: 0;
+  border-radius: 21px;
+  cursor: pointer;
+  color: var(--paper);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--ink) 82%, white), var(--ink));
+  box-shadow:
+    inset 0 1px 0 #ffffff2e,
+    0 0 0 1px #000000cc,
+    0 2px 4px #0000002e,
+    0 8px 14px -6px #00000059;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.cta:active {
+  transform: translateY(2px);
+}
+.cta:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 4px;
+}
+.cta[aria-pressed="true"] {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff, color-mix(in oklch, #fff 94%, var(--ink)));
+  box-shadow:
+    inset 0 2px 4px #00000024,
+    0 0 0 1px color-mix(in oklch, var(--ink) 18%, transparent);
+}
+.icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.icon circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* On: the circles take the logos' colours (Sloosh, Coinbase, Polygon). */
+.cta[aria-pressed="true"] .icon circle:nth-child(1) {
+  fill: #ffd84a;
+}
+.cta[aria-pressed="true"] .icon circle:nth-child(2) {
+  fill: #2f6bff;
+}
+.cta[aria-pressed="true"] .icon circle:nth-child(3) {
+  fill: #9b6cf0;
+}
+.ctaText,
+.ctaCount {
+  font-family: var(--font-label), ui-monospace, monospace;
+  font-variation-settings: "wght" 900, "ROND" 100;
   line-height: 1;
-  letter-spacing: 1px;
-  background: var(--chip);
-  border: 2px solid var(--ink);
-  padding: 1px 5px;
-  transform: rotate(3deg);
+  text-transform: uppercase;
+}
+.ctaText {
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.ctaCount {
+  font-size: 20px;
+  letter-spacing: 0.02em;
 }
 
 .srOnly {

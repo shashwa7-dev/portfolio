@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   name: string;
   link?: string;
-  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
-  size?: "default" | "sm" | "lg" | "icon";
+  variant?: React.ComponentProps<typeof Button>["variant"];
+  size?: React.ComponentProps<typeof Button>["size"];
 }
 
 export const Link: React.FC<LinkProps> = ({
@@ -26,7 +26,7 @@ export const Link: React.FC<LinkProps> = ({
         {...props}
       >
         <span className="capitalize">{name}</span>
-        <ArrowSquareOut className="size-4" />
+        <ArrowSquareOut aria-hidden />
       </a>
     </Button>
   );

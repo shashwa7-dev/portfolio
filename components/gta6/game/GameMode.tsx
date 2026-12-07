@@ -40,7 +40,7 @@ type Pop = { id: number; at: { x: number; y: number } | null; text: string; sub?
 
 /** While the overlay is open the page under it is inert, but a few fixed
  *  pieces of it would still show at its edges or catch the eye on the way
- *  in and out: the dock, the chat bubble and the starter pack card. */
+ *  in and out: the dock, the chat bubble and the starter pack badge. */
 const PAGE_CSS = `html[data-vice-hunt-playing] :is(.dock-wrap, .dock-scrim, .starter-pack-hang, [data-chat-bubble]) { display: none !important; }`;
 
 /** The keys the game (Esc, R) and the overlay's own buttons (Tab, Enter,
@@ -69,7 +69,7 @@ type Props = {
  * Vice Hunt's full-screen game mode (spec, revision 2), portalled to
  * `<body>` over everything. While it is open the rest of the page is `inert`
  * and `aria-hidden`, `<html>` does not scroll, and the dock, chat bubble
- * and starter pack card are hidden (`data-vice-hunt-playing` on `<html>`);
+ * and starter pack badge are hidden (`data-vice-hunt-playing` on `<html>`);
  * all of it is put back exactly as it was when this unmounts.
  *
  * The flow: a cinematic entry (letterbox, push-in, the title), then play

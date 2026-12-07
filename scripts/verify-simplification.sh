@@ -75,13 +75,16 @@ absent C13 "CardNav gone"                components/ui/CardNav
 echo ""
 echo "Palette"
 count C14 "no indigo hue in tokens"      0 grep -rEoh "24[12] [0-9]+%|--accent: *24" app/globals.css
-count C15 "sticker elements keep their edge and shadow" 0 grep -rEoh "sticker[^\"'\`]*candy:(border-0|shadow-none)|candy:(border-0|shadow-none)[^\"'\`]*sticker" --include=*.tsx app components
 
 echo ""
 echo "Minimal home"
 absent C16 "Rails component gone"        components/layout/Rails.tsx
 count C17 "Rails not rendered"           0 grep -rEoh "<Rails" --include=*.tsx app components
-count C18 "Candy disabled"               1 grep -rEoh "CANDY_ENABLED = false" lib/theme.ts
+# C18: the Candy theme is gone. Catches its variant, selector, tokens, flag,
+# module and the sticker/tilt helper classes; allows the Vice Hunt "Candy
+# gator", the card's sticker drawing code and "sticker" in prose comments.
+count C18 "Candy theme removed"          0 grep -rnIE 'candy:|\[data-theme="candy"\]|--candy-|--sticker-|CANDY_[A-Z_]+ *=|lib/candy|\btilt-(md-)?[a-i]\b' app components lib tailwind.config.ts
+count C18 "no Candy sticker classes"      0 grep -rnIE --include=*.tsx '"([^"]* )?sticker(-sm|-flat|-hover)?( [^"]*)?"' app components
 count C19 "no section numbering"        0 grep -rEoh "HOMEPAGE_SECTION_TOTAL|number=\\{?\"0[0-9]\"" --include=*.tsx --include=*.ts app components lib
 absent C19 "sections constant gone"     lib/sections.ts
 count C20 "no band gutters or tick"      0 grep -rEoh "band-gutters|band-tick|--dot-gap|var\\(--gutter\\)" --include=*.tsx --include=*.ts --include=*.css app components lib
@@ -91,6 +94,26 @@ absent C21 "BandLabel gone"              components/layout/BandLabel.tsx
 count C22 "Diwali flag defined once"      1 grep -rEoh "export const DIWALI_ENABLED = (true|false);" lib/diwali.ts
 count C23 "GTA6 flag defined once"        1 grep -rEoh "export const GTA6_ENABLED = (true|false);" lib/gta6.ts
 count C24 "Vice Hunt flag defined once"   1 grep -rEoh "export const VICE_HUNT_ENABLED = (true|false);" lib/gta6.ts
+echo ""
+echo "Button"
+# C26: the CTA look lives in components/ui/button.tsx and the .btn-tactile
+# block in app/globals.css. Arbitrary values in the Button mean stock shadcn
+# classes crept back; a lucide iconLibrary lets the shadcn CLI pull lucide in.
+count C26 "no arbitrary values in Button" 0 grep -rEoh "text-\[|rounded-\[|scale-\[|ring-\[" components/ui/button.tsx
+count C26 "shadcn CLI not on lucide"      0 grep -rEoh '"iconLibrary": "lucide"' components.json
+# C27: every CTA listed in the tactile button spec renders through the Button,
+# and no caller squeezes its height back out with h-fit.
+CTA_FILES=(components/About.tsx components/Closing.tsx components/CardNudge.tsx app/swoopy/page.tsx app/cv/page.tsx components/common/CopyMarkdown.tsx app/not-found.tsx)
+count C27 "CTAs use the Button"           0 grep -L "components/ui/button" "${CTA_FILES[@]}"
+count C27 "no size overrides on LinkCTA"  0 grep -rEoh "<LinkCTA[^>]*h-fit" --include=*.tsx app components
+# C28: the CTAs and stack pills are painted by the --surface-* recipe; the
+# earlier tactile bevel and drop tokens must not come back beside it.
+count C28 "surface paint replaced the tactile bevel" 0 grep -rEoh -- "--tactile-(bevel|drop)" app components
+# C29: the homepage's background brand mark is gone; the badge carries the brand.
+absent C29 "BrandBackdrop gone"          components/common/BrandBackdrop.tsx
+absent C29 "BrandBackdropFill gone"      components/common/BrandBackdropFill.tsx
+count C29 "no backdrop references"       0 grep -rEoh "BrandBackdrop|brand-backdrop|--duration-backdrop" --include=*.tsx --include=*.ts --include=*.css app components lib
+
 if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
   FAILED=1
   printf '  \033[31mFAIL\033[0m  C25  Diwali and GTA6 not both on\n'

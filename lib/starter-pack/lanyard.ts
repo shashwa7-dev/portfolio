@@ -5,6 +5,8 @@
  * Pure: no DOM. Coordinates are the card's unscaled pixels; the component
  * converts pointer positions with `toLocal`.
  */
+import { CARD, HOLE } from "./layout";
+
 export type Vec = { x: number; y: number };
 export type Particle = Vec & { px: number; py: number; invMass: number };
 
@@ -21,12 +23,25 @@ export type LanyardParams = {
 export const LANYARD: LanyardParams = {
   segments: 11,
   segLen: 22,
-  armLen: 317,
+  /** From the clip in the slot to the badge's centre. */
+  armLen: CARD.h / 2 - HOLE.y,
   armInvMass: 1 / 8,
   gravity: 2000,
   damping: 0.996,
   iterations: 24,
 };
+
+/**
+ * The lanyard while the pointer or keyboard focus is on one of the badge's
+ * controls (CALM_TARGET): heavily damped, with no breeze, so the links hold
+ * still enough to click (it drifted about 36 CSS px every couple of seconds
+ * otherwise). Never for the whole badge: the pointer is still on the card when
+ * a drag is released, and calming there killed every throw.
+ */
+export const CALM: LanyardParams = { ...LANYARD, damping: 0.94 };
+
+/** What steadies the badge: its social links and the shipped toggle. */
+export const CALM_TARGET = "[data-card-link], [data-tray-button]";
 
 export type LanyardState = {
   anchor: Vec;
@@ -199,7 +214,9 @@ export function toLocal(client: Vec, rect: { left: number; top: number }, scale:
  * A light, never-repeating breeze in px/s²: three slow waves at unrelated
  * periods, so the card sways a few degrees forever and never looks looped.
  */
-export const BREEZE = { strength: 70, periods: [3.7, 5.9, 2.3], weights: [1, 0.6, 0.35] } as const;
+// 88, up from the old card's 70: the badge's shorter arm (167, was 317) swings
+// stiffer, and at 70 it went still for a second at some turns of the breeze.
+export const BREEZE = { strength: 88, periods: [3.7, 5.9, 2.3], weights: [1, 0.6, 0.35] } as const;
 
 export function breeze(t: number): number {
   let f = 0;

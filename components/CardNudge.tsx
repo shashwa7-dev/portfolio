@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { FAN_STOCKS } from "@/components/card/CardFan";
 
 /* The stocks come from CardFan, which draws the same three cards beside the
@@ -39,44 +40,40 @@ import { FAN_STOCKS } from "@/components/card/CardFan";
  * the overshoot the owner asked to keep exactly, defined in app/globals.css.
  * The arrow rides the app's own `duration-med` / `ease-out`.
  *
- * The hover fill stays, unlike on the banner where it went with the panel it
- * was tinting. This is a button now, and a button with no feedback under the
- * cursor reads as a dead one.
+ * It is the site's Button in its outline variant (components/ui/button.tsx),
+ * so its hover fill, press and focus ring are every other CTA's. A button
+ * with no feedback under the cursor reads as a dead one.
  *
  * No local state, so this stays a server component: the fan's spread and the
  * arrow's slide are `group-hover` CSS on plain elements.
  */
 export default function CardNudge({ className }: { className?: string }) {
   return (
-    <Link
-      href="/card"
-      className={cn(
-        "group inline-flex items-center gap-2.5 rounded-md border border-border-strong px-4 py-2.5 text-sm font-medium text-foreground transition-colors duration-med ease-out hover:bg-elevated sticker candy:rounded-full candy:font-bold hover:candy:bg-white tilt-md-b",
-        className
-      )}
-    >
-      <span aria-hidden="true" className="relative block h-5 w-[26px] shrink-0">
-        <span
-          className="absolute left-1/2 top-1/2 h-[17px] w-[13px] -translate-x-[calc(50%+5px)] -translate-y-1/2 rotate-[-10deg] rounded-[3px] border border-border-strong transition-transform duration-(--duration-fan) ease-(--ease-fan) group-hover:-translate-x-[calc(50%+8px)] group-hover:rotate-[-16deg]"
-          style={{ backgroundColor: FAN_STOCKS[0] }}
+    <Button asChild variant="outline" className={cn("group gap-2.5", className)}>
+      <Link href="/card">
+        <span aria-hidden="true" className="relative block h-5 w-[26px] shrink-0">
+          <span
+            className="absolute left-1/2 top-1/2 h-[17px] w-[13px] -translate-x-[calc(50%+5px)] -translate-y-1/2 rotate-[-10deg] rounded-[3px] border border-border-strong transition-transform duration-(--duration-fan) ease-(--ease-fan) group-hover:-translate-x-[calc(50%+8px)] group-hover:rotate-[-16deg]"
+            style={{ backgroundColor: FAN_STOCKS[0] }}
+          />
+          <span
+            className="absolute left-1/2 top-1/2 h-[17px] w-[13px] -translate-x-[calc(50%+1.5px)] -translate-y-1/2 -rotate-3 rounded-[3px] border border-border-strong transition-transform duration-(--duration-fan) ease-(--ease-fan) group-hover:-translate-x-[calc(50%+3px)] group-hover:-rotate-6"
+            style={{ backgroundColor: FAN_STOCKS[1] }}
+          />
+          {/* The rare black stock, drawn last so ordinary stacking order puts
+              it on top. It keeps a border like the other two: against a
+              near-black page in dark theme it would otherwise have no edge. */}
+          <span
+            className="absolute left-1/2 top-1/2 h-[17px] w-[13px] translate-x-[calc(-50%+2px)] -translate-y-1/2 rotate-[7deg] rounded-[3px] border border-border-strong transition-transform duration-(--duration-fan) ease-(--ease-fan) group-hover:translate-x-[calc(-50%+5px)] group-hover:translate-y-[calc(-50%-1px)] group-hover:rotate-11"
+            style={{ backgroundColor: FAN_STOCKS[2] }}
+          />
+        </span>
+        Mint your souvenir
+        <ArrowRight
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 transition-transform duration-med ease-out group-hover:translate-x-1"
         />
-        <span
-          className="absolute left-1/2 top-1/2 h-[17px] w-[13px] -translate-x-[calc(50%+1.5px)] -translate-y-1/2 -rotate-3 rounded-[3px] border border-border-strong transition-transform duration-(--duration-fan) ease-(--ease-fan) group-hover:-translate-x-[calc(50%+3px)] group-hover:-rotate-6"
-          style={{ backgroundColor: FAN_STOCKS[1] }}
-        />
-        {/* The rare black stock, drawn last so ordinary stacking order puts
-            it on top. It keeps a border like the other two: against a
-            near-black page in dark theme it would otherwise have no edge. */}
-        <span
-          className="absolute left-1/2 top-1/2 h-[17px] w-[13px] translate-x-[calc(-50%+2px)] -translate-y-1/2 rotate-[7deg] rounded-[3px] border border-border-strong transition-transform duration-(--duration-fan) ease-(--ease-fan) group-hover:translate-x-[calc(-50%+5px)] group-hover:translate-y-[calc(-50%-1px)] group-hover:rotate-11"
-          style={{ backgroundColor: FAN_STOCKS[2] }}
-        />
-      </span>
-      Mint your souvenir
-      <ArrowRight
-        aria-hidden="true"
-        className="h-4 w-4 shrink-0 transition-transform duration-med ease-out group-hover:translate-x-1"
-      />
-    </Link>
+      </Link>
+    </Button>
   );
 }

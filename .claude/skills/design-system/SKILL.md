@@ -9,11 +9,10 @@ Full reference: `docs/design-system.md`. This skill gives you the fast rules.
 
 - Background surfaces: `bg-background` > `bg-card` > `bg-elevated` > `bg-muted` (lightest to most elevated)
 - Text: `text-foreground` (primary) / `text-muted-foreground` (secondary) / `text-subtle` (tertiary)
-- Brand / accent: `bg-accent` for CTAs; `hover:bg-accent-hover` on hover; `text-accent` for inline highlights
+- Brand / accent: `text-accent` for inline highlights. CTAs are `<Button>` (see Component patterns), never hand-rolled `bg-accent`
 - Borders: `border-border` (default hairline); `border-border-strong` (emphasis, button outlines)
 - Never use raw hex. Dark mode is the default (`dark` class on `<html>`).
-- Two live themes, light and dark. Candy is disabled (`CANDY_ENABLED = false` in `lib/theme.ts`); its `candy:` classes stay but are inert.
-- No dividers in Candy.
+- Two themes only, light and dark (`lib/theme.ts`). Do not add a third.
 
 ## Typography
 
@@ -61,8 +60,7 @@ Each cell needs `bg-card` so the 1px `bg-border` gap is visible as a hairline se
 
 ## Component patterns
 
-- **Primary button**: `rounded-full bg-accent text-accent-foreground hover:bg-accent-hover`
-- **Ghost button**: `rounded-full border border-border-strong hover:bg-muted`
+- **Every CTA**: `<Button>` from `components/ui/button.tsx` (links via `asChild`): `default` (solid), `outline`, `secondary`; sizes `sm` 32px, `default` 36px. The tactile paint lives in the unlayered `.btn-tactile` block in `app/globals.css`. Never hand-roll a CTA class string.
 - **Card**: `rounded-2xl border border-border bg-card p-6`
 - **Badge**: `rounded-full bg-accent/15 text-accent font-mono text-[11px] uppercase tracking-[0.12em]`
 - **Inline link**: `underline decoration-accent/50 underline-offset-4 hover:decoration-accent`

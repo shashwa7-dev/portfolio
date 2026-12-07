@@ -19,7 +19,7 @@ export default function ProductMark({
     <span
       style={{ width: size, height: size }}
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-lg ring-1 ring-border candy:rounded-tag candy:ring-2 candy:ring-foreground",
+        "relative shrink-0 overflow-hidden rounded-lg ring-1 ring-border",
         className,
       )}
     >

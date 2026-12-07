@@ -189,7 +189,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
                   {diary.featured.length} featured
                 </span>
               </div>
-              <ol className="divide-y divide-border candy:divide-y-0">
+              <ol className="divide-y divide-border">
                 {diary.featured.map((entry, idx) => (
                   <li key={entry.id} id={entry.id} className="scroll-mt-20 py-10 first:pt-0 last:pb-0">
                     <DiaryEntry entry={entry} index={idx + 1} total={diary.featured.length} />

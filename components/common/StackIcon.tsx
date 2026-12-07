@@ -135,13 +135,13 @@ type StackProps = {
   className?: string;
 };
 
-/* Override the neutral pill's border, fill and text, hover included. The
-   icon follows via `text-current` below, so a tinted pill reads as one colour. */
+/* The tone's ink, hover included. Its fill and ring tint come from
+   `data-tone` in app/globals.css (the surface rule there outranks Tailwind's
+   bg and border classes). The icon follows via `text-current` below, so a
+   tinted pill reads as one colour. */
 const toneClass = {
-  backend:
-    "border-backend/25 bg-backend/10 text-backend hover:border-backend/50 hover:bg-backend/15 hover:text-backend",
-  testing:
-    "border-testing/25 bg-testing/10 text-testing hover:border-testing/50 hover:bg-testing/15 hover:text-testing",
+  backend: "text-backend hover:text-backend",
+  testing: "text-testing hover:text-testing",
 } as const;
 
 export default function StackIcon({
@@ -174,7 +174,7 @@ export default function StackIcon({
     const node = (
       <span
         className={cn(
-          "inline-flex items-center text-muted-foreground transition-colors hover:text-foreground candy:text-foreground",
+          "inline-flex items-center text-muted-foreground transition-colors hover:text-foreground",
           className
         )}
       >
@@ -198,24 +198,24 @@ export default function StackIcon({
 
   return (
     <span
+      data-tone={tone}
       className={cn(
-        /* `bg-card`, not `bg-secondary`. In dark mode secondary is
-           hsl(30 6% 15%) and the border is hsl(30 6% 16%): one percent apart,
-           so the pill had no visible edge and read as a soft grey blob. Card is
-           hsl(30 7% 8.5%), darker than the border on a dark page and lighter
-           than it on a light one, so the outline does its job in both themes.
+        /* One size everywhere: a fixed 28px (`h-7`), 10px each side, 6px
+           between mark and label. Callers do not resize it. With the tactile
+           shadow the 34px pill read as a row of buttons; at 28px it reads as
+           a tag again, and the rows around it space pills 8px apart (`gap-2`)
+           so each shadow has room. The height is fixed rather than padded so
+           a pill with a mark and one without stand exactly level.
 
-           The rest is breathing room. 4px of vertical padding around a 14px
-           icon left a 26px pill with 18px of usable height, which is why these
-           felt cramped next to the same component's larger variants.
+           `rounded-sm` (8px) is set here and nowhere else.
 
-           `rounded-sm` is 8px against a 34px pill. The radius is set here and
-           nowhere else: callers scale the pill by overriding padding and type
-           size only, so every stack chip on the site keeps the same corner and
-           the set reads as one component at three sizes rather than three
-           components. */
-        "group inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
-        "sticker sticker-sm candy:rounded-full candy:font-semibold candy:text-foreground hover:candy:bg-white candy:px-3 candy:py-1.5",
+           Fill, edge and shadow are `chip-tactile` (app/globals.css): the CTA
+           buttons' surface recipe on the card colour, so the pills and buttons
+           read as a set. No Tailwind border or background here: the pill has
+           no border at all, because its inset highlight and lip are drawn
+           inside a border and its ring outside, and a 1px border between them
+           showed as a doubled line along the bottom. */
+        "chip-tactile group inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs text-muted-foreground transition-colors duration-base ease-out hover:text-foreground",
         tone && toneClass[tone],
         className
       )}
@@ -234,7 +234,7 @@ export default function StackIcon({
       {glyph && (
         <span
           className={cn(
-            "text-subtle transition-colors group-hover:text-foreground candy:text-foreground",
+            "text-subtle transition-colors group-hover:text-foreground",
             tone && "text-current group-hover:text-current"
           )}
         >

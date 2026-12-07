@@ -123,7 +123,7 @@ export default async function BookPage(props: Props) {
               src={book.cover}
               alt={book.name}
               fill
-              className="object-cover grayscale candy:grayscale-0 transition-[filter] duration-base ease-out group-hover:grayscale-0"
+              className="object-cover grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0"
               priority
               sizes="(max-width: 768px) 144px, 160px"
             />
@@ -146,7 +146,7 @@ export default async function BookPage(props: Props) {
             )}
 
             <div className="flex flex-wrap items-center gap-2">
-              <LinkCTA name={`Buy ${book.name}`} link={book.link} className="px-2.5 py-1 h-fit" />
+              <LinkCTA name={`Buy ${book.name}`} link={book.link} />
               <span className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
                 {completedCount}/{book.chapters.length} chapters
               </span>
