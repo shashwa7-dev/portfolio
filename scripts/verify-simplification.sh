@@ -83,7 +83,8 @@ count C17 "Rails not rendered"           0 grep -rEoh "<Rails" --include=*.tsx a
 # C18: the Candy theme is gone. Catches its variant, selector, tokens, flag,
 # module and the sticker/tilt helper classes; allows the Vice Hunt "Candy
 # gator", the card's sticker drawing code and "sticker" in prose comments.
-count C18 "Candy theme removed"          0 grep -rnIE 'candy:|\[data-theme="candy"\]|--candy-|--sticker-|CANDY_[A-Z_]+ *=|lib/candy|class(Name)?=.*\bsticker(-sm|-flat|-hover)?\b|\btilt-(md-)?[a-i]\b' app components lib tailwind.config.ts
+count C18 "Candy theme removed"          0 grep -rnIE 'candy:|\[data-theme="candy"\]|--candy-|--sticker-|CANDY_[A-Z_]+ *=|lib/candy|\btilt-(md-)?[a-i]\b' app components lib tailwind.config.ts
+count C18 "no Candy sticker classes"      0 grep -rnIE --include=*.tsx '"([^"]* )?sticker(-sm|-flat|-hover)?( [^"]*)?"' app components
 count C19 "no section numbering"        0 grep -rEoh "HOMEPAGE_SECTION_TOTAL|number=\\{?\"0[0-9]\"" --include=*.tsx --include=*.ts app components lib
 absent C19 "sections constant gone"     lib/sections.ts
 count C20 "no band gutters or tick"      0 grep -rEoh "band-gutters|band-tick|--dot-gap|var\\(--gutter\\)" --include=*.tsx --include=*.ts --include=*.css app components lib
