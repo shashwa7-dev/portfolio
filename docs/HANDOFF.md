@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-12-07.
+Updated 2026-12-07 (late).
 
 ## Where things stand
 
@@ -31,16 +31,30 @@ See that branch's commits `1f8a353..72ce468`; verified and reviewed in the previ
 - Stack pills: one 28px size, `gap-2` rows, same surface on the card colour, no border (it caused a doubled bottom line), tints via `data-tone`.
 - Gates after the last commit: tsc clean, lint 0 errors, verify all pass; build and both bundle checks passed after the surface repaint.
 
-## In progress: compact starter pack badge (brainstorming, nothing built)
+## Done: compact starter pack badge (branch `compact-badge`, off `tactile-cta-button`, not pushed)
 
-Shashwat wants the hanging starter pack card (`lib/starter-pack/config.ts`, `components/starter-pack/`) simplified and made **very compact and smaller**: only the figure (mascot), **OFFCOD8** as the name, essential information only, and the shipped-logo bubbles reduced to **one small tactile button on the card**. Reference: a black ID-badge hard case on an orange strap (slot at the top, two screws, light panels in a grid, big lowercase "beyond." name, a vertical "07" with an orange dot). Use the Visual Companion for the redesign.
+Spec `docs/superpowers/specs/2026-12-07-compact-badge-design.md`, plan `docs/superpowers/plans/2026-12-07-compact-badge.md` (all three tasks done, built with subagents, each task reviewed, then a whole-branch review and one fix wave).
 
-- Second reference: a light ID card with the photo as a cover (cropped portrait), a notched name panel, role + ID in the foot, a black strap with a metal clip, and a black back card with the brand sideways. He wants the figure zoomed in as a cover (not the whole figure), and colours from the site's tokens. On screen now: `.superpowers/brainstorm/20686-1796647692/content/badge-layouts.html`, six layouts (1 cover + notched panel, 2 full-bleed cover, 3 two cards, 4 framed window, 5 side strip, 6 round portrait) x three token-only colour sets (Paper + ink, Ink, Amber), with crop zoom/height sliders. Waiting on his pick. (The earlier `badge-compact.html` A/B/C sheet is superseded.)
-- **Picked: layout 5 (side strip: OFFCOD8 runs up a narrow strip, the rest is the figure cropped cap-to-waist so the offcod8 T-shirt shows) in Paper + ink** (paper card, white/secondary, ink type, amber 700 accent, ink strap, metal clip).
-- The button must show **everything in today's SHIPPED bubbles** (all eight logos). He chose: the bubbles **drop naturally into the figure side, above the figure** (z-index over it, figure not faded), settle at the bottom with physics; press again and the floor opens and they fall out. Trial on screen: `badge-drop.html` (verlet sim in the 98x184 window). Waiting on his reaction, then the short design doc.
-- Lanyard physics, the drop-in, desktop-only and the bundle check stay. Drops (unless he says otherwise): pods, ticket/QR, warning line, greeting, stamp, subtitle.
-- He also wants pressing a dropped ball to keep today's poke-and-bounce physics. Everything else he approved.
-- **Design written:** `docs/superpowers/specs/2026-12-07-compact-badge-design.md`, waiting on his approval. Next: on approval, `superpowers:writing-plans` for it, then build (the starter pack rules in `CLAUDE.md` apply: pure tested physics in `lib/starter-pack/`, bundle check, no clack in tests).
+| Commit | What |
+|---|---|
+| `9046ba7` | Pure physics: open floor (`Box.floor`), entering balls (`Ball.inside`), `spawnBalls`, `hasFallen`, and `lib/starter-pack/tray.ts` (open, close, step, settle). |
+| `655b057` | The paper badge: geometry in `layout.ts` (256 x 368 card units, scale 0.4 to 0.5, so 128 CSS px), new Card, strap and metal clip, hook wired to the tray, old pods/ticket/fonts/themes/assets deleted. `BREEZE.strength` 70 to 88 (the shorter arm stood still). |
+| `ea89927`, `214180f` | Bundle check patterns, CLAUDE.md bullet, agent memory line. |
+| `216abac` | Review fixes: quick reopen keeps resting bubbles, per-token colour test, badge wording. |
+
+Verified after `216abac`: `npm test` 524/524, tsc clean, lint 0 errors (18 old warnings), verify all pass. After `ea89927`: `npm run build` OK, `check-starter-pack-bundle.sh` and `check-gta6-bundle.sh` exit 0, and the badge patterns match its own lazy chunk (not vacuous).
+
+**Not done, and the merge gate:** Shashwat's hand check on `npm run dev` (port 3001) at 1280px and wider, light and dark: drop-in, breeze (is 88 right?), holding, the button by mouse and keyboard (no drag or poke on press), open, poke, close mid-drop, double-press, reduced motion.
+
+Rulings made during the build (check these):
+- Breeze 88 and the lanyard anchor test lengthened to 3600 steps: accepted; the "keeps swaying" test margin is thin (0.146 vs 0.15).
+- The eight logo backgrounds load when the badge mounts, not on first open (about 68 KB): left as is.
+- A double-press 0.2 to 0.3 s apart can pop a mostly clipped bubble back up onto the floor: accepted as smaller than the old respawn jump.
+- Parked for the next plan's first task: the garbled comment at `lib/starter-pack/lanyard.test.ts:12` (should say 2400 steps, about 20 s) and "card" wording left in `bubbles.ts` comments.
+
+## Next: holographic glass strip and the dot mark (design written, awaiting approval)
+
+Spec `docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md`. Picked in the Visual Companion (`.superpowers/brainstorm/27475-1796650374/content/`, `badge-glass.html` option A, `badge-holo-v2.html` "strong" without the lines layer): remove the homepage background brand mark (`BrandBackdrop`, `BrandBackdropFill`, their CSS/tokens, the GTA line, the CLAUDE.md bullet); the figure runs the whole card; the strip is frosted glass (pre-blurred webp via sharp) with a strong holographic foil in the reference palette, no diagonal lines, moved only by transform with the swing and tilt; the dot mark from `brandBitmap.ts` at the top of the strip, its dots etched in a deeper foil. Next step on approval: `superpowers:writing-plans`, then build on `compact-badge`.
 
 ## Gotchas learned
 
