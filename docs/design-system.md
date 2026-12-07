@@ -124,10 +124,11 @@ Nesting goes larger outside, smaller inside: a `rounded-2xl` container holds
 **Nothing rectangular is a capsule.** If it has straight edges, it takes a step
 from the box scale; `rounded-full` is for shapes that are actually round.
 
-- **Buttons and CTAs use `rounded-md`.** Every one of them: the hero's two CTAs,
-  the Socials CTA, the project filter chips, the video play button, the
-  case-study link buttons. An earlier version of this document prescribed
-  `rounded-full` here, which is why they drifted into pills twice.
+- **CTAs are the tactile Button** (`components/ui/button.tsx`), whose corner is
+  `calc(var(--radius) + 3px)` (15px), set in its CSS block. Other controls (the
+  project filter chips, the video play button) use `rounded-md`. An earlier
+  version of this document prescribed `rounded-full` here, which is why they
+  drifted into pills twice.
 - **Text badges use `rounded-sm`** (`StackIcon` labels, `EmploymentTag`, `Tag`,
   `OrgLinkChip`, `ActiveBadge`, post tags, project `Recent`/`Live` flags).
 - **Card-shaped clickable surfaces keep `rounded-lg`**, like any other card: the
@@ -242,21 +243,31 @@ Renders a `<span>` with `font-mono text-xs uppercase tracking-label text-subtle`
 
 ## Component Patterns
 
-### Primary button
+### Button (every CTA)
+
+One component, `components/ui/button.tsx` (shadcn new-york-v4, Radix). Links go
+through `asChild`. Never hand-roll a CTA class string.
 
 ```tsx
-<button className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2 text-sm font-medium text-accent-foreground transition-colors duration-fast ease-out hover:bg-accent-hover">
-  Label
-</button>
+<Button asChild>
+  <a href="/#experience">View selected work <ArrowRight /></a>
+</Button>
+<Button asChild variant="outline" size="sm">
+  <a href={href}><FileText aria-hidden /> View raw</a>
+</Button>
 ```
 
-### Ghost button
-
-```tsx
-<button className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-transparent px-5 py-2 text-sm text-foreground transition-colors duration-fast ease-out hover:bg-muted">
-  Label
-</button>
-```
+- **Variants.** `default` (fill = foreground, ink = background), `secondary`
+  (fill = secondary), `outline` (fill = background, edge = border-strong) are
+  tactile. `ghost`, `link`, `destructive` are flat and unused as CTAs.
+- **Sizes.** `sm` 32px, `default` 36px, `lg` 40px, `icon` 36px square. All `text-sm`.
+- **The paint** is the unlayered "Tactile button" block in `app/globals.css`:
+  `--fill`, `--ink`, `--edge` drive a `::before` layer (fill, bevel, 1px edge,
+  drop shadow). Hover leans the fill 7% to the ink; press moves down 1px and
+  flattens the bevel; focus draws a ring 4px outside. Unlayered because the
+  global `a { transition }` / `a:hover { opacity }` rules would beat a layered
+  one on every link button.
+- `aria-disabled="true"` turns off hover and press (the Swoopy "Coming soon" span).
 
 ### Inline link (prose style)
 

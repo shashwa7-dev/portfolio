@@ -60,8 +60,7 @@ Each cell needs `bg-card` so the 1px `bg-border` gap is visible as a hairline se
 
 ## Component patterns
 
-- **Primary button**: `rounded-full bg-accent text-accent-foreground hover:bg-accent-hover`
-- **Ghost button**: `rounded-full border border-border-strong hover:bg-muted`
+- **Every CTA**: `<Button>` from `components/ui/button.tsx` (links via `asChild`): `default` (solid), `outline`, `secondary`; sizes `sm` 32px, `default` 36px. The tactile paint lives in the unlayered `.btn-tactile` block in `app/globals.css`. Never hand-roll a CTA class string.
 - **Card**: `rounded-2xl border border-border bg-card p-6`
 - **Badge**: `rounded-full bg-accent/15 text-accent font-mono text-[11px] uppercase tracking-[0.12em]`
 - **Inline link**: `underline decoration-accent/50 underline-offset-4 hover:decoration-accent`
