@@ -92,4 +92,13 @@ describe("starter pack config", () => {
     expect(panel).not.toBeNull();
     expect(panel![1]).not.toMatch(/background/);
   });
+
+  it("shows the photo in grayscale (sharp, blur bands, strip frost), the paper still warm", () => {
+    const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8");
+    const gray = [...mod.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter(([, , body]) => /filter:\s*grayscale\(1\)/.test(body))
+      .flatMap(([, sel]) => sel.replace(/\/\*[\s\S]*?\*\//g, "").split(",").map((x) => x.trim()));
+    expect(gray).toEqual(expect.arrayContaining([".figure", ".frost"]));
+    expect(gray).not.toContain(".figureLayer");
+  });
 });

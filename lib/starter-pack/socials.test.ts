@@ -33,4 +33,15 @@ describe("the badge carries the socials", () => {
     expect(rule("socials")).toMatch(/top:/);
     expect(rule("socials")).toMatch(/right:/);
   });
+
+  // The card is turned in 3D inside .hang (preserve-3d), so its top-right
+  // corner sits behind .hang's own flat plane. If .hang caught the pointer
+  // itself, a real click on the top link (GitHub) landed on .hang's empty box
+  // and started a drag instead. Only the card may catch it.
+  it("lets only the card, not the 3D hang box around it, catch the pointer", () => {
+    const css = read("components", "starter-pack", "StarterPack.module.css");
+    const rule = (name: string) => css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))![1];
+    expect(rule("hang")).toMatch(/pointer-events:\s*none/);
+    expect(rule("card")).toMatch(/pointer-events:\s*auto/);
+  });
 });

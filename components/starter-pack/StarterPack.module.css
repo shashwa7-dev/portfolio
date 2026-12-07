@@ -82,8 +82,11 @@
   transform-style: preserve-3d;
   cursor: grab;
   touch-action: none;
-  /* The page box around the card ignores the pointer; the card does not. */
-  pointer-events: auto;
+  /* Not even this box catches the pointer, only the card inside it (.card).
+     The card is turned in 3D here, so its top-right corner sits behind this
+     box's own flat plane: a box that caught the pointer took real clicks on
+     the top social link there (elementsFromPoint misses it; clicks do not). */
+  pointer-events: none;
 }
 .hang[data-dragging] {
   cursor: grabbing;
@@ -100,6 +103,8 @@
   transform-style: preserve-3d;
   transform: rotateY(-14deg) rotateX(4deg);
   transition: transform var(--duration-fast) var(--ease-out);
+  /* The card, not .hang around it, catches the pointer (see .hang). */
+  pointer-events: auto;
   /* One fixed light from the top-left, read by the bubbles' shine. Constant on
      purpose: updating these every frame restyled and repainted the whole card,
      which dropped frames on phones. */
@@ -239,6 +244,10 @@
   position: absolute;
   top: 0;
   max-width: none;
+  /* The photo is black and white: the sharp figure, its blur bands and the
+     strip's frosted copy. The paper, veil and foil around it keep their
+     colour. Static, so it is drawn once, not every frame. */
+  filter: grayscale(1);
 }
 .tint,
 .foil,
