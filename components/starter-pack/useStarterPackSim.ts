@@ -5,6 +5,7 @@ import { frameGravity, poke, type Ball } from "@/lib/starter-pack/bubbles";
 import { starterPack } from "@/lib/starter-pack/config";
 import {
   breeze,
+  CALM,
   armAngle,
   carryLanyard,
   cardPose,
@@ -133,6 +134,8 @@ export function useStarterPackSim(
     // The window's bubbles; its box has no position, the balls host sits at the window's top left.
     const tray = createTray({ w: WINDOW.w, h: WINDOW.h });
     let drag: Vec | null = null;
+    // The pointer is over the badge: the breeze stops and the badge steadies.
+    let hovered = false;
     let grab: Vec = { x: 0, y: 0 };
     let rect: DOMRect | null = null;
     let onScreen = false;
@@ -261,8 +264,11 @@ export function useStarterPackSim(
             live.current.entering = false;
           }
         }
-        // Held cards stay where the hand puts them; otherwise the breeze keeps them dangling.
-        stepLanyard(lanyard, STEP, drag, undefined, drag ? 0 : breeze(simT));
+        // Held cards stay where the hand puts them; a pointer resting on the
+        // badge steadies it (so its links can be clicked); otherwise the
+        // breeze keeps it dangling.
+        const calm = hovered && !drag;
+        stepLanyard(lanyard, STEP, drag, calm ? CALM : undefined, drag || calm ? 0 : breeze(simT));
         const hits = stepTray(tray, STEP, frameGravity(armAngle(lanyard), lanyard.acc));
         for (const v of hits) loudest = Math.max(loudest, v);
       }
@@ -347,6 +353,12 @@ export function useStarterPackSim(
       tiltEl.style.transform = "";
     };
 
+    const onEnter = () => {
+      hovered = true;
+    };
+    const onLeave = () => {
+      hovered = false;
+    };
     const cancel = (e: Event) => e.preventDefault();
     const onVisibility = () => schedule();
     const onReduce = () => {
@@ -390,6 +402,8 @@ export function useStarterPackSim(
     };
     draw();
     io.observe(rootEl);
+    hangEl.addEventListener("pointerenter", onEnter);
+    hangEl.addEventListener("pointerleave", onLeave);
     hangEl.addEventListener("pointerdown", onDown);
     hangEl.addEventListener("pointermove", onMove);
     hangEl.addEventListener("pointerup", onUp);
@@ -408,6 +422,8 @@ export function useStarterPackSim(
       shippedImpl.current = () => {};
       cancelAnimationFrame(raf);
       io.disconnect();
+      hangEl.removeEventListener("pointerenter", onEnter);
+      hangEl.removeEventListener("pointerleave", onLeave);
       hangEl.removeEventListener("pointerdown", onDown);
       hangEl.removeEventListener("pointermove", onMove);
       hangEl.removeEventListener("pointerup", onUp);

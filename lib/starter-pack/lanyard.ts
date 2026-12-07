@@ -31,6 +31,13 @@ export const LANYARD: LanyardParams = {
   iterations: 24,
 };
 
+/**
+ * The lanyard while the pointer rests on the badge: heavily damped, with no
+ * breeze, so the badge steadies under the hand and its links hold still enough
+ * to click (it drifted about 36 CSS px every couple of seconds otherwise).
+ */
+export const CALM: LanyardParams = { ...LANYARD, damping: 0.94 };
+
 export type LanyardState = {
   anchor: Vec;
   /** `points[0]` is pinned to `anchor`; the last point is the clip. */

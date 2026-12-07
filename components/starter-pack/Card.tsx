@@ -109,7 +109,7 @@ export default function Card({
               return (
                 <li key={name}>
                   <a className={s.social} href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={name} data-card-link>
-                    <Icon aria-hidden size={18} weight="bold" />
+                    <Icon aria-hidden size={24} weight="bold" />
                   </a>
                 </li>
               );

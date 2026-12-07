@@ -359,16 +359,17 @@
   padding: 0 14px 14px;
 }
 /* The social links: bare ink icons in a column down the window's top-right
-   corner (clear of the clip and the cap), above the bubbles. 20 CSS px each at
-   the badge's scale, spaced so each keeps a 24 px target. */
+   corner (clear of the clip and the cap), above the bubbles and the panel.
+   Each hit box is 52 card units (about 27 CSS px at the badge's size), much
+   bigger than the 24-unit icon in it. */
 .socials {
   position: absolute;
-  top: 14px;
-  right: 10px;
-  z-index: 4;
+  top: 8px;
+  right: 2px;
+  z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -376,9 +377,10 @@
 .social {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 52px;
+  height: 52px;
   color: var(--ink);
+  pointer-events: auto;
   transition: transform var(--duration-fast) var(--ease-out);
 }
 .social:active {
