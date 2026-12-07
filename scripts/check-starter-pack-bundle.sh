@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Fails if the starter pack card reaches the homepage's initial JS or CSS.
-# The card is loaded after the page is idle (components/starter-pack/
+# Fails if the starter pack badge reaches the homepage's initial JS or CSS.
+# The badge is loaded after the page is idle (components/starter-pack/
 # StarterPackMount.tsx); none of it may be in the first load. Run after
 # `npm run build`.
 set -euo pipefail
 html=.next/server/app/index.html
 # Strings that survive minification and exist only in the card's chunk:
-# config copy, its asset paths, and the clack's file.
-pattern='SHIPS IN SPRINTS|start_radio|/starter-pack/logos/|/starter-pack/pods/|clack\.mp3|mascot\.webp'
-css_pattern='StarterPack-module__|sp-marker|sp-label|Sedgwick'
+# its asset paths, the clack's file and the toggle's label.
+pattern='/starter-pack/logos/|clack\.mp3|mascot\.webp|Show what I shipped'
+css_pattern='StarterPack-module__'
 hits=0
 for c in $(grep -oE '/_next/static/chunks/[^"]+\.js' "$html" | sort -u); do
   f=".next${c#/_next}"

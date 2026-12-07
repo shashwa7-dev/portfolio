@@ -24,8 +24,8 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageLd()) }}
       />
       <BrandBackdrop />
-      {/* The starter pack card on its lanyard, hanging into the right margin on
-          wide screens. Takes no layout space; only the card itself takes the
+      {/* The starter pack badge on its lanyard, hanging into the right margin on
+          wide screens. Takes no layout space; only the badge itself takes the
           pointer. Contents: lib/starter-pack/config.ts. */}
       <div className="starter-pack-hang">
         <StarterPackMount variant="hang" />
