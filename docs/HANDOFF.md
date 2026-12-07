@@ -52,12 +52,22 @@ Rulings made during the build (check these):
 - A double-press 0.2 to 0.3 s apart can pop a mostly clipped bubble back up onto the floor: accepted as smaller than the old respawn jump.
 - Parked for the next plan's first task: the garbled comment at `lib/starter-pack/lanyard.test.ts:12` (should say 2400 steps, about 20 s) and "card" wording left in `bubbles.ts` comments.
 
-## In progress: holographic glass strip (approved, plan being executed natively)
+## Done: holographic glass strip (branch `compact-badge`, not pushed)
 
-Spec `docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md`, plan `docs/superpowers/plans/2026-12-07-badge-holo-glass.md`, ledger `.superpowers/sdd/2026-12-07-badge-holo-glass/progress.md` (git-ignored).
+Spec `docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md`, plan `docs/superpowers/plans/2026-12-07-badge-holo-glass.md` (all four tasks, built natively in one session).
 
-- **Task 1 done** (`Remove the background brand mark`): backdrop components, CSS, tokens, GTA line and CLAUDE.md bullet gone; verify check C29 added (seen failing, then passing); `brandBitmap.ts` moved to `lib/` with `markMaskUrl()` and a test. Verified: `npm test` 526/526, tsc clean, lint 0 errors, verify all pass.
-- **Next: Task 2** (pure `lib/starter-pack/holo.ts` + `FIGURE` in layout.ts), then Task 3 (the face), Task 4 (motion, docs, build, bundle checks), then one fresh whole-branch review on the most capable model.
+| Commit | What |
+|---|---|
+| `e755b2e` | Background brand mark removed (components, CSS, tokens, GTA rule, CLAUDE.md bullet); verify check C29; `brandBitmap.ts` moved to `lib/` with `markMaskUrl()`. |
+| `431cedc` | `lib/starter-pack/holo.ts` (foil layer, reach, mark, `foilShift`, `foilMoved`) and `FIGURE` in `layout.ts`, tested. |
+| `67bfb94` | The face: figure across the whole card, frosted strip (`mascot-frost.webp` from `npm run badge:frost`), tint, foil, glint, the dot mark with its deep foil, bright edge. |
+| Task 4 | The loop slides the foils and glint with the swing and mouse tilt (transform only, unchanged writes skipped); CLAUDE.md badge bullet. |
+
+Verified after Task 4: `npm test` 535/535, tsc clean, lint 0 errors (18 old warnings), verify all pass (C29 seen failing first), `npm run build` OK, `check-starter-pack-bundle.sh` and `check-gta6-bundle.sh` exit 0, and `mascot-frost.webp` is named in the badge's lazy chunk (the check is not vacuous).
+
+Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for float error).
+
+**Not done, and the merge gate:** Shashwat's hand check on `npm run dev` (port 3001) at 1280px and wider, light and dark: the face clears the strip; the frost lines up with the sharp figure at the strip's edge; the foil's colour and strength; the sweep while it swings, when dragged hard and under the mouse; the mark reads as etched (unlit dots faint); reduced motion keeps it still; the homepage header without the background mark; GTA mode still fine. The compact badge's own hand checks (above) still stand.
 
 ## Gotchas learned
 

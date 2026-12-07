@@ -17,6 +17,7 @@ import {
   type LanyardState,
   type Vec,
 } from "@/lib/starter-pack/lanyard";
+import { foilMoved, foilShift } from "@/lib/starter-pack/holo";
 import { HOLE, WINDOW } from "@/lib/starter-pack/layout";
 import { createFrameClock, STEP } from "@/lib/starter-pack/loop";
 import { closeTray, createTray, openTray, settleTray, stepTray } from "@/lib/starter-pack/tray";
@@ -112,6 +113,12 @@ export function useStarterPackSim(
     const finePointer = window.matchMedia("(pointer: fine)");
     const ballEls: { id: string; el: HTMLElement }[] = [];
     host.querySelectorAll<HTMLElement>("[data-ball]").forEach((el) => ballEls.push({ id: el.dataset.ball ?? "", el }));
+    // The strip's foils and glint slide with the swing and the mouse tilt (transforms only).
+    const foilEls = Array.from(tiltEl.querySelectorAll<HTMLElement>("[data-foil]"));
+    const glintEl = tiltEl.querySelector<HTMLElement>("[data-glint]");
+    // The pointer's offsets from the box's centre, -0.5 to 0.5; zero when it leaves.
+    let tiltX = 0;
+    let tiltY = 0;
 
     const start = anchorRef.current;
     // Starts above the page: the anchor drops in on first view and the card follows it down.
@@ -137,6 +144,8 @@ export function useStarterPackSim(
       settleTray(tray, DEFS);
     };
 
+    // The foil's last written shift; NaN so the first draw always writes.
+    const lastFoil = { x: NaN, y: NaN, glint: NaN };
     // Last values written for each bubble on show; no record while it is hidden.
     const drawn = new Map<string, { x: number; y: number; a: number; q: number }>();
     // The strap's SVG covers only a padded box around the strap, not the whole
@@ -177,6 +186,15 @@ export function useStarterPackSim(
       const { clip: c, angle } = cardPose(lanyard);
       hangEl.style.transform = `translate(${c.x - HOLE.x}px, ${c.y - HOLE.y}px) rotate(${angle}rad)`;
       hangEl.style.visibility = "visible";
+      const shift = foilShift(angle, tiltX, tiltY);
+      if (foilMoved(lastFoil, shift)) {
+        const t = `translate3d(${shift.x}px, ${shift.y}px, 0)`;
+        for (const el of foilEls) el.style.transform = t;
+        if (glintEl) glintEl.style.transform = `translate3d(${shift.glint}px, 0, 0)`;
+        lastFoil.x = shift.x;
+        lastFoil.y = shift.y;
+        lastFoil.glint = shift.glint;
+      }
       const p = lanyard.points;
       let d = `M${p[0].x} ${p[0].y}`;
       for (let i = 1; i < p.length - 1; i++) {
@@ -311,9 +329,14 @@ export function useStarterPackSim(
       const r = rootEl.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
+      // Read by the next frame's draw, which slides the foil.
+      tiltX = x;
+      tiltY = y;
       tiltEl.style.transform = `rotateY(${TILT.y + x * TILT.rangeY}deg) rotateX(${TILT.x - y * TILT.rangeX}deg)`;
     };
     const onTiltEnd = () => {
+      tiltX = 0;
+      tiltY = 0;
       tiltEl.style.transform = "";
     };
 
