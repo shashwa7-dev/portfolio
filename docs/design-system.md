@@ -258,21 +258,27 @@ through `asChild`. Never hand-roll a CTA class string.
 </Button>
 ```
 
-- **Variants.** `default` (fill = foreground, ink = background), `secondary`
-  (fill = secondary), `outline` (fill = background, edge = border-strong) are
-  tactile. `ghost`, `link`, `destructive` are flat and unused as CTAs.
+- **Variants.** `default` is the solid surface (fill = foreground, ink =
+  background). `secondary` and `outline` paint the same soft surface (fill =
+  secondary, ink = foreground); icon sizes on it get a muted glyph that comes
+  to full ink on hover. `ghost`, `link`, `destructive` are flat and unused as CTAs.
 - **Sizes.** `sm` 32px, `default` 36px, `lg` 40px, `icon` 36px square. All `text-sm`.
-- **The paint** is the unlayered "Tactile button" block in `app/globals.css`:
-  `--fill`, `--ink`, `--edge` drive a `::before` layer (fill, bevel, 1px edge,
-  drop shadow). Hover leans the fill 7% to the ink; press moves down 1px and
-  flattens the bevel; focus draws a ring 4px outside. Unlayered because the
+- **The paint** is the unlayered "Tactile button" block in `app/globals.css`,
+  the "surface" recipe (spec `2026-12-07-surface-cta-paint-design.md`): one
+  input, `--surface-fill`, mixed in oklch into `--surface-top` / `-bottom` (a
+  gradient face on a `::before` layer), `-highlight` (1px top line), `-lip`
+  (1px bottom line), `-ring` (the translucent edge) and `-shadow-sm` / `-lg`
+  (tinted from the page colours), with separate dark mixes. Hover dims the
+  face slightly (`brightness(0.985)`); press moves down 1px and closes the
+  shadows in; focus draws a ring 4px outside. Unlayered because the
   global `a { transition }` / `a:hover { opacity }` rules would beat a layered
   one on every link button.
 - `aria-disabled="true"` turns off hover and press (the Swoopy "Coming soon" span).
 - **Stack pills** (`StackIcon` with a label) are one size, 28px (`h-7 px-2.5`,
   `text-xs`, 12px mark), laid out `gap-2`. They carry `chip-tactile`: the
-  button's bevel and drop at chip scale (`--tactile-bevel-sm`,
-  `--tactile-drop-sm`) on their own border and fill, with no press.
+  same surface on the card colour, painted on the pill (no large shadow, no
+  press); the ring replaces the border, and the backend/testing tints come
+  through `data-tone`.
 
 ### Inline link (prose style)
 
