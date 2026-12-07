@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, ArrowRight, Coffee } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
+import { Button } from "@/components/ui/button";
 import AvatarHover from "@/components/AvatarHover";
 import SpinAvatar from "@/components/common/SpinAvatar";
 import DiwaliAvatar from "@/components/diwali/DiwaliAvatarLazy";
@@ -215,13 +216,9 @@ export default function About() {
               pressable and the pair reads as a set rather than a button with a
               stray link next to it.
 
-              Same `rounded-md` and `px-5 py-2.5` as the primary, deliberately,
-              and the primary carries `border border-transparent` for the same
-              reason. Without it the outlined button stood 42px against the
-              filled one's 40: with `box-sizing: border-box` and an auto height,
-              a 1px border still adds its two pixels to the box. Matching
-              padding is not enough; both buttons have to agree on whether they
-              have a border at all.
+              Both are the site's one Button (components/ui/button.tsx), the
+              tactile look at its default 36px: fill and outline differ in
+              paint only, so the pair always stands the same height.
 
               `Coffee`, not `Envelope` and not a paper plane. Both of those
               describe the mechanism, and the mechanism is the least interesting
@@ -230,18 +227,16 @@ export default function About() {
               and a shelf section behind it, so the icon points at something the
               site can actually back up. */}
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="/#experience"
-              className="inline-flex items-center gap-2 rounded-md border border-transparent bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-accent-hover active:scale-[0.97]"
-            >
-              View selected work <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
-              href="mailto:contact@shashwa7.in"
-              className="inline-flex items-center gap-2 rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-foreground hover:bg-elevated active:scale-[0.97]"
-            >
-              <Coffee className="h-4 w-4" /> Get in touch
-            </a>
+            <Button asChild>
+              <a href="/#experience">
+                View selected work <ArrowRight />
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href="mailto:contact@shashwa7.in">
+                <Coffee /> Get in touch
+              </a>
+            </Button>
           </div>
 
           {/* The proof points, as one slow line at the column's width. It

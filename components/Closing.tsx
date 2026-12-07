@@ -1,5 +1,6 @@
 import Container from "@/components/layout/Container";
 import CardNudge from "@/components/CardNudge";
+import { Button } from "@/components/ui/button";
 import DotMarquee from "@/components/common/DotMarquee";
 import { SOCIAL_ICONS } from "@/components/common/socialIcons";
 import { socialLinks, contactEmail } from "@/lib/siteLinks";
@@ -22,12 +23,9 @@ export default function Closing() {
         <div>
         <DotMarquee className="mb-6 h-16 text-foreground sm:h-21" />
         <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={`mailto:${contactEmail}`}
-            className="inline-block rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-opacity duration-base ease-out hover:opacity-90"
-          >
-            {contactEmail}
-          </a>
+          <Button asChild>
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          </Button>
           <CardNudge />
         </div>
         <ul className="mt-6 flex gap-5 text-sm text-muted-foreground">
