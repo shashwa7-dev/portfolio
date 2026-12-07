@@ -6,6 +6,7 @@ import { starterPack } from "@/lib/starter-pack/config";
 import {
   breeze,
   CALM,
+  CALM_TARGET,
   armAngle,
   carryLanyard,
   cardPose,
@@ -134,8 +135,10 @@ export function useStarterPackSim(
     // The window's bubbles; its box has no position, the balls host sits at the window's top left.
     const tray = createTray({ w: WINDOW.w, h: WINDOW.h });
     let drag: Vec | null = null;
-    // The pointer is over the badge: the breeze stops and the badge steadies.
-    let hovered = false;
+    // The pointer, or keyboard focus, is on a link or the toggle (CALM_TARGET):
+    // the breeze stops and the badge steadies so they can be clicked.
+    let pointerOnControl = false;
+    let focusOnControl = false;
     let grab: Vec = { x: 0, y: 0 };
     let rect: DOMRect | null = null;
     let onScreen = false;
@@ -264,10 +267,10 @@ export function useStarterPackSim(
             live.current.entering = false;
           }
         }
-        // Held cards stay where the hand puts them; a pointer resting on the
-        // badge steadies it (so its links can be clicked); otherwise the
-        // breeze keeps it dangling.
-        const calm = hovered && !drag;
+        // Held cards stay where the hand puts them; a pointer or focus on a
+        // link or the toggle steadies it (so they can be clicked); otherwise
+        // the breeze keeps it dangling, and a released throw swings freely.
+        const calm = (pointerOnControl || focusOnControl) && !drag;
         stepLanyard(lanyard, STEP, drag, calm ? CALM : undefined, drag || calm ? 0 : breeze(simT));
         const hits = stepTray(tray, STEP, frameGravity(armAngle(lanyard), lanyard.acc));
         for (const v of hits) loudest = Math.max(loudest, v);
@@ -353,11 +356,20 @@ export function useStarterPackSim(
       tiltEl.style.transform = "";
     };
 
-    const onEnter = () => {
-      hovered = true;
+    // Whether `el` is one of this badge's controls.
+    const isControl = (el: EventTarget | null) =>
+      el instanceof Element && hangEl.contains(el) && el.closest(CALM_TARGET) !== null;
+    const onOver = (e: PointerEvent) => {
+      pointerOnControl = isControl(e.target);
     };
-    const onLeave = () => {
-      hovered = false;
+    const onOut = (e: PointerEvent) => {
+      pointerOnControl = isControl(e.relatedTarget);
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      focusOnControl = isControl(e.target);
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      focusOnControl = isControl(e.relatedTarget);
     };
     const cancel = (e: Event) => e.preventDefault();
     const onVisibility = () => schedule();
@@ -402,8 +414,10 @@ export function useStarterPackSim(
     };
     draw();
     io.observe(rootEl);
-    hangEl.addEventListener("pointerenter", onEnter);
-    hangEl.addEventListener("pointerleave", onLeave);
+    hangEl.addEventListener("pointerover", onOver);
+    hangEl.addEventListener("pointerout", onOut);
+    hangEl.addEventListener("focusin", onFocusIn);
+    hangEl.addEventListener("focusout", onFocusOut);
     hangEl.addEventListener("pointerdown", onDown);
     hangEl.addEventListener("pointermove", onMove);
     hangEl.addEventListener("pointerup", onUp);
@@ -422,8 +436,10 @@ export function useStarterPackSim(
       shippedImpl.current = () => {};
       cancelAnimationFrame(raf);
       io.disconnect();
-      hangEl.removeEventListener("pointerenter", onEnter);
-      hangEl.removeEventListener("pointerleave", onLeave);
+      hangEl.removeEventListener("pointerover", onOver);
+      hangEl.removeEventListener("pointerout", onOut);
+      hangEl.removeEventListener("focusin", onFocusIn);
+      hangEl.removeEventListener("focusout", onFocusOut);
       hangEl.removeEventListener("pointerdown", onDown);
       hangEl.removeEventListener("pointermove", onMove);
       hangEl.removeEventListener("pointerup", onUp);

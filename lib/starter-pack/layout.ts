@@ -15,12 +15,12 @@ export type Variant = "hang";
 
 /** The badge in card units; `strip` is the side strip's width. */
 export const CARD = { w: 256, h: 368, radius: 20, strip: 60 } as const;
-/** The solid paper panel along the window's bottom: "Open to work" and the shipped button. */
+/** The band along the badge's bottom that holds the shipped button, straight on the blur (no fill). */
 export const PANEL = { h: 98 } as const;
 /**
  * The bubbles' box, card units from the badge's top left: the window above the
- * panel. The panel sits over the bubbles, so when the floor opens they fall
- * behind it and are hidden before they leave the box.
+ * panel. Their host is clipped to this height (`.balls`), so when the floor
+ * opens they drop out of sight at the panel's top edge.
  */
 export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h - PANEL.h } as const;
 /**

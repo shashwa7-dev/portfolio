@@ -14,7 +14,6 @@
   --paper: hsl(40 33% 98.5%); /* --background */
   --ink: hsl(35 9% 11%); /* --foreground */
   --window: hsl(38 20% 95.5%); /* --secondary */
-  --count: hsl(35 7% 39%); /* --muted-foreground */
   --edge: hsl(36 14% 81%); /* --border-strong */
   --amber: #b45309; /* amber 700, the name's full stop */
   position: relative;

@@ -32,11 +32,16 @@ export const LANYARD: LanyardParams = {
 };
 
 /**
- * The lanyard while the pointer rests on the badge: heavily damped, with no
- * breeze, so the badge steadies under the hand and its links hold still enough
- * to click (it drifted about 36 CSS px every couple of seconds otherwise).
+ * The lanyard while the pointer or keyboard focus is on one of the badge's
+ * controls (CALM_TARGET): heavily damped, with no breeze, so the links hold
+ * still enough to click (it drifted about 36 CSS px every couple of seconds
+ * otherwise). Never for the whole badge: the pointer is still on the card when
+ * a drag is released, and calming there killed every throw.
  */
 export const CALM: LanyardParams = { ...LANYARD, damping: 0.94 };
+
+/** What steadies the badge: its social links and the shipped toggle. */
+export const CALM_TARGET = "[data-card-link], [data-tray-button]";
 
 export type LanyardState = {
   anchor: Vec;

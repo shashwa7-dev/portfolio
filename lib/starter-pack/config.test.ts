@@ -54,7 +54,6 @@ describe("starter pack config", () => {
       ["--paper", "--background"],
       ["--ink", "--foreground"],
       ["--window", "--secondary"],
-      ["--count", "--muted-foreground"],
       ["--edge", "--border-strong"],
     ];
     for (const [local, token] of pairs) {
@@ -78,11 +77,17 @@ describe("starter pack config", () => {
       "#a7b6f4", "#c4a9f3", "#f2a7e3", "#f6eea4", "#bdf1ac", "#92ecd9", "#9ccaf5",
     ];
     for (const h of hues) expect(mod, h).toContain(h);
+    // Every rule whose selector list names the class, grouped ones included
+    // (a plain `\.glint\s*\{` stopped at the grouped `.tint, .foil, .glint`).
+    const rules = [...mod.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({
+      sels: sel.replace(/\/\*[\s\S]*?\*\//g, "").split(",").map((x) => x.trim()),
+      body,
+    }));
     for (const rule of ["foil", "tint", "glint", "panel", "cta"]) {
-      const body = mod.match(new RegExp(`\\.${rule.toLowerCase()}\\s*\\{([^}]*)\\}`));
-      expect(body, rule).not.toBeNull();
+      const bodies = rules.filter((r) => r.sels.includes(`.${rule}`)).map((r) => r.body);
+      expect(bodies.length, rule).toBeGreaterThan(0);
       // Colours come only from the badge's own literal-backed variables (set on .root); motion tokens are fine.
-      expect(body![1], rule).not.toMatch(/var\(--(?!paper|ink|window|amber|duration-|ease-)/);
+      for (const body of bodies) expect(body, rule).not.toMatch(/var\(--(?!paper|ink|window|amber|duration-|ease-)/);
     }
   });
 

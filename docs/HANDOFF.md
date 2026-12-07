@@ -1,8 +1,20 @@
 # Handoff
 
-Updated 2026-12-07 (late).
+Updated 2026-12-07 (night).
 
 ## Where things stand
+
+### Latest: badge panel, socials on the badge, closing sign removed (branch `compact-badge`, PR to `master`)
+
+All on `compact-badge`, after the holo strip below. Spec `docs/superpowers/specs/2026-12-07-badge-panel-design.md` (no plan: small iterative changes picked in the Visual Companion).
+
+- Bottom of the badge: a progressive blur from three pre-blurred copies (`npm run badge:frost`, `BLUR_SIGMA` in `lib/starter-pack/frost.ts`), no fill, an ink pill "SHIPPED 08" / "HIDE". The strip shows only "offcod8." in the dot face.
+- The hero's social row is gone; GitHub, LinkedIn and X are bare icons in the badge's top-right corner (and stay in the footer and closing section).
+- A pointer or keyboard focus on a link or the toggle steadies the badge (`CALM`, `CALM_TARGET`); calming the whole badge killed throws, so never do that.
+- `.hang` is `pointer-events: none`, `.card` `auto`: the 3D-turned card's top-right corner sat behind `.hang`'s plane and ate real clicks on GitHub.
+- The photo is grayscale (static `filter` on `.figure` and `.frost`).
+- The closing section's dot-matrix "LET'S BUILD" sign (`DotMarquee`) is deleted.
+- Final review (fresh reviewer, whole branch): no critical issues; both important ones fixed (the calm/throw bug above, stale `data/agent-memory.md` badge line), plus small cleanups. Gates on the committed state in a clean worktree: vitest all pass, tsc clean, lint 0 errors (18 warnings, 19 on master), verify all pass, `npm run build` ok, both bundle checks pass.
 
 ### Done: tactile CTA button (branch `tactile-cta-button`, off `remove-candy-theme`, not pushed)
 
@@ -26,7 +38,7 @@ See that branch's commits `1f8a353..72ce468`; verified and reviewed in the previ
 
 ### Later the same day (all on `tactile-cta-button`, committed)
 
-- Button corners 9px (`calc(var(--radius) - 3px)`); hero "Get in touch" is `secondary`; hero socials are 32px `outline` icon Buttons.
+- Button corners 9px (`calc(var(--radius) - 3px)`); hero "Get in touch" is `secondary`; hero socials were 32px `outline` icon Buttons (since removed: the socials moved onto the badge).
 - Paint is now the "surface" recipe Shashwat picked (spec `docs/superpowers/specs/2026-12-07-surface-cta-paint-design.md`, plan `docs/superpowers/plans/2026-12-07-surface-cta-paint.md`, both done): `--surface-*` in oklch, light and dark, verify check C28.
 - Stack pills: one 28px size, `gap-2` rows, same surface on the card colour, no border (it caused a doubled bottom line), tints via `data-tone`.
 - Gates after the last commit: tsc clean, lint 0 errors, verify all pass; build and both bundle checks passed after the surface repaint.
@@ -77,10 +89,12 @@ Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for 
 
 ## Open decisions for Shashwat
 
-- Push `remove-candy-theme` and `tactile-cta-button` (stacked) and open PRs, or merge locally?
+- The hang-position trial (badge in the hero column's top-right corner, its bottom on the big headline's bottom, about 121 CSS px wide) is uncommitted in `components/About.tsx` (`data-badge-clear`) and `components/starter-pack/StarterPack.tsx`: keep (build it properly with tests; the layout clearance test will need rethinking) or revert with `git checkout components/About.tsx components/starter-pack/StarterPack.tsx`.
+- Review minors left open: the toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3, label in name); the badge mounts before `<About>` in `app/page.tsx`, so its four controls come first in tab order; `frost.ts` still saturates copies that are now shown grayscale; a few weak tests (`socials.test.ts` About check, `PANEL.h` literal, the frost "new figure" check covers one level).
 - Pull any of the borderline controls onto the Button (chat send, card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
 - Merge the three duplicate public assets (about 45 KB)?
 
 ## Uncommitted changes
 
 - `components/gta6/track.ts` (unrelated, pre-existing).
+- The hang-position trial in `components/About.tsx` and `components/starter-pack/StarterPack.tsx` (see Open decisions).
