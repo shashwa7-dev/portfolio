@@ -205,20 +205,23 @@ export default function About() {
             .
           </p>
 
-          {/* A filled action and an outlined one.
+          {/* A solid action and a soft one.
 
               The second was a bare text link for a while, on the argument that
               two buttons of equal weight is no decision. It read as an
               afterthought beside a solid button: contacting him is half the
               point of the page, and a link with no edge did not look like
-              something to press. An outline is the middle setting. Fill still
-              beats border, so the hierarchy survives, but both now look
+              something to press. A softer button is the middle setting. The
+              solid face still beats the soft one, so the hierarchy survives, but both now look
               pressable and the pair reads as a set rather than a button with a
               stray link next to it.
 
               Both are the site's one Button (components/ui/button.tsx), the
-              tactile look at its default 36px: fill and outline differ in
-              paint only, so the pair always stands the same height.
+              tactile look at its default 36px. The second is the `secondary`
+              variant (a soft filled face) rather than `outline`: still clearly
+              second to the solid button, but it reads as a button rather than
+              a bordered gap. The two differ in paint only, so the pair always
+              stands the same height.
 
               `Coffee`, not `Envelope` and not a paper plane. Both of those
               describe the mechanism, and the mechanism is the least interesting
@@ -232,7 +235,7 @@ export default function About() {
                 View selected work <ArrowRight />
               </a>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild variant="secondary">
               <a href="mailto:contact@shashwa7.in">
                 <Coffee /> Get in touch
               </a>
