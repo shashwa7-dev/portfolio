@@ -1243,7 +1243,9 @@ table {
   color: var(--ink);
   background: none;
   border: 0;
-  border-radius: calc(var(--radius) + 3px);
+  /* 9px: between rounded-md (10px) and rounded-sm (8px). The preview's 15px
+     read as too round. */
+  border-radius: calc(var(--radius) - 3px);
   opacity: 1;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -1299,7 +1301,7 @@ table {
   content: "";
   position: absolute;
   inset: -4px;
-  border-radius: calc(var(--radius) + 7px);
+  border-radius: calc(var(--radius) + 1px); /* the face's 9px plus the 4px gap */
   box-shadow: 0 0 0 2px hsl(var(--ring));
   pointer-events: none;
 }

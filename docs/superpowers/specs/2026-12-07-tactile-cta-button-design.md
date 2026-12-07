@@ -20,7 +20,7 @@ Every call to action on the site gets one tactile look (a filled face, a soft be
    - The paint (fill, bevel, edge, drop shadow) sits on a `::before` layer behind the label, driven by `--fill`, `--ink`, `--edge`. The CSS lives in `app/globals.css` beside the other component styles; the button's classes select it.
    - Variants, from the reference: `default` (fill = foreground, ink = background), `secondary` (fill = secondary), `outline` (fill = background, edge = border-strong). `ghost`, `link` and `destructive` stay as flat shadcn variants (nothing on the site uses them as CTAs today, but the API keeps them).
    - Sizes: `sm` 32px, `default` 36px, `icon` 36px. The hero uses `default` (Shashwat chose 36px over today's 42px).
-   - Corners: `calc(var(--radius) + 3px)`, which is 15px here.
+   - Corners: `calc(var(--radius) - 3px)`, which is 9px here (between `rounded-md` 10px and `rounded-sm` 8px). Changed from the preview's 15px by Shashwat after seeing it live: too round.
    - Hover: fill moves 7% towards the ink. Press: down 1px, bevel flattens to a slight inset. Focus: a ring 4px outside.
    - Dark mode follows the tokens: the solid button is light ink with a darker edge, as previewed.
 3. **Migrate these CTAs** onto `<Button>` (links via `asChild`): homepage hero (2), homepage closing (email, Mint your souvenir), 404 (2, already on Button), /swoopy (Chrome Web Store, See it in action, Buy me a coffee), /cv Download PDF, blog footer Copy and View markdown, book page Buy link (already on Button via `common/Link.tsx`).

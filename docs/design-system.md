@@ -125,7 +125,8 @@ Nesting goes larger outside, smaller inside: a `rounded-2xl` container holds
 from the box scale; `rounded-full` is for shapes that are actually round.
 
 - **CTAs are the tactile Button** (`components/ui/button.tsx`), whose corner is
-  `calc(var(--radius) + 3px)` (15px), set in its CSS block. Other controls (the
+  `calc(var(--radius) - 3px)` (9px, between `rounded-md` and `rounded-sm`), set
+  in its CSS block. Other controls (the
   project filter chips, the video play button) use `rounded-md`. An earlier
   version of this document prescribed `rounded-full` here, which is why they
   drifted into pills twice.
