@@ -1,7 +1,9 @@
 import type { CSSProperties, Ref } from "react";
+import { SOCIAL_ICONS } from "@/components/common/socialIcons";
 import { shippedCount, starterPack } from "@/lib/starter-pack/config";
 import { FOIL_LAYER, GLINT_LAYER } from "@/lib/starter-pack/holo";
 import { FIGURE, WINDOW } from "@/lib/starter-pack/layout";
+import { socialLinks } from "@/lib/siteLinks";
 import s from "./StarterPack.module.css";
 
 /** The sharp figure and its frosted copies share one box, so they line up. */
@@ -13,14 +15,12 @@ const BLUR_BANDS = [
   ["blurFrost", starterPack.mascot.frost],
   ["blurLight", starterPack.mascot.blurLight],
 ] as const;
-/** The hero's 3x3 live glyph: the centre lit, the ring pulsing outward (corners a beat after the edges). */
-const GLYPH = [1, 0, 1, 0, -1, 0, 1, 0, 1];
 
 /**
  * The badge face. The figure runs the whole card and goes from sharp to
  * blurred toward the bottom (three pre-blurred copies in bands under the sharp
- * one, no live blur); "Open to work" and the shipped button sit straight on
- * the blur. Over the figure's left edge, the strip is frosted holographic glass
+ * one, no live blur); the social links and the shipped button sit straight on
+ * the blur (the hero has no social row: the badge carries them on desktop). Over the figure's left edge, the strip is frosted holographic glass
  * with the name in the dot face; the simulation hook slides its `data-foil`
  * and `data-glint` layers with the swing and the mouse tilt (transforms only).
  * The bubbles (`data-ball`) drop into the window and rest on the panel; they
@@ -43,7 +43,7 @@ export default function Card({
   return (
     <figure ref={tiltRef} className={s.card}>
       <figcaption className={s.srOnly}>
-        {`${c.title}: a badge of Shashwat, open to work. Shipped: ${c.bubbles.map((b) => b.name).join(", ")}.`}
+        {`${c.title}: a badge of Shashwat. Shipped: ${c.bubbles.map((b) => b.name).join(", ")}.`}
       </figcaption>
       {/* A couple of millimetres of board, not a thick slab. */}
       {[1.5, 3].map((d) => (
@@ -102,14 +102,19 @@ export default function Card({
             ))}
           </div>
           <div className={s.panel}>
-            <span className={s.live}>
-              <span className={s.glyph} aria-hidden>
-                {GLYPH.map((r, i) =>
-                  r < 0 ? <i key={i} data-centre /> : <i key={i} style={{ "--ring": r } as CSSProperties} />,
-                )}
-              </span>
-              Open to work
-            </span>
+            {/* The hook skips presses on these (`data-card-link`), so a click never grabs the badge. */}
+            <ul className={s.socials}>
+              {socialLinks.map(({ name, href }) => {
+                const Icon = SOCIAL_ICONS[name];
+                return (
+                  <li key={name}>
+                    <a className={s.social} href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={name} data-card-link>
+                      <Icon aria-hidden size={16} weight="bold" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
             <button
               type="button"
               className={s.cta}

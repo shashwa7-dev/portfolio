@@ -290,8 +290,8 @@ export function useStarterPackSim(
 
     const onDown = (e: PointerEvent) => {
       const target = e.target as Element;
-      // The button toggles the window on click; its press is neither a drag nor a poke.
-      if (target.closest("[data-tray-button]")) return;
+      // The button toggles the window and the social links open; neither press is a drag nor a poke.
+      if (target.closest("[data-tray-button], [data-card-link]")) return;
       // Main button or a touch only: a right-click must not start a drag
       // whose release goes to the context menu.
       if (e.button !== 0) return;

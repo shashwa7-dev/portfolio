@@ -15,10 +15,8 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { SOCIAL_ICONS } from "@/components/common/socialIcons";
 import StatsTicker from "@/components/common/StatsTicker";
 import HeroPhrase from "@/components/common/HeroPhrase";
-import { socialLinks } from "@/lib/siteLinks";
 
 /**
  * The hero.
@@ -249,53 +247,6 @@ export default function About() {
             <StatsTicker />
           </div>
 
-          {/* Socials, desktop only.
-
-              Two phone placements were tried and both were worse than nothing.
-              Hung off the identity row it read as orphaned, indented into the
-              middle of the block with dead space beside it. Moved under the
-              actions it became a third row of controls in a hero that already
-              has two. The footer carries all three on a phone, in full, with
-              labels, which is where a reader looks for them anyway.
-
-              It stays below the actions in source order rather than back up in
-              the identity row: that is the reading order it would take if it
-              ever returned to the flow, and `top-0` of this stack is the
-              identity row's top edge either way.
-
-              From `sm` it lifts out of the flow to the stack's top right
-              corner, level with the portrait. No magic numbers hold that
-              alignment, so changing the row's height cannot break it.
-
-              `mt-0!` is not a shortcut. `space-y-7` sets `margin-top` through
-              `.space-y-7 > :not([hidden]) ~ :not([hidden])`, which outranks a
-              plain `mt-0` on specificity, and on an absolutely positioned box
-              that margin offsets it below the `top-0` it was just given.
-
-              Icon only, because this is a corner and the footer already lists
-              them by name. Each still carries an `sr-only` name and a `title`,
-              so nothing is reachable only by a pointer.
-
-              Each is the site's Button as a 32px `outline` icon (`icon-sm`,
-              16px mark): the same surface as the CTAs below, a step smaller so
-              the corner stays quieter than the actions. Its edge is visible now, so the row sits
-              flush right (`right-0`); the old `-right-2` only pulled in the
-              padding of a borderless hover box. */}
-          <ul className="hidden items-center gap-1.5 sm:absolute sm:right-0 sm:top-0 sm:flex sm:mt-0!">
-            {socialLinks.map(({ name, href }) => {
-              const Icon = SOCIAL_ICONS[name];
-              return (
-                <li key={name}>
-                  <Button asChild variant="outline" size="icon-sm">
-                    <a href={href} target="_blank" rel="noopener noreferrer" title={name}>
-                      <Icon aria-hidden="true" className="size-4" />
-                      <span className="sr-only">{name}</span>
-                    </a>
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </Container>
 

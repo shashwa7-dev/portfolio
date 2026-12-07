@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const read = (...p: string[]) => readFileSync(join(...p), "utf8");
+
+/**
+ * The socials moved from the hero onto the badge (spec
+ * docs/superpowers/specs/2026-12-07-badge-panel-design.md). The badge has no
+ * DOM test harness here, so these read the source.
+ */
+describe("the badge carries the socials", () => {
+  const card = read("components", "starter-pack", "Card.tsx");
+
+  it("renders one link per social account, in place of Open to work", () => {
+    expect(card).toContain("socialLinks.map(");
+    expect(card).toContain("data-card-link");
+    expect(card).not.toMatch(/Open to work/i);
+  });
+
+  it("never starts a drag from a press on a link", () => {
+    expect(read("components", "starter-pack", "useStarterPackSim.ts")).toContain("[data-card-link]");
+  });
+
+  it("is the only home of the socials in the hero", () => {
+    expect(read("components", "About.tsx")).not.toContain("socialLinks");
+  });
+});

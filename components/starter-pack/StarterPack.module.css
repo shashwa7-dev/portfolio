@@ -16,7 +16,7 @@
   --window: hsl(38 20% 95.5%); /* --secondary */
   --count: hsl(35 7% 39%); /* --muted-foreground */
   --edge: hsl(36 14% 81%); /* --border-strong */
-  --amber: #b45309; /* amber 700, the "Open to work" ink */
+  --amber: #b45309; /* amber 700, the name's full stop */
   position: relative;
   width: 100%;
   height: 100%;
@@ -159,7 +159,7 @@
    sharp figure, which fades out where they begin. Card height 368: the sharp
    figure holds to about 258, below the shirt's logo (y 206 to 258 at this
    crop: keep it sharp), then the light blur, the frost and the heavy blur ramp
-   behind "Open to work" and the button. Each band is masked both ways so no
+   behind the social links and the button. Each band is masked both ways so no
    blurred halo shows around the sharp figure above it. */
 .blurLight,
 .blurFrost,
@@ -193,8 +193,8 @@
   bottom: 0;
   pointer-events: none;
 }
-/* A soft, partial tint at the very bottom, so the amber line reads on the
-   blur; never solid. */
+/* A soft, partial tint at the very bottom, under the links and the button;
+   never solid. */
 .veil {
   height: 110px;
   background: linear-gradient(
@@ -342,7 +342,7 @@
 }
 
 /* ---------- Panel ----------
-   The window's bottom (PANEL in layout.ts): "Open to work" and the button sit
+   The window's bottom (PANEL in layout.ts): the social links and the button sit
    straight on the blurred figure, no fill behind them. The bubbles rest on its
    top edge; their box is clipped there, so they drop out of sight into it. */
 .panel {
@@ -358,52 +358,36 @@
   gap: 12px;
   padding: 0 14px 14px;
 }
-.live {
+/* The social links: small paper chips in a row, quieter than the button.
+   20 CSS px at the badge's scale, spaced so each keeps a 24 px target. */
+.socials {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  padding-left: 4px;
-  font-family: var(--font-label), ui-monospace, monospace;
-  font-variation-settings: "wght" 900, "ROND" 100;
-  font-size: 14px;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--amber);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-/* The hero's live glyph, in the badge's amber. */
-.glyph {
+.social {
   display: grid;
-  grid-template-columns: repeat(3, 3px);
-  gap: 1.5px;
-  flex: none;
-}
-.glyph i {
-  width: 3px;
-  height: 3px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0.25;
-  animation: glyph-pulse var(--duration-live-pulse) ease-in-out infinite;
-  animation-delay: calc(var(--ring) * var(--duration-live-ring));
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff, color-mix(in oklch, #fff 94%, var(--ink)));
+  box-shadow:
+    inset 0 1px 0 #ffffffb3,
+    inset 0 -1px 0 #0000001a,
+    0 0 0 1px color-mix(in oklch, var(--ink) 18%, transparent),
+    0 2px 4px #0000001f;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
-.glyph i[data-centre] {
-  opacity: 1;
-  animation: none;
+.social:active {
+  transform: translateY(2px);
 }
-@keyframes glyph-pulse {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  35% {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glyph i {
-    animation: none;
-  }
+.social:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
 }
 
 /* The toggle: an ink pill across the window, paper when on. */
