@@ -154,6 +154,42 @@
   border-radius: 20px;
   background: var(--window);
 }
+/* Progressive blur without a live filter: the pre-blurred copy underneath,
+   the sharp figure on top fading out toward the bottom, so the blur takes
+   over; then a tint and a still grain over the fade, into the panel. */
+.blurred,
+.sharp {
+  position: absolute;
+  inset: 0;
+}
+.blurred {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 60%, #000 78%);
+  mask-image: linear-gradient(180deg, transparent 0 60%, #000 78%);
+}
+.sharp {
+  -webkit-mask-image: linear-gradient(180deg, #000 0 64%, transparent 84%);
+  mask-image: linear-gradient(180deg, #000 0 64%, transparent 84%);
+}
+.veil,
+.grain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 180px;
+  pointer-events: none;
+}
+.veil {
+  background: linear-gradient(180deg, #ffffff00, color-mix(in oklch, var(--paper) 62%, transparent) 45%, var(--paper) 56%);
+}
+/* A still noise texture (no live filter), strongest over the fade. */
+.grain {
+  opacity: 0.26;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 45%, transparent);
+}
 
 /* ---------- Holographic strip ----------
    Frosted glass over the figure's left edge. Back to front: a pre-blurred copy
@@ -209,52 +245,24 @@
   mix-blend-mode: soft-light;
   background: linear-gradient(100deg, #ffffff00 30%, #ffffffa0 48%, #ffffff00 62%);
 }
-.type {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 0 16px;
-}
-/* The dot mark: unlit dots as faint ink, lit dots etched in a deeper foil
-   that slides with the main one (the mask is built from lib/brandBitmap.ts). */
-.mark {
-  position: relative;
-  display: block;
-  flex: none;
-}
-.mark svg {
-  display: block;
-}
-.markFoil {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.foilDeep {
-  position: absolute;
-  will-change: transform;
-  background: conic-gradient(from 210deg at 50% 50%, #5b6fe0 0deg, #8a5fe0 35deg, #d94fbf 70deg, #cdb22a 105deg, #4fbf6f 135deg, #1fb8a8 165deg, #3f97e0 200deg, #5b6fe0 230deg, #8a5fe0 265deg, #d94fbf 290deg, #cdb22a 315deg, #1fb8a8 340deg, #5b6fe0 360deg);
-}
-.name,
-.count {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
+/* The name in the dot face (the site's label face, as `font-label`), reading
+   up the strip, centred below the clip's slot. */
 .name {
-  font: 600 32px/1 var(--font-sans), system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 12px);
+  transform: translate(-50%, -50%) rotate(-90deg);
+  white-space: nowrap;
+  font-family: var(--font-label), ui-monospace, monospace;
+  font-variation-settings: "wght" 900, "ROND" 100;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
 }
 .name i {
   font-style: normal;
   color: var(--amber);
-}
-.count {
-  font: 500 13px/1 var(--font-mono), ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  color: var(--count);
 }
 
 /* The window right of the strip, over the figure. The bubbles live in it. */
@@ -305,51 +313,140 @@
     0 0 0 1.5px rgba(23, 21, 28, 0.7);
 }
 
-/* ---------- Button ---------- */
-
-/* The surface recipe at chip scale; always above the bubbles. */
-.button {
+/* ---------- Panel ----------
+   Solid paper along the window's bottom (PANEL in layout.ts), above the
+   bubbles: they rest on it, and fall behind it when the floor opens. */
+.panel {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 3;
+  height: 98px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0 14px 14px;
+  background: var(--paper);
+}
+.live {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 4px;
+  font-family: var(--font-label), ui-monospace, monospace;
+  font-variation-settings: "wght" 900, "ROND" 100;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+/* The hero's live glyph, in the badge's amber. */
+.glyph {
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
+  grid-template-columns: repeat(3, 3px);
+  gap: 1.5px;
+  flex: none;
+}
+.glyph i {
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+  animation: glyph-pulse var(--duration-live-pulse) ease-in-out infinite;
+  animation-delay: calc(var(--ring) * var(--duration-live-ring));
+}
+.glyph i[data-centre] {
+  opacity: 1;
+  animation: none;
+}
+@keyframes glyph-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glyph i {
+    animation: none;
+  }
+}
+
+/* The toggle: an ink pill across the window, paper when on. */
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 16px 0 11px;
+  border: 0;
+  border-radius: 21px;
   cursor: pointer;
-  background: linear-gradient(180deg, #fff, color-mix(in oklch, #fff 94%, var(--ink)));
+  color: var(--paper);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--ink) 82%, white), var(--ink));
   box-shadow:
-    inset 0 1px 0 #ffffffb3,
-    inset 0 -1px 0 #0000001a,
-    0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent),
-    0 2px 4px #0000001f,
-    0 6px 12px -4px #00000024;
+    inset 0 1px 0 #ffffff2e,
+    0 0 0 1px #000000cc,
+    0 2px 4px #0000002e,
+    0 8px 14px -6px #00000059;
   transition: transform var(--duration-fast) var(--ease-out);
 }
-.button:active {
+.cta:active {
   transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 4px #00000024,
-    0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent);
 }
-.button:focus-visible {
+.cta:focus-visible {
   outline: 4px solid var(--ink);
   outline-offset: 4px;
 }
-.buttonDot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 0 4px color-mix(in oklch, var(--amber) 25%, transparent);
-  transition: transform var(--duration-fast) var(--ease-out);
+.cta[aria-pressed="true"] {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff, color-mix(in oklch, #fff 94%, var(--ink)));
+  box-shadow:
+    inset 0 2px 4px #00000024,
+    0 0 0 1px color-mix(in oklch, var(--ink) 18%, transparent);
 }
-.button[aria-pressed="true"] .buttonDot {
-  transform: scale(0.6);
+.icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.icon circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* On: the circles take the logos' colours (Sloosh, Coinbase, Polygon). */
+.cta[aria-pressed="true"] .icon circle:nth-child(1) {
+  fill: #ffd84a;
+}
+.cta[aria-pressed="true"] .icon circle:nth-child(2) {
+  fill: #2f6bff;
+}
+.cta[aria-pressed="true"] .icon circle:nth-child(3) {
+  fill: #9b6cf0;
+}
+.ctaText,
+.ctaCount {
+  font-family: var(--font-label), ui-monospace, monospace;
+  font-variation-settings: "wght" 900, "ROND" 100;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.ctaText {
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.ctaCount {
+  font-size: 20px;
+  letter-spacing: 0.02em;
 }
 
 .srOnly {

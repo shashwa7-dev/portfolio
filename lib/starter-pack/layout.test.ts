@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANYARD } from "./lanyard";
-import { CARD, CARD_W, FIGURE, HANG_CLEARANCE, HANG_EDGE, HOLE, layout } from "./layout";
+import { CARD, CARD_W, FIGURE, HANG_CLEARANCE, HANG_EDGE, HOLE, PANEL, WINDOW, layout } from "./layout";
 
 const MEASURE = 760;
 
@@ -21,6 +21,12 @@ describe("desktop card placement", () => {
       const { scale } = layout("hang", width, MEASURE);
       expect(CARD_W * scale, `width ${width}`).toBeCloseTo(160, 3);
     }
+  });
+
+  it("lands the bubbles on the bottom panel, not the badge's edge", () => {
+    expect(PANEL.h).toBe(98);
+    expect(WINDOW.h).toBe(CARD.h - PANEL.h);
+    expect(WINDOW.x).toBe(CARD.strip);
   });
 
   it("the arm reaches the card's centre", () => {

@@ -7,13 +7,11 @@
 
 /** The oversized foil, centred on the strip's centre (30, 184), so it can slide without showing an edge. */
 export const FOIL_LAYER = { x: -300, y: -300, w: 660, h: 968 } as const;
-/** How far the foil may slide each way: the layer still covers the strip and the mark at this reach. */
+/** How far the foil may slide each way: the layer still covers the strip at this reach. */
 export const FOIL_REACH = 300;
 /** The glint: three strips wide, starting one strip to the left. */
 export const GLINT_LAYER = { x: -60, w: 180 } as const;
 export const GLINT_REACH = 60;
-/** The 31x31 dot mark, centred on the strip near its top. */
-export const MARK = { x: 10, y: 30, size: 40 } as const;
 
 export type FoilShift = { x: number; y: number; glint: number };
 

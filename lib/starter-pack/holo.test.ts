@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARD } from "./layout";
-import { FOIL_LAYER, FOIL_REACH, GLINT_REACH, MARK, easeToward, foilMoved, foilShift, pointerTilt } from "./holo";
+import { FOIL_LAYER, FOIL_REACH, GLINT_REACH, easeToward, foilMoved, foilShift, pointerTilt } from "./holo";
 
 const covers = (s: { x: number; y: number }, r: { x: number; y: number; w: number; h: number }) =>
   FOIL_LAYER.x + s.x <= r.x &&
@@ -28,19 +28,14 @@ describe("holo foil", () => {
     expect(foilShift(0, 0, 0.5)).toMatchObject({ x: expect.closeTo(72), y: expect.closeTo(76) });
   });
 
-  it("never runs off the strip or the mark, however hard it is swung", () => {
+  it("never runs off the strip, however hard it is swung", () => {
     for (const sign of [1, -1]) {
       const s = foilShift(sign * 3, sign * 0.5, sign * 0.5);
       expect(Math.abs(s.x)).toBe(FOIL_REACH);
       expect(Math.abs(s.y)).toBe(FOIL_REACH);
       expect(Math.abs(s.glint)).toBe(GLINT_REACH);
       expect(covers(s, { x: 0, y: 0, w: CARD.strip, h: CARD.h })).toBe(true);
-      expect(covers(s, { x: MARK.x, y: MARK.y, w: MARK.size, h: MARK.size })).toBe(true);
     }
-  });
-
-  it("centres the mark on the strip", () => {
-    expect(MARK.x * 2 + MARK.size).toBe(CARD.strip);
   });
 
   it("reports a move only past 0.05 units", () => {

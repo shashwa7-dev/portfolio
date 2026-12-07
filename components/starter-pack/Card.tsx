@@ -1,28 +1,26 @@
 import type { CSSProperties, Ref } from "react";
-import { dotsPath, markMaskUrl } from "@/lib/brandBitmap";
 import { shippedCount, starterPack } from "@/lib/starter-pack/config";
-import { FOIL_LAYER, GLINT_LAYER, MARK } from "@/lib/starter-pack/holo";
+import { FOIL_LAYER, GLINT_LAYER } from "@/lib/starter-pack/holo";
 import { FIGURE } from "@/lib/starter-pack/layout";
 import s from "./StarterPack.module.css";
 
-/** The sharp figure and its frosted copy share one box, so they line up. */
+/** The sharp figure and its frosted copies share one box, so they line up. */
 const FIGURE_BOX: CSSProperties = { left: FIGURE.x, width: FIGURE.w, height: FIGURE.h };
-/** Both foils sit at the same strip coordinates: one transform moves them together. */
 const FOIL_BOX: CSSProperties = { left: FOIL_LAYER.x, top: FOIL_LAYER.y, width: FOIL_LAYER.w, height: FOIL_LAYER.h };
-const MARK_FOIL_BOX: CSSProperties = { ...FOIL_BOX, left: FOIL_LAYER.x - MARK.x, top: FOIL_LAYER.y - MARK.y };
-const MARK_MASK = markMaskUrl();
-const MARK_FOIL: CSSProperties = { WebkitMask: `${MARK_MASK} center / 100% 100%`, mask: `${MARK_MASK} center / 100% 100%` };
-const UNLIT_DOTS = dotsPath(".");
+/** The hero's 3x3 live glyph: the centre lit, the ring pulsing outward (corners a beat after the edges). */
+const GLYPH = [1, 0, 1, 0, -1, 0, 1, 0, 1];
 
 /**
- * The badge face: the figure runs the whole card; over its left edge, the
- * side strip is frosted holographic glass with the dot mark, the name and the
- * count; to its right, the window holds the bubbles and the one button.
- * The simulation hook slides every `data-foil` layer and the `data-glint`
- * layer with the badge's swing and the mouse tilt (transforms only).
- * The simulation hook finds the bubbles by `data-ball` and writes their
- * transforms and visibility; they are a toy, not content, so the caption
- * names them instead.
+ * The badge face. The figure runs the whole card and goes from sharp to
+ * blurred toward the bottom (the pre-blurred copy under the sharp one, no live
+ * blur), into a solid paper panel holding "Open to work" and the shipped
+ * button. Over the figure's left edge, the strip is frosted holographic glass
+ * with the name in the dot face; the simulation hook slides its `data-foil`
+ * and `data-glint` layers with the swing and the mouse tilt (transforms only).
+ * The bubbles (`data-ball`) drop into the window and rest on the panel; they
+ * are a toy, not content, so the caption names them instead.
+ * Specs: docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md,
+ * docs/superpowers/specs/2026-12-07-badge-panel-design.md
  */
 export default function Card({
   tiltRef,
@@ -39,7 +37,7 @@ export default function Card({
   return (
     <figure ref={tiltRef} className={s.card}>
       <figcaption className={s.srOnly}>
-        {`${c.title}: a badge of Shashwat. Shipped: ${c.bubbles.map((b) => b.name).join(", ")}.`}
+        {`${c.title}: a badge of Shashwat, open to work. Shipped: ${c.bubbles.map((b) => b.name).join(", ")}.`}
       </figcaption>
       {/* A couple of millimetres of board, not a thick slab. */}
       {[1.5, 3].map((d) => (
@@ -48,18 +46,26 @@ export default function Card({
       <div className={s.face}>
         <span className={s.hole} />
         <div className={s.figureLayer}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- inside a 3D layer, cropped by CSS; already sized WebP */}
-          <img
-            className={s.figure}
-            style={FIGURE_BOX}
-            src={c.mascot.src}
-            alt={c.mascot.alt}
-            width={c.mascot.width}
-            height={c.mascot.height}
-            draggable={false}
-            loading="lazy"
-            decoding="async"
-          />
+          <div className={s.blurred} aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-blurred WebP, placed in card units like the figure */}
+            <img className={s.figure} style={FIGURE_BOX} src={c.mascot.frost} alt="" draggable={false} loading="lazy" decoding="async" />
+          </div>
+          <div className={s.sharp}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- inside a 3D layer, cropped by CSS; already sized WebP */}
+            <img
+              className={s.figure}
+              style={FIGURE_BOX}
+              src={c.mascot.src}
+              alt={c.mascot.alt}
+              width={c.mascot.width}
+              height={c.mascot.height}
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <span className={s.veil} />
+          <span className={s.grain} />
         </div>
         <div className={s.strip} aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element -- pre-blurred WebP, placed in card units like the figure */}
@@ -67,21 +73,10 @@ export default function Card({
           <span className={s.tint} />
           <span className={s.foil} style={FOIL_BOX} data-foil />
           <span className={s.glint} style={{ left: GLINT_LAYER.x, width: GLINT_LAYER.w }} data-glint />
-          <div className={s.type} style={{ paddingTop: MARK.y }}>
-            <span className={s.mark} style={{ width: MARK.size, height: MARK.size }}>
-              <svg viewBox="0 0 31 31" width={MARK.size} height={MARK.size}>
-                <path d={UNLIT_DOTS} stroke="currentColor" strokeOpacity={0.1} strokeWidth={0.8} strokeLinecap="round" />
-              </svg>
-              <span className={s.markFoil} style={MARK_FOIL}>
-                <span className={s.foilDeep} style={MARK_FOIL_BOX} data-foil />
-              </span>
-            </span>
-            <span className={s.name}>
-              {c.title}
-              <i>.</i>
-            </span>
-            <span className={s.count}>{shippedCount()}</span>
-          </div>
+          <span className={s.name}>
+            {c.title}
+            <i>.</i>
+          </span>
         </div>
         <div className={s.win}>
           <div className={s.balls} ref={ballsRef} aria-hidden>
@@ -97,16 +92,36 @@ export default function Card({
               </span>
             ))}
           </div>
-          <button
-            type="button"
-            className={s.button}
-            data-tray-button
-            aria-pressed={shipped}
-            aria-label="Show what I shipped"
-            onClick={onToggle}
-          >
-            <span className={s.buttonDot} />
-          </button>
+          <div className={s.panel}>
+            <span className={s.live}>
+              <span className={s.glyph} aria-hidden>
+                {GLYPH.map((r, i) =>
+                  r < 0 ? <i key={i} data-centre /> : <i key={i} style={{ "--ring": r } as CSSProperties} />,
+                )}
+              </span>
+              Open to work
+            </span>
+            <button
+              type="button"
+              className={s.cta}
+              data-tray-button
+              aria-pressed={shipped}
+              aria-label="Show what I shipped"
+              onClick={onToggle}
+            >
+              <svg className={s.icon} viewBox="0 0 24 24" aria-hidden>
+                <circle cx="8.5" cy="14.5" r="5.5" />
+                <circle cx="16.5" cy="8" r="4" />
+                <circle cx="17.5" cy="17.5" r="3" />
+              </svg>
+              <span className={s.ctaText} aria-hidden>
+                {shipped ? "Hide" : "Shipped"}
+              </span>
+              <span className={s.ctaCount} aria-hidden>
+                {shippedCount()}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </figure>

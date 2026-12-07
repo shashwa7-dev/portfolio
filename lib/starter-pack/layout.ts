@@ -15,8 +15,14 @@ export type Variant = "hang";
 
 /** The badge in card units; `strip` is the side strip's width. */
 export const CARD = { w: 256, h: 368, radius: 20, strip: 60 } as const;
-/** The figure's window, card units from the badge's top left. The bubbles live in it. */
-export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h } as const;
+/** The solid paper panel along the window's bottom: "Open to work" and the shipped button. */
+export const PANEL = { h: 98 } as const;
+/**
+ * The bubbles' box, card units from the badge's top left: the window above the
+ * panel. The panel sits over the bubbles, so when the floor opens they fall
+ * behind it and are hidden before they leave the box.
+ */
+export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h - PANEL.h } as const;
 /**
  * The figure's box, card units from the badge's top left. It runs the whole
  * card under the strip: cropped cap to waist (175% of the card's height), at

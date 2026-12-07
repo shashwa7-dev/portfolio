@@ -72,17 +72,17 @@ describe("starter pack config", () => {
     expect(Math.abs(f.width! / f.height! / (m.width! / m.height!) - 1)).toBeLessThan(0.01);
   });
 
-  it("paints the foil and the mark in literal hues, never site tokens", () => {
+  it("paints the foil, the panel and the button in literals, never site tokens", () => {
     const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8").toLowerCase();
     const hues = [
       "#a7b6f4", "#c4a9f3", "#f2a7e3", "#f6eea4", "#bdf1ac", "#92ecd9", "#9ccaf5",
-      "#5b6fe0", "#8a5fe0", "#d94fbf", "#cdb22a", "#4fbf6f", "#1fb8a8", "#3f97e0",
     ];
     for (const h of hues) expect(mod, h).toContain(h);
-    for (const rule of ["foil", "foilDeep", "markFoil", "tint", "glint"]) {
+    for (const rule of ["foil", "tint", "glint", "panel", "cta"]) {
       const body = mod.match(new RegExp(`\\.${rule.toLowerCase()}\\s*\\{([^}]*)\\}`));
       expect(body, rule).not.toBeNull();
-      expect(body![1], rule).not.toContain("var(--");
+      // Colours come only from the badge's own literal-backed variables (set on .root); motion tokens are fine.
+      expect(body![1], rule).not.toMatch(/var\(--(?!paper|ink|window|amber|duration-|ease-)/);
     }
   });
 });
