@@ -1,14 +1,16 @@
 /**
  * The badge's geometry and where it hangs, per screen. Pure: the component
- * passes the box width and the hero column's width (`--measure`).
+ * passes the box width, the hero column's width (`--measure`), the big
+ * headline's box (measured from `[data-badge-line]`) and the strap's length.
  *
  * The badge is a paper ID card in card units (256 x 368, twice the spec's
  * design units): a 60-unit side strip on the left, the window with the figure
  * on the right, and a slot centred at the top for the clip.
  *
- * - `hang`: desktop, the header's top-right corner. The page box spans the
- *   full width; the badge is pinned HANG_EDGE in from the screen's right edge
- *   and scaled so it stays HANG_CLEARANCE clear of the hero column.
+ * - `hang`: desktop, the hero column's top-right corner (where the hero's
+ *   social row used to be). The page box spans the full width; the card's
+ *   right edge sits on the column's content edge and, at rest, its bottom on
+ *   the bottom of the big headline ("I build interfaces that...").
  * Tablets and phones get no badge: their GPUs pay too much for its 3D layers.
  */
 export type Variant = "hang";
@@ -36,20 +38,41 @@ export const FIGURE = { x: (CARD.w - FIGURE_W) * 0.58, w: FIGURE_W, h: FIGURE_H 
 /** The centre of the clip's slot, card units from the badge's top left. */
 export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 
-export const CARD_W = CARD.w;
 export const HANG_BOX_H = 900;
-/** 0.625 is the size Shashwat asked for (the badge 160 CSS px wide, 25% up on 128); every desktop margin fits it. */
-export const HANG_SCALE = { min: 0.5, max: 0.625 } as const;
-/** CSS px kept clear between the card and the hero column. */
-export const HANG_CLEARANCE = 40;
-/** CSS px from the card's right edge to the screen's right edge. */
-export const HANG_EDGE = 32;
 
-/** Desktop placement; `Variant` is kept so a future screen size can add its own branch. */
-export function layout(_variant: Variant, width: number, measure: number) {
-  const margin = (width - measure) / 2;
-  // The card's width must fit the margin less the clearance and the edge inset.
-  const scale = Math.min(HANG_SCALE.max, Math.max(HANG_SCALE.min, (margin - HANG_CLEARANCE - HANG_EDGE) / CARD_W));
-  const anchorX = (width - HANG_EDGE) / scale - CARD_W / 2;
-  return { scale, w: width / scale, h: HANG_BOX_H / scale, anchorX };
+/**
+ * The hero-corner placement, picked by Shashwat in a trial on 2026-12-07.
+ * Size: the scale at which the card would fit between `topGap` below the
+ * screen's top and `clearGap` above the headline's top (at most `maxScale`),
+ * then `grow` (10%) bigger; about 121 CSS px wide on a 1440 screen. Then it is
+ * lowered so its bottom rests on the headline's bottom. CSS px throughout.
+ */
+export const HANG = {
+  /** The hero Container's side padding (`px-6`): the column's content edge. */
+  padding: 24,
+  topGap: 10,
+  clearGap: 16,
+  maxScale: 0.5,
+  grow: 1.1,
+  /** Card units: the strap starts above the screen until the headline is measured. */
+  anchorY: -40,
+} as const;
+
+/** The big headline's box, CSS px from the hang box's top. */
+export type HeroLine = { top: number; bottom: number };
+
+/**
+ * Desktop placement; `Variant` is kept so a future screen size can add its own
+ * branch. `rope` is the strap's length at rest, in card units. With no `line`
+ * yet, the card hangs at `maxScale` from above the screen.
+ */
+export function layout(_variant: Variant, width: number, measure: number, line: HeroLine | null, rope: number) {
+  const scale = line
+    ? Math.min(HANG.maxScale, (line.top - HANG.clearGap - HANG.topGap) / CARD.h) * HANG.grow
+    : HANG.maxScale;
+  // At rest the card's top hangs `rope - HOLE.y` below the anchor.
+  const anchorY = line ? line.bottom / scale - CARD.h - (rope - HOLE.y) : HANG.anchorY;
+  const columnRight = (width + measure) / 2 - HANG.padding;
+  const anchorX = columnRight / scale - CARD.w / 2;
+  return { scale, w: width / scale, h: HANG_BOX_H / scale, anchorX, anchorY };
 }

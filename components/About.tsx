@@ -177,7 +177,7 @@ export default function About() {
               a line under eight words, and a one-word last line reads as a
               mistake at this size. Balance evens the two lines instead of
               filling the first and dropping the remainder. */}
-          <p className="mt-7! text-balance text-[clamp(1.625rem,3.4vw,2.3rem)] font-medium sm:mt-9! leading-[1.08] tracking-tighter text-foreground">
+          <p data-badge-line className="mt-7! text-balance text-[clamp(1.625rem,3.4vw,2.3rem)] font-medium sm:mt-9! leading-[1.08] tracking-tighter text-foreground">
             {/* Emphasis by contrast: the frame of the sentence drops to muted
                 and the claim stays in full foreground, set in DM Sans's real
                 italic (loaded in app/layout.tsx). */}
