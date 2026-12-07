@@ -85,4 +85,11 @@ describe("starter pack config", () => {
       expect(body![1], rule).not.toMatch(/var\(--(?!paper|ink|window|amber|duration-|ease-)/);
     }
   });
+
+  it("puts the button straight on the blur: no fill behind the panel", () => {
+    const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8");
+    const panel = mod.match(/\.panel\s*\{([^}]*)\}/);
+    expect(panel).not.toBeNull();
+    expect(panel![1]).not.toMatch(/background/);
+  });
 });

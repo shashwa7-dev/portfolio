@@ -157,9 +157,10 @@
 /* Progressive blur without a live filter: three pre-blurred copies, each in
    its own band down the card and blurrier than the one above it, under the
    sharp figure, which fades out where they begin. Card height 368: the sharp
-   figure holds to about 155, the light blur takes over to about 210, the
-   frost to about 250, and the heavy blur meets the panel at 270. Each band is
-   masked both ways so no blurred halo shows around the sharp figure above it. */
+   figure holds to about 258, below the shirt's logo (y 206 to 258 at this
+   crop: keep it sharp), then the light blur, the frost and the heavy blur ramp
+   behind "Open to work" and the button. Each band is masked both ways so no
+   blurred halo shows around the sharp figure above it. */
 .blurLight,
 .blurFrost,
 .blurHeavy,
@@ -168,23 +169,22 @@
   inset: 0;
 }
 .sharp {
-  -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 56%);
-  mask-image: linear-gradient(180deg, #000 0 42%, transparent 56%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 70%, transparent 77%);
+  mask-image: linear-gradient(180deg, #000 0 70%, transparent 77%);
 }
 .blurLight {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0 40%, #000 52% 58%, transparent 66%);
-  mask-image: linear-gradient(180deg, transparent 0 40%, #000 52% 58%, transparent 66%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 69%, #000 75% 79%, transparent 84%);
+  mask-image: linear-gradient(180deg, transparent 0 69%, #000 75% 79%, transparent 84%);
 }
 .blurFrost {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0 56%, #000 64% 68%, transparent 76%);
-  mask-image: linear-gradient(180deg, transparent 0 56%, #000 64% 68%, transparent 76%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 78%, #000 83% 87%, transparent 91%);
+  mask-image: linear-gradient(180deg, transparent 0 78%, #000 83% 87%, transparent 91%);
 }
 .blurHeavy {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0 66%, #000 74%);
-  mask-image: linear-gradient(180deg, transparent 0 66%, #000 74%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 86%, #000 91%);
+  mask-image: linear-gradient(180deg, transparent 0 86%, #000 91%);
 }
-/* The tint only right above the panel, so the blur shows; the grain over the
-   whole blur. Both start well above the panel (bottom: 0, sized by height). */
+/* The tint and the grain over the blur, sized by height from the bottom. */
 .veil,
 .grain {
   position: absolute;
@@ -193,14 +193,15 @@
   bottom: 0;
   pointer-events: none;
 }
+/* A soft, partial tint at the very bottom, so the amber line reads on the
+   blur; never solid. */
 .veil {
-  height: 140px;
+  height: 110px;
   background: linear-gradient(
     180deg,
     #ffffff00 0,
-    color-mix(in oklch, var(--paper) 30%, transparent) 18%,
-    color-mix(in oklch, var(--paper) 70%, transparent) 28%,
-    var(--paper) 32%
+    color-mix(in oklch, var(--paper) 22%, transparent) 40%,
+    color-mix(in oklch, var(--paper) 48%, transparent) 100%
   );
 }
 /* A still noise texture (no live filter), strongest over the fade. */
@@ -208,7 +209,7 @@
   opacity: 0.26;
   mix-blend-mode: multiply;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  height: 220px;
+  height: 120px;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%);
   mask-image: linear-gradient(180deg, transparent, #000 30%);
 }
@@ -301,10 +302,15 @@
 
 /* ---------- Bubbles ---------- */
 
+/* Sized to the bubbles' box (WINDOW.h, inline) and clipped: a bubble falling
+   out drops out of sight at the panel's top edge. */
 .balls {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  right: 0;
   z-index: 2;
+  overflow: hidden;
   pointer-events: none;
 }
 .ball {
@@ -336,8 +342,9 @@
 }
 
 /* ---------- Panel ----------
-   Solid paper along the window's bottom (PANEL in layout.ts), above the
-   bubbles: they rest on it, and fall behind it when the floor opens. */
+   The window's bottom (PANEL in layout.ts): "Open to work" and the button sit
+   straight on the blurred figure, no fill behind them. The bubbles rest on its
+   top edge; their box is clipped there, so they drop out of sight into it. */
 .panel {
   position: absolute;
   left: 0;
@@ -350,7 +357,6 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 0 14px 14px;
-  background: var(--paper);
 }
 .live {
   display: flex;

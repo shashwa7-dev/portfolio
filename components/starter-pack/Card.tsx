@@ -1,7 +1,7 @@
 import type { CSSProperties, Ref } from "react";
 import { shippedCount, starterPack } from "@/lib/starter-pack/config";
 import { FOIL_LAYER, GLINT_LAYER } from "@/lib/starter-pack/holo";
-import { FIGURE } from "@/lib/starter-pack/layout";
+import { FIGURE, WINDOW } from "@/lib/starter-pack/layout";
 import s from "./StarterPack.module.css";
 
 /** The sharp figure and its frosted copies share one box, so they line up. */
@@ -19,8 +19,8 @@ const GLYPH = [1, 0, 1, 0, -1, 0, 1, 0, 1];
 /**
  * The badge face. The figure runs the whole card and goes from sharp to
  * blurred toward the bottom (three pre-blurred copies in bands under the sharp
- * one, no live blur), into a solid paper panel holding "Open to work" and the shipped
- * button. Over the figure's left edge, the strip is frosted holographic glass
+ * one, no live blur); "Open to work" and the shipped button sit straight on
+ * the blur. Over the figure's left edge, the strip is frosted holographic glass
  * with the name in the dot face; the simulation hook slides its `data-foil`
  * and `data-glint` layers with the swing and the mouse tilt (transforms only).
  * The bubbles (`data-ball`) drop into the window and rest on the panel; they
@@ -88,7 +88,7 @@ export default function Card({
           </span>
         </div>
         <div className={s.win}>
-          <div className={s.balls} ref={ballsRef} aria-hidden>
+          <div className={s.balls} ref={ballsRef} style={{ height: WINDOW.h }} aria-hidden>
             {c.bubbles.map((b) => (
               <span key={b.id} className={s.ball} data-ball={b.id} style={{ width: b.r * 2, height: b.r * 2 }}>
                 <span
