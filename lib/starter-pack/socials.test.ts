@@ -25,4 +25,12 @@ describe("the badge carries the socials", () => {
   it("is the only home of the socials in the hero", () => {
     expect(read("components", "About.tsx")).not.toContain("socialLinks");
   });
+
+  it("shows them as bare icons in the badge's top-right corner", () => {
+    const css = read("components", "starter-pack", "StarterPack.module.css");
+    const rule = (name: string) => css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))![1];
+    expect(rule("social")).not.toMatch(/background|box-shadow/);
+    expect(rule("socials")).toMatch(/top:/);
+    expect(rule("socials")).toMatch(/right:/);
+  });
 });

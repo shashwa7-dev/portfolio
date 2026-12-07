@@ -159,7 +159,7 @@
    sharp figure, which fades out where they begin. Card height 368: the sharp
    figure holds to about 258, below the shirt's logo (y 206 to 258 at this
    crop: keep it sharp), then the light blur, the frost and the heavy blur ramp
-   behind the social links and the button. Each band is masked both ways so no
+   behind the button. Each band is masked both ways so no
    blurred halo shows around the sharp figure above it. */
 .blurLight,
 .blurFrost,
@@ -193,7 +193,7 @@
   bottom: 0;
   pointer-events: none;
 }
-/* A soft, partial tint at the very bottom, under the links and the button;
+/* A soft, partial tint at the very bottom, under the button;
    never solid. */
 .veil {
   height: 110px;
@@ -342,8 +342,8 @@
 }
 
 /* ---------- Panel ----------
-   The window's bottom (PANEL in layout.ts): the social links and the button sit
-   straight on the blurred figure, no fill behind them. The bubbles rest on its
+   The window's bottom (PANEL in layout.ts): the button sits
+   straight on the blurred figure, no fill behind it. The bubbles rest on its
    top edge; their box is clipped there, so they drop out of sight into it. */
 .panel {
   position: absolute;
@@ -358,12 +358,17 @@
   gap: 12px;
   padding: 0 14px 14px;
 }
-/* The social links: small paper chips in a row, quieter than the button.
-   20 CSS px at the badge's scale, spaced so each keeps a 24 px target. */
+/* The social links: bare ink icons in a column down the window's top-right
+   corner (clear of the clip and the cap), above the bubbles. 20 CSS px each at
+   the badge's scale, spaced so each keeps a 24 px target. */
 .socials {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  z-index: 4;
   display: flex;
-  justify-content: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -373,22 +378,16 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
   color: var(--ink);
-  background: linear-gradient(180deg, #fff, color-mix(in oklch, #fff 94%, var(--ink)));
-  box-shadow:
-    inset 0 1px 0 #ffffffb3,
-    inset 0 -1px 0 #0000001a,
-    0 0 0 1px color-mix(in oklch, var(--ink) 18%, transparent),
-    0 2px 4px #0000001f;
   transition: transform var(--duration-fast) var(--ease-out);
 }
 .social:active {
-  transform: translateY(2px);
+  transform: translateY(1px);
 }
 .social:focus-visible {
-  outline: 4px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 6px;
 }
 
 /* The toggle: an ink pill across the window, paper when on. */

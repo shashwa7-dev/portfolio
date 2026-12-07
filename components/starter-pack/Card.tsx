@@ -19,8 +19,9 @@ const BLUR_BANDS = [
 /**
  * The badge face. The figure runs the whole card and goes from sharp to
  * blurred toward the bottom (three pre-blurred copies in bands under the sharp
- * one, no live blur); the social links and the shipped button sit straight on
- * the blur (the hero has no social row: the badge carries them on desktop). Over the figure's left edge, the strip is frosted holographic glass
+ * one, no live blur); the shipped button sits straight on the blur. The social
+ * links are bare icons in the top-right corner (the hero has no social row:
+ * the badge carries them on desktop). Over the figure's left edge, the strip is frosted holographic glass
  * with the name in the dot face; the simulation hook slides its `data-foil`
  * and `data-glint` layers with the swing and the mouse tilt (transforms only).
  * The bubbles (`data-ball`) drop into the window and rest on the panel; they
@@ -101,20 +102,20 @@ export default function Card({
               </span>
             ))}
           </div>
+          {/* The hook skips presses on these (`data-card-link`), so a click never grabs the badge. */}
+          <ul className={s.socials}>
+            {socialLinks.map(({ name, href }) => {
+              const Icon = SOCIAL_ICONS[name];
+              return (
+                <li key={name}>
+                  <a className={s.social} href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={name} data-card-link>
+                    <Icon aria-hidden size={18} weight="bold" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
           <div className={s.panel}>
-            {/* The hook skips presses on these (`data-card-link`), so a click never grabs the badge. */}
-            <ul className={s.socials}>
-              {socialLinks.map(({ name, href }) => {
-                const Icon = SOCIAL_ICONS[name];
-                return (
-                  <li key={name}>
-                    <a className={s.social} href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={name} data-card-link>
-                      <Icon aria-hidden size={16} weight="bold" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
             <button
               type="button"
               className={s.cta}
