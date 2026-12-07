@@ -153,7 +153,7 @@ export default async function Blog(props: any) {
             description for someone else's artwork. Decorative is the honest
             value. */}
         {post.metadata.image && (
-          <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-lg border border-border bg-elevated sticker candy:rounded-tile candy:border-white candy:bg-candy-sky candy:shadow-sticker-4 tilt-g">
+          <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-lg border border-border bg-elevated">
             <Image
               src={post.metadata.image}
               alt=""
@@ -164,7 +164,7 @@ export default async function Blog(props: any) {
                  viewport less the same 48px of gutter. Overstating this makes
                  next/image serve the next bucket up for no benefit. */
               sizes="(max-width: 760px) calc(100vw - 48px), 712px"
-              className="object-cover grayscale candy:grayscale-0 transition-[filter] duration-base ease-out hover:grayscale-0"
+              className="object-cover grayscale transition-[filter] duration-base ease-out hover:grayscale-0"
             />
           </div>
         )}
@@ -184,12 +184,12 @@ export default async function Blog(props: any) {
         {(newer || older) && (
           <nav
             aria-label="More posts"
-            className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2 candy:border-0"
+            className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
           >
             {newer ? (
               <Link
                 href={`/blogs/${newer.slug}`}
-                className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 transition-colors duration-base ease-out hover:border-border-strong sticker sticker-sm candy:rounded-tile candy:border-white hover:candy:border-white candy:bg-candy-sky tilt-md-g"
+                className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 transition-colors duration-base ease-out hover:border-border-strong"
               >
                 <span className="flex items-center gap-1.5 font-label text-2xs uppercase tracking-label text-subtle">
                   <ArrowLeft className="h-3 w-3" /> Newer
@@ -205,7 +205,7 @@ export default async function Blog(props: any) {
             {older && (
               <Link
                 href={`/blogs/${older.slug}`}
-                className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 text-right transition-colors duration-base ease-out hover:border-border-strong sm:col-start-2 sticker sticker-sm candy:rounded-tile candy:border-white hover:candy:border-white candy:bg-candy-butter tilt-md-f"
+                className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 text-right transition-colors duration-base ease-out hover:border-border-strong sm:col-start-2"
               >
                 <span className="flex items-center justify-end gap-1.5 font-label text-2xs uppercase tracking-label text-subtle">
                   Older <ArrowRight className="h-3 w-3" />

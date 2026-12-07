@@ -174,7 +174,7 @@ export default function StackIcon({
     const node = (
       <span
         className={cn(
-          "inline-flex items-center text-muted-foreground transition-colors hover:text-foreground candy:text-foreground",
+          "inline-flex items-center text-muted-foreground transition-colors hover:text-foreground",
           className
         )}
       >
@@ -215,7 +215,6 @@ export default function StackIcon({
            the set reads as one component at three sizes rather than three
            components. */
         "group inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
-        "sticker sticker-sm candy:rounded-full candy:font-semibold candy:text-foreground hover:candy:bg-white candy:px-3 candy:py-1.5",
         tone && toneClass[tone],
         className
       )}
@@ -234,7 +233,7 @@ export default function StackIcon({
       {glyph && (
         <span
           className={cn(
-            "text-subtle transition-colors group-hover:text-foreground candy:text-foreground",
+            "text-subtle transition-colors group-hover:text-foreground",
             tone && "text-current group-hover:text-current"
           )}
         >

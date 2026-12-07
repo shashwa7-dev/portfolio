@@ -52,8 +52,8 @@ export default function BooksPage() {
               for every other consumer. */}
           {[...books]
             .sort((a, b) => Number(a.isDone) - Number(b.isDone))
-            .map((book, i) => (
-              <Book key={book.slug} {...book} index={i} />
+            .map((book) => (
+              <Book key={book.slug} {...book} />
             ))}
         </div>
       </Container>

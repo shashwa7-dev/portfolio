@@ -60,13 +60,13 @@ const Footer = () => {
 
   return (
     /* `pb-16` keeps the footer's last line clear of the bottom dock (left-docked from xl). */
-    <footer className="site-footer mt-12 border-t border-border pb-16 xl:pb-0 candy:border-0 candy:mt-16">
-      <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pt-10 md:grid-cols-4 candy:pt-8">
+    <footer className="site-footer mt-12 border-t border-border pb-16 xl:pb-0">
+      <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pt-10 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Label className="mb-3 block">Studio</Label>
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 transition-opacity duration-fast ease-out hover:opacity-80 sticker sticker-sm candy:rounded-tag candy:px-2 candy:py-1 tilt-i"
+            className="inline-flex items-center gap-2.5 transition-opacity duration-fast ease-out hover:opacity-80"
           >
             {/* Masked rather than drawn as an <img>: the asset is one flat
                 colour on transparency, so as an image it would stay #0E0D0C
@@ -169,7 +169,7 @@ const Footer = () => {
         </div>
       </Container>
 
-      <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pb-10 pt-9 md:grid-cols-4 candy:pb-8 candy:pt-7">
+      <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pb-10 pt-9 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Label className="mb-3 block">Email</Label>
           <a
@@ -191,7 +191,7 @@ const Footer = () => {
 
       </Container>
 
-      <div className="border-t border-border candy:border-0">
+      <div className="border-t border-border">
         <Container className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 font-label text-2xs uppercase tracking-label text-subtle">
           <span className="mr-auto">
             &copy; {new Date().getFullYear()} Shashwat Tripathi

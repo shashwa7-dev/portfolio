@@ -58,7 +58,7 @@ export default function About() {
   return (
     // `relative isolate` holds the GTA 6 mode's backdrop (z -10) inside the
     // header, behind the content, without letting it sink under the page.
-    <header className="relative isolate pt-10 md:pt-14 candy:pb-6">
+    <header className="relative isolate pt-10 md:pt-14">
       {GTA6_ENABLED && <GtaModeMount />}
       <Container width="reading">
         <div className="relative space-y-6 sm:space-y-7">
@@ -124,7 +124,7 @@ export default function About() {
               <span className="hero-name whitespace-nowrap font-semibold text-foreground">
                 Shashwat
                 <span
-                  className="ml-1.5 inline-grid h-4 w-4 place-items-center rounded-full bg-foreground align-[0.2em] text-background candy:h-[18px] candy:w-[18px] candy:bg-candy-mint candy:text-foreground candy:outline-solid candy:outline-[1.5px] candy:outline-foreground"
+                  className="ml-1.5 inline-grid h-4 w-4 place-items-center rounded-full bg-foreground align-[0.2em] text-background"
                   title="Verified engineer"
                   /* An aria-label on a bare span is a prohibited attribute, so
                      without a role the label is dropped. */
@@ -181,9 +181,9 @@ export default function About() {
           <p className="mt-7! text-balance text-[clamp(1.625rem,3.4vw,2.3rem)] font-medium sm:mt-9! leading-[1.08] tracking-tighter text-foreground">
             {/* Emphasis by contrast: the frame of the sentence drops to muted
                 and the claim stays in full foreground, set in DM Sans's real
-                italic (loaded in app/layout.tsx). Candy keeps its butter chip. */}
+                italic (loaded in app/layout.tsx). */}
             <span className="text-muted-foreground">I build interfaces that </span>
-            <HeroPhrase className="font-semibold italic candy:bg-candy-butter candy:px-2 candy:rounded-tag candy:[box-decoration-break:clone]" />
+            <HeroPhrase className="font-semibold italic" />
             <span className="text-muted-foreground"> to millions.</span>
           </p>
 
@@ -197,7 +197,7 @@ export default function About() {
             products with top AI and Web3 teams. Reach me at{" "}
             <a
               href="mailto:contact@shashwa7.in"
-              className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground candy:no-underline candy:bg-[linear-gradient(transparent_55%,hsl(var(--candy-butter))_55%)] candy:font-semibold hover:candy:bg-[linear-gradient(transparent_0%,hsl(var(--candy-pink))_0%)]"
+              className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground"
             >
               contact@shashwa7.in
             </a>
@@ -232,13 +232,13 @@ export default function About() {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="/#experience"
-              className="inline-flex items-center gap-2 rounded-md border border-transparent bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-accent-hover active:scale-[0.97] sticker candy:rounded-full candy:border-white candy:bg-candy-pink candy:text-foreground candy:font-bold hover:candy:bg-candy-pink tilt-md-e candy:px-4 candy:py-2"
+              className="inline-flex items-center gap-2 rounded-md border border-transparent bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-accent-hover active:scale-[0.97]"
             >
               View selected work <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href="mailto:contact@shashwa7.in"
-              className="inline-flex items-center gap-2 rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-foreground hover:bg-elevated active:scale-[0.97] sticker candy:rounded-full candy:font-bold hover:candy:bg-white hover:candy:border-white tilt-md-b candy:px-4 candy:py-2"
+              className="inline-flex items-center gap-2 rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-foreground hover:bg-elevated active:scale-[0.97]"
             >
               <Coffee className="h-4 w-4" /> Get in touch
             </a>
@@ -287,7 +287,7 @@ export default function About() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title={name}
-                    className="grid h-10 w-10 place-items-center rounded-lg text-subtle transition-colors duration-fast ease-out hover:bg-elevated hover:text-foreground sticker sticker-sm candy:rounded-full candy:text-foreground hover:candy:bg-white"
+                    className="grid h-10 w-10 place-items-center rounded-lg text-subtle transition-colors duration-fast ease-out hover:bg-elevated hover:text-foreground"
                   >
                     <Icon aria-hidden="true" className="h-5.5 w-5.5" />
                     <span className="sr-only">{name}</span>

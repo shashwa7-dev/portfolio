@@ -39,7 +39,7 @@ export default function AvatarHover() {
       <img
         src="/images/avatar.png"
         alt="Shashwat Tripathi"
-        className="block h-full w-full object-cover grayscale candy:grayscale-0 transition-[filter] duration-base ease-out group-hover:grayscale-0"
+        className="block h-full w-full object-cover grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0"
       />
       <span className="pointer-events-none absolute inset-0 overflow-hidden">
         <Goggles className="goggles" />

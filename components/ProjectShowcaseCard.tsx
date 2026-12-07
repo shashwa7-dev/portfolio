@@ -4,21 +4,20 @@ import { ArrowRight, ArrowUpRight, Play } from "@phosphor-icons/react/ssr";
 import type { ProjectCardData } from "@/lib/projectCards";
 import StackIcon, { type StackName } from "@/components/common/StackIcon";
 import Shimmer from "@/components/common/Shimmer";
-import { tiltMd, tint } from "@/lib/candy";
 
-export default function ProjectShowcaseCard({ project, index = 0 }: { project: ProjectCardData; index?: number }) {
+export default function ProjectShowcaseCard({ project }: { project: ProjectCardData }) {
   return (
     <Link
       href={project.href}
-      className={`group block overflow-hidden rounded-2xl border border-border bg-card transition-transform duration-base ease-out active:scale-[0.99] sticker candy:rounded-sticker candy:border-white hover:candy:border-white candy:shadow-sticker-4 ${tiltMd(index + 1)}`}
+      className="group block overflow-hidden rounded-2xl border border-border bg-card transition-transform duration-base ease-out active:scale-[0.99]"
     >
-      <div className={`relative aspect-16/10 overflow-hidden bg-elevated candy:border-b-2 candy:border-foreground ${tint(index)}`}>
+      <div className="relative aspect-16/10 overflow-hidden bg-elevated">
         <Image
           src={project.thumbnail}
           alt={project.title}
           fill
           sizes="(max-width: 760px) 100vw, 380px"
-          className="object-cover grayscale candy:grayscale-0 transition-[transform,filter] duration-base ease-out group-hover:scale-[1.03] group-hover:grayscale-0"
+          className="object-cover grayscale transition-[transform,filter] duration-base ease-out group-hover:scale-[1.03] group-hover:grayscale-0"
         />
         {/* `tone="surface"`, not `media`, despite sitting over the thumbnail: the
             chip has its own `bg-background/80` fill, so the sheen crosses a
@@ -26,7 +25,7 @@ export default function ProjectShowcaseCard({ project, index = 0 }: { project: P
         {project.badge && (
           <Shimmer
             tone="surface"
-            className="absolute left-3 top-3 inline-block rounded-sm border border-border-strong bg-background/80 backdrop-blur-sm candy:rounded-tag candy:border-foreground candy:bg-white tilt-a"
+            className="absolute left-3 top-3 inline-block rounded-sm border border-border-strong bg-background/80 backdrop-blur-sm"
           >
             <span className="block px-2 py-0.5 font-label text-2xs uppercase tracking-label text-foreground">
               {project.badge}
@@ -34,12 +33,12 @@ export default function ProjectShowcaseCard({ project, index = 0 }: { project: P
           </Shimmer>
         )}
         {project.metric && (
-          <span className="absolute bottom-3 left-3 rounded-sm border border-border-strong bg-background/80 px-2 py-0.5 font-label text-2xs uppercase tracking-label text-foreground backdrop-blur-sm candy:rounded-tag candy:border-foreground candy:bg-candy-butter candy:text-foreground tilt-d">
+          <span className="absolute bottom-3 left-3 rounded-sm border border-border-strong bg-background/80 px-2 py-0.5 font-label text-2xs uppercase tracking-label text-foreground backdrop-blur-sm">
             {project.metric}
           </span>
         )}
         {project.preview && (
-          <span className="absolute bottom-3 right-3 grid h-7 w-7 place-items-center rounded-full bg-background/80 text-foreground backdrop-blur-sm candy:bg-candy-pink candy:text-foreground candy:border-2 candy:border-foreground candy:shadow-sticker-1 candy:h-8 candy:w-8">
+          <span className="absolute bottom-3 right-3 grid h-7 w-7 place-items-center rounded-full bg-background/80 text-foreground backdrop-blur-sm">
             <Play className="h-3.5 w-3.5 fill-current" />
           </span>
         )}
@@ -56,7 +55,7 @@ export default function ProjectShowcaseCard({ project, index = 0 }: { project: P
               <StackIcon key={t} name={t as StackName} size={16} showLabel={false} showTooltip />
             ))}
           </div>
-          {project.caseStudy && <span className="inline-flex items-center gap-1 text-sm text-foreground candy:font-semibold candy:bg-[linear-gradient(transparent_55%,hsl(var(--candy-mint))_55%)]">Case study <ArrowRight className="h-3.5 w-3.5" /></span>}
+          {project.caseStudy && <span className="inline-flex items-center gap-1 text-sm text-foreground">Case study <ArrowRight className="h-3.5 w-3.5" /></span>}
         </div>
       </div>
     </Link>
