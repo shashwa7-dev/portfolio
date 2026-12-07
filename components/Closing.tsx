@@ -23,7 +23,9 @@ export default function Closing() {
         <div>
         <DotMarquee className="mb-6 h-16 text-foreground sm:h-21" />
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild>
+          {/* select-text: the address must stay copyable for anyone with no
+              mail client set up (the Button is select-none by default). */}
+          <Button asChild className="select-text">
             <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           </Button>
           <CardNudge />

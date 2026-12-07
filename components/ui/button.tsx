@@ -16,6 +16,11 @@ import { cn } from "@/lib/utils"
  *
  * Sizes: `sm` 32px, `default` 36px, `lg` 40px. Every size sets `text-sm`
  * (13px on this scale, which has no 14px step).
+ *
+ * Because that CSS block is unlayered, a Tailwind class passed through
+ * `className` cannot override what it sets on a tactile button: colour,
+ * background, border, radius, opacity, position, transition. Layout classes
+ * (margin, self-*, gap, width) and `select-text` work as usual.
  */
 const flat =
   "rounded-md transition-colors duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

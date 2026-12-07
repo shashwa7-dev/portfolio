@@ -26,7 +26,7 @@ export const Link: React.FC<LinkProps> = ({
         {...props}
       >
         <span className="capitalize">{name}</span>
-        <ArrowSquareOut className="size-4" />
+        <ArrowSquareOut aria-hidden />
       </a>
     </Button>
   );

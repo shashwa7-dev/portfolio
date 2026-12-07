@@ -9,7 +9,7 @@ Full reference: `docs/design-system.md`. This skill gives you the fast rules.
 
 - Background surfaces: `bg-background` > `bg-card` > `bg-elevated` > `bg-muted` (lightest to most elevated)
 - Text: `text-foreground` (primary) / `text-muted-foreground` (secondary) / `text-subtle` (tertiary)
-- Brand / accent: `bg-accent` for CTAs; `hover:bg-accent-hover` on hover; `text-accent` for inline highlights
+- Brand / accent: `text-accent` for inline highlights. CTAs are `<Button>` (see Component patterns), never hand-rolled `bg-accent`
 - Borders: `border-border` (default hairline); `border-border-strong` (emphasis, button outlines)
 - Never use raw hex. Dark mode is the default (`dark` class on `<html>`).
 - Two themes only, light and dark (`lib/theme.ts`). Do not add a third.
