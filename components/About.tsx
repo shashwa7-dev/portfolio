@@ -274,22 +274,24 @@ export default function About() {
 
               Icon only, because this is a corner and the footer already lists
               them by name. Each still carries an `sr-only` name and a `title`,
-              so nothing is reachable only by a pointer. */}
-          <ul className="hidden items-center gap-1 sm:absolute sm:-right-2 sm:top-0 sm:flex sm:mt-0!">
+              so nothing is reachable only by a pointer.
+
+              Each is the site's Button as a 36px `outline` icon, the same
+              tactile face and height as the CTAs below, so the corner reads as
+              part of the same set. Its edge is visible now, so the row sits
+              flush right (`right-0`); the old `-right-2` only pulled in the
+              padding of a borderless hover box. */}
+          <ul className="hidden items-center gap-2 sm:absolute sm:right-0 sm:top-0 sm:flex sm:mt-0!">
             {socialLinks.map(({ name, href }) => {
               const Icon = SOCIAL_ICONS[name];
               return (
                 <li key={name}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={name}
-                    className="grid h-10 w-10 place-items-center rounded-lg text-subtle transition-colors duration-fast ease-out hover:bg-elevated hover:text-foreground"
-                  >
-                    <Icon aria-hidden="true" className="h-5.5 w-5.5" />
-                    <span className="sr-only">{name}</span>
-                  </a>
+                  <Button asChild variant="outline" size="icon">
+                    <a href={href} target="_blank" rel="noopener noreferrer" title={name}>
+                      <Icon aria-hidden="true" className="size-4.5" />
+                      <span className="sr-only">{name}</span>
+                    </a>
+                  </Button>
                 </li>
               );
             })}
