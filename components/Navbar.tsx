@@ -15,7 +15,6 @@ import {
   XLogo,
 } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
-import CandyMusic from "@/components/CandyMusic";
 import { useTheme } from "@/app/hooks/useTheme";
 import { nextTheme, themeLabel, toggleCowl } from "@/lib/theme";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -236,8 +235,6 @@ export default function Navbar() {
             >
               <CaretUp aria-hidden weight="bold" className="h-4 w-4" />
             </button>
-
-            <CandyMusic />
 
             <Tip label={themeName} side={tipSide}>
               <button
