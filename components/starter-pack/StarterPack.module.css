@@ -362,6 +362,7 @@
    20 CSS px at the badge's scale, spaced so each keeps a 24 px target. */
 .socials {
   display: flex;
+  justify-content: center;
   gap: 12px;
   margin: 0;
   padding: 0;
