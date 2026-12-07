@@ -135,13 +135,13 @@ type StackProps = {
   className?: string;
 };
 
-/* Override the neutral pill's border, fill and text, hover included. The
-   icon follows via `text-current` below, so a tinted pill reads as one colour. */
+/* The tone's ink, hover included. Its fill and ring tint come from
+   `data-tone` in app/globals.css (the surface rule there outranks Tailwind's
+   bg and border classes). The icon follows via `text-current` below, so a
+   tinted pill reads as one colour. */
 const toneClass = {
-  backend:
-    "border-backend/25 bg-backend/10 text-backend hover:border-backend/50 hover:bg-backend/15 hover:text-backend",
-  testing:
-    "border-testing/25 bg-testing/10 text-testing hover:border-testing/50 hover:bg-testing/15 hover:text-testing",
+  backend: "text-backend hover:text-backend",
+  testing: "text-testing hover:text-testing",
 } as const;
 
 export default function StackIcon({
@@ -200,13 +200,7 @@ export default function StackIcon({
     <span
       data-tone={tone}
       className={cn(
-        /* `bg-card`, not `bg-secondary`. In dark mode secondary is
-           hsl(30 6% 15%) and the border is hsl(30 6% 16%): one percent apart,
-           so the pill had no visible edge and read as a soft grey blob. Card is
-           hsl(30 7% 8.5%), darker than the border on a dark page and lighter
-           than it on a light one, so the outline does its job in both themes.
-
-           One size everywhere: a fixed 28px (`h-7`), 10px each side, 6px
+        /* One size everywhere: a fixed 28px (`h-7`), 10px each side, 6px
            between mark and label. Callers do not resize it. With the tactile
            shadow the 34px pill read as a row of buttons; at 28px it reads as
            a tag again, and the rows around it space pills 8px apart (`gap-2`)
@@ -215,12 +209,13 @@ export default function StackIcon({
 
            `rounded-sm` (8px) is set here and nowhere else.
 
-           `chip-tactile` paints it with the CTA buttons' surface recipe
-           (app/globals.css), so the pills and buttons read as a set. That
-           rule is unlayered and so outranks the bg/border classes here: on
-           screen the fill is the card surface, and a tone's tint comes
-           through `data-tone`, not through `toneClass`'s bg and border. */
-        "chip-tactile group inline-flex h-7 items-center gap-1.5 rounded-sm border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
+           Fill, edge and shadow are `chip-tactile` (app/globals.css): the CTA
+           buttons' surface recipe on the card colour, so the pills and buttons
+           read as a set. No Tailwind border or background here: the pill has
+           no border at all, because its inset highlight and lip are drawn
+           inside a border and its ring outside, and a 1px border between them
+           showed as a doubled line along the bottom. */
+        "chip-tactile group inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs text-muted-foreground transition-colors duration-base ease-out hover:text-foreground",
         tone && toneClass[tone],
         className
       )}

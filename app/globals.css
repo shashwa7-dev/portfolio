@@ -1358,18 +1358,21 @@ table {
 
 /* The labelled stack pills (StackIcon): the same surface on the card colour,
    painted on the pill itself (no ::before; it is not a control, so no press
-   and no large shadow). The ring is the edge, so its Tailwind border goes
-   transparent; the text colour stays Tailwind's, so the tones still ink it.
+   and no large shadow). No border: the ring is the edge, and a border, even a
+   transparent one, sat between the ring (outside it) and the inset lip
+   (inside it), showing as a doubled line along the bottom. The lip runs at
+   half strength: at 28px a full one read as a dark underline. The text
+   colour stays Tailwind's, so the tones still ink it.
    The backend and testing tints come through data-tone, because this rule
    beats the pill's Tailwind bg-* and border-* classes. The tone rules lead
    with `:root` so they outrank the dark mixes above, which also set the ring. */
 .chip-tactile {
   --surface-fill: hsl(var(--card));
   background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
-  border-color: transparent;
+  border: 0;
   box-shadow:
     inset 0 1px 0 var(--surface-highlight),
-    inset 0 -1px 0 var(--surface-lip),
+    inset 0 -1px 0 color-mix(in oklch, var(--surface-lip) 50%, transparent),
     0 0 0 1px var(--surface-ring),
     0 1px 2px var(--surface-shadow-sm);
 }
