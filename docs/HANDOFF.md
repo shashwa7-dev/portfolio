@@ -52,9 +52,12 @@ Rulings made during the build (check these):
 - A double-press 0.2 to 0.3 s apart can pop a mostly clipped bubble back up onto the floor: accepted as smaller than the old respawn jump.
 - Parked for the next plan's first task: the garbled comment at `lib/starter-pack/lanyard.test.ts:12` (should say 2400 steps, about 20 s) and "card" wording left in `bubbles.ts` comments.
 
-## Next: holographic glass strip and the dot mark (design written, awaiting approval)
+## In progress: holographic glass strip (approved, plan being executed natively)
 
-Spec `docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md`. Picked in the Visual Companion (`.superpowers/brainstorm/27475-1796650374/content/`, `badge-glass.html` option A, `badge-holo-v2.html` "strong" without the lines layer): remove the homepage background brand mark (`BrandBackdrop`, `BrandBackdropFill`, their CSS/tokens, the GTA line, the CLAUDE.md bullet); the figure runs the whole card; the strip is frosted glass (pre-blurred webp via sharp) with a strong holographic foil in the reference palette, no diagonal lines, moved only by transform with the swing and tilt; the dot mark from `brandBitmap.ts` at the top of the strip, its dots etched in a deeper foil. Next step on approval: `superpowers:writing-plans`, then build on `compact-badge`.
+Spec `docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md`, plan `docs/superpowers/plans/2026-12-07-badge-holo-glass.md`, ledger `.superpowers/sdd/2026-12-07-badge-holo-glass/progress.md` (git-ignored).
+
+- **Task 1 done** (`Remove the background brand mark`): backdrop components, CSS, tokens, GTA line and CLAUDE.md bullet gone; verify check C29 added (seen failing, then passing); `brandBitmap.ts` moved to `lib/` with `markMaskUrl()` and a test. Verified: `npm test` 526/526, tsc clean, lint 0 errors, verify all pass.
+- **Next: Task 2** (pure `lib/starter-pack/holo.ts` + `FIGURE` in layout.ts), then Task 3 (the face), Task 4 (motion, docs, build, bundle checks), then one fresh whole-branch review on the most capable model.
 
 ## Gotchas learned
 
