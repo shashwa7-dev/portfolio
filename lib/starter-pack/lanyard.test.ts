@@ -9,7 +9,7 @@ const run = (s: ReturnType<typeof createLanyard>, n: number, drag: { x: number; 
 describe("lanyard", () => {
   it("settles hanging straight", () => {
     const s = createLanyard({ x: 200, y: -40 });
-    // The opening swing dies out in 3600 steps is 30 s at 120 Hz.
+    // The opening swing dies out within 2400 steps, about 20 s at 120 Hz.
     run(s, 2400);
     const { clip, angle } = cardPose(s);
     expect(Math.abs(angle)).toBeLessThan(0.01);

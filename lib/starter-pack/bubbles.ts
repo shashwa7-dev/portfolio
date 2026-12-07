@@ -1,7 +1,7 @@
 /**
  * The badge's window bubbles: balls in a box that lives on the swinging badge.
  *
- * Gravity is given in the card's frame (see `frameGravity`), so when the card
+ * Gravity is given in the badge's frame (see `frameGravity`), so when the badge
  * turns or jolts, the balls feel it. Mass follows area (r²), so a small ball
  * bounces off a big one and barely moves it. Balls roll along the floor with
  * a spin that tends toward no slip. Pure: no DOM.
@@ -96,8 +96,8 @@ export function hasFallen(b: Ball, box: Box): boolean {
 }
 
 /**
- * What a ball on the card feels: world gravity minus the card's own
- * acceleration, turned into the card's frame by `-angle`.
+ * What a ball on the badge feels: world gravity minus the badge's own
+ * acceleration, turned into the badge's frame by `-angle`.
  */
 export function frameGravity(angle: number, acc: Vec, g: number = BUBBLES.gravity): Vec {
   const k = g / 2000;

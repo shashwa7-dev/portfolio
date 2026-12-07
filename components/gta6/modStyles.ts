@@ -26,9 +26,6 @@
  * the cycle is pulled back by one fade (a fifth of a turn) so the first
  * starts fully up and the others join without a flash. Under reduced motion
  * only the first shows.
- *
- * The page's dot-matrix brand mark (BrandBackdrop) is hidden while the mode
- * is on: it would sit on top of the wallpapers.
  */
 export const MOD_CSS = `
 html[data-mod="gta6"] {
@@ -49,7 +46,6 @@ html[data-mod="gta6"] .hero-name { color: hsl(var(--accent)); }
 html[data-mod="gta6"] .hero-live { color: hsl(var(--gta-live)); }
 html[data-mod="gta6"] .hero-live-dot { background-color: hsl(var(--gta-live)); }
 html[data-mod="gta6"] .starter-pack-hang { display: none; }
-html[data-mod="gta6"] :is(.brand-backdrop, .brand-backdrop-fill) { display: none; }
 
 .gta-fade { transition: opacity var(--duration-gta-fade) var(--ease-out); }
 @starting-style { .gta-fade { opacity: 0; } }

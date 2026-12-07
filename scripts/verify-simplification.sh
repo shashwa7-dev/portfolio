@@ -109,6 +109,10 @@ count C27 "no size overrides on LinkCTA"  0 grep -rEoh "<LinkCTA[^>]*h-fit" --in
 # C28: the CTAs and stack pills are painted by the --surface-* recipe; the
 # earlier tactile bevel and drop tokens must not come back beside it.
 count C28 "surface paint replaced the tactile bevel" 0 grep -rEoh -- "--tactile-(bevel|drop)" app components
+# C29: the homepage's background brand mark is gone; the badge carries the brand.
+absent C29 "BrandBackdrop gone"          components/common/BrandBackdrop.tsx
+absent C29 "BrandBackdropFill gone"      components/common/BrandBackdropFill.tsx
+count C29 "no backdrop references"       0 grep -rEoh "BrandBackdrop|brand-backdrop|--duration-backdrop" --include=*.tsx --include=*.ts --include=*.css app components lib
 
 if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
   FAILED=1

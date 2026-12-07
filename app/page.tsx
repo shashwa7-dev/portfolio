@@ -1,5 +1,4 @@
 import About from "@/components/About";
-import BrandBackdrop from "@/components/common/BrandBackdrop";
 import ExperienceWork from "@/components/ExperienceWork";
 import Projects from "@/components/Projects";
 import Writing from "@/components/Writing";
@@ -23,7 +22,6 @@ export default function Home() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageLd()) }}
       />
-      <BrandBackdrop />
       {/* The starter pack badge on its lanyard, hanging into the right margin on
           wide screens. Takes no layout space; only the badge itself takes the
           pointer. Contents: lib/starter-pack/config.ts. */}
