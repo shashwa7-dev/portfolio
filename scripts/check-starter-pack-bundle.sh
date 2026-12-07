@@ -5,7 +5,7 @@
 # `npm run build`.
 set -euo pipefail
 html=.next/server/app/index.html
-# Strings that survive minification and exist only in the card's chunk:
+# Strings that survive minification and exist only in the badge's chunk:
 # its asset paths, the clack's file and the toggle's label.
 pattern='/starter-pack/logos/|clack\.mp3|mascot\.webp|Show what I shipped'
 css_pattern='StarterPack-module__'
