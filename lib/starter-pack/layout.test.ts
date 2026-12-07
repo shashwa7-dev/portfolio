@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANYARD } from "./lanyard";
-import { CARD, CARD_W, HANG_CLEARANCE, HANG_EDGE, HOLE, layout } from "./layout";
+import { CARD, CARD_W, FIGURE, HANG_CLEARANCE, HANG_EDGE, HOLE, layout } from "./layout";
 
 const MEASURE = 760;
 
@@ -25,5 +25,13 @@ describe("desktop card placement", () => {
 
   it("the arm reaches the card's centre", () => {
     expect(LANYARD.armLen).toBe(CARD.h / 2 - HOLE.y);
+  });
+
+  it("places the figure across the card, under the strip, at the mascot's aspect", () => {
+    expect(FIGURE.h).toBeCloseTo(CARD.h * 1.75);
+    expect(FIGURE.w / FIGURE.h).toBeCloseTo(262 / 829);
+    expect(FIGURE.x).toBeGreaterThan(0);
+    expect(FIGURE.x).toBeLessThan(CARD.strip);
+    expect(FIGURE.x + FIGURE.w).toBeLessThanOrEqual(CARD.w);
   });
 });
