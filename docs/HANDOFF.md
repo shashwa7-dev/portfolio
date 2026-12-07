@@ -14,6 +14,7 @@ All on `compact-badge`, after the holo strip below. Spec `docs/superpowers/specs
 - `.hang` is `pointer-events: none`, `.card` `auto`: the 3D-turned card's top-right corner sat behind `.hang`'s plane and ate real clicks on GitHub.
 - The photo is grayscale (static `filter` on `.figure` and `.frost`).
 - The closing section's dot-matrix "LET'S BUILD" sign (`DotMarquee`) is deleted.
+- Then (branch `badge-hero-corner`): the badge hangs in the hero column's top-right corner, its bottom on the big headline's bottom, about 121 CSS px wide (spec `docs/superpowers/specs/2026-12-07-badge-hero-corner-design.md`).
 - Final review (fresh reviewer, whole branch): no critical issues; both important ones fixed (the calm/throw bug above, stale `data/agent-memory.md` badge line), plus small cleanups. Gates on the committed state in a clean worktree: vitest all pass, tsc clean, lint 0 errors (18 warnings, 19 on master), verify all pass, `npm run build` ok, both bundle checks pass.
 
 ### Done: tactile CTA button (branch `tactile-cta-button`, off `remove-candy-theme`, not pushed)
@@ -89,7 +90,6 @@ Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for 
 
 ## Open decisions for Shashwat
 
-- The hang-position trial (badge in the hero column's top-right corner, its bottom on the big headline's bottom, about 121 CSS px wide) is uncommitted in `components/About.tsx` (`data-badge-clear`) and `components/starter-pack/StarterPack.tsx`: keep (build it properly with tests; the layout clearance test will need rethinking) or revert with `git checkout components/About.tsx components/starter-pack/StarterPack.tsx`.
 - Review minors left open: the toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3, label in name); the badge mounts before `<About>` in `app/page.tsx`, so its four controls come first in tab order; `frost.ts` still saturates copies that are now shown grayscale; a few weak tests (`socials.test.ts` About check, `PANEL.h` literal, the frost "new figure" check covers one level).
 - Pull any of the borderline controls onto the Button (chat send, card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
 - Merge the three duplicate public assets (about 45 KB)?
@@ -97,4 +97,3 @@ Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for 
 ## Uncommitted changes
 
 - `components/gta6/track.ts` (unrelated, pre-existing).
-- The hang-position trial in `components/About.tsx` and `components/starter-pack/StarterPack.tsx` (see Open decisions).
