@@ -1,18 +1,29 @@
 /**
- * Where and how big the starter pack card hangs, per screen. Pure: the
- * component passes the box width and the hero column's width (`--measure`).
+ * The badge's geometry and where it hangs, per screen. Pure: the component
+ * passes the box width and the hero column's width (`--measure`).
+ *
+ * The badge is a paper ID card in card units (256 x 368, twice the spec's
+ * design units): a 60-unit side strip on the left, the window with the figure
+ * on the right, and a slot centred at the top for the clip.
  *
  * - `hang`: desktop, the header's top-right corner. The page box spans the
- *   full width; the card is pinned HANG_EDGE in from the screen's right edge
+ *   full width; the badge is pinned HANG_EDGE in from the screen's right edge
  *   and scaled so it stays HANG_CLEARANCE clear of the hero column.
- * Tablets and phones get no card: their GPUs pay too much for its 3D layers.
+ * Tablets and phones get no badge: their GPUs pay too much for its 3D layers.
  */
 export type Variant = "hang";
 
-export const CARD_W = 470;
+/** The badge in card units; `strip` is the side strip's width. */
+export const CARD = { w: 256, h: 368, radius: 20, strip: 60 } as const;
+/** The figure's window, card units from the badge's top left. The bubbles live in it. */
+export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h } as const;
+/** The centre of the clip's slot, card units from the badge's top left. */
+export const HOLE = { x: CARD.w / 2, y: 17 } as const;
+
+export const CARD_W = CARD.w;
 export const HANG_BOX_H = 900;
-/** At 1280px the margin only fits a 0.4 card once clearance and edge are taken out. */
-export const HANG_SCALE = { min: 0.36, max: 0.6 } as const;
+/** 0.5 is the size Shashwat approved (the badge 128 CSS px wide); every desktop margin fits it. */
+export const HANG_SCALE = { min: 0.4, max: 0.5 } as const;
 /** CSS px kept clear between the card and the hero column. */
 export const HANG_CLEARANCE = 40;
 /** CSS px from the card's right edge to the screen's right edge. */

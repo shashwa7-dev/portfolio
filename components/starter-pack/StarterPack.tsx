@@ -1,11 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useState } from "react";
-import { formatTicketDate, starterPack, type ThemeId } from "@/lib/starter-pack/config";
 import { layout, type Variant } from "@/lib/starter-pack/layout";
 import Card from "./Card";
 import Lanyard from "./Lanyard";
-import { spLabel, spMarker } from "./fonts";
+import { primeClack } from "./clackSound";
 import { useStarterPackSim } from "./useStarterPackSim";
 import s from "./StarterPack.module.css";
 
@@ -21,18 +20,14 @@ function measure(): number {
 }
 
 /**
- * The starter pack card on its lanyard. Client only (loaded with
- * `ssr: false`), so the random theme and today's date never cause a
- * hydration mismatch. Edit the contents in lib/starter-pack/config.ts.
+ * The starter pack badge on its strap. Client only (loaded with
+ * `ssr: false`). Edit the contents in lib/starter-pack/config.ts.
  */
 export default function StarterPack({ variant }: { variant: Variant }) {
-  const [theme] = useState<ThemeId>(
-    () => starterPack.themes[Math.floor(Math.random() * starterPack.themes.length)],
-  );
-  const [date] = useState(() => formatTicketDate(new Date()));
   // Null until the box is measured: the card does not start (or draw) until
   // it knows its real size, so the first frames can't jump to a new anchor.
   const [width, setWidth] = useState<number | null>(null);
+  const [shipped, setShippedState] = useState(false);
   const ready = width !== null;
 
   const { scale, w, h, anchorX } = useMemo(() => layout(variant, width ?? 375, measure()), [variant, width]);
@@ -48,6 +43,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     fill: fillRef,
     stitch: stitchRef,
     clip: clipRef,
+    setShipped,
   } = useStarterPackSim(scale, anchor, bounds, ready);
 
   // Layout effect: measure the real box before the first paint, so the card
@@ -59,20 +55,22 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     return () => window.removeEventListener("resize", onResize);
   }, [rootRef]);
 
-  const themeClass = theme === "sky" ? s.sky : s.cardStock;
+  const onToggle = () => {
+    const next = !shipped;
+    setShippedState(next);
+    setShipped(next);
+    // The button's press never reaches the hook's pointerdown, which primes the sound for every other press.
+    primeClack();
+  };
+
   return (
-    <div ref={rootRef} className={`${s.root} ${themeClass} ${spMarker.variable} ${spLabel.variable}`}>
+    <div ref={rootRef} className={s.root}>
       {ready && (
         <div ref={worldRef} className={s.world} style={{ width: w, height: h, transform: `scale(${scale})` }}>
           <div ref={hangRef} className={s.hang} style={{ visibility: "hidden" }}>
-            <Card theme={theme} date={date} tiltRef={tiltRef} ballsRef={ballsRef} />
+            <Card tiltRef={tiltRef} ballsRef={ballsRef} shipped={shipped} onToggle={onToggle} />
           </div>
-          <Lanyard
-            edgeRef={edgeRef}
-            fillRef={fillRef}
-            stitchRef={stitchRef}
-            clipRef={clipRef}
-          />
+          <Lanyard edgeRef={edgeRef} fillRef={fillRef} stitchRef={stitchRef} clipRef={clipRef} />
         </div>
       )}
     </div>

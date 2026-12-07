@@ -40,7 +40,8 @@ describe("lanyard", () => {
   it("follows a moved anchor", () => {
     const s = createLanyard({ x: 200, y: -40 });
     setAnchor(s, { x: 500, y: -40 });
-    run(s, 1200);
+    // Long enough for the swing the move starts to die out (about 20 s at 120 Hz, as above).
+    run(s, 3600);
     expect(Math.abs(cardPose(s).clip.x - 500)).toBeLessThan(1);
   });
 

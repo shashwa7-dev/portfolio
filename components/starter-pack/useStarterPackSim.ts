@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
-import { createBalls, frameGravity, poke, stepBalls, type Ball } from "@/lib/starter-pack/bubbles";
-import { BUBBLE_BOX, starterPack } from "@/lib/starter-pack/config";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { frameGravity, poke, type Ball } from "@/lib/starter-pack/bubbles";
+import { starterPack } from "@/lib/starter-pack/config";
 import {
   breeze,
   armAngle,
@@ -17,12 +17,12 @@ import {
   type LanyardState,
   type Vec,
 } from "@/lib/starter-pack/lanyard";
+import { HOLE, WINDOW } from "@/lib/starter-pack/layout";
 import { createFrameClock, STEP } from "@/lib/starter-pack/loop";
+import { closeTray, createTray, openTray, settleTray, stepTray } from "@/lib/starter-pack/tray";
 import { playClack, primeClack } from "./clackSound";
 
-const BOX = BUBBLE_BOX;
-/** Card pixels from the card's top left to the clip's hole. */
-const HOLE = { x: 235, y: 8 };
+const DEFS = starterPack.bubbles.map((b) => ({ id: b.id, r: b.r }));
 /** How far (card px) the card starts off-centre. Zero: the drop and the breeze give it all the swing it needs. */
 const OPENING_SWING = 0;
 const TILT = { y: -14, x: 4, rangeY: 24, rangeX: 12 };
@@ -39,6 +39,11 @@ export type SimRefs = {
   clip: RefObject<SVGGElement | null>;
 };
 
+export type Sim = SimRefs & {
+  /** Opens the window (the bubbles drop in) or closes it (they fall out). Stable; a no-op until the card runs. */
+  setShipped: (open: boolean) => void;
+};
+
 /**
  * Runs the lanyard and the bubbles in one requestAnimationFrame loop and
  * writes transforms straight to the DOM (never React state). The card never
@@ -52,7 +57,7 @@ export function useStarterPackSim(
   anchor: Vec,
   bounds: { w: number; h: number },
   ready: boolean,
-): SimRefs {
+): Sim {
   const root = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const hang = useRef<HTMLDivElement>(null);
@@ -62,6 +67,9 @@ export function useStarterPackSim(
   const fill = useRef<SVGPathElement>(null);
   const stitch = useRef<SVGPathElement>(null);
   const clip = useRef<SVGGElement>(null);
+  // Set by the running effect; a no-op before it starts and after it stops.
+  const shippedImpl = useRef<(open: boolean) => void>(() => {});
+  const setShipped = useCallback((open: boolean) => shippedImpl.current(open), []);
   const { x: ax, y: ay } = anchor;
   // The anchor moves on resize; the running simulation follows it without restarting.
   const anchorRef = useRef<Vec>({ x: ax, y: ay });
@@ -102,8 +110,8 @@ export function useStarterPackSim(
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
-    const ballEls = new Map<string, HTMLElement>();
-    host.querySelectorAll<HTMLElement>("[data-ball]").forEach((el) => ballEls.set(el.dataset.ball ?? "", el));
+    const ballEls: { id: string; el: HTMLElement }[] = [];
+    host.querySelectorAll<HTMLElement>("[data-ball]").forEach((el) => ballEls.push({ id: el.dataset.ball ?? "", el }));
 
     const start = anchorRef.current;
     // Starts above the page: the anchor drops in on first view and the card follows it down.
@@ -111,7 +119,8 @@ export function useStarterPackSim(
     let entered = false;
     let entranceT = 0;
     let simT = 0;
-    let state: Ball[] = createBalls(starterPack.bubbles.map((b) => ({ id: b.id, r: b.r })), BOX);
+    // The window's bubbles; its box has no position, the balls host sits at the window's top left.
+    const tray = createTray({ w: WINDOW.w, h: WINDOW.h });
     let drag: Vec | null = null;
     let grab: Vec = { x: 0, y: 0 };
     let rect: DOMRect | null = null;
@@ -120,26 +129,25 @@ export function useStarterPackSim(
     const clock = createFrameClock();
 
     const settleNow = () => {
-      // Reduced motion: hang straight and let the bubbles fall before anything is shown.
+      // Reduced motion: hang straight, and the bubbles at rest if shown, gone if not.
       lanyard = createLanyard(anchorRef.current, 0);
       entered = true;
       live.current.lanyard = lanyard;
       live.current.entering = false;
-      state = createBalls(starterPack.bubbles.map((b) => ({ id: b.id, r: b.r })), BOX);
-      for (let i = 0; i < 120 * 20; i++) stepBalls(state, BOX, STEP, frameGravity(0, { x: 0, y: 0 }));
+      settleTray(tray, DEFS);
     };
 
-    // Last values written for each bubble.
+    // Last values written for each bubble on show; no record while it is hidden.
     const drawn = new Map<string, { x: number; y: number; a: number; q: number }>();
     // The strap's SVG covers only a padded box around the strap, not the whole
     // world, so each frame repaints a strip instead of a screenful. The box is
     // refitted only when the strap (or the clip drawn around its
-    // ends, which reach about 26px out) comes within MARGIN of its edge; a bigger PAD
+    // end, which reaches about 34px out) comes within MARGIN of its edge; a bigger PAD
     // refits less but repaints more area every frame, so keep it tight. It is
     // placed with a transform; only a change of size costs a layout.
     const svgEl = edgeEl.ownerSVGElement;
     const PAD = 80;
-    const MARGIN = 30;
+    const MARGIN = 36;
     let box = { x: 0, y: 0, w: 0, h: 0 };
     const fitRope = (c: Vec) => {
       if (!svgEl) return;
@@ -174,21 +182,34 @@ export function useStarterPackSim(
       for (let i = 1; i < p.length - 1; i++) {
         d += ` Q${p[i].x} ${p[i].y} ${(p[i].x + p[i + 1].x) / 2} ${(p[i].y + p[i + 1].y) / 2}`;
       }
-      d += ` L${c.x} ${c.y - 14}`;
+      // The strap ends at the top of the clip's body.
+      d += ` L${c.x} ${c.y - 30}`;
       edgeEl.setAttribute("d", d);
       fillEl.setAttribute("d", d);
       stitchEl.setAttribute("d", d);
       fitRope(c);
       clipEl.setAttribute("transform", `translate(${c.x} ${c.y}) rotate(${(angle * 180) / Math.PI})`);
-      for (const b of state) {
-        const el = ballEls.get(b.id);
-        if (!el) continue;
+      for (const { id, el } of ballEls) {
+        // At most eight of each: a plain search allocates nothing.
+        let b: Ball | null = null;
+        for (const x of tray.balls) {
+          if (x.id === id) {
+            b = x;
+            break;
+          }
+        }
+        if (!b) {
+          // Not in the window (closed, or fallen out): hidden until it drops in again.
+          if (drawn.delete(id)) el.style.visibility = "hidden";
+          continue;
+        }
         // Most frames the bubbles sit still while the card sways: skip writes
         // that would change nothing, so the browser has nothing to redo.
-        let last = drawn.get(b.id);
+        let last = drawn.get(id);
         if (!last) {
           last = { x: NaN, y: NaN, a: NaN, q: 1 };
-          drawn.set(b.id, last);
+          drawn.set(id, last);
+          el.style.visibility = "visible";
         }
         if (Math.abs(last.x - b.x) < 0.05 && Math.abs(last.y - b.y) < 0.05 && Math.abs(last.a - b.angle) < 0.002 && b.squash < 0.002 && last.q < 0.002) continue;
         const q = b.squash * 0.22;
@@ -220,7 +241,7 @@ export function useStarterPackSim(
         }
         // Held cards stay where the hand puts them; otherwise the breeze keeps them dangling.
         stepLanyard(lanyard, STEP, drag, undefined, drag ? 0 : breeze(simT));
-        const hits = stepBalls(state, BOX, STEP, frameGravity(armAngle(lanyard), lanyard.acc));
+        const hits = stepTray(tray, STEP, frameGravity(armAngle(lanyard), lanyard.acc));
         for (const v of hits) loudest = Math.max(loudest, v);
       }
       // One clack per frame at most: the hardest hit in it.
@@ -245,7 +266,8 @@ export function useStarterPackSim(
 
     const onDown = (e: PointerEvent) => {
       const target = e.target as Element;
-      if (target.closest("[data-ticket]")) return;
+      // The button toggles the window on click; its press is neither a drag nor a poke.
+      if (target.closest("[data-tray-button]")) return;
       // Main button or a touch only: a right-click must not start a drag
       // whose release goes to the context menu.
       if (e.button !== 0) return;
@@ -254,7 +276,7 @@ export function useStarterPackSim(
       const ballEl = target.closest<HTMLElement>("[data-ball]");
       e.preventDefault();
       if (ballEl) {
-        const b = state.find((x) => x.id === ballEl.dataset.ball);
+        const b = tray.balls.find((x) => x.id === ballEl.dataset.ball);
         if (!b || reduce.matches) return;
         poke(b);
         schedule();
@@ -325,6 +347,17 @@ export function useStarterPackSim(
       }
     };
     live.current = { lanyard, wake: follow, entering: !entered };
+    shippedImpl.current = (open) => {
+      if (open) openTray(tray, DEFS);
+      else closeTray(tray);
+      if (reduce.matches) {
+        // No drop and no fall: shown or hidden in place, at rest.
+        settleTray(tray, DEFS);
+        draw();
+      } else {
+        schedule();
+      }
+    };
     draw();
     io.observe(rootEl);
     hangEl.addEventListener("pointerdown", onDown);
@@ -342,6 +375,7 @@ export function useStarterPackSim(
 
     return () => {
       live.current = { lanyard: null, wake: () => {}, entering: false };
+      shippedImpl.current = () => {};
       cancelAnimationFrame(raf);
       io.disconnect();
       hangEl.removeEventListener("pointerdown", onDown);
@@ -358,5 +392,5 @@ export function useStarterPackSim(
     };
   }, [ready]);
 
-  return { root, world, hang, tilt, balls, edge, fill, stitch, clip };
+  return { root, world, hang, tilt, balls, edge, fill, stitch, clip, setShipped };
 }
