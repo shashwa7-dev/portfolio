@@ -23,7 +23,8 @@ export type BubbleDef = {
 export type StarterPackConfig = {
   /** The name on the strip. */
   title: string;
-  mascot: { src: string; width: number; height: number; alt: string };
+  /** `frost` is the strip's blurred copy, made from `src` by `npm run badge:frost`. */
+  mascot: { src: string; frost: string; width: number; height: number; alt: string };
   bubbles: BubbleDef[];
 };
 
@@ -33,6 +34,7 @@ export const starterPack: StarterPackConfig = {
   title: "offcod8",
   mascot: {
     src: "/starter-pack/mascot.webp",
+    frost: "/starter-pack/mascot-frost.webp",
     width: 262,
     height: 829,
     alt: "Shashwat as a toy figure in an orange cap, round glasses, an offcod8 T-shirt and high-top sneakers",

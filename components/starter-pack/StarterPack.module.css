@@ -143,24 +143,100 @@
   box-shadow: inset 0 2px 4px #00000059;
 }
 
+/* The figure runs the whole card, under the strip and the window. Placed in
+   card units (inline, from FIGURE in layout.ts): cropped cap to waist, a
+   little right of centre so the face clears the strip. */
+.figureLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--window);
+}
+
+/* ---------- Holographic strip ----------
+   Frosted glass over the figure's left edge. Back to front: a pre-blurred copy
+   of the figure (no live blur), a white tint, the foil, a glint, the type, and
+   a bright edge on the right. The foil and the glint are moved only by
+   transform (useStarterPackSim); every colour here is a literal, so the strip
+   looks the same on the dark page. Spec:
+   docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md */
 .strip {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
+  z-index: 2;
   width: 60px;
+  overflow: hidden;
+  border-radius: 20px 0 0 20px;
+  background: var(--window);
+  border-right: 1px solid #ffffffb0;
+  box-shadow: 1px 0 0 color-mix(in oklch, var(--ink) 10%, transparent);
+}
+.frost,
+.figure {
+  position: absolute;
+  top: 0;
+  max-width: none;
+}
+.tint,
+.foil,
+.glint {
+  position: absolute;
+  pointer-events: none;
+}
+.tint {
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
+}
+/* The reference foil: periwinkle base, a pink bloom at the heart, yellow-green
+   and aqua bands crossing in an X. Oversized (FOIL_LAYER in holo.ts) so it can
+   slide without showing an edge. */
+.foil {
+  opacity: 0.82;
+  will-change: transform;
+  background:
+    radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
+    radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
+    conic-gradient(from 210deg at 50% 50%, #a7b6f4 0deg, #c4a9f3 35deg, #f2a7e3 70deg, #f6eea4 105deg, #bdf1ac 135deg, #92ecd9 165deg, #9ccaf5 200deg, #a7b6f4 230deg, #c4a9f3 265deg, #f2a7e3 290deg, #f6eea4 315deg, #92ecd9 340deg, #a7b6f4 360deg);
+}
+.glint {
+  top: 0;
+  bottom: 0;
+  will-change: transform;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(100deg, #ffffff00 30%, #ffffffa0 48%, #ffffff00 62%);
+}
+.type {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 36px 0 16px;
-  border-right: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+  padding: 0 0 16px;
 }
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--amber);
+/* The dot mark: unlit dots as faint ink, lit dots etched in a deeper foil
+   that slides with the main one (the mask is built from lib/brandBitmap.ts). */
+.mark {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.mark svg {
+  display: block;
+}
+.markFoil {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.foilDeep {
+  position: absolute;
+  will-change: transform;
+  background: conic-gradient(from 210deg at 50% 50%, #5b6fe0 0deg, #8a5fe0 35deg, #d94fbf 70deg, #cdb22a 105deg, #4fbf6f 135deg, #1fb8a8 165deg, #3f97e0 200deg, #5b6fe0 230deg, #8a5fe0 265deg, #d94fbf 290deg, #cdb22a 315deg, #1fb8a8 340deg, #5b6fe0 360deg);
 }
 .name,
 .count {
@@ -181,27 +257,16 @@
   color: var(--count);
 }
 
-/* The figure's window. The bubbles live in it, above the figure. */
+/* The window right of the strip, over the figure. The bubbles live in it. */
 .win {
   position: absolute;
   left: 60px;
   top: 0;
+  z-index: 3;
   width: 196px;
   height: 368px;
   overflow: hidden;
   border-radius: 0 20px 20px 0;
-  background: var(--window);
-}
-/* Cropped as a cover, cap to waist: 175% of the window's height, top-aligned and centred. */
-.figure {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  z-index: 1;
-  width: auto;
-  max-width: none;
-  height: 175%;
-  transform: translateX(-50%);
 }
 
 /* ---------- Bubbles ---------- */

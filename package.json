@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "og:issues": "tsx scripts/render-issue-og.ts",
-    "cv:pdf": "tsx scripts/render-cv-pdf.ts"
+    "cv:pdf": "tsx scripts/render-cv-pdf.ts",
+    "badge:frost": "node scripts/render-mascot-frost.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",

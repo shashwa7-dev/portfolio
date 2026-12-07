@@ -1,10 +1,25 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
+import { dotsPath, markMaskUrl } from "@/lib/brandBitmap";
 import { shippedCount, starterPack } from "@/lib/starter-pack/config";
+import { FOIL_LAYER, GLINT_LAYER, MARK } from "@/lib/starter-pack/holo";
+import { FIGURE } from "@/lib/starter-pack/layout";
 import s from "./StarterPack.module.css";
 
+/** The sharp figure and its frosted copy share one box, so they line up. */
+const FIGURE_BOX: CSSProperties = { left: FIGURE.x, width: FIGURE.w, height: FIGURE.h };
+/** Both foils sit at the same strip coordinates: one transform moves them together. */
+const FOIL_BOX: CSSProperties = { left: FOIL_LAYER.x, top: FOIL_LAYER.y, width: FOIL_LAYER.w, height: FOIL_LAYER.h };
+const MARK_FOIL_BOX: CSSProperties = { ...FOIL_BOX, left: FOIL_LAYER.x - MARK.x, top: FOIL_LAYER.y - MARK.y };
+const MARK_MASK = markMaskUrl();
+const MARK_FOIL: CSSProperties = { WebkitMask: `${MARK_MASK} center / 100% 100%`, mask: `${MARK_MASK} center / 100% 100%` };
+const UNLIT_DOTS = dotsPath(".");
+
 /**
- * The badge face: the side strip with the name and the count, and the
- * window with the figure, the bubbles over it and the one button above both.
+ * The badge face: the figure runs the whole card; over its left edge, the
+ * side strip is frosted holographic glass with the dot mark, the name and the
+ * count; to its right, the window holds the bubbles and the one button.
+ * The simulation hook slides every `data-foil` layer and the `data-glint`
+ * layer with the badge's swing and the mouse tilt (transforms only).
  * The simulation hook finds the bubbles by `data-ball` and writes their
  * transforms and visibility; they are a toy, not content, so the caption
  * names them instead.
@@ -32,18 +47,11 @@ export default function Card({
       ))}
       <div className={s.face}>
         <span className={s.hole} />
-        <div className={s.strip} aria-hidden>
-          <span className={s.dot} />
-          <span className={s.name}>
-            {c.title}
-            <i>.</i>
-          </span>
-          <span className={s.count}>{shippedCount()}</span>
-        </div>
-        <div className={s.win}>
+        <div className={s.figureLayer}>
           {/* eslint-disable-next-line @next/next/no-img-element -- inside a 3D layer, cropped by CSS; already sized WebP */}
           <img
             className={s.figure}
+            style={FIGURE_BOX}
             src={c.mascot.src}
             alt={c.mascot.alt}
             width={c.mascot.width}
@@ -52,6 +60,30 @@ export default function Card({
             loading="lazy"
             decoding="async"
           />
+        </div>
+        <div className={s.strip} aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-blurred WebP, placed in card units like the figure */}
+          <img className={s.frost} style={FIGURE_BOX} src={c.mascot.frost} alt="" draggable={false} loading="lazy" decoding="async" />
+          <span className={s.tint} />
+          <span className={s.foil} style={FOIL_BOX} data-foil />
+          <span className={s.glint} style={{ left: GLINT_LAYER.x, width: GLINT_LAYER.w }} data-glint />
+          <div className={s.type} style={{ paddingTop: MARK.y }}>
+            <span className={s.mark} style={{ width: MARK.size, height: MARK.size }}>
+              <svg viewBox="0 0 31 31" width={MARK.size} height={MARK.size}>
+                <path d={UNLIT_DOTS} stroke="currentColor" strokeOpacity={0.1} strokeWidth={0.8} strokeLinecap="round" />
+              </svg>
+              <span className={s.markFoil} style={MARK_FOIL}>
+                <span className={s.foilDeep} style={MARK_FOIL_BOX} data-foil />
+              </span>
+            </span>
+            <span className={s.name}>
+              {c.title}
+              <i>.</i>
+            </span>
+            <span className={s.count}>{shippedCount()}</span>
+          </div>
+        </div>
+        <div className={s.win}>
           <div className={s.balls} ref={ballsRef} aria-hidden>
             {c.bubbles.map((b) => (
               <span key={b.id} className={s.ball} data-ball={b.id} style={{ width: b.r * 2, height: b.r * 2 }}>

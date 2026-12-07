@@ -15,7 +15,7 @@ function lightToken(css: string, name: string): string {
 
 describe("starter pack config", () => {
   it("points at assets that exist", () => {
-    const srcs = [starterPack.mascot.src, ...starterPack.bubbles.map((b) => b.src)];
+    const srcs = [starterPack.mascot.src, starterPack.mascot.frost, ...starterPack.bubbles.map((b) => b.src)];
     for (const src of srcs) expect(existsSync(join("public", src)), src).toBe(true);
   });
 
@@ -61,6 +61,28 @@ describe("starter pack config", () => {
       const m = mod.match(new RegExp(`(?<![\\w-])${local}:\\s*([^;]+);`));
       expect(m, `${local} in module css`).not.toBeNull();
       expect(m![1], local).toContain(`hsl(${lightToken(globals, token)})`);
+    }
+  });
+
+  it("keeps the frost in step with the mascot (re-run npm run badge:frost)", async () => {
+    const sharp = (await import("sharp")).default;
+    const m = await sharp(join("public", starterPack.mascot.src)).metadata();
+    const f = await sharp(join("public", starterPack.mascot.frost)).metadata();
+    expect(m.width! / m.height!).toBeCloseTo(starterPack.mascot.width / starterPack.mascot.height, 2);
+    expect(Math.abs(f.width! / f.height! / (m.width! / m.height!) - 1)).toBeLessThan(0.01);
+  });
+
+  it("paints the foil and the mark in literal hues, never site tokens", () => {
+    const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8").toLowerCase();
+    const hues = [
+      "#a7b6f4", "#c4a9f3", "#f2a7e3", "#f6eea4", "#bdf1ac", "#92ecd9", "#9ccaf5",
+      "#5b6fe0", "#8a5fe0", "#d94fbf", "#cdb22a", "#4fbf6f", "#1fb8a8", "#3f97e0",
+    ];
+    for (const h of hues) expect(mod, h).toContain(h);
+    for (const rule of ["foil", "foilDeep", "markFoil", "tint", "glint"]) {
+      const body = mod.match(new RegExp(`\\.${rule.toLowerCase()}\\s*\\{([^}]*)\\}`));
+      expect(body, rule).not.toBeNull();
+      expect(body![1], rule).not.toContain("var(--");
     }
   });
 });
