@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARD } from "./layout";
-import { FOIL_LAYER, FOIL_REACH, GLINT_REACH, MARK, foilMoved, foilShift } from "./holo";
+import { FOIL_LAYER, FOIL_REACH, GLINT_REACH, MARK, easeToward, foilMoved, foilShift, pointerTilt } from "./holo";
 
 const covers = (s: { x: number; y: number }, r: { x: number; y: number; w: number; h: number }) =>
   FOIL_LAYER.x + s.x <= r.x &&
@@ -47,5 +47,26 @@ describe("holo foil", () => {
     const a = { x: 10, y: 10, glint: 3 };
     expect(foilMoved(a, { x: 10.04, y: 10, glint: 3 })).toBe(false);
     expect(foilMoved(a, { x: 10, y: 10, glint: 3.05 })).toBe(true);
+  });
+
+  it("measures the tilt against the badge itself, not the page around it", () => {
+    const badge = { left: 1200, top: 100, width: 160, height: 230 };
+    expect(pointerTilt(1280, 215, badge)).toEqual({ x: 0, y: 0 });
+    expect(pointerTilt(1200, 100, badge)).toEqual({ x: -0.5, y: -0.5 });
+    expect(pointerTilt(1360, 330, badge)).toEqual({ x: 0.5, y: 0.5 });
+    // A rotated badge's box can reach past the pointer's real range: never past the edge.
+    expect(pointerTilt(2000, -400, badge)).toEqual({ x: 0.5, y: -0.5 });
+  });
+
+  it("eases the tilt in over a few frames instead of jumping", () => {
+    const frame = 1 / 60;
+    const once = easeToward(0, 0.5, frame);
+    expect(once).toBeGreaterThan(0.05);
+    expect(once).toBeLessThan(0.07);
+    let v = 0;
+    for (let i = 0; i < 60; i++) v = easeToward(v, 0.5, frame);
+    expect(v).toBeCloseTo(0.5, 2);
+    expect(easeToward(0.3, 0.3, frame)).toBe(0.3);
+    expect(easeToward(0, 0.5, 0)).toBe(0);
   });
 });

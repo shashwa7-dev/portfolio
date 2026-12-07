@@ -44,3 +44,27 @@ const STILL = 0.05 - 1e-9;
 export function foilMoved(prev: FoilShift, next: FoilShift): boolean {
   return !(Math.abs(prev.x - next.x) < STILL) || !(Math.abs(prev.y - next.y) < STILL) || !(Math.abs(prev.glint - next.glint) < STILL);
 }
+
+/**
+ * The pointer's offsets from the badge's own centre, -0.5 to 0.5 each way.
+ * Measured against the badge, not the page box it hangs in, so the foil
+ * follows the mouse across the badge instead of jumping when it enters.
+ */
+export function pointerTilt(
+  clientX: number,
+  clientY: number,
+  badge: { left: number; top: number; width: number; height: number },
+): { x: number; y: number } {
+  return {
+    x: clamp((clientX - badge.left) / badge.width - 0.5, 0.5),
+    y: clamp((clientY - badge.top) / badge.height - 0.5, 0.5),
+  };
+}
+
+/** How quickly the foil's tilt catches the pointer: 12% of the way per 60 Hz frame, as previewed. */
+const TILT_EASE_S = -1 / (60 * Math.log(1 - 0.12));
+
+/** One step of the tilt's easing toward `target` over `dt` seconds, independent of frame rate. */
+export function easeToward(value: number, target: number, dt: number): number {
+  return value + (target - value) * (1 - Math.exp(-dt / TILT_EASE_S));
+}

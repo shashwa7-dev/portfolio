@@ -17,7 +17,7 @@ import {
   type LanyardState,
   type Vec,
 } from "@/lib/starter-pack/lanyard";
-import { foilMoved, foilShift } from "@/lib/starter-pack/holo";
+import { easeToward, foilMoved, foilShift, pointerTilt } from "@/lib/starter-pack/holo";
 import { HOLE, WINDOW } from "@/lib/starter-pack/layout";
 import { createFrameClock, STEP } from "@/lib/starter-pack/loop";
 import { closeTray, createTray, openTray, settleTray, stepTray } from "@/lib/starter-pack/tray";
@@ -116,9 +116,13 @@ export function useStarterPackSim(
     // The strip's foils and glint slide with the swing and the mouse tilt (transforms only).
     const foilEls = Array.from(tiltEl.querySelectorAll<HTMLElement>("[data-foil]"));
     const glintEl = tiltEl.querySelector<HTMLElement>("[data-glint]");
-    // The pointer's offsets from the box's centre, -0.5 to 0.5; zero when it leaves.
+    // The foil's tilt: the pointer's offsets from the badge's own centre
+    // (-0.5 to 0.5; zero when it leaves), eased in by the frame loop so it
+    // never jumps when the pointer enters or leaves.
     let tiltX = 0;
     let tiltY = 0;
+    let tiltTargetX = 0;
+    let tiltTargetY = 0;
 
     const start = anchorRef.current;
     // Starts above the page: the anchor drops in on first view and the card follows it down.
@@ -264,6 +268,8 @@ export function useStarterPackSim(
       }
       // One clack per frame at most: the hardest hit in it.
       if (loudest > 0) playClack(loudest);
+      tiltX = easeToward(tiltX, tiltTargetX, steps * STEP);
+      tiltY = easeToward(tiltY, tiltTargetY, steps * STEP);
       draw();
       // Never sleeps while seen: it dangles. Stops only off screen, in a hidden tab, or under reduced motion.
       if (onScreen && document.visibilityState === "visible" && !reduce.matches) {
@@ -329,14 +335,15 @@ export function useStarterPackSim(
       const r = rootEl.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
-      // Read by the next frame's draw, which slides the foil.
-      tiltX = x;
-      tiltY = y;
+      // The foil follows the badge itself; the frame loop eases toward it.
+      const t = pointerTilt(e.clientX, e.clientY, tiltEl.getBoundingClientRect());
+      tiltTargetX = t.x;
+      tiltTargetY = t.y;
       tiltEl.style.transform = `rotateY(${TILT.y + x * TILT.rangeY}deg) rotateX(${TILT.x - y * TILT.rangeX}deg)`;
     };
     const onTiltEnd = () => {
-      tiltX = 0;
-      tiltY = 0;
+      tiltTargetX = 0;
+      tiltTargetY = 0;
       tiltEl.style.transform = "";
     };
 
