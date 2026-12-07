@@ -19,10 +19,20 @@ export type Ball = {
   angle: number;
   spin: number;
   squash: number;
+  /**
+   * False while a spawned ball is still above the window. The ceiling clamps
+   * only balls that are inside; it turns true the first step the ball's top
+   * edge is below the window's top (`y >= r`).
+   */
+  inside: boolean;
 };
 
-/** The pod's inner box, origin at its top left. */
-export type Box = { w: number; h: number };
+/**
+ * The pod's inner box, origin at its top left. `floor: false` is an open
+ * floor: balls fall out through the bottom instead of resting on it
+ * (default true).
+ */
+export type Box = { w: number; h: number; floor?: boolean };
 
 export const BUBBLES = {
   gravity: 1500,
@@ -51,7 +61,38 @@ export function createBalls(defs: { id: string; r: number }[], box: Box): Ball[]
     angle: 0,
     spin: 0,
     squash: 0,
+    inside: true,
   }));
+}
+
+/**
+ * Balls queued above the window, falling in from the top one after another
+ * (`inside` false until they cross the ceiling line). Pass the same `rand`
+ * for a repeatable drop.
+ */
+export function spawnBalls(
+  defs: { id: string; r: number }[],
+  box: Box,
+  rand: () => number = Math.random,
+): Ball[] {
+  return defs.map((d, i) => ({
+    id: d.id,
+    r: d.r,
+    m: d.r * d.r,
+    x: d.r + 6 + rand() * (box.w - 2 * d.r - 12),
+    y: -d.r - i * 44 - rand() * 20,
+    vx: (rand() - 0.5) * 60,
+    vy: 180,
+    angle: 0,
+    spin: 0,
+    squash: 0,
+    inside: false,
+  }));
+}
+
+/** True once a ball has dropped wholly below the box (out of an open floor). */
+export function hasFallen(b: Ball, box: Box): boolean {
+  return b.y - b.r > box.h;
 }
 
 /**
@@ -77,6 +118,7 @@ export const CLACK_MIN_SPEED = 60;
 export function stepBalls(balls: Ball[], box: Box, dt: number, gravity: Vec): number[] {
   const hits: number[] = [];
   const B = BUBBLES;
+  const floor = box.floor !== false;
   const start = balls.map((b) => ({ x: b.x, y: b.y }));
   for (const b of balls) {
     b.vx += gravity.x * dt;
@@ -91,11 +133,12 @@ export function stepBalls(balls: Ball[], box: Box, dt: number, gravity: Vec): nu
       b.x = box.w - b.r;
       b.vx = -Math.abs(b.vx) * B.wallRestitution;
     }
-    if (b.y < b.r) {
+    if (!b.inside && b.y >= b.r) b.inside = true;
+    if (b.inside && b.y < b.r) {
       b.y = b.r;
       b.vy = Math.abs(b.vy) * B.wallRestitution;
     }
-    if (b.y > box.h - b.r) {
+    if (floor && b.y > box.h - b.r) {
       b.y = box.h - b.r;
       b.vy = Math.abs(b.vy) < B.restSpeed ? 0 : -Math.abs(b.vy) * B.wallRestitution;
       // Friction at the floor drives spin toward rolling without slipping.
@@ -122,7 +165,8 @@ export function stepBalls(balls: Ball[], box: Box, dt: number, gravity: Vec): nu
     }
     for (const b of balls) {
       b.x = Math.min(box.w - b.r, Math.max(b.r, b.x));
-      b.y = Math.min(box.h - b.r, Math.max(b.r, b.y));
+      if (floor && b.y > box.h - b.r) b.y = box.h - b.r;
+      if (b.inside && b.y < b.r) b.y = b.r;
     }
   }
 
