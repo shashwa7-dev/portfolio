@@ -1231,13 +1231,20 @@ table {
    layered: a layered button rendered as a link (`asChild`) would lose its
    press transition and dim on hover. `a.btn-tactile:hover` puts the opacity
    back. Reduced motion needs nothing here: the global reduce rule drops the
-   transform transition, so the 1px press becomes an instant step. */
+   transform transition, so the 1px press becomes an instant step.
+
+   --tactile-bevel and --tactile-drop are shared with the stack pills
+   (.chip-tactile, below), so the two can never drift apart. */
+:root {
+  --tactile-bevel: inset 0 1px 1px #ffffff61, inset 0 5px 7px -5px #ffffff52, inset 0 -5px 7px -4px #0000003b;
+  --tactile-drop: 0 1px 2px #00000026, 0 4px 6px -3px #00000038;
+}
 .btn-tactile {
   --fill: hsl(var(--foreground));
   --ink: hsl(var(--background));
   --edge: color-mix(in srgb, var(--fill), black 28%);
-  --bevel: inset 0 1px 1px #ffffff61, inset 0 5px 7px -5px #ffffff52, inset 0 -5px 7px -4px #0000003b;
-  --shadow: 0 0 0 1px var(--edge), 0 1px 2px #00000026, 0 4px 6px -3px #00000038;
+  --bevel: var(--tactile-bevel);
+  --shadow: 0 0 0 1px var(--edge), var(--tactile-drop);
   position: relative;
   isolation: isolate;
   color: var(--ink);
@@ -1304,6 +1311,13 @@ table {
   border-radius: calc(var(--radius) + 1px); /* the face's 9px plus the 4px gap */
   box-shadow: 0 0 0 2px hsl(var(--ring));
   pointer-events: none;
+}
+/* The labelled stack pills (StackIcon) wear the button's bevel and drop
+   shadow, but not its paint layer: the pill keeps its own Tailwind border and
+   fill, so the backend and testing tints still colour it, and its border is
+   the edge. Static: a pill is not a control, so no press. */
+.chip-tactile {
+  box-shadow: var(--tactile-bevel), var(--tactile-drop);
 }
 
 /* ── Live link shimmer ──────────────────────────────────────────────────

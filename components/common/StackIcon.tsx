@@ -213,8 +213,11 @@ export default function StackIcon({
            nowhere else: callers scale the pill by overriding padding and type
            size only, so every stack chip on the site keeps the same corner and
            the set reads as one component at three sizes rather than three
-           components. */
-        "group inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
+           components.
+
+           `chip-tactile` gives it the CTA button's bevel and drop shadow
+           (app/globals.css), so the pills and the buttons read as one set. */
+        "chip-tactile group inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground transition-colors duration-base ease-out hover:border-border-strong hover:bg-elevated hover:text-foreground",
         tone && toneClass[tone],
         className
       )}

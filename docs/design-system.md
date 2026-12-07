@@ -269,6 +269,9 @@ through `asChild`. Never hand-roll a CTA class string.
   global `a { transition }` / `a:hover { opacity }` rules would beat a layered
   one on every link button.
 - `aria-disabled="true"` turns off hover and press (the Swoopy "Coming soon" span).
+- **Stack pills** (`StackIcon` with a label) carry `chip-tactile`: the same bevel
+  and drop shadow (`--tactile-bevel`, `--tactile-drop`) on their own border and
+  fill, with no press.
 
 ### Inline link (prose style)
 
