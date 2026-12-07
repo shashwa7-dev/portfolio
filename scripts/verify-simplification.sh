@@ -94,6 +94,14 @@ absent C21 "BandLabel gone"              components/layout/BandLabel.tsx
 count C22 "Diwali flag defined once"      1 grep -rEoh "export const DIWALI_ENABLED = (true|false);" lib/diwali.ts
 count C23 "GTA6 flag defined once"        1 grep -rEoh "export const GTA6_ENABLED = (true|false);" lib/gta6.ts
 count C24 "Vice Hunt flag defined once"   1 grep -rEoh "export const VICE_HUNT_ENABLED = (true|false);" lib/gta6.ts
+echo ""
+echo "Button"
+# C26: the CTA look lives in components/ui/button.tsx and the .btn-tactile
+# block in app/globals.css. Arbitrary values in the Button mean stock shadcn
+# classes crept back; a lucide iconLibrary lets the shadcn CLI pull lucide in.
+count C26 "no arbitrary values in Button" 0 grep -rEoh "text-\[|rounded-\[|scale-\[|ring-\[" components/ui/button.tsx
+count C26 "shadcn CLI not on lucide"      0 grep -rEoh '"iconLibrary": "lucide"' components.json
+
 if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
   FAILED=1
   printf '  \033[31mFAIL\033[0m  C25  Diwali and GTA6 not both on\n'
