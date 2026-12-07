@@ -39,7 +39,8 @@ Shashwat wants the hanging starter pack card (`lib/starter-pack/config.ts`, `com
 - **Picked: layout 5 (side strip: OFFCOD8 runs up a narrow strip, the rest is the figure cropped cap-to-waist so the offcod8 T-shirt shows) in Paper + ink** (paper card, white/secondary, ink type, amber 700 accent, ink strap, metal clip).
 - The button must show **everything in today's SHIPPED bubbles** (all eight logos). He chose: the bubbles **drop naturally into the figure side, above the figure** (z-index over it, figure not faded), settle at the bottom with physics; press again and the floor opens and they fall out. Trial on screen: `badge-drop.html` (verlet sim in the 98x184 window). Waiting on his reaction, then the short design doc.
 - Lanyard physics, the drop-in, desktop-only and the bundle check stay. Drops (unless he says otherwise): pods, ticket/QR, warning line, greeting, stamp, subtitle.
-- Next: get the pick and the button answer, then the short design doc in `docs/superpowers/specs/`, his approval, then `superpowers:writing-plans`.
+- He also wants pressing a dropped ball to keep today's poke-and-bounce physics. Everything else he approved.
+- **Design written:** `docs/superpowers/specs/2026-12-07-compact-badge-design.md`, waiting on his approval. Next: on approval, `superpowers:writing-plans` for it, then build (the starter pack rules in `CLAUDE.md` apply: pure tested physics in `lib/starter-pack/`, bundle check, no clack in tests).
 
 ## Gotchas learned
 
