@@ -96,6 +96,21 @@ describe("tray", () => {
     expect(ballsAtRest(t.balls, 2)).toBe(true);
   });
 
+  it("a quick close then open keeps every resting bubble in place", () => {
+    const t = createTray(BOX);
+    openTray(t, DEFS, seeded());
+    run(t, 4);
+    closeTray(t);
+    run(t, 0.05);
+    openTray(t, DEFS, seeded(3));
+    expect(t.balls.length).toBe(8);
+    expect(new Set(t.balls.map((b) => b.id)).size).toBe(8);
+    for (const b of t.balls) expect(b.y).toBeGreaterThan(0);
+    run(t, 4);
+    expectSettled(t);
+    expect(ballsAtRest(t.balls, 2)).toBe(true);
+  });
+
   it("an entered ball never leaves through the ceiling", () => {
     const t = createTray(BOX);
     const rand = seeded(11);

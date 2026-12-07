@@ -1,5 +1,5 @@
 /**
- * The 'SHIPPED' pod's bubbles: balls in a box that lives on the swinging card.
+ * The badge's window bubbles: balls in a box that lives on the swinging badge.
  *
  * Gravity is given in the card's frame (see `frameGravity`), so when the card
  * turns or jolts, the balls feel it. Mass follows area (r²), so a small ball
@@ -28,7 +28,7 @@ export type Ball = {
 };
 
 /**
- * The pod's inner box, origin at its top left. `floor: false` is an open
+ * The badge window's inner box, origin at its top left. `floor: false` is an open
  * floor: balls fall out through the bottom instead of resting on it
  * (default true).
  */

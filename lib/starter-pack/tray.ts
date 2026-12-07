@@ -15,15 +15,17 @@ export function createTray(box: { w: number; h: number }): Tray {
 }
 
 /**
- * Shows the tray. Balls still fully above the floor line (a reopen while
- * they were falling out) are kept; the rest are dropped, and only the missing
- * bubbles are spawned above the window.
+ * Shows the tray. Every ball that has not fallen out yet is kept (a reopen
+ * while they were leaving): the floor closes, and `stepBalls` clamps the few
+ * that sank below the floor line back onto it, so a quick close-then-open
+ * never makes visible bubbles jump. Only bubbles already gone are spawned
+ * above the window.
  */
 export function openTray(t: Tray, defs: Def[], rand: () => number = Math.random): void {
   t.shown = true;
   t.box.floor = true;
   let n = 0;
-  for (const b of t.balls) if (b.y <= t.box.h - b.r) t.balls[n++] = b;
+  for (const b of t.balls) if (!hasFallen(b, t.box)) t.balls[n++] = b;
   t.balls.length = n;
   const kept = new Set(t.balls.map((b) => b.id));
   t.balls.push(...spawnBalls(defs.filter((d) => !kept.has(d.id)), t.box, rand));

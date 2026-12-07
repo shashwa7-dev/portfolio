@@ -1472,12 +1472,12 @@ table {
 }
 
 
-/* ---------- Starter pack card (components/starter-pack) ----------
-   Page-level boxes only; the card styles itself in StarterPack.module.css.
+/* ---------- Starter pack badge (components/starter-pack) ----------
+   Page-level boxes only; the badge styles itself in StarterPack.module.css.
    Desktop only (from 1280px, keep in step with VARIANT_QUERY): a full-width
-   box at the top of the page, so the card hangs in the header's top-right
-   corner, takes no layout space, and only the card takes the pointer.
-   Tablets and phones get no card: it is decoration, and their GPUs pay too
+   box at the top of the page, so the badge hangs in the header's top-right
+   corner, takes no layout space, and only the badge takes the pointer.
+   Tablets and phones get no badge: it is decoration, and their GPUs pay too
    much for its 3D layers. */
 .starter-pack-hang {
   -webkit-user-select: none;

@@ -50,8 +50,17 @@ describe("starter pack config", () => {
   it("mirrors the light tokens", () => {
     const globals = readFileSync(join("app", "globals.css"), "utf8");
     const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8");
-    for (const name of ["--background", "--foreground", "--secondary", "--muted-foreground", "--border-strong"]) {
-      expect(mod, name).toContain(`hsl(${lightToken(globals, name)})`);
+    const pairs: [string, string][] = [
+      ["--paper", "--background"],
+      ["--ink", "--foreground"],
+      ["--window", "--secondary"],
+      ["--count", "--muted-foreground"],
+      ["--edge", "--border-strong"],
+    ];
+    for (const [local, token] of pairs) {
+      const m = mod.match(new RegExp(`(?<![\\w-])${local}:\\s*([^;]+);`));
+      expect(m, `${local} in module css`).not.toBeNull();
+      expect(m![1], local).toContain(`hsl(${lightToken(globals, token)})`);
     }
   });
 });

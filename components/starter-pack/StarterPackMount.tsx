@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Variant } from "./StarterPack";
 
 /**
- * Loads the starter pack card only after the page has loaded and the browser
+ * Loads the starter pack badge only after the page has loaded and the browser
  * is idle, and only for the variant that fits the screen, so it can never
  * delay or become the homepage's LCP, and the hidden variant never downloads.
  * `ssr: false` needs a "use client" boundary, hence this wrapper (the same
