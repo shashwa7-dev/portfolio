@@ -29,7 +29,10 @@ export type TDiaryEntry = {
   mention?: string;
   context?: string;
   contributions: string[];
+  /** The result, as a short headline (90 characters at most). */
   impact?: string;
+  /** The sentence under the Impact headline. */
+  impactDetail?: string;
   stack?: StackName[];
   media?: TDiaryMedia[];
 };
@@ -66,8 +69,9 @@ export const diaries: TOrgDiary[] = [
           "Plans, credits and upgrades: features gated by plan in the UI, the server's refusal mapped to the matching upgrade dialog, credit banners and an upgrade celebration.",
           "Sloosh MCP: run your spaces from Claude or ChatGPT, with short share links and one login shared with ShopOS.",
         ],
-        impact:
-          "A second product shipped on the same packages as ShopOS, without a fork: Sloosh-only behaviour sits behind optional hooks, and ShopOS runs unchanged.",
+        impact: "A second product on the same packages, without a fork.",
+        impactDetail:
+          "Sloosh-only behaviour sits behind optional hooks, and ShopOS runs unchanged.",
         stack: ["next", "react", "typescript", "tailwind", "reactQuery", "zustand"],
       },
       {
@@ -90,8 +94,9 @@ export const diaries: TOrgDiary[] = [
           "Ask AI and Goal Mode: Ask AI builds or edits the graph from a sentence, with undo. Goal Mode takes a goal and quality criteria, then keeps revising and re-running the workflow until the output passes.",
           "Publish as a Space: any canvas becomes a simple form that others can run, share and remix, with version history. An MCP server lets outside agents build and run canvases too.",
         ],
-        impact:
-          "A pipeline built once runs across an entire catalog. The same engine powers enterprise catalog runs in ShopOS and every one-click tool in Sloosh.",
+        impact: "A pipeline built once runs across an entire catalog.",
+        impactDetail:
+          "The same engine powers enterprise catalog runs in ShopOS and every one-click tool in Sloosh.",
         stack: ["next", "react", "typescript", "zustand", "reactQuery", "claude", "googleGemini", "openai"],
       },
       {
@@ -113,8 +118,9 @@ export const diaries: TOrgDiary[] = [
           "Workspace: Brand Memory, a shared asset Library, Routines for scheduled agent work, and Skills, Connectors and MCP to extend what the agents can do.",
           "Enterprise catalog review: bulk SKU generation, side-by-side review, annotations and shareable recap reports, moved in-app from a separate iframe-hosted dashboard.",
         ],
-        impact:
-          "The enterprise review surface is used by 8 accounts, including Celio, Bear House and Holy Drip. Built on Next.js 16 and React 19, with a design system on Base UI and Tailwind v4.",
+        impact: "Enterprise review used by 8 accounts, including Celio, Bear House and Holy Drip.",
+        impactDetail:
+          "Built on Next.js 16 and React 19, with a design system on Base UI and Tailwind v4.",
         stack: ["next", "react", "typescript", "tailwind", "reactQuery", "zustand"],
       },
     ],
@@ -145,8 +151,9 @@ export const diaries: TOrgDiary[] = [
           "MadRims: landing page with 3D visuals and the ordering flow for voice-command AI glasses.",
           "PlayAI.network: the marketing site, with GSAP and Framer Motion animation and interactive feature showcases.",
         ],
-        impact:
-          "Five shipped products across AI chat, DeFi, node infrastructure, tokens and hardware, from the 2024 landing page to the 2026 Hub.",
+        impact: "Five shipped products, from the 2024 landing page to the 2026 Hub.",
+        impactDetail:
+          "Across AI chat, DeFi, node infrastructure, tokens and hardware.",
         stack: ["react", "typescript", "tailwind", "shadcn", "reactQuery", "wagmi", "solana"],
       },
       {

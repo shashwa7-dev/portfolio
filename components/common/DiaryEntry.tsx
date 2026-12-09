@@ -1,6 +1,7 @@
 import Image from "next/image";
 import StackIcon from "@/components/common/StackIcon";
 import ProductMark from "@/components/common/ProductMark";
+import Label from "@/components/layout/Label";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import type { TDiaryEntry, TDiaryMedia } from "@/lib/diaryData";
 
@@ -14,7 +15,7 @@ import type { TDiaryEntry, TDiaryMedia } from "@/lib/diaryData";
  *    Contributions are written "Feature: what it does", and the part before
  *    the colon is pulled out as the term so a reader can scan feature names
  *    down the left edge. A line with no such prefix renders full width.
- * 3. Impact, as a sentence led by a bold "Impact.".
+ * 3. Impact: the label, the result as a short headline, then its detail.
  */
 export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
   return (
@@ -62,9 +63,13 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
       </dl>
 
       {entry.impact && (
-        <p className="text-base leading-relaxed text-foreground">
-          <strong className="font-semibold">Impact.</strong> {entry.impact}
-        </p>
+        <div className="space-y-1 pt-2">
+          <Label>Impact</Label>
+          <p className="text-balance text-lg font-medium text-foreground">{entry.impact}</p>
+          {entry.impactDetail && (
+            <p className="text-sm leading-relaxed text-muted-foreground">{entry.impactDetail}</p>
+          )}
+        </div>
       )}
 
       <DiaryMediaGrid media={entry.media} />

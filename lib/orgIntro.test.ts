@@ -92,3 +92,13 @@ describe("intro mentions start at the product's name", () => {
     }
   });
 });
+
+describe("impact headlines", () => {
+  it("every impact is a headline of 90 characters or fewer", () => {
+    for (const diary of diaries) {
+      for (const entry of diary.featured) {
+        if (entry.impact) expect(entry.impact.length, entry.id).toBeLessThanOrEqual(90);
+      }
+    }
+  });
+});
