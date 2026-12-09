@@ -846,6 +846,8 @@ table {
   /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
   .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
 
+  /* The theme switcher is a bare cowl: no fill at rest or on hover. */
+  .dock-btn.dock-cowl, .dock-btn.dock-cowl:hover { --item-bg: transparent; }
   .dock-cowl > span { transition: transform var(--duration-fast) var(--ease-out); }
   .dock-cowl:hover > span { transform: rotate(-6deg); }
   .dock-sep {

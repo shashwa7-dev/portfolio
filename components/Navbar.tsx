@@ -198,7 +198,7 @@ export default function Navbar() {
                 type="button"
                 onClick={cycleTheme}
                 aria-label={`Theme: ${themeLabel(theme)}. ${themeName}`}
-                className="dock-btn is-on dock-cowl"
+                className="dock-btn dock-cowl"
               >
                 {/* The cowl of the theme the click leads to: white in dark,
                     black in light. Both are rendered and crossfade. */}
