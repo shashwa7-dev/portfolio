@@ -113,6 +113,9 @@ count C28 "surface paint replaced the tactile bevel" 0 grep -rEoh -- "--tactile-
 absent C29 "BrandBackdrop gone"          components/common/BrandBackdrop.tsx
 absent C29 "BrandBackdropFill gone"      components/common/BrandBackdropFill.tsx
 count C29 "no backdrop references"       0 grep -rEoh "BrandBackdrop|brand-backdrop|--duration-backdrop" --include=*.tsx --include=*.ts --include=*.css app components lib
+# C30: the site nav is a pill; the notch's side layers and slanted edge fills stay out
+# (the --dock-edge colour token stays, so a match must not follow a hyphen).
+count C30 "the notch dock is gone"       0 grep -rEoh "dock-layer|(^|[^-])dock-edge" --include=*.tsx --include=*.ts --include=*.css app components lib
 
 if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
   FAILED=1

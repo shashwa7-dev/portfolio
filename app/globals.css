@@ -713,16 +713,12 @@ table {
      unlayered block would beat, so the dock repeats that rule here. */
   body:has([data-bare]) .dock-wrap { display: none; }
 
-  /* The site nav (components/Navbar.tsx): a tab rising out of the bottom
-     edge with slanted sides. Two layers: a darker outer rim and, 6px inside
-     it, the lighter body with a hairline edge. Each layer is a middle strip
-     plus two SVG sides (concave flare at the floor, straight slant, rounded
-     top), absolutely placed from the bar's edges, so the shape follows the
-     bar as it widens. Only the inner layer draws an outline: its sides'
-     stroke and the strip's top border. */
-  /* One look in every theme: the dock is always dark, like a notch. Its
-     colours are fixed here rather than read from the theme tokens, text
-     included, so light mode does not turn it pale. */
+  /* The site nav (components/Navbar.tsx): a compact, fully rounded pill
+     floating at the bottom middle of the screen at every width. A dark body
+     with a hairline edge and a darker outer ring, drawn as box-shadows. */
+  /* One look in every theme: the dock is always dark. Its colours are fixed
+     here rather than read from the theme tokens, text included, so light
+     mode does not turn it pale. */
   .dock-wrap, .chapter-dock, .chapter-dock-ghost {
     --dock-outer: hsl(30 6% 7.5%);
     --dock-inner: hsl(30 5% 12.5%);
@@ -732,46 +728,42 @@ table {
     --dock-text: hsl(35 6% 63%);
     --dock-text-strong: hsl(35 6% 94%);
     --dock-ring: hsl(30 5% 28%);
-    /* Wide enough for most chapter names, narrow enough that the dock and its
-       slanted sides still fit a 320px phone. */
+    /* Wide enough for most chapter names, narrow enough that the pill still
+       fits a 320px phone. */
     --dock-chapter-width: clamp(150px, calc(100vw - 130px), 240px);
+    --dock-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 768px) {
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-bottom: calc(20px + env(safe-area-inset-bottom)); }
   }
   .dock-wrap {
     position: fixed;
     inset-inline: 0;
-    bottom: 0;
+    bottom: var(--dock-bottom);
     z-index: 40;
     display: flex;
     justify-content: center;
-    height: 54px;
     pointer-events: none;
-    filter: drop-shadow(0 -2px 12px rgb(0 0 0 / 0.22));
   }
   .dock {
     position: relative;
-    padding-top: 6px;
+    border-radius: 9999px;
+    background: var(--dock-inner);
+    box-shadow: 0 0 0 1px var(--dock-edge), 0 0 0 3px var(--dock-outer), 0 10px 24px -6px rgb(0 0 0 / 0.35);
+    /* Forced-colors mode drops box-shadows; this transparent outline is
+       painted there instead, so the pill keeps its shape. Inset, so it takes
+       no room and the pill stays 36px tall. */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
     pointer-events: auto;
   }
-  .dock-layer { position: absolute; inset-inline: 0; pointer-events: none; }
-  .dock-layer > * { position: absolute; top: 0; pointer-events: auto; }
-  .dock-layer-outer { top: 0; height: 54px; color: var(--dock-outer); }
-  .dock-layer-inner { top: 6px; height: 48px; color: var(--dock-inner); }
-  .dock-layer svg { display: block; }
-  .dock-layer svg.is-right { transform: scaleX(-1); }
-  .dock-layer-outer svg.is-left { left: -35.31px; }
-  .dock-layer-outer svg.is-right { right: -35.31px; }
-  .dock-layer-inner svg.is-left { left: -19.39px; }
-  .dock-layer-inner svg.is-right { right: -19.39px; }
-  .dock-strip { inset-block: 0; left: 12.14px; right: 12.14px; background: currentColor; }
-  .dock-layer-inner .dock-strip { border-top: 1px solid var(--dock-edge); }
-  .dock-side-line { fill: none; stroke: var(--dock-edge); stroke-width: 1; }
 
   .dock-bar {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px;
+    gap: 2px;
+    padding: 4px;
   }
   .dock-btn {
     position: relative;
@@ -779,9 +771,9 @@ table {
     display: grid;
     flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
     color: var(--dock-text);
     background: var(--item-bg, transparent);
     outline: none;
@@ -792,35 +784,17 @@ table {
   .dock-btn:active { transform: scale(0.97); }
   /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
   .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
-
-  /* The first and last buttons tuck 8px into the slanted sides, and their
-     fill reaches 7px further with an angled outer edge that follows the
-     slant. The fill moves to ::before so it can take that shape. */
-  .dock-edge {
-    --edge-reach: 7px;
-    background: transparent;
+  /* Touch keeps a roomier target. */
+  @media (pointer: coarse) {
+    .dock-btn { width: 32px; height: 32px; }
   }
-  .dock-edge::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    z-index: -1;
-    width: calc(100% + var(--edge-reach));
-    background: var(--item-bg, transparent);
-    clip-path: path("M 22.14 0 H 33 A 6 6 0 0 1 39 6 V 26 A 6 6 0 0 1 33 32 H 9.34 A 6 6 0 0 1 3.78 23.75 L 10.09 8.13 A 13 13 0 0 1 22.14 0 Z");
-    transition: background-color var(--duration-fast) var(--ease-out);
-  }
-  .dock-edge-l { margin-left: -8px; }
-  .dock-edge-l::before { left: calc(var(--edge-reach) * -1); }
-  .dock-edge-r { margin-right: -8px; }
-  .dock-edge-r::before { right: calc(var(--edge-reach) * -1); transform: scaleX(-1); }
 
   .dock-cowl > span { transition: transform var(--duration-fast) var(--ease-out); }
   .dock-cowl:hover > span { transform: rotate(-6deg); }
   .dock-sep {
     flex: none;
     width: 1px;
-    height: 16px;
+    height: 14px;
     margin: 0 4px;
     background: var(--dock-edge);
   }
@@ -836,7 +810,7 @@ table {
     flex: none;
     justify-content: flex-end;
     width: 0;
-    margin-right: -4px;
+    margin-right: -2px;
     overflow: hidden;
     opacity: 0;
     transition: width var(--duration-dock-morph) var(--ease-dock-morph), margin var(--duration-dock-morph) var(--ease-dock-morph), opacity var(--duration-dock-morph) var(--ease-dock-morph);
@@ -856,25 +830,19 @@ table {
   .dock-rest > div {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
   }
   @media (max-width: 1279px) {
     body:has(.chapter-dock):not(:has(.no-script)) .dock-chapter-space {
-      /* The button, the bar's 4px gap, and the separator with its margins. */
-      width: calc(var(--dock-chapter-width) + 13px);
+      /* The button, the bar's 2px gap, and the separator with its margins. */
+      width: calc(var(--dock-chapter-width) + 11px);
       margin-right: 0;
       opacity: 1;
     }
-    body:has(.chapter-dock):not(:has(.no-script)) .dock-btn.dock-home { margin-left: 0; margin-right: -8px; }
-    body:has(.chapter-dock):not(:has(.no-script)) .dock-home::before {
-      left: auto;
-      right: calc(var(--edge-reach) * -1);
-      transform: scaleX(-1);
-    }
     body:has(.chapter-dock):not(:has(.no-script)) .dock-rest {
       grid-template-columns: 0fr;
-      margin-left: -4px;
+      margin-left: -2px;
       clip-path: inset(-20px 0 -20px 0);
       opacity: 0;
       visibility: hidden;
@@ -935,13 +903,13 @@ table {
   .dock-more {
     display: grid;
     grid-template-columns: 0fr;
-    margin-right: -4px;
+    margin-right: -2px;
     transition: grid-template-columns var(--duration-base) var(--ease-out);
   }
   .dock-more > div {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
     overflow: hidden;
   }
@@ -982,24 +950,6 @@ table {
   }
   @media (min-width: 768px) and (hover: hover) {
     .dock-toggle, .dock-drawer, .dock-scrim { display: none; }
-  }
-
-  /* Wide screens: the same dock stands on the left edge instead. The whole
-     thing is turned a quarter clockwise, so its floor meets the left side of
-     the screen and the buttons run top to bottom; the icons turn back upright.
-     From 1280px only: below that, wide pages (1080px) would run under it. */
-  @media (min-width: 1280px) {
-    .dock-wrap {
-      inset: auto;
-      top: 50%;
-      left: 0;
-      width: max-content;
-      transform-origin: 0 0;
-      transform: rotate(90deg) translate(-50%, -100%);
-    }
-    .dock-btn > svg { transform: rotate(-90deg); }
-    .dock-cowl > span { transform: rotate(-90deg); }
-    .dock-cowl:hover > span { transform: rotate(-96deg); }
   }
 
   /* Phone and touch: the chevron raises a card just above the dock, in the dock's
