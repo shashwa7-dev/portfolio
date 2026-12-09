@@ -4,6 +4,18 @@ Updated 2026-12-09.
 
 ## Where things stand
 
+### Next: the dock becomes a bottom pill (planned, not started)
+
+**Start here.** Read, in order: this section; `docs/superpowers/specs/2026-12-09-dock-bottom-pill-design.md` (with its "Builder check" notes); `docs/superpowers/plans/2026-12-09-dock-bottom-pill.md`. Then run the plan from Task 1 (Shashwat chose inline execution with one final reviewer for the earlier plans; ask again if unsure). Decided by Shashwat in the visual companion (`.superpowers/brainstorm/84744-1796834938/content/site-nav*.html`): option B, a pill at the bottom centre on every screen, with the **soft** progressive blur, and then "shorter and compact" (28px round buttons, 36px tall pill). Builder check: nothing important left.
+
+Gotchas for it: the dock CSS is unlayered on purpose (read its header comment); Tailwind's `-md:` is a no-op here; Vice Hunt's `GameMode.tsx` hides `.dock-wrap` during play, so the blur band must live inside it; `components/gta6/game/ControlsNotch.tsx` has its own notch shapes, not the site's, and stays.
+
+### Also this session (all committed on `home-cleanup`, not pushed)
+
+After the org page work below: Impact as a result headline (`7e90e17`), the book page trimmed with Buy as a link (`a8519c8`, `/books` and `/shelf` unchanged by choice), the homepage stack without an AI row and with Figma under Frontend (`25069dd`, `d3c8c6a`), and the hero intro repositioned as a design engineer (`8026b28`, `64fb3fe`: role "Design Engineer · Frontend", phrase "feel crafted", lede "I ship fast, polished interfaces and the design systems behind them, for top AI and Web3 teams."). The CV headline is "Design Engineer | Frontend | 5+ Years | React, Next.js, TypeScript, Figma" and the PDF was re-rendered (one page). `data/agent-memory.md` follows every change. Last full gates (on `d3c8c6a` minus build; build last ran on `8026b28`): tests 570/570, verify exit 0, lint 0 errors, both bundle checks pass.
+
+**Open for Shashwat:** the site's metadata description ("Frontend Engineer | Expert in Crafting Quality Interfaces", `app/layout.tsx`) still uses the old positioning; push and open the PR once he has looked; commit the uncommitted chat changes (`components/ChatBot.tsx`, `app/offcod8/page.tsx`) as their own commit first.
+
 ### Latest: org pages trimmed in place (branch `home-cleanup`, not pushed)
 
 Spec `docs/superpowers/specs/2026-12-09-org-page-trim-design.md`, plan `docs/superpowers/plans/2026-12-09-org-page-trim.md` (layout A and "products linked in the intro" picked by Shashwat in the visual companion; Dehidden's intro rewritten at his OK). `/work/<org>` now: logo and `h1`, the intro with each product linked to its entry (`mention` on each diary entry, `lib/orgIntro.ts`), one meta line (`components/common/MetaLine.tsx`, shared with `CaseStudy`), projects, then the entries (title as `h2`, one meta line with the stack as icons, no "What it does" label, Impact as a sentence). Deleted: the Key contributions index, `OrgChips.tsx`, `Callout.tsx`, `LiveLink.tsx` with its shimmer CSS and `liveSheen` token. `data/agent-memory.md` follows Dehidden's new intro.
