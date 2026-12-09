@@ -14,7 +14,8 @@ const ROW = "grid grid-cols-1 gap-1.5 text-base sm:grid-cols-[6rem_1fr] sm:gap-4
 
 /** Group order and wording. Each group is named in text above its pills. */
 const GROUPS: { group: StackGroup; label: string }[] = [
-  { group: "core", label: "Frontend & AI" },
+  { group: "core", label: "Frontend" },
+  { group: "ai", label: "AI" },
   { group: "backend", label: "Backend" },
   { group: "testing", label: "Testing" },
 ];
