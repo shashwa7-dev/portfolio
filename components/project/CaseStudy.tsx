@@ -134,7 +134,7 @@ export default function CaseStudy({
           </section>
         ))}
 
-        {results && hasResults && (
+        {hasResults && results && (
           <section className="space-y-3">
             <h2 className="text-xl font-medium tracking-tight">Results</h2>
             <div className="flex flex-wrap gap-x-10 gap-y-4">

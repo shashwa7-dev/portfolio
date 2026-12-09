@@ -114,7 +114,12 @@ const S7Bot = () => {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) closeAndReturnFocus();
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Only when focus is in the chat (or nowhere), so Escape on the command
+      // palette or the dock drawer closes that, not the chat and its reply.
+      const active = document.activeElement;
+      const inChat = !active || active === document.body || chatContainerRef.current?.contains(active);
+      if (inChat) closeAndReturnFocus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

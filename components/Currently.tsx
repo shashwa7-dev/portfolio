@@ -64,8 +64,8 @@ export default function Currently() {
           <dt className="text-subtle">Stack</dt>
           <dd className="space-y-4">
             {GROUPS.map(({ group, label }) => (
-              <div key={group}>
-                <p className="mb-2 text-xs text-subtle">{label}</p>
+              <div key={group} role="group" aria-labelledby={`stack-${group}`}>
+                <p id={`stack-${group}`} className="mb-2 text-xs text-subtle">{label}</p>
                 <div className="flex flex-wrap gap-2">
                   {currently.stack[group].map((name) => (
                     <StackIcon key={name} name={name} size={12} />

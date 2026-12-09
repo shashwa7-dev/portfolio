@@ -1201,7 +1201,7 @@ table {
    layered: a layered button rendered as a link (`asChild`) would lose its
    press transition and dim on hover. `a.btn-tactile:hover` puts the opacity
    back. Being unlayered also means Tailwind classes cannot repaint these
-   surfaces; the tinted pills go through `data-tone` below for that reason.
+   surfaces.
    Reduced motion needs nothing here: the global reduce rule drops the
    transform transition, so the 1px press becomes an instant step. */
 .btn-tactile,
