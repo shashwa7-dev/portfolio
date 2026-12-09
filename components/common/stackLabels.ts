@@ -60,7 +60,6 @@ export type StackName =
   | "canva"
   | "openai"
   | "claude"
-  | "codex"
   | "spotify"
   | "youtube"
   | "restAPI"
@@ -86,7 +85,6 @@ const labelMap: Record<StackName, string> = {
   coffee: "Coffee",
   openai: "OpenAI",
   claude: "Claude",
-  codex: "Codex",
   postman: "Postman",
   notion: "Notion",
   html: "HTML5",

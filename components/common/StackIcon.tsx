@@ -120,7 +120,7 @@ const iconMap: Partial<Record<StackName, SI>> = {
   jest: siJest,
   testingLibrary: siTestinglibrary,
   redis: siRedis,
-  // canva, openai, codex, aws, zustand, vscode, restAPI, coffee, playwright,
+  // canva, openai, aws, zustand, vscode, restAPI, coffee, playwright,
   // vercelAnalytics → text fallback (no simple-icons entry)
 };
 
@@ -211,8 +211,8 @@ export default function StackIcon({
           Rendering the wrapper unconditionally left an empty span on the left
           of every icon-less pill, and the parent's `gap-2` still applied to it,
           so the label sat 8px right of where the padding put it and the text
-          read as off-centre in its own chip. Ten of the fifty-nine entries
-          have no mark in `iconMap` (AWS, OpenAI, Codex, Playwright, Zustand, REST API,
+          read as off-centre in its own chip. Nine of the fifty-eight entries
+          have no mark in `iconMap` (AWS, OpenAI, Playwright, Zustand, REST API,
           VS Code, Vercel Analytics, Canva, Coffee), and several are
           unfixable rather than unfinished: simple-icons has no Amazon mark at
           all, having pulled it over trademark policy. So this is the normal

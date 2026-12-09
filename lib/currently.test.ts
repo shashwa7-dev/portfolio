@@ -5,8 +5,8 @@ import { stackLabel } from "@/components/common/stackLabels";
 describe("currently.stack", () => {
   const groups = Object.entries(currently.stack);
 
-  it("has a core, ai, backend and testing group, none empty", () => {
-    expect(groups.map(([k]) => k)).toEqual(["core", "ai", "backend", "testing"]);
+  it("has a core, backend and testing group, none empty", () => {
+    expect(groups.map(([k]) => k)).toEqual(["core", "backend", "testing"]);
     for (const [, names] of groups) expect(names.length).toBeGreaterThan(0);
   });
 
@@ -15,9 +15,10 @@ describe("currently.stack", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("keeps the AI tools in their own group", () => {
-    expect(currently.stack.ai).toEqual(["claude", "codex"]);
-    expect(currently.stack.core).not.toContain("claude");
+  it("lists no AI tools", () => {
+    const all = groups.flatMap(([, names]) => names);
+    expect(all).not.toContain("claude");
+    expect(all).not.toContain("openai");
   });
 
   it("names the backend and testing tools", () => {
