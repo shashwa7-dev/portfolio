@@ -22,7 +22,8 @@ import { contactEmail, socialLinks } from "@/lib/siteLinks";
 
 /**
  * The site's navigation: a compact dark pill floating at the bottom middle of
- * the screen, at every width. Styles are in `app/globals.css` under "Dock".
+ * the screen, at every width, over a soft progressive blur (`.dock-blur`).
+ * Styles are in `app/globals.css` under "Dock".
  *
  * Closed, it shows the pages and the theme cowl. On desktop, hovering it or
  * tabbing into it widens it in place to reveal the ways to reach Shashwat. On
@@ -119,6 +120,13 @@ export default function Navbar() {
     <>
       <div aria-hidden className={`dock-scrim ${drawerOpen ? "is-open" : ""}`} />
       <div className={`site-navbar dock-wrap ${drawerOpen ? "is-open" : ""}`}>
+        {/* Content softens progressively as it scrolls under the pill: stacked
+            blur layers, each masked to a slice of the band. */}
+        <div aria-hidden className="dock-blur">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <span key={i} />
+          ))}
+        </div>
         <div ref={dockRef} className="dock">
           {/* Phones and touch screens: a card raised just above the dock. */}
           <div id="dock-drawer" className="dock-drawer" inert={!drawerOpen}>

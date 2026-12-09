@@ -734,13 +734,20 @@ table {
     --dock-bottom: calc(16px + env(safe-area-inset-bottom));
     /* One button size, read by the bar and by the chapter row laid over it. */
     --dock-btn: 28px;
+    /* The soft blur band under the pill: its height, and the blur at its
+       bottom edge (each layer above halves it). */
+    --dock-blur-h: 88px;
+    --dock-blur-max: 8px;
   }
   /* Touch keeps a roomier target. */
   @media (pointer: coarse) {
     .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 32px; }
   }
   @media (min-width: 768px) {
-    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-bottom: calc(20px + env(safe-area-inset-bottom)); }
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost {
+      --dock-bottom: calc(20px + env(safe-area-inset-bottom));
+      --dock-blur-h: 96px;
+    }
   }
   .dock-wrap {
     position: fixed;
@@ -762,6 +769,54 @@ table {
     outline: 1px solid transparent;
     outline-offset: -1px;
     pointer-events: auto;
+  }
+
+  /* The soft progressive blur: a band fixed to the bottom of the screen,
+     behind the pill (z-index -1 inside the wrap's stacking context, so it stays
+     under the chat bubble and nudges at z-50). Six backdrop blurs, each twice
+     the last, each masked to a slice that steps 12.5% further down, so the
+     blur deepens toward the edge with no seam; then a fade into the page
+     colour at the very bottom. The wrap must never take a filter, opacity or
+     mask: any of them would become the blur's backdrop root and blank it. */
+  .dock-blur {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: -1;
+    height: calc(var(--dock-blur-h) + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .dock-blur > span {
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+    -webkit-mask-image: var(--mask);
+    mask-image: var(--mask);
+  }
+  .dock-blur > :nth-child(1) { --blur: calc(var(--dock-blur-max) / 32); --mask: linear-gradient(to bottom, transparent 0%, #000 12.5%, #000 25%, transparent 37.5%); }
+  .dock-blur > :nth-child(2) { --blur: calc(var(--dock-blur-max) / 16); --mask: linear-gradient(to bottom, transparent 12.5%, #000 25%, #000 37.5%, transparent 50%); }
+  .dock-blur > :nth-child(3) { --blur: calc(var(--dock-blur-max) / 8); --mask: linear-gradient(to bottom, transparent 25%, #000 37.5%, #000 50%, transparent 62.5%); }
+  .dock-blur > :nth-child(4) { --blur: calc(var(--dock-blur-max) / 4); --mask: linear-gradient(to bottom, transparent 37.5%, #000 50%, #000 62.5%, transparent 75%); }
+  .dock-blur > :nth-child(5) { --blur: calc(var(--dock-blur-max) / 2); --mask: linear-gradient(to bottom, transparent 50%, #000 62.5%, #000 75%, transparent 87.5%); }
+  .dock-blur > :nth-child(6) { --blur: var(--dock-blur-max); --mask: linear-gradient(to bottom, transparent 62.5%, #000 75%); }
+  .dock-blur::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, hsl(var(--background) / 0.6));
+  }
+  /* Phones and touch: the three strongest layers only, to keep scrolling
+     smooth where each backdrop blur costs the most. */
+  @media (max-width: 767px), (hover: none) {
+    .dock-blur > :nth-child(-n + 3) { display: none; }
+  }
+  /* No blur where it is unwanted or unsupported: the fade alone. */
+  @media (prefers-reduced-transparency: reduce) {
+    .dock-blur > span { display: none; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dock-blur > span { display: none; }
   }
 
   .dock-bar {
