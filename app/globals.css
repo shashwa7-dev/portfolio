@@ -737,7 +737,7 @@ table {
     /* The soft blur band under the pill: its height, and the blur at its
        bottom edge (each layer above halves it). */
     --dock-blur-h: 88px;
-    --dock-blur-max: 8px;
+    --dock-blur-max: 4px;
   }
   /* Touch keeps a roomier target. */
   @media (pointer: coarse) {
@@ -804,7 +804,7 @@ table {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 40%, hsl(var(--background) / 0.6));
+    background: linear-gradient(to bottom, transparent 40%, hsl(var(--background) / 0.4));
   }
   /* Phones and touch: the three strongest layers only, to keep scrolling
      smooth where each backdrop blur costs the most. */
