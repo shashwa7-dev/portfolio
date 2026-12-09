@@ -140,7 +140,7 @@ export default function About() {
                 that wraps wherever the viewport decides. The amber is the glyph
                 and the word only, the one live-status signal on the page. */}
             <div className="flex flex-col items-start gap-1.5">
-              <Label>Frontend Engineer · AI · Web3</Label>
+              <Label>Design Engineer · Frontend</Label>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                 <LocalTime />
                 <span aria-hidden className="font-label text-xs text-subtle">·</span>
@@ -186,14 +186,11 @@ export default function About() {
             <span className="text-muted-foreground"> to millions.</span>
           </p>
 
-          {/* lede (no em-dashes, no org names — generic AI-adaptive positioning) */}
+          {/* lede: design and frontend engineering, no org names, no em-dashes */}
           <p className="max-w-[56ch] text-lg text-muted-foreground">
-            I&apos;m Shashwat, an{" "}
-            <span className="text-foreground">
-              AI-adaptive frontend engineer
-            </span>
-            . I ship fast, polished interfaces for agentic and generative AI
-            products with top AI and Web3 teams.
+            I&apos;m Shashwat, a <span className="text-foreground">design engineer</span>. I take
+            products from Figma to production: design systems, motion and the small details that
+            make an interface feel right.
           </p>
 
           {/* A solid action and a soft one.
