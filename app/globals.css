@@ -844,7 +844,9 @@ table {
   .dock-btn.is-on { --item-bg: var(--dock-on); color: var(--dock-text-strong); }
   .dock-btn:active { transform: scale(0.97); }
   /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
-  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  /* Inset, so the revealed links' wrapper (overflow: hidden, exactly one
+     button tall) cannot clip it. */
+  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px hsl(0 0% 100% / 0.45); }
 
   /* The theme switcher is a bare cowl: no fill at rest or on hover. */
   .dock-btn.dock-cowl, .dock-btn.dock-cowl:hover { --item-bg: transparent; }
@@ -1078,6 +1080,9 @@ table {
      (z-50), so nothing floats over the card or its scrim. The
      command palette (60) and shortcuts sheet (70) still open above it. */
   .dock-wrap.is-open { z-index: 56; }
+  /* The open wrap sits above the scrim, so the band's fade would paint a pale
+     strip over the dimmed page. */
+  .dock-wrap.is-open .dock-blur { visibility: hidden; }
   .dock-scrim.is-open { z-index: 55; }
   body:has([data-bare]) .dock-scrim { display: none; }
 
