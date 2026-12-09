@@ -277,8 +277,8 @@ through `asChild`. Never hand-roll a CTA class string.
 - **Stack pills** (`StackIcon` with a label) are one size, 28px (`h-7 px-2.5`,
   `text-xs`, 12px mark), laid out `gap-2`. They carry `chip-tactile`: the
   same surface on the card colour, painted on the pill (no large shadow, no
-  press); the ring replaces the border, and the backend/testing tints come
-  through `data-tone`.
+  press); the ring replaces the border. Every pill is the same neutral
+  style; the Currently stack groups them under text labels.
 
 ### Inline link (prose style)
 

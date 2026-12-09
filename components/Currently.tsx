@@ -12,11 +12,11 @@ import { readingNow } from "@/lib/home";
  */
 const ROW = "grid grid-cols-1 gap-1.5 text-base sm:grid-cols-[6rem_1fr] sm:gap-4";
 
-/** Legend order and wording; `core` pills stay neutral, the others are tinted. */
-const GROUPS: { group: StackGroup; label: string; swatch: string }[] = [
-  { group: "core", label: "Frontend & AI", swatch: "border-border bg-card" },
-  { group: "backend", label: "Backend", swatch: "border-backend/25 bg-backend/10" },
-  { group: "testing", label: "Testing", swatch: "border-testing/25 bg-testing/10" },
+/** Group order and wording. Each group is named in text above its pills. */
+const GROUPS: { group: StackGroup; label: string }[] = [
+  { group: "core", label: "Frontend & AI" },
+  { group: "backend", label: "Backend" },
+  { group: "testing", label: "Testing" },
 ];
 
 /**
@@ -62,27 +62,17 @@ export default function Currently() {
         ))}
         <div className={ROW}>
           <dt className="text-subtle">Stack</dt>
-          <dd>
-            <div className="flex flex-wrap gap-2">
-              {GROUPS.flatMap(({ group }) =>
-                currently.stack[group].map((name) => (
-                  <StackIcon
-                    key={name}
-                    name={name}
-                    size={12}
-                    tone={group === "core" ? undefined : group}
-                  />
-                )),
-              )}
-            </div>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle" aria-label="Stack legend">
-              {GROUPS.map(({ group, label, swatch }) => (
-                <li key={group} className="inline-flex items-center gap-1.5">
-                  <span aria-hidden className={`h-2 w-2 rounded-[2px] border ${swatch}`} />
-                  {label}
-                </li>
-              ))}
-            </ul>
+          <dd className="space-y-4">
+            {GROUPS.map(({ group, label }) => (
+              <div key={group}>
+                <p className="mb-2 text-xs text-subtle">{label}</p>
+                <div className="flex flex-wrap gap-2">
+                  {currently.stack[group].map((name) => (
+                    <StackIcon key={name} name={name} size={12} />
+                  ))}
+                </div>
+              </div>
+            ))}
           </dd>
         </div>
       </dl>

@@ -58,6 +58,10 @@ const S7Bot = () => {
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  // Set by Close and Escape only: a click outside leaves focus where it landed.
+  const returnFocusRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -91,6 +95,30 @@ const S7Bot = () => {
     setIsOpen(false);
     setEmailState(null);
   }, [cleanup]);
+
+  const closeAndReturnFocus = useCallback(() => {
+    returnFocusRef.current = true;
+    handleClose();
+  }, [handleClose]);
+
+  // Focus the input on open; on close, the button, which remounts as the panel leaves.
+  useEffect(() => {
+    if (isOpen) {
+      inputRef.current?.focus();
+    } else if (returnFocusRef.current) {
+      returnFocusRef.current = false;
+      fabRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) closeAndReturnFocus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, closeAndReturnFocus]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     messagesEndRef.current?.scrollIntoView({ behavior });
@@ -336,7 +364,7 @@ const S7Bot = () => {
   }, [currentMessageIndex, isOpen]);
 
   return (
-    <div data-chat-bubble="" className="fixed bottom-4 right-4 max-md:bottom-[4.5rem] -md:right-2.5 z-50">
+    <div data-chat-bubble="" className="fixed bottom-4 right-4 max-md:bottom-[4.5rem] max-md:right-2.5 z-50">
       {/* Notification bubble */}
       <AnimatePresence>
         {!isOpen && showNotification && (
@@ -345,7 +373,7 @@ const S7Bot = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="fixed bottom-[68px] right-4 max-md:bottom-[124px] -md:right-2.5 -md:hidden"
+            className="fixed bottom-[68px] right-4 max-md:bottom-[124px] max-md:right-2.5 -md:hidden"
           >
             <div className="rounded-lg border border-border-strong bg-card shadow-md px-3 py-2 max-w-[200px]">
               <p className="text-xs text-card-foreground">
@@ -367,9 +395,10 @@ const S7Bot = () => {
             exit="exit"
             whileHover={hoverLiftRotate}
             whileTap={tapPress}
+            ref={fabRef}
             onClick={() => setIsOpen(true)}
             aria-label="Chat with Truffy"
-            className="group fixed bottom-4 right-4 max-md:bottom-[4.5rem] -md:right-2.5 h-14 w-14 rounded-full bg-white p-1 shadow-lg ring-2 ring-foreground/30 ring-offset-2 ring-offset-background transition-shadow duration-base ease-out hover:ring-foreground/60"
+            className="group fixed bottom-4 right-4 max-md:bottom-[4.5rem] max-md:right-2.5 h-14 w-14 rounded-full bg-white p-1 shadow-lg ring-2 ring-foreground/30 ring-offset-2 ring-offset-background transition-shadow duration-base ease-out hover:ring-foreground/60"
           >
             {/* Truffy's face, alive: it watches the cursor, blinks, squints
                 when you come close and dozes off if you leave it alone. The
@@ -390,7 +419,7 @@ const S7Bot = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="w-[360px] max-h-[520px] rounded-2xl border border-border bg-elevated shadow-2xl flex flex-col overflow-hidden"
+            className="w-[min(360px,calc(100vw-2rem))] max-h-[min(520px,calc(100dvh-6rem))] rounded-2xl border border-border bg-elevated shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
@@ -409,10 +438,12 @@ const S7Bot = () => {
                 </div>
               </div>
               <button
-                onClick={handleClose}
+                type="button"
+                onClick={closeAndReturnFocus}
+                aria-label="Close chat"
                 className="rounded-lg p-1.5 hover:bg-elevated text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.94]"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden className="w-4 h-4" />
               </button>
             </div>
 
@@ -451,7 +482,8 @@ const S7Bot = () => {
               <div
                 ref={chatWindowRef}
                 onScroll={onMessagesScroll}
-                className="relative h-full overflow-y-auto p-3 space-y-3 min-h-[280px] max-h-[340px]"
+                // Capped with the panel (header and input take about 8rem) so a short screen keeps the input.
+                className="relative h-full overflow-y-auto p-3 space-y-3 min-h-[min(280px,calc(100dvh-14rem))] max-h-[min(340px,calc(100dvh-14rem))]"
               >
               {messages.length === 0 && (
                 /* Empty state. Text only.
@@ -557,7 +589,7 @@ const S7Bot = () => {
                             "absolute -bottom-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-md bg-card text-subtle transition-[opacity,color] duration-base ease-out hover:text-foreground",
                             copiedIndex === index
                               ? "text-foreground opacity-100"
-                              : "opacity-0 group-hover/msg:opacity-100"
+                              : "opacity-0 group-hover/msg:opacity-100 focus-visible:opacity-100"
                           )}
                         >
                           <IconSwap
@@ -599,21 +631,26 @@ const S7Bot = () => {
             <form onSubmit={handleSubmit} className="border-t border-border bg-card p-3">
               <div className="flex gap-2">
                 <input
+                  ref={inputRef}
                   type="text"
+                  aria-label="Message Truffy"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={
                     emailState ? "Type your response..." : "Ask a question..."
                   }
-                  disabled={isStreaming}
+                  // Not `disabled`: that would drop focus mid-reply. sendMessage guards the submit.
+                  readOnly={isStreaming}
+                  aria-disabled={isStreaming || undefined}
                   className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
                 />
                 <button
                   type="submit"
+                  aria-label="Send"
                   disabled={isStreaming || !message.trim()}
                   className="flex items-center justify-center h-9 w-9 rounded-lg bg-accent text-accent-foreground hover:opacity-90 transition-[opacity,transform] duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed shrink-0 active:scale-[0.94]"
                 >
-                  <PaperPlaneTilt className="h-4 w-4" />
+                  <PaperPlaneTilt aria-hidden className="h-4 w-4" />
                 </button>
               </div>
             </form>

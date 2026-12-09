@@ -171,7 +171,7 @@ export default function Navbar() {
         <div ref={dockRef} className="dock">
           <Shape />
 
-          {/* Phone only: a card raised just above the dock. */}
+          {/* Phones and touch screens: a card raised just above the dock. */}
           <div id="dock-drawer" className="dock-drawer" inert={!drawerOpen}>
             <ul>
               {REACH.map(({ label, href, icon: I, detail, external }) => (
@@ -204,7 +204,7 @@ export default function Navbar() {
               <div>
                 {PAGES.slice(1).map(pageLink)}
 
-                {/* Desktop only: revealed in place on hover or keyboard focus. */}
+                {/* Hover devices from 768px: revealed in place on hover or keyboard focus. */}
                 <div className="dock-more">
                   <div>
                     <span aria-hidden className="dock-sep" />

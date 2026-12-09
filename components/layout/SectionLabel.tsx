@@ -47,7 +47,7 @@ export default function SectionLabel({ label, as: Tag = "h2", action, className 
           />
         ))}
       </span>
-      <Tag className="font-label label-section shrink-0 text-subtle">{label}</Tag>
+      <Tag className="font-label label-section shrink-0 text-xs text-subtle">{label}</Tag>
       <span aria-hidden className="section-leader min-w-6 flex-1" />
       <span className="-ml-1 flex shrink-0 items-center gap-1">
         <span aria-hidden className="section-no font-label text-xs tabular-nums text-subtle" />

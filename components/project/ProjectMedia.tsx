@@ -17,24 +17,30 @@ export default function ProjectMedia({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="group relative aspect-16/8 overflow-hidden rounded-2xl bg-elevated">
+      <div className="group relative aspect-16/8 overflow-hidden rounded-2xl bg-elevated outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
         <Image
           src={thumbnail}
           alt={title}
           fill
           priority
-          className="object-cover grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0"
+          className="object-cover grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0 group-has-[:focus-visible]:grayscale-0"
         />
         {preview && (
-          <button
-            onClick={() => setOpen(true)}
-            className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-[opacity,transform] duration-fast ease-out group-hover:opacity-100 active:scale-[0.97]"
-            aria-label="Watch demo"
-          >
-            <span className="flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-medium text-black">
-              <Play className="h-4 w-4 fill-current" /> Watch demo
-            </span>
-          </button>
+          <>
+            {/* Decorative: the pill is the only control, so the dim is just a hover and focus state. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-fast ease-out group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
+            />
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur-sm transition-transform duration-fast ease-out active:scale-[0.97]"
+            >
+              <Play size={12} weight="fill" aria-hidden className="shrink-0 translate-x-px" />
+              Watch demo
+            </button>
+          </>
         )}
       </div>
       {preview && (

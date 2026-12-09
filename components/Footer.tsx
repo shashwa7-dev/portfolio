@@ -60,7 +60,7 @@ const Footer = () => {
 
   return (
     /* `pb-16` keeps the footer's last line clear of the bottom dock (left-docked from xl). */
-    <footer className="site-footer mt-12 border-t border-border pb-16 xl:pb-0">
+    <footer className="site-footer mt-12 pb-16 xl:pb-0">
       <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pt-10 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Label className="mb-3 block">Studio</Label>
@@ -174,11 +174,11 @@ const Footer = () => {
           <Label className="mb-3 block">Email</Label>
           <a
             href={`mailto:${contactEmail}`}
-            className="inline-flex items-center gap-2 text-sm text-foreground transition-colors duration-fast ease-out hover:text-muted-foreground"
+            className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
           >
             <Envelope
               aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 text-subtle"
+              className="h-3.5 w-3.5 shrink-0 text-subtle transition-colors duration-fast ease-out group-hover:text-foreground"
             />
             {contactEmail}
           </a>
@@ -191,23 +191,21 @@ const Footer = () => {
 
       </Container>
 
-      <div className="border-t border-border">
-        <Container className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 font-label text-2xs uppercase tracking-label text-subtle">
-          <span className="mr-auto">
-            &copy; {new Date().getFullYear()} Shashwat Tripathi
-          </span>
-          {/* Vice City mode's quiet door, for anyone who never finds the spin. */}
-          {GTA6_ENABLED && <FooterPalm />}
-          <a
-            href="https://github.com/shashwa7-dev/portfolio/blob/master/LICENSE"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors duration-fast ease-out hover:text-foreground"
-          >
-            MIT License
-          </a>
-        </Container>
-      </div>
+      <Container className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 font-label text-xs uppercase tracking-label text-subtle">
+        <span className="mr-auto">
+          &copy; {new Date().getFullYear()} Shashwat Tripathi
+        </span>
+        {/* Vice City mode's quiet door, for anyone who never finds the spin. */}
+        {GTA6_ENABLED && <FooterPalm />}
+        <a
+          href="https://github.com/shashwa7-dev/portfolio/blob/master/LICENSE"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="transition-colors duration-fast ease-out hover:text-foreground"
+        >
+          MIT License
+        </a>
+      </Container>
     </footer>
   );
 };

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils"
  * (margin, self-*, gap, width) and `select-text` work as usual.
  */
 const flat =
-  "rounded-md transition-colors duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "rounded-md transition-colors duration-fast ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

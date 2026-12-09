@@ -35,9 +35,14 @@ export default function Closing() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-colors duration-fast ease-out hover:text-foreground"
+                  className="group inline-flex items-center gap-2 transition-colors duration-fast ease-out hover:text-foreground"
                 >
-                  <Icon aria-hidden className="h-4 w-4" /> {name}
+                  {/* Drawn like the footer's Connect list. */}
+                  <Icon
+                    aria-hidden
+                    className="h-3.5 w-3.5 shrink-0 text-subtle transition-colors duration-fast ease-out group-hover:text-foreground"
+                  />
+                  {name}
                 </a>
               </li>
             );

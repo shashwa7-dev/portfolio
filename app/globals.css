@@ -49,9 +49,6 @@
   --good: 150 42% 32%;
   --caution: 32 80% 38%;
   --border: 36 16% 89.5%;
-  /* Stack pill tints (Currently): backend blue, testing green. */
-  --backend: 210 34% 38%;
-  --testing: 132 22% 33%;
   --border-strong: 36 14% 81%;
   --input: 36 16% 89.5%;
   --ring: 35 9% 30%;
@@ -121,8 +118,6 @@
     --good: 150 40% 58%;
     --caution: 36 80% 60%;
     --border: 30 6% 16%;
-    --backend: 210 45% 72%;
-    --testing: 130 30% 66%;
     --border-strong: 30 6% 24%;
     --input: 30 6% 16%;
     --ring: 35 6% 70%;
@@ -254,7 +249,6 @@
   .live-glyph > span { opacity: 0.25; animation: live-pulse var(--duration-live-pulse) ease-in-out infinite; animation-delay: calc(var(--ring) * var(--duration-live-ring)); }
   .live-glyph > span[data-centre] { opacity: 1; animation: none; }
   .label-section {
-    font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
   }
@@ -798,7 +792,8 @@ table {
   .dock-btn:hover { --item-bg: var(--dock-hover); color: var(--dock-text-strong); }
   .dock-btn.is-on { --item-bg: var(--dock-on); color: var(--dock-text-strong); }
   .dock-btn:active { transform: scale(0.97); }
-  .dock-btn:focus-visible { box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
+  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
 
   /* The first and last buttons tuck 8px into the slanted sides, and their
      fill reaches 7px further with an angled outer edge that follows the
@@ -931,7 +926,7 @@ table {
     .dock-chapters:hover { --item-bg: var(--dock-hover); }
   }
   .dock-chapters:active { transform: scale(0.97); }
-  .dock-chapters:focus-visible { box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  .dock-chapters:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
   .dock-chapters-caret { color: var(--dock-text); }
   .dock-ring-track { stroke: var(--dock-ring); }
   .dock-ring-fill { stroke: var(--dock-text-strong); }
@@ -981,12 +976,13 @@ table {
 
   /* Which parts exist at which size. Here rather than as Tailwind's
      `md:hidden`, because utilities live in a layer and lose to this
-     unlayered block. Phones get the chevron and its drawer; the dock itself
-     never widens there. From 768px the dock widens on hover instead. */
-  @media (max-width: 767px) {
+     unlayered block. Phones and touch screens of any width get the chevron
+     and its drawer; the dock itself never widens there. From 768px with a
+     hovering pointer the dock widens on hover instead. */
+  @media (max-width: 767px), (hover: none) {
     .dock-more { display: none; }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (hover: hover) {
     .dock-toggle, .dock-drawer, .dock-scrim { display: none; }
   }
 
@@ -1008,7 +1004,7 @@ table {
     .dock-cowl:hover > span { transform: rotate(-96deg); }
   }
 
-  /* Phone: the chevron raises a card just above the dock, in the dock's
+  /* Phone and touch: the chevron raises a card just above the dock, in the dock's
      colours, listing the ways to reach Shashwat by name. The rows stagger in
      from the bottom up, the one nearest the dock first, so they read as
      rising out of it. Closing drops them together, with no stagger. */
@@ -1085,6 +1081,22 @@ table {
     .dock-more > div > *,
     .dock-row, .dock-wrap.is-open .dock-row { filter: none; transform: none; }
     .dock-drawer, .dock-wrap.is-open .dock-drawer { transform: translateX(-50%); }
+  }
+
+  /* A touch screen from 1280px: the dock is turned a quarter onto the left
+     edge, so "above the dock" is to its right. The card turns back upright
+     about its bottom-left corner and shifts half its height to stay centred
+     on the dock; the chevron keeps its turn, pointing at the card. */
+  @media (min-width: 1280px) and (hover: none) {
+    .dock-drawer {
+      transform-origin: 0 100%;
+      transform: translateY(8px) rotate(-90deg) translateY(50%) scale(0.96);
+    }
+    .dock-wrap.is-open .dock-drawer { transform: rotate(-90deg) translateY(50%); }
+    .dock-toggle > svg { transform: none; }
+  }
+  @media (min-width: 1280px) and (hover: none) and (prefers-reduced-motion: reduce) {
+    .dock-drawer, .dock-wrap.is-open .dock-drawer { transform: rotate(-90deg) translateY(50%); }
   }
 
 @layer components {
@@ -1299,7 +1311,7 @@ table {
 }
 /* Focus: a ring 4px outside the edge, so it never reads as part of the face. */
 .btn-tactile:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
 }
 .btn-tactile:focus-visible::after {
   content: "";
@@ -1315,11 +1327,7 @@ table {
    and no large shadow). No border: the ring is the edge, and a border, even a
    transparent one, sat between the ring (outside it) and the inset lip
    (inside it), showing as a doubled line along the bottom. The lip runs at
-   half strength: at 28px a full one read as a dark underline. The text
-   colour stays Tailwind's, so the tones still ink it.
-   The backend and testing tints come through data-tone, because this rule
-   beats the pill's Tailwind bg-* and border-* classes. The tone rules lead
-   with `:root` so they outrank the dark mixes above, which also set the ring. */
+   half strength: at 28px a full one read as a dark underline. */
 .chip-tactile {
   --surface-fill: hsl(var(--card));
   background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
@@ -1329,14 +1337,6 @@ table {
     inset 0 -1px 0 color-mix(in oklch, var(--surface-lip) 50%, transparent),
     0 0 0 1px var(--surface-ring),
     0 1px 2px var(--surface-shadow-sm);
-}
-:root .chip-tactile[data-tone="backend"] {
-  --surface-fill: color-mix(in oklch, hsl(var(--backend)) 10%, hsl(var(--card)));
-  --surface-ring: color-mix(in oklch, hsl(var(--backend)) 30%, transparent);
-}
-:root .chip-tactile[data-tone="testing"] {
-  --surface-fill: color-mix(in oklch, hsl(var(--testing)) 10%, hsl(var(--card)));
-  --surface-ring: color-mix(in oklch, hsl(var(--testing)) 30%, transparent);
 }
 
 /* ── Live link shimmer ──────────────────────────────────────────────────

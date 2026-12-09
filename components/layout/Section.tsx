@@ -24,7 +24,7 @@ export default function Section({ id, label, title, action, width = "reading", c
     <section id={id} className={className}>
       <Container width={width} className="scroll-mt-16 pt-9 md:pt-11">
         {label ? (
-          <SectionLabel label={label} as={title ? "p" : "h2"} action={action} className={title ? "mb-2" : "mb-6"} />
+          <SectionLabel label={label} as={title ? "p" : "h2"} action={action} className={title ? "mb-2" : "mb-3"} />
         ) : (
           action && <div className="mb-2 flex justify-end">{action}</div>
         )}
