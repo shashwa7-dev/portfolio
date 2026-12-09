@@ -732,6 +732,12 @@ table {
        fits a 320px phone. */
     --dock-chapter-width: clamp(150px, calc(100vw - 130px), 240px);
     --dock-bottom: calc(16px + env(safe-area-inset-bottom));
+    /* One button size, read by the bar and by the chapter row laid over it. */
+    --dock-btn: 28px;
+  }
+  /* Touch keeps a roomier target. */
+  @media (pointer: coarse) {
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 32px; }
   }
   @media (min-width: 768px) {
     .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-bottom: calc(20px + env(safe-area-inset-bottom)); }
@@ -771,8 +777,8 @@ table {
     display: grid;
     flex: none;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: var(--dock-btn);
+    height: var(--dock-btn);
     border-radius: 9999px;
     color: var(--dock-text);
     background: var(--item-bg, transparent);
@@ -784,10 +790,6 @@ table {
   .dock-btn:active { transform: scale(0.97); }
   /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
   .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
-  /* Touch keeps a roomier target. */
-  @media (pointer: coarse) {
-    .dock-btn { width: 32px; height: 32px; }
-  }
 
   .dock-cowl > span { transition: transform var(--duration-fast) var(--ease-out); }
   .dock-cowl:hover > span { transform: rotate(-6deg); }
@@ -803,7 +805,7 @@ table {
      site dock narrows to Home and an open space on its left, and
      components/common/MobileChapters.tsx lays its button over that space. The
      dock is one element throughout, so its width really transitions and the
-     sides ride along with it. Strong ease-in-out because the bar is moving on
+     pill's round ends ride along with it. Strong ease-in-out because the bar is moving on
      screen rather than entering. */
   .dock-chapter-space {
     display: flex;
@@ -821,9 +823,9 @@ table {
   .dock-rest {
     display: grid;
     grid-template-columns: 1fr;
-    /* Past the bar on every side at rest, so the last button's slanted fill and
-       the focus rings show. Closes on the right as the group collapses, so the
-       icons never spill over the dock's side. */
+    /* Past the bar on every side at rest, so the focus rings show. Closes on
+       the right as the group collapses, so the icons never spill over the
+       pill's end. */
     clip-path: inset(-20px -24px -20px -4px);
     transition: grid-template-columns var(--duration-dock-morph) var(--ease-dock-morph), margin var(--duration-dock-morph) var(--ease-dock-morph), clip-path var(--duration-dock-morph) var(--ease-dock-morph), opacity var(--duration-fast) var(--ease-out) var(--duration-fast), visibility 0s;
   }
@@ -860,28 +862,28 @@ table {
 
   /* Same place and stacking level as the dock, later in the page so it sits on
      top, and before the chapter sheet's scrim so the scrim still covers it. The
-     row's width matches the open dock: the button, then room for the separator
-     and Home. Its top padding is the dock's 6px plus the bar's 5px. */
+     row's width matches the open pill: the bar's 4px padding, the button, then
+     room for the 2px gap, the separator with its margins (9px), the gap before
+     Home, Home, and the bar's padding again. */
   .chapter-dock, .chapter-dock-ghost {
     position: fixed;
     inset-inline: 0;
-    bottom: 0;
+    bottom: var(--dock-bottom);
     z-index: 40;
     display: flex;
     justify-content: center;
-    height: 54px;
     pointer-events: none;
   }
-  .chapter-dock-row { display: flex; padding: 11px 41px 0 0; }
+  .chapter-dock-row { display: flex; padding: 4px calc(var(--dock-btn) + 17px) 4px 4px; }
   .dock-chapters {
     display: flex;
     flex: none;
     align-items: center;
     gap: 10px;
     width: var(--dock-chapter-width);
-    height: 32px;
-    padding: 0 6px 0 2px;
-    border-radius: 6px;
+    height: var(--dock-btn);
+    padding: 0 10px 0 0;
+    border-radius: 9999px;
     color: var(--dock-text-strong);
     background: var(--item-bg, transparent);
     outline: none;
@@ -899,7 +901,7 @@ table {
 
   /* Desktop: hovering the dock, or tabbing into it, widens it in place. A
      0fr to 1fr column animates to the hidden group's real width, and the
-     sides ride outward with it. The icons blur in one after another. */
+     pill's ends ride outward with it. The icons blur in one after another. */
   .dock-more {
     display: grid;
     grid-template-columns: 0fr;
@@ -958,14 +960,14 @@ table {
      rising out of it. Closing drops them together, with no stagger. */
   .dock-drawer {
     position: absolute;
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + 12px);
     left: 50%;
     width: min(320px, calc(100vw - 32px));
     padding: 4px;
     border: 1px solid var(--dock-edge);
     border-radius: 16px;
     background: var(--dock-inner);
-    box-shadow: 0 0 0 5px var(--dock-outer), 0 12px 32px rgb(0 0 0 / 0.18);
+    box-shadow: 0 0 0 3px var(--dock-outer), 0 12px 32px rgb(0 0 0 / 0.18);
     opacity: 0;
     visibility: hidden;
     transform: translateX(-50%) translateY(8px) scale(0.96);
@@ -1029,22 +1031,6 @@ table {
     .dock-more > div > *,
     .dock-row, .dock-wrap.is-open .dock-row { filter: none; transform: none; }
     .dock-drawer, .dock-wrap.is-open .dock-drawer { transform: translateX(-50%); }
-  }
-
-  /* A touch screen from 1280px: the dock is turned a quarter onto the left
-     edge, so "above the dock" is to its right. The card turns back upright
-     about its bottom-left corner and shifts half its height to stay centred
-     on the dock; the chevron keeps its turn, pointing at the card. */
-  @media (min-width: 1280px) and (hover: none) {
-    .dock-drawer {
-      transform-origin: 0 100%;
-      transform: translateY(8px) rotate(-90deg) translateY(50%) scale(0.96);
-    }
-    .dock-wrap.is-open .dock-drawer { transform: rotate(-90deg) translateY(50%); }
-    .dock-toggle > svg { transform: none; }
-  }
-  @media (min-width: 1280px) and (hover: none) and (prefers-reduced-motion: reduce) {
-    .dock-drawer, .dock-wrap.is-open .dock-drawer { transform: rotate(-90deg) translateY(50%); }
   }
 
 @layer components {
