@@ -10,6 +10,8 @@ Spec `docs/superpowers/specs/2026-12-09-org-page-trim-design.md`, plan `docs/sup
 
 Verified on the Task 4 commit: `npm run build` ok (all three org pages prerendered), `npm test` 563/563, lint 0 errors (18 old warnings), verify exit 0, both bundle checks pass; the dev server's `/work/shopos` links 3 products, `/work/dehidden` 5, `/work/copestudio` none. No browser check (Shashwat looks: the three org pages, light and dark, a narrow window).
 
+Final review (fresh reviewer): no critical issues. Fixed: Dehidden's lone X link was labelled "Site" (now `orgLinks` in `lib/orgIntro.ts` names it "X"); product marks sat before "the"/"NFT" (mentions now start at the product's name, tested). Tests 567/567 after the fixes. Deferred minors for Shashwat: `app/work/[org]/markdown/route.ts:44` still emits "## Key contributions" for every org; `ProductMark.tsx:5` docstring names the deleted index; the overlap branch in `splitMentions` has no unit test; Dehidden's Projects grid and its entries still repeat PlayAI Hub, CB × Polygon and Copilot (the spec kept the grid).
+
 Still uncommitted from earlier in the session: the chat panel changes in `components/ChatBot.tsx` and `app/offcod8/page.tsx` (see the next section's "Decided"). CLAUDE.md's matching Button line went in with the org page header commit.
 
 ### Latest: project pages in one column, homepage cleanup and a11y fixes (branch `home-cleanup`, not pushed)

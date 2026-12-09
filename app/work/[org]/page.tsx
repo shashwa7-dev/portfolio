@@ -10,7 +10,7 @@ import DiaryEntry from "@/components/common/DiaryEntry";
 import ProductMark from "@/components/common/ProductMark";
 import CollapsibleGrid from "@/components/common/CollapsibleGrid";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
-import { engagementLabel, splitMentions } from "@/lib/orgIntro";
+import { engagementLabel, orgLinks, splitMentions } from "@/lib/orgIntro";
 import { formatPeriod, formatTenure } from "@/lib/tenure";
 import { breadcrumbLd, ogUrl } from "@/lib/seo";
 
@@ -94,10 +94,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
               engagementLabel(org.employment, org.workMode),
               <span key="period" className="tabular-nums">{formatPeriod(org.period)}</span>,
               formatTenure(org.period),
-              org.links?.web && <MetaLink key="web" href={org.links.web} label="Site" />,
-              org.links?.app && <MetaLink key="app" href={org.links.app} label="App" />,
-              org.links?.twitter && <MetaLink key="x" href={org.links.twitter} label="X" />,
-              !org.links && org.link && <MetaLink key="link" href={org.link} label="Site" />,
+              ...orgLinks(org).map((l) => <MetaLink key={l.label} href={l.href} label={l.label} />),
             ]}
           />
         </header>

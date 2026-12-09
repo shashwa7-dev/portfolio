@@ -97,7 +97,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "shopos",
         title: "ShopOS",
-        mention: "the ShopOS app",
+        mention: "ShopOS app",
         logo: "/images/shopos.jpeg",
         summary:
           "An AI workspace where e-commerce brands create, market and sell, with a team of agents working alongside the tools they already use.",
@@ -131,7 +131,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "playai",
         title: "PlayAI",
-        mention: "the PlayAI product line",
+        mention: "PlayAI product line",
         logo: "/clients/client_playai.jpg",
         summary:
           "Five products for an AI network spanning agents, DeFi, node infrastructure and hardware.",
@@ -152,7 +152,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "coinbase-polygon-nft",
         title: "Coinbase × Polygon NFT",
-        mention: "NFT launches with Coinbase × Polygon",
+        mention: "Coinbase × Polygon",
         logo: "/clients/client_coinbase.png",
         summary:
           "A high-scale NFT minting platform that onboarded users to Web3, built with Coinbase, Polygon and partners.",

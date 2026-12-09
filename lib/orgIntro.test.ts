@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { splitMentions, engagementLabel } from "./orgIntro";
+import { splitMentions, engagementLabel, orgLinks } from "./orgIntro";
 import { diaries } from "./diaryData";
 import { getOrganization } from "./workData";
 
@@ -60,4 +60,35 @@ describe("org intros name their products", () => {
       expect(segs.filter((s) => typeof s !== "string")).toHaveLength(diary.featured.length);
     });
   }
+});
+
+describe("orgLinks", () => {
+  it("labels an X profile as X, never as Site", () => {
+    expect(orgLinks({ link: "https://x.com/playAInetwork" })).toEqual([
+      { href: "https://x.com/playAInetwork", label: "X" },
+    ]);
+  });
+  it("labels any other lone link as Site", () => {
+    expect(orgLinks({ link: "https://cope.studio" })).toEqual([{ href: "https://cope.studio", label: "Site" }]);
+  });
+  it("prefers the labelled links, in Site, App, X order", () => {
+    expect(
+      orgLinks({ link: "https://ignored.example", links: { twitter: "https://x.com/a", web: "https://a.com", app: "https://app.a.com" } })
+    ).toEqual([
+      { href: "https://a.com", label: "Site" },
+      { href: "https://app.a.com", label: "App" },
+      { href: "https://x.com/a", label: "X" },
+    ]);
+  });
+});
+
+describe("intro mentions start at the product's name", () => {
+  it("every mention starts with its title's first word, so the mark sits beside the name", () => {
+    for (const diary of diaries) {
+      for (const entry of diary.featured) {
+        if (!entry.mention) continue;
+        expect(entry.mention.split(" ")[0], entry.id).toBe(entry.title.split(" ")[0]);
+      }
+    }
+  });
 });
