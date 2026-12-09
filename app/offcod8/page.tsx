@@ -104,8 +104,8 @@ export default function Offcod8Page() {
 
         {/* The mark, and what is playing.
 
-            Masked rather than drawn as an <img>, the same way the navbar, the
-            footer and the chat bubble draw it: `brand-mark.png` is a solid
+            Masked rather than drawn as an <img>, the same way the navbar and
+            the footer draw it: `brand-mark.png` is a solid
             shape, so tinting it with `bg-foreground` through a mask is what
             lets one file serve both themes. */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">

@@ -5,6 +5,7 @@ import { X, PaperPlaneTilt, Copy, Check, ArrowDown, ArrowRight } from "@phosphor
 import { motion, AnimatePresence } from "motion/react";
 import MarkdownMessage from "./chat/MarkdownMessage";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   parseChatFrame,
   resolveReply,
@@ -60,6 +61,7 @@ const S7Bot = () => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   // Set by Close and Escape only: a click outside leaves focus where it landed.
   const returnFocusRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -102,9 +104,12 @@ const S7Bot = () => {
   }, [handleClose]);
 
   // Focus the input on open; on close, the button, which remounts as the panel leaves.
+  // Touch devices get the Close button instead, so the keyboard does not rise
+  // before the visitor has read the panel, and focus still lands inside it.
   useEffect(() => {
     if (isOpen) {
-      inputRef.current?.focus();
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      (touch ? closeRef.current : inputRef.current)?.focus();
     } else if (returnFocusRef.current) {
       returnFocusRef.current = false;
       fabRef.current?.focus();
@@ -378,7 +383,7 @@ const S7Bot = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="fixed bottom-[68px] right-4 max-md:bottom-[124px] max-md:right-2.5 -md:hidden"
+            className="fixed bottom-[68px] right-4 max-md:bottom-[124px] max-md:right-2.5"
           >
             <div className="rounded-lg border border-border-strong bg-card shadow-md px-3 py-2 max-w-[200px]">
               <p className="text-xs text-card-foreground">
@@ -424,10 +429,10 @@ const S7Bot = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="w-[min(360px,calc(100vw-2rem))] max-h-[min(520px,calc(100dvh-6rem))] rounded-2xl border border-border bg-elevated shadow-2xl flex flex-col overflow-hidden"
+            className="w-[min(360px,calc(100vw-2rem))] max-h-[min(520px,calc(100dvh-6rem))] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div className="flex items-center gap-2">
                 <div className="relative h-9 w-9 shrink-0 rounded-full bg-white p-0.5 ring-1 ring-border">
                   <TruffyFace chat={chatPhase} />
@@ -444,6 +449,7 @@ const S7Bot = () => {
               </div>
               <button
                 type="button"
+                ref={closeRef}
                 onClick={closeAndReturnFocus}
                 aria-label="Close chat"
                 className="rounded-lg p-1.5 hover:bg-elevated text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.94]"
@@ -454,36 +460,6 @@ const S7Bot = () => {
 
             {/* Messages */}
             <div className="relative flex-1">
-              {/* Watermark. Painted as a mask over `bg-foreground` for the same
-                  reason the header's mark is: the asset is one flat colour on
-                  transparency, so as an <img> it would stay near-black and sink
-                  into the dark theme.
-
-                  It sits in the corner at 64px rather than filling the panel.
-                  A large centred mark would be behind the conversation, and
-                  every message would cross it; in a 360px column that reads as
-                  interference rather than as stationery. The opacity is doubled
-                  in dark mode because the same 5% reads far weaker as light ink
-                  on a dark ground than as dark ink on a light one.
-
-                  No z-index anywhere. The scroll container below is `relative`
-                  and comes later in the DOM, which is enough to paint it over
-                  an absolutely positioned sibling, and the "new messages" pill
-                  is later still. */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute bottom-3 right-3 h-16 w-16 bg-foreground opacity-5 dark:opacity-10"
-                style={{
-                  WebkitMaskImage: "url(/brand-mark.png)",
-                  maskImage: "url(/brand-mark.png)",
-                  WebkitMaskSize: "contain",
-                  maskSize: "contain",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskRepeat: "no-repeat",
-                  WebkitMaskPosition: "center",
-                  maskPosition: "center",
-                }}
-              />
               <div
                 ref={chatWindowRef}
                 onScroll={onMessagesScroll}
@@ -565,7 +541,7 @@ const S7Bot = () => {
                         "relative px-3 py-2 text-sm max-w-[85%]",
                         msg.role === "user"
                           ? "bg-accent text-accent-foreground rounded-2xl rounded-br-md"
-                          : "bg-card border border-border text-foreground rounded-2xl rounded-bl-md"
+                          : "bg-elevated text-foreground rounded-2xl rounded-bl-md"
                       )}
                     >
                       {showThinking ? (
@@ -633,7 +609,7 @@ const S7Bot = () => {
             </div>
 
             {/* Input */}
-            <form onSubmit={handleSubmit} className="border-t border-border bg-card p-3">
+            <form onSubmit={handleSubmit} className="p-3 pt-2">
               <div className="flex gap-2">
                 <input
                   ref={inputRef}
@@ -647,16 +623,16 @@ const S7Bot = () => {
                   // Not `disabled`: that would drop focus mid-reply. sendMessage guards the submit.
                   readOnly={isStreaming}
                   aria-disabled={isStreaming || undefined}
-                  className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+                  className="flex-1 px-3 py-2 rounded-lg border border-border bg-transparent text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
                 />
-                <button
+                <Button
                   type="submit"
+                  size="icon"
                   aria-label="Send"
                   disabled={isStreaming || !message.trim()}
-                  className="flex items-center justify-center h-9 w-9 rounded-lg bg-accent text-accent-foreground hover:opacity-90 transition-[opacity,transform] duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed shrink-0 active:scale-[0.94]"
                 >
-                  <PaperPlaneTilt aria-hidden className="h-4 w-4" />
-                </button>
+                  <PaperPlaneTilt aria-hidden />
+                </Button>
               </div>
             </form>
           </motion.div>
