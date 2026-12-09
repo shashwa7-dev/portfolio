@@ -1,5 +1,5 @@
 # SHASHWAT TRIPATHI
-Frontend Engineer | AI Products | 5+ Years | React, Next.js, TypeScript
+Design Engineer | Frontend | 5+ Years | React, Next.js, TypeScript, Figma
 
 Bengaluru, India | +91 96941 74289 | contact@shashwa7.in
 shashwa7.in | linkedin.com/in/shashwa7 | github.com/shashwa7-dev
@@ -67,10 +67,10 @@ Stack: React, TypeScript, wagmi, React Query, Tailwind CSS, Framer Motion, Solan
 
 ## SKILLS
 
-Frontend: TypeScript, React, Next.js, Tailwind CSS, React Flow, ProseMirror, TanStack Query, Zustand, Motion
+Frontend: TypeScript, React, Next.js, Tailwind CSS, Figma, React Flow, ProseMirror, TanStack Query, Zustand, Motion
 AI: Vercel AI SDK, streaming chat UIs, MCP, OpenAI, Claude, Gemini
 Backend & Web3: Node.js, PostgreSQL, Redis, REST, WebSocket, wagmi, Solana
-Tooling: Playwright, Vitest, Sentry, PostHog, Git, Figma
+Tooling: Playwright, Vitest, Sentry, PostHog, Git
 
 ---
 

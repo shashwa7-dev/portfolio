@@ -12,7 +12,7 @@ export type StackGroup = "core" | "backend" | "testing";
 export const currently: { building?: string; stack: Record<StackGroup, StackName[]> } = {
   // No "Building" row between roles; add `building` back when there is one.
   stack: {
-    core: ["typescript", "react", "next", "tailwind", "shadcn"],
+    core: ["typescript", "react", "next", "tailwind", "shadcn", "figma"],
     backend: ["node", "express", "postgres", "mongodb", "redis", "docker", "aws", "cloudflare", "vercel"],
     testing: ["vitest", "playwright", "jest", "testingLibrary"],
   },

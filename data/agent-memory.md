@@ -126,10 +126,10 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 Grouped four ways for answers; the homepage shows the everyday stack under
 Currently, in labelled rows: Frontend, Backend and Testing.
 
-- **Frontend:** JavaScript, TypeScript, React, Next.js, Tailwind, shadcn, Base UI, Chakra UI, styled-components, SCSS, GSAP, Framer Motion, React Query, Zustand, React Flow, tiptap / ProseMirror, wagmi, Solana, Web3.js
+- **Frontend:** JavaScript, TypeScript, React, Next.js, Tailwind, shadcn, Figma, Base UI, Chakra UI, styled-components, SCSS, GSAP, Framer Motion, React Query, Zustand, React Flow, tiptap / ProseMirror, wagmi, Solana, Web3.js
 - **AI:** OpenAI, Google Gemini, Claude (Anthropic), Vercel AI SDK
 - **Backend & data:** Node.js, Express, Bun, PostgreSQL, Redis, MongoDB, Firebase, Supabase, REST, GraphQL, WebSocket, WebRTC
-- **Infra & tooling:** Git, GitHub, Docker, AWS, Cloudflare, Vercel, Playwright, Vitest, Jest, Testing Library, Sentry, PostHog, Google Analytics, Vercel Analytics, VS Code, Figma, Postman
+- **Infra & tooling:** Git, GitHub, Docker, AWS, Cloudflare, Vercel, Playwright, Vitest, Jest, Testing Library, Sentry, PostHog, Google Analytics, Vercel Analytics, VS Code, Postman
 
 HTML and CSS are assumed rather than listed: they are table stakes at this level,
 and naming them alongside TypeScript invites a reader to calibrate downwards. Say
