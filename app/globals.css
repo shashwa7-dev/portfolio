@@ -804,7 +804,7 @@ table {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 40%, hsl(var(--background) / 0.4));
+    background: linear-gradient(to bottom, transparent 40%, hsl(var(--background) / 0.3));
   }
   /* Phones and touch: the three strongest layers only, to keep scrolling
      smooth where each backdrop blur costs the most. */
