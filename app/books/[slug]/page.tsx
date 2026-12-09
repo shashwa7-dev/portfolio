@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Check } from "@phosphor-icons/react/ssr";
-import { Link as LinkCTA } from "@/components/common/Link";
+import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import { baseUrl } from "@/app/sitemap";
 import { ogUrl, breadcrumbLd } from "@/lib/seo";
 import Container from "@/components/layout/Container";
@@ -95,7 +95,7 @@ export default async function BookPage(props: Props) {
   const book = books.find((b) => b.slug === params.slug);
   if (!book) notFound();
 
-  const { read: completedCount, finished: isComplete } = readProgress(book);
+  const { read, total, finished } = readProgress(book);
 
   return (
     <main className="pt-8 md:pt-12 min-h-screen pb-8 md:pb-12">
@@ -113,104 +113,51 @@ export default async function BookPage(props: Props) {
         }}
       />
       <Container width="reading" className="space-y-10">
-        {/* Header */}
         <header className="flex flex-col gap-6 md:flex-row md:items-start">
-          {/* `group` exists only so the cover can return to colour on hover.
-              This is a detail page with no card to hover, and a permanently
-              desaturated cover would hide the one thing the page is about. */}
-          <div className="group relative w-36 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary aspect-2/3 md:w-40">
-            <Image
-              src={book.cover}
-              alt={book.name}
-              fill
-              className="object-cover grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0"
-              priority
-              sizes="(max-width: 768px) 144px, 160px"
-            />
+          <div className="relative aspect-2/3 w-28 shrink-0 overflow-hidden rounded-lg bg-elevated outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
+            <Image src={book.cover} alt={book.name} fill className="object-cover" priority sizes="112px" />
           </div>
 
-          <div className="min-w-0 flex-1 space-y-4">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                {book.name}
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                by <span className="font-medium text-foreground">{book.author}</span>
-              </p>
-            </div>
-
+          <div className="min-w-0 flex-1 space-y-3">
+            <h1 className="text-3xl font-medium tracking-tight text-foreground">{book.name}</h1>
             {book.description && (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {book.description}
-              </p>
+              <p className="text-base leading-relaxed text-muted-foreground">{book.description}</p>
             )}
-
-            <div className="flex flex-wrap items-center gap-2">
-              <LinkCTA name={`Buy ${book.name}`} link={book.link} />
-              <span className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
-                {completedCount}/{book.chapters.length} chapters
-              </span>
-              {/* Filled versus outline carries the state, not colour. Completed is
-                  the solid pill and Reading stays an outline, so the two are
-                  distinguishable at a glance without introducing a hue the palette
-                  does not use anywhere else. */}
-              {isComplete ? (
-                <span className="rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background">
-                  Completed
-                </span>
-              ) : (
-                <span className="rounded-md border border-border-strong bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
-                  Reading
-                </span>
-              )}
-            </div>
+            <MetaLine
+              items={[
+                book.author,
+                total > 0 && (
+                  <span key="progress" className="tabular-nums">
+                    {read} of {total} chapters
+                  </span>
+                ),
+                finished ? "Completed" : "Reading",
+                <MetaLink key="buy" href={book.link} label="Buy" />,
+              ]}
+            />
           </div>
         </header>
 
-        {/* Divider */}
-        <div className="h-px bg-border" />
-
-        {/* Chapters */}
-        <section className="space-y-4">
-          <h2 className="text-xs font-medium uppercase tracking-label text-muted-foreground">
-            Chapters
-          </h2>
-          <ul className="space-y-2.5">
-            {book.chapters.map((chapter, index) => (
-              <li
-                key={chapter.id}
-                className={cn(
-                  "flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-sm transition-colors",
-                  chapter.completed
-                    ? "bg-secondary/80 text-muted-foreground"
-                    : "bg-card hover:border-border-strong hover:bg-muted"
-                )}
-              >
-                <p
-                  className={cn(
-                    "flex min-w-0 items-center gap-2.5",
-                    chapter.completed && "line-through"
-                  )}
-                >
-                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {index + 1}.
+        {total > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-xl font-medium tracking-tight">Chapters</h2>
+            <ol>
+              {book.chapters.map((chapter, index) => (
+                <li key={chapter.id} className="flex items-baseline gap-3.5 py-1.5 text-base">
+                  <span className="w-5 shrink-0 font-label text-2xs tabular-nums text-subtle">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="truncate">{chapter.title}</span>
-                </p>
-                {/* The row already strikes through when complete, so a "Done"
-                    pill beside it said the same thing twice, in a colour used
-                    nowhere else. A quiet check marks it without competing. */}
-                {chapter.completed && (
-                  <Check
-                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                    weight="bold"
-                    aria-label="Completed"
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+                  <span className={cn("min-w-0 flex-1", chapter.completed ? "text-muted-foreground" : "text-foreground")}>
+                    {chapter.title}
+                  </span>
+                  {chapter.completed && (
+                    <Check aria-label="Read" weight="bold" className="h-3.5 w-3.5 shrink-0 self-center text-subtle" />
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </Container>
     </main>
   );

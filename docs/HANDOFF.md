@@ -14,6 +14,8 @@ Final review (fresh reviewer): no critical issues. Fixed: Dehidden's lone X link
 
 Then, at Shashwat's pick (option 1 of four in the companion), Impact is a result headline: the `Label`, `impact` (a headline, at most 90 characters, tested) in `text-lg font-medium`, and the optional `impactDetail` muted under it (spec `docs/superpowers/specs/2026-12-09-impact-headline-design.md`). Tests 568/568, verify exit 0.
 
+Then the book page (`/books/[slug]`, spec `docs/superpowers/specs/2026-12-09-book-page-trim-design.md`, trimmed version picked in the companion): one `MetaLine` (author, "N of M chapters", Reading/Completed, "Buy" as a `MetaLink`, not a CTA, at Shashwat's request), no pills or divider, chapters as a plain numbered list (titles wrap, a check on read ones), cover in colour. `/books` and `/shelf` unchanged by choice. `components/common/Link.tsx` deleted (its only user); verify check C27 still greps for `<LinkCTA` and now always counts 0. Build ok, tests 568/568, lint 0 errors, verify and both bundle checks pass.
+
 Still uncommitted from earlier in the session: the chat panel changes in `components/ChatBot.tsx` and `app/offcod8/page.tsx` (see the next section's "Decided"). CLAUDE.md's matching Button line went in with the org page header commit.
 
 ### Latest: project pages in one column, homepage cleanup and a11y fixes (branch `home-cleanup`, not pushed)
