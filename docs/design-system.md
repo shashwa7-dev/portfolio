@@ -130,8 +130,8 @@ from the box scale; `rounded-full` is for shapes that are actually round.
   project filter chips, the video play button) use `rounded-md`. An earlier
   version of this document prescribed `rounded-full` here, which is why they
   drifted into pills twice.
-- **Text badges use `rounded-sm`** (`StackIcon` labels, `EmploymentTag`, `Tag`,
-  `OrgLinkChip`, `ActiveBadge`, post tags, project `Recent`/`Live` flags).
+- **Text badges use `rounded-sm`** (`StackIcon` labels,
+  `ActiveBadge`, post tags, project `Recent`/`Live` flags).
 - **Card-shaped clickable surfaces keep `rounded-lg`**, like any other card: the
   launch nudge, the chat's full-width prompt rows. The test is whether it reads
   as a surface or as a control.
