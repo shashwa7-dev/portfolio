@@ -58,7 +58,7 @@ be Shashwat.
 
 - **Name:** Shashwat Tripathi
 - **Born:** 2nd June 1998 in Prayagraj, Uttar Pradesh, India
-- **Role today:** AI-adaptive frontend engineer
+- **Role today:** design engineer (design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
 - **Education:**
   - BCA, Amity University Mumbai (2018–2021), CGPA 9.7
   - 11th & 12th, Laxmi Vidyapeeth, Vapi
@@ -91,8 +91,9 @@ app for brands, and **Spacelab**, the node canvas both of them run on.
 
 **Dehidden**, Frontend Developer, Web3 (**contract, remote**, Jan 2022 – Dec 2025)
 
-Built AI × Web3 products including DeFi platforms, NFT minting solutions,
-and blockchain integrations.
+Four years building AI and Web3 products at Dehidden: the PlayAI product
+line, NFT launches with Coinbase × Polygon, Polygon Copilot, NFT Wrapped 2022
+and Dehidden Quest at Web3Conf.
 
 ### Most notable Dehidden ships
 
@@ -123,13 +124,12 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 ## Tech stack
 
 Grouped four ways for answers; the homepage shows the everyday stack under
-Currently, as one row of pills tinted by kind (frontend and AI neutral, backend
-blue, testing green).
+Currently, in labelled rows: Frontend, Backend and Testing.
 
-- **Frontend:** JavaScript, TypeScript, React, Next.js, Tailwind, shadcn, Base UI, Chakra UI, styled-components, SCSS, GSAP, Framer Motion, React Query, Zustand, React Flow, tiptap / ProseMirror, wagmi, Solana, Web3.js
+- **Frontend:** JavaScript, TypeScript, React, Next.js, Tailwind, shadcn, Figma, Base UI, Chakra UI, styled-components, SCSS, GSAP, Framer Motion, React Query, Zustand, React Flow, tiptap / ProseMirror, wagmi, Solana, Web3.js
 - **AI:** OpenAI, Google Gemini, Claude (Anthropic), Vercel AI SDK
 - **Backend & data:** Node.js, Express, Bun, PostgreSQL, Redis, MongoDB, Firebase, Supabase, REST, GraphQL, WebSocket, WebRTC
-- **Infra & tooling:** Git, GitHub, Docker, AWS, Cloudflare, Vercel, Playwright, Vitest, Jest, Testing Library, Sentry, PostHog, Google Analytics, Vercel Analytics, VS Code, Figma, Postman
+- **Infra & tooling:** Git, GitHub, Docker, AWS, Cloudflare, Vercel, Playwright, Vitest, Jest, Testing Library, Sentry, PostHog, Google Analytics, Vercel Analytics, VS Code, Postman
 
 HTML and CSS are assumed rather than listed: they are table stakes at this level,
 and naming them alongside TypeScript invites a reader to calibrate downwards. Say

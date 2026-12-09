@@ -83,7 +83,7 @@ function serializeEntry(entry: TDiaryEntry, index: number): string[] {
   entry.contributions.forEach((c) => lines.push(`- ${c}`));
   lines.push("");
   if (entry.impact) {
-    lines.push(`**Impact.** ${entry.impact}`);
+    lines.push(`**Impact.** ${[entry.impact, entry.impactDetail].filter(Boolean).join(" ")}`);
     lines.push("");
   }
   if (entry.stack && entry.stack.length > 0) {

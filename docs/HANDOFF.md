@@ -1,10 +1,70 @@
 # Handoff
 
-Updated 2026-12-07 (night).
+Updated 2026-12-09.
 
 ## Where things stand
 
-### Latest: badge panel, socials on the badge, closing sign removed (branch `compact-badge`, PR to `master`)
+### Latest: the dock is a bottom pill (built, branch `home-cleanup`, not pushed)
+
+Spec `docs/superpowers/specs/2026-12-09-dock-bottom-pill-design.md`, plan `docs/superpowers/plans/2026-12-09-dock-bottom-pill.md` (all four tasks done, inline execution, one fresh reviewer at the end).
+
+| Commit | What |
+|---|---|
+| `eb2b66b` | Verify check C30 (seen failing with 25 matches first); the notch's SVG layers, slanted `.dock-edge` fills and the 1280px left-edge dock deleted; `.dock` is the pill (radius 9999px, 1px edge + 3px outer ring + drop shadow as box-shadows, a transparent inset outline for forced colors), 28px round buttons, bar padding 4px, gap 2px, 14px separator; bottom `16px` / `20px` from 768px, plus the safe-area inset (`--dock-bottom`). |
+| `f77b98a` | `--dock-btn` (28px, 32px on coarse pointers) shared by the bar and the chapter row; the chapter overlay placed on the pill (`.chapter-dock-row` padding derived from it); round chapter button; drawer ring 3px; the upright drawer for >=1280px touch deleted. |
+| `9eb1ba4` | `.dock-blur` inside `.dock-wrap`: six masked backdrop blurs (`--dock-blur-max` / 32 .. / 1), band `--dock-blur-h` 88px, 96px from 768px, three layers on phones and touch, the fade only under reduced transparency or without `backdrop-filter`. |
+| Task 4 | Footer `pb-24` at every width (the footer is global, so every route ends clear of the pill); CLAUDE.md Navbar paragraph rewritten (`docs/design-system.md` does not describe the dock). |
+
+Verified on the Task 4 tree: `npm run build` ok, `npm test` 570/570, `npm run lint` 0 errors (18 old warnings), `scripts/verify-simplification.sh` exit 0 (C30 passes), `check-gta6-bundle.sh` and `check-starter-pack-bundle.sh` pass; the built CSS carries the six layers, the `@supports not` and reduced-transparency fallbacks and `:nth-child(-n+3)`; curl of `/` and `/blogs/building-a-nudge-service` shows `.dock-blur`, `.dock-more`, `.dock-drawer`, `.dock-chapter-space` and (on the post) `.chapter-dock`. Rulings are in the plan ledger summary given to Shashwat at the end of the session.
+
+After the plan, at Shashwat's request: the blur peaks at 4px (`--dock-blur-max`), the end fade is 0.3, and the theme switcher has no fill at rest or on hover. Final review (fresh reviewer, `d0abce4..9c737f7`): ready to merge, no critical. Fixed: the dock buttons' focus ring is inset (the revealed X / GitHub / Email ring was clipped by `.dock-more`'s overflow), and the band hides while the drawer is open (its fade paled the scrim). Deferred minors: `NoScript.tsx:36` covers the pill on phones (pre-existing; `max-md:bottom-[4.5rem]` would fix it); stale "notch" comments in `components/gta6/game/ControlsNotch.tsx:3-4` and `game.module.css:143`; dead `margin` transition on `.dock-btn.dock-home` and its reduced-motion rule, and `.dock-rest`'s -24px clip reach; `Navbar.tsx` docstring still says "on a phone" for the drawer.
+
+**For Shashwat to look at** (`npm run dev`, port 3001): the homepage, light and dark; a blog post with headings at a phone width (the chapter bar inside the pill, a hard load with no animation); `/cv` and the footer's last line at every width; Tab through the pill (X / GitHub / Email reveal, focus rings on round buttons); a touch tablet if possible (chevron drawer at any width); scrolling smoothness over the blur on a phone.
+
+Gotchas: `.dock-wrap` must not take a `filter`, `opacity` or `mask` (it would become the blur's backdrop root; the old `filter: drop-shadow` on it is gone for that reason). Vice Hunt's `ControlsNotch.tsx` keeps its own notch and was not touched.
+
+### Also this session (all committed on `home-cleanup`, not pushed)
+
+After the org page work below: Impact as a result headline (`7e90e17`), the book page trimmed with Buy as a link (`a8519c8`, `/books` and `/shelf` unchanged by choice), the homepage stack without an AI row and with Figma under Frontend (`25069dd`, `d3c8c6a`), and the hero intro repositioned as a design engineer (`8026b28`, `64fb3fe`: role "Design Engineer · Frontend", phrase "feel crafted", lede "I ship fast, polished interfaces and the design systems behind them, for top AI and Web3 teams."). The CV headline is "Design Engineer | Frontend | 5+ Years | React, Next.js, TypeScript, Figma" and the PDF was re-rendered (one page). `data/agent-memory.md` follows every change. Last full gates (on `d3c8c6a` minus build; build last ran on `8026b28`): tests 570/570, verify exit 0, lint 0 errors, both bundle checks pass.
+
+**Open for Shashwat:** the site's metadata description ("Frontend Engineer | Expert in Crafting Quality Interfaces", `app/layout.tsx`) still uses the old positioning; push and open the PR once he has looked; commit the uncommitted chat changes (`components/ChatBot.tsx`, `app/offcod8/page.tsx`) as their own commit first.
+
+### Latest: org pages trimmed in place (branch `home-cleanup`, not pushed)
+
+Spec `docs/superpowers/specs/2026-12-09-org-page-trim-design.md`, plan `docs/superpowers/plans/2026-12-09-org-page-trim.md` (layout A and "products linked in the intro" picked by Shashwat in the visual companion; Dehidden's intro rewritten at his OK). `/work/<org>` now: logo and `h1`, the intro with each product linked to its entry (`mention` on each diary entry, `lib/orgIntro.ts`), one meta line (`components/common/MetaLine.tsx`, shared with `CaseStudy`), projects, then the entries (title as `h2`, one meta line with the stack as icons, no "What it does" label, Impact as a sentence). Deleted: the Key contributions index, `OrgChips.tsx`, `Callout.tsx`, `LiveLink.tsx` with its shimmer CSS and `liveSheen` token. `data/agent-memory.md` follows Dehidden's new intro.
+
+Verified on the Task 4 commit: `npm run build` ok (all three org pages prerendered), `npm test` 563/563, lint 0 errors (18 old warnings), verify exit 0, both bundle checks pass; the dev server's `/work/shopos` links 3 products, `/work/dehidden` 5, `/work/copestudio` none. No browser check (Shashwat looks: the three org pages, light and dark, a narrow window).
+
+Final review (fresh reviewer): no critical issues. Fixed: Dehidden's lone X link was labelled "Site" (now `orgLinks` in `lib/orgIntro.ts` names it "X"); product marks sat before "the"/"NFT" (mentions now start at the product's name, tested). Tests 567/567 after the fixes. Deferred minors for Shashwat: `app/work/[org]/markdown/route.ts:44` still emits "## Key contributions" for every org; `ProductMark.tsx:5` docstring names the deleted index; the overlap branch in `splitMentions` has no unit test; Dehidden's Projects grid and its entries still repeat PlayAI Hub, CB × Polygon and Copilot (the spec kept the grid).
+
+Then, at Shashwat's pick (option 1 of four in the companion), Impact is a result headline: the `Label`, `impact` (a headline, at most 90 characters, tested) in `text-lg font-medium`, and the optional `impactDetail` muted under it (spec `docs/superpowers/specs/2026-12-09-impact-headline-design.md`). Tests 568/568, verify exit 0.
+
+Then the book page (`/books/[slug]`, spec `docs/superpowers/specs/2026-12-09-book-page-trim-design.md`, trimmed version picked in the companion): one `MetaLine` (author, "N of M chapters", Reading/Completed, "Buy" as a `MetaLink`, not a CTA, at Shashwat's request), no pills or divider, chapters as a plain numbered list (titles wrap, a check on read ones), cover in colour. `/books` and `/shelf` unchanged by choice. `components/common/Link.tsx` deleted (its only user); verify check C27 still greps for `<LinkCTA` and now always counts 0. Build ok, tests 568/568, lint 0 errors, verify and both bundle checks pass.
+
+Still uncommitted from earlier in the session: the chat panel changes in `components/ChatBot.tsx` and `app/offcod8/page.tsx` (see the next section's "Decided"). CLAUDE.md's matching Button line went in with the org page header commit.
+
+### Latest: project pages in one column, homepage cleanup and a11y fixes (branch `home-cleanup`, not pushed)
+
+Branch `home-cleanup` sits on `master` at `d8678a3` (badge PR #91 merged; local `master` fast-forwarded). Spec `docs/superpowers/specs/2026-12-09-project-page-one-column-and-home-fixes-design.md`. Reviews that led here used the jakubkrehel skills installed globally on 2026-12-09 (`~/.claude/skills/better-*`, `interface-review`, `viewport-audit`; `better-writing`, `better-motion` and `afk` were left out on purpose, they overlap existing skills). Layouts and homepage changes were picked by Shashwat in the visual companion (mockups in the git-ignored `.superpowers/brainstorm/`).
+
+| Commit | What |
+|---|---|
+| `fb10e5e` | Both project pages render `components/project/CaseStudy.tsx` (layout B: one meta line, one heading per section, "Built with" row); `ProseGutter` deleted; always-visible "Watch demo" pill. Homepage: Work tags gone, one list row style, hero lede without the email, one dot-label size, `Section` label `mb-3`, Closing/Footer links aligned, footer dividers gone. A11y: ChatBot names, focus in/out, Escape, readOnly while streaming, viewport caps; forced-colors-safe focus outlines; touch devices of any width get the dock drawer (incl. a new upright drawer beside the >=1280px left dock); Currently grouped by labelled rows, backend/testing tint tokens deleted. CLAUDE.md and design-system doc updated. |
+| `1067107` | Review fixes: Escape closes the chat only when focus is in it (it used to also close it, aborting a reply, when Escape was meant for the palette or drawer); stale tint comments; stack groups get `role="group"` + `aria-labelledby`. |
+
+Verified on `fb10e5e`: `npm run build` ok, `npm test` 553/553, `npm run lint` 0 errors (18 pre-existing warnings), `scripts/verify-simplification.sh` exit 0, `check-gta6-bundle.sh` and `check-starter-pack-bundle.sh` pass. On `1067107`: tsc clean, tests 553/553, verify exit 0, eslint 0 errors on the touched files (no rebuild). Fresh-reviewer verdict on `fb10e5e`: no critical or important issues; minor ones fixed in `1067107` except those below. No browser check was run (Shashwat verifies visually).
+
+**Next step:** Shashwat checks it visually (homepage, the chat widget, `/work/dehidden/coinbase-polygon-nft`, a side project like `/project/<slug>`, a touch tablet if possible), then push and open the PR to `master`. Read first: this section, then the spec.
+
+**Decided 2026-12-09 (uncommitted, in `components/ChatBot.tsx`):** the bubble's no-op `-md:hidden` is dropped (looks the same, still shows on phones); on `(pointer: coarse)` opening the chat focuses the Close button instead of the input, so the keyboard does not rise at once. Also at Shashwat's request: the send button is now the tactile `Button` (`size="icon"`, CLAUDE.md updated), and the panel is one `bg-card` surface (no header or input bands, no input divider, the brand-mark watermark removed, Truffy's bubbles `bg-elevated` without a border, the input transparent). Checked: tsc clean, eslint 0 errors on the file, verify exit 0.
+
+**Left as is (minor, from the review):** a one-item highlights list renders as a paragraph (`CaseStudy.tsx`); the "Watch demo" pill uses the browser's default focus ring; `Projects.tsx` keeps an `external` arrow branch that no project uses yet.
+
+**Not in scope, noticed:** `app/markdown/route.ts:27` and `public/.well-known/llms.txt` still say Shashwat works at ShopOS, while `data/agent-memory.md` says that role ended. Remaining homepage review items not yet done: no skip link, the hero phrase/ring/live glyph have no pause control, chat replies are not announced (`role="log"` / status), the Doto `ROND` axis is never loaded (`axes: ["ROND"]` in `app/layout.tsx`), MarginNote `leading-none`, the ticker's decorative `✦`, near-duplicate grey tokens in light mode.
+
+**Gotchas:** the visual companion's `/files/` route serves only files at the top of the content folder (no subfolders). Tailwind's custom `-md:` variant really is a no-op here; three ChatBot uses were fixed to `max-md:`.
+
+### Earlier: badge panel, socials on the badge, closing sign removed (branch `compact-badge`, PR to `master`)
 
 All on `compact-badge`, after the holo strip below. Spec `docs/superpowers/specs/2026-12-07-badge-panel-design.md` (no plan: small iterative changes picked in the Visual Companion).
 
@@ -91,9 +151,9 @@ Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for 
 ## Open decisions for Shashwat
 
 - Review minors left open: the toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3, label in name); the badge mounts before `<About>` in `app/page.tsx`, so its four controls come first in tab order; `frost.ts` still saturates copies that are now shown grayscale; a few weak tests (`socials.test.ts` About check, `PANEL.h` literal, the frost "new figure" check covers one level).
-- Pull any of the borderline controls onto the Button (chat send, card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
+- Pull any of the borderline controls onto the Button (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
 - Merge the three duplicate public assets (about 45 KB)?
 
 ## Uncommitted changes
 
-- `components/gta6/track.ts` (unrelated, pre-existing).
+- `components/ChatBot.tsx` and this file (the two chat decisions above). Commit with the branch once Shashwat has looked.

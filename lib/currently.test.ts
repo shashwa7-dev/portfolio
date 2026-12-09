@@ -15,6 +15,16 @@ describe("currently.stack", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it("puts Figma in the frontend row", () => {
+    expect(currently.stack.core).toContain("figma");
+  });
+
+  it("lists no AI tools", () => {
+    const all = groups.flatMap(([, names]) => names);
+    expect(all).not.toContain("claude");
+    expect(all).not.toContain("openai");
+  });
+
   it("names the backend and testing tools", () => {
     expect(currently.stack.backend).toEqual(
       expect.arrayContaining(["node", "express", "postgres", "mongodb", "redis", "docker"]),

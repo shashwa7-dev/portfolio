@@ -25,9 +25,14 @@ export type TDiaryEntry = {
   logo?: string;
   /** The live product, shown as "Live ↗" in the meta line. */
   link?: string;
+  /** The exact phrase in the org's description that names this entry; the org page links it to the entry. */
+  mention?: string;
   context?: string;
   contributions: string[];
+  /** The result, as a short headline (90 characters at most). */
   impact?: string;
+  /** The sentence under the Impact headline. */
+  impactDetail?: string;
   stack?: StackName[];
   media?: TDiaryMedia[];
 };
@@ -48,6 +53,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "sloosh",
         title: "Sloosh",
+        mention: "Sloosh",
         logo: "/images/sloosh.png",
         link: "https://sloosh.ai/",
         summary:
@@ -63,13 +69,15 @@ export const diaries: TOrgDiary[] = [
           "Plans, credits and upgrades: features gated by plan in the UI, the server's refusal mapped to the matching upgrade dialog, credit banners and an upgrade celebration.",
           "Sloosh MCP: run your spaces from Claude or ChatGPT, with short share links and one login shared with ShopOS.",
         ],
-        impact:
-          "A second product shipped on the same packages as ShopOS, without a fork: Sloosh-only behaviour sits behind optional hooks, and ShopOS runs unchanged.",
+        impact: "A second product on the same packages, without a fork.",
+        impactDetail:
+          "Sloosh-only behaviour sits behind optional hooks, and ShopOS runs unchanged.",
         stack: ["next", "react", "typescript", "tailwind", "reactQuery", "zustand"],
       },
       {
         id: "spacelab",
         title: "Spacelab",
+        mention: "Spacelab",
         logo: "/images/spacelab.svg",
         summary:
           "A node canvas for AI content pipelines. Wire inputs, models and tools into a graph, run it on one product or a whole catalog, and publish it as a one-click Space.",
@@ -86,13 +94,15 @@ export const diaries: TOrgDiary[] = [
           "Ask AI and Goal Mode: Ask AI builds or edits the graph from a sentence, with undo. Goal Mode takes a goal and quality criteria, then keeps revising and re-running the workflow until the output passes.",
           "Publish as a Space: any canvas becomes a simple form that others can run, share and remix, with version history. An MCP server lets outside agents build and run canvases too.",
         ],
-        impact:
-          "A pipeline built once runs across an entire catalog. The same engine powers enterprise catalog runs in ShopOS and every one-click tool in Sloosh.",
+        impact: "A pipeline built once runs across an entire catalog.",
+        impactDetail:
+          "The same engine powers enterprise catalog runs in ShopOS and every one-click tool in Sloosh.",
         stack: ["next", "react", "typescript", "zustand", "reactQuery", "claude", "googleGemini", "openai"],
       },
       {
         id: "shopos",
         title: "ShopOS",
+        mention: "ShopOS app",
         logo: "/images/shopos.jpeg",
         summary:
           "An AI workspace where e-commerce brands create, market and sell, with a team of agents working alongside the tools they already use.",
@@ -108,8 +118,9 @@ export const diaries: TOrgDiary[] = [
           "Workspace: Brand Memory, a shared asset Library, Routines for scheduled agent work, and Skills, Connectors and MCP to extend what the agents can do.",
           "Enterprise catalog review: bulk SKU generation, side-by-side review, annotations and shareable recap reports, moved in-app from a separate iframe-hosted dashboard.",
         ],
-        impact:
-          "The enterprise review surface is used by 8 accounts, including Celio, Bear House and Holy Drip. Built on Next.js 16 and React 19, with a design system on Base UI and Tailwind v4.",
+        impact: "Enterprise review used by 8 accounts, including Celio, Bear House and Holy Drip.",
+        impactDetail:
+          "Built on Next.js 16 and React 19, with a design system on Base UI and Tailwind v4.",
         stack: ["next", "react", "typescript", "tailwind", "reactQuery", "zustand"],
       },
     ],
@@ -126,6 +137,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "playai",
         title: "PlayAI",
+        mention: "PlayAI product line",
         logo: "/clients/client_playai.jpg",
         summary:
           "Five products for an AI network spanning agents, DeFi, node infrastructure and hardware.",
@@ -139,13 +151,15 @@ export const diaries: TOrgDiary[] = [
           "MadRims: landing page with 3D visuals and the ordering flow for voice-command AI glasses.",
           "PlayAI.network: the marketing site, with GSAP and Framer Motion animation and interactive feature showcases.",
         ],
-        impact:
-          "Five shipped products across AI chat, DeFi, node infrastructure, tokens and hardware, from the 2024 landing page to the 2026 Hub.",
+        impact: "Five shipped products, from the 2024 landing page to the 2026 Hub.",
+        impactDetail:
+          "Across AI chat, DeFi, node infrastructure, tokens and hardware.",
         stack: ["react", "typescript", "tailwind", "shadcn", "reactQuery", "wagmi", "solana"],
       },
       {
         id: "coinbase-polygon-nft",
         title: "Coinbase × Polygon NFT",
+        mention: "Coinbase × Polygon",
         logo: "/clients/client_coinbase.png",
         summary:
           "A high-scale NFT minting platform that onboarded users to Web3, built with Coinbase, Polygon and partners.",
@@ -163,6 +177,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "polygon-copilot",
         title: "Polygon Copilot",
+        mention: "Polygon Copilot",
         logo: "/clients/client_polygon.jpg",
         summary:
           "An AI chatbot for Web3 developers, delivering blockchain insights within the zkEVM ecosystem.",
@@ -181,6 +196,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "nft-wrapped",
         title: "NFT Wrapped 2022",
+        mention: "NFT Wrapped 2022",
         logo: "/images/dehidden_logo.jpeg",
         summary:
           "A personalised, gamified year in NFTs, inspired by Spotify Wrapped.",
@@ -198,6 +214,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "dehidden-quest",
         title: "Dehidden Quest × Web3Conf",
+        mention: "Dehidden Quest at Web3Conf",
         logo: "/images/dehidden_logo.jpeg",
         summary:
           "Gamified Web3 onboarding at Web3Conf India 2022, with booth challenges and on-chain tasks.",

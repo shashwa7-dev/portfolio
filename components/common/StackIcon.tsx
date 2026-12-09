@@ -130,26 +130,14 @@ type StackProps = {
   size?: number;
   showLabel?: boolean;
   showTooltip?: boolean;
-  /** Tints the pill by kind of tool. Omitted, the pill stays neutral. */
-  tone?: "backend" | "testing";
   className?: string;
 };
-
-/* The tone's ink, hover included. Its fill and ring tint come from
-   `data-tone` in app/globals.css (the surface rule there outranks Tailwind's
-   bg and border classes). The icon follows via `text-current` below, so a
-   tinted pill reads as one colour. */
-const toneClass = {
-  backend: "text-backend hover:text-backend",
-  testing: "text-testing hover:text-testing",
-} as const;
 
 export default function StackIcon({
   name,
   size = 14,
   showLabel = true,
   showTooltip = false,
-  tone,
   className = "",
 }: StackProps) {
   const label = stackLabel(name);
@@ -198,7 +186,6 @@ export default function StackIcon({
 
   return (
     <span
-      data-tone={tone}
       className={cn(
         /* One size everywhere: a fixed 28px (`h-7`), 10px each side, 6px
            between mark and label. Callers do not resize it. With the tactile
@@ -216,7 +203,6 @@ export default function StackIcon({
            inside a border and its ring outside, and a 1px border between them
            showed as a doubled line along the bottom. */
         "chip-tactile group inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs text-muted-foreground transition-colors duration-base ease-out hover:text-foreground",
-        tone && toneClass[tone],
         className
       )}
     >
@@ -232,12 +218,7 @@ export default function StackIcon({
           all, having pulled it over trademark policy. So this is the normal
           case for a real slice of the set, not a fallback. */}
       {glyph && (
-        <span
-          className={cn(
-            "text-subtle transition-colors group-hover:text-foreground",
-            tone && "text-current group-hover:text-current"
-          )}
-        >
+        <span className="text-subtle transition-colors group-hover:text-foreground">
           {glyph}
         </span>
       )}

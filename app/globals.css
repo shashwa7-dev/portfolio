@@ -49,9 +49,6 @@
   --good: 150 42% 32%;
   --caution: 32 80% 38%;
   --border: 36 16% 89.5%;
-  /* Stack pill tints (Currently): backend blue, testing green. */
-  --backend: 210 34% 38%;
-  --testing: 132 22% 33%;
   --border-strong: 36 14% 81%;
   --input: 36 16% 89.5%;
   --ring: 35 9% 30%;
@@ -121,8 +118,6 @@
     --good: 150 40% 58%;
     --caution: 36 80% 60%;
     --border: 30 6% 16%;
-    --backend: 210 45% 72%;
-    --testing: 130 30% 66%;
     --border-strong: 30 6% 24%;
     --input: 30 6% 16%;
     --ring: 35 6% 70%;
@@ -254,7 +249,6 @@
   .live-glyph > span { opacity: 0.25; animation: live-pulse var(--duration-live-pulse) ease-in-out infinite; animation-delay: calc(var(--ring) * var(--duration-live-ring)); }
   .live-glyph > span[data-centre] { opacity: 1; animation: none; }
   .label-section {
-    font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
   }
@@ -326,8 +320,6 @@
   /* Mirror duration.phraseStart / phraseHold (the intro headline's cycle). */
   --duration-phrase-start: 1500ms;
   --duration-phrase-hold: 3500ms;
-  /* Mirrors duration.liveSheen (the Live link's shimmer loop). */
-  --duration-live-sheen: 2800ms;
   /* Mirror duration.gogglesOn / gogglesOff / gogglesGlint (the hero goggles).
      On overshoots so they settle onto the face; off accelerates out of frame. */
   /* One turn of the hero portrait's status ring (About.tsx). Ambient, so far
@@ -721,16 +713,12 @@ table {
      unlayered block would beat, so the dock repeats that rule here. */
   body:has([data-bare]) .dock-wrap { display: none; }
 
-  /* The site nav (components/Navbar.tsx): a tab rising out of the bottom
-     edge with slanted sides. Two layers: a darker outer rim and, 6px inside
-     it, the lighter body with a hairline edge. Each layer is a middle strip
-     plus two SVG sides (concave flare at the floor, straight slant, rounded
-     top), absolutely placed from the bar's edges, so the shape follows the
-     bar as it widens. Only the inner layer draws an outline: its sides'
-     stroke and the strip's top border. */
-  /* One look in every theme: the dock is always dark, like a notch. Its
-     colours are fixed here rather than read from the theme tokens, text
-     included, so light mode does not turn it pale. */
+  /* The site nav (components/Navbar.tsx): a compact, fully rounded pill
+     floating at the bottom middle of the screen at every width. A dark body
+     with a hairline edge and a darker outer ring, drawn as box-shadows. */
+  /* One look in every theme: the dock is always dark. Its colours are fixed
+     here rather than read from the theme tokens, text included, so light
+     mode does not turn it pale. */
   .dock-wrap, .chapter-dock, .chapter-dock-ghost {
     --dock-outer: hsl(30 6% 7.5%);
     --dock-inner: hsl(30 5% 12.5%);
@@ -740,46 +728,103 @@ table {
     --dock-text: hsl(35 6% 63%);
     --dock-text-strong: hsl(35 6% 94%);
     --dock-ring: hsl(30 5% 28%);
-    /* Wide enough for most chapter names, narrow enough that the dock and its
-       slanted sides still fit a 320px phone. */
+    /* Wide enough for most chapter names, narrow enough that the pill still
+       fits a 320px phone. */
     --dock-chapter-width: clamp(150px, calc(100vw - 130px), 240px);
+    --dock-bottom: calc(16px + env(safe-area-inset-bottom));
+    /* One button size, read by the bar and by the chapter row laid over it. */
+    --dock-btn: 28px;
+    /* The soft blur band under the pill: its height, and the blur at its
+       bottom edge (each layer above halves it). */
+    --dock-blur-h: 88px;
+    --dock-blur-max: 4px;
+  }
+  /* Touch keeps a roomier target. */
+  @media (pointer: coarse) {
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 32px; }
+  }
+  @media (min-width: 768px) {
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost {
+      --dock-bottom: calc(20px + env(safe-area-inset-bottom));
+      --dock-blur-h: 96px;
+    }
   }
   .dock-wrap {
     position: fixed;
     inset-inline: 0;
-    bottom: 0;
+    bottom: var(--dock-bottom);
     z-index: 40;
     display: flex;
     justify-content: center;
-    height: 54px;
     pointer-events: none;
-    filter: drop-shadow(0 -2px 12px rgb(0 0 0 / 0.22));
   }
   .dock {
     position: relative;
-    padding-top: 6px;
+    border-radius: 9999px;
+    background: var(--dock-inner);
+    box-shadow: 0 0 0 1px var(--dock-edge), 0 0 0 3px var(--dock-outer), 0 10px 24px -6px rgb(0 0 0 / 0.35);
+    /* Forced-colors mode drops box-shadows; this transparent outline is
+       painted there instead, so the pill keeps its shape. Inset, so it takes
+       no room and the pill stays 36px tall. */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
     pointer-events: auto;
   }
-  .dock-layer { position: absolute; inset-inline: 0; pointer-events: none; }
-  .dock-layer > * { position: absolute; top: 0; pointer-events: auto; }
-  .dock-layer-outer { top: 0; height: 54px; color: var(--dock-outer); }
-  .dock-layer-inner { top: 6px; height: 48px; color: var(--dock-inner); }
-  .dock-layer svg { display: block; }
-  .dock-layer svg.is-right { transform: scaleX(-1); }
-  .dock-layer-outer svg.is-left { left: -35.31px; }
-  .dock-layer-outer svg.is-right { right: -35.31px; }
-  .dock-layer-inner svg.is-left { left: -19.39px; }
-  .dock-layer-inner svg.is-right { right: -19.39px; }
-  .dock-strip { inset-block: 0; left: 12.14px; right: 12.14px; background: currentColor; }
-  .dock-layer-inner .dock-strip { border-top: 1px solid var(--dock-edge); }
-  .dock-side-line { fill: none; stroke: var(--dock-edge); stroke-width: 1; }
+
+  /* The soft progressive blur: a band fixed to the bottom of the screen,
+     behind the pill (z-index -1 inside the wrap's stacking context, so it stays
+     under the chat bubble and nudges at z-50). Six backdrop blurs, each twice
+     the last, each masked to a slice that steps 12.5% further down, so the
+     blur deepens toward the edge with no seam; then a fade into the page
+     colour at the very bottom. The wrap must never take a filter, opacity or
+     mask: any of them would become the blur's backdrop root and blank it. */
+  .dock-blur {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: -1;
+    height: calc(var(--dock-blur-h) + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .dock-blur > span {
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+    -webkit-mask-image: var(--mask);
+    mask-image: var(--mask);
+  }
+  .dock-blur > :nth-child(1) { --blur: calc(var(--dock-blur-max) / 32); --mask: linear-gradient(to bottom, transparent 0%, #000 12.5%, #000 25%, transparent 37.5%); }
+  .dock-blur > :nth-child(2) { --blur: calc(var(--dock-blur-max) / 16); --mask: linear-gradient(to bottom, transparent 12.5%, #000 25%, #000 37.5%, transparent 50%); }
+  .dock-blur > :nth-child(3) { --blur: calc(var(--dock-blur-max) / 8); --mask: linear-gradient(to bottom, transparent 25%, #000 37.5%, #000 50%, transparent 62.5%); }
+  .dock-blur > :nth-child(4) { --blur: calc(var(--dock-blur-max) / 4); --mask: linear-gradient(to bottom, transparent 37.5%, #000 50%, #000 62.5%, transparent 75%); }
+  .dock-blur > :nth-child(5) { --blur: calc(var(--dock-blur-max) / 2); --mask: linear-gradient(to bottom, transparent 50%, #000 62.5%, #000 75%, transparent 87.5%); }
+  .dock-blur > :nth-child(6) { --blur: var(--dock-blur-max); --mask: linear-gradient(to bottom, transparent 62.5%, #000 75%); }
+  .dock-blur::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, hsl(var(--background) / 0.3));
+  }
+  /* Phones and touch: the three strongest layers only, to keep scrolling
+     smooth where each backdrop blur costs the most. */
+  @media (max-width: 767px), (hover: none) {
+    .dock-blur > :nth-child(-n + 3) { display: none; }
+  }
+  /* No blur where it is unwanted or unsupported: the fade alone. */
+  @media (prefers-reduced-transparency: reduce) {
+    .dock-blur > span { display: none; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dock-blur > span { display: none; }
+  }
 
   .dock-bar {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px;
+    gap: 2px;
+    padding: 4px;
   }
   .dock-btn {
     position: relative;
@@ -787,9 +832,9 @@ table {
     display: grid;
     flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
+    width: var(--dock-btn);
+    height: var(--dock-btn);
+    border-radius: 9999px;
     color: var(--dock-text);
     background: var(--item-bg, transparent);
     outline: none;
@@ -798,36 +843,19 @@ table {
   .dock-btn:hover { --item-bg: var(--dock-hover); color: var(--dock-text-strong); }
   .dock-btn.is-on { --item-bg: var(--dock-on); color: var(--dock-text-strong); }
   .dock-btn:active { transform: scale(0.97); }
-  .dock-btn:focus-visible { box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
+  /* Inset, so the revealed links' wrapper (overflow: hidden, exactly one
+     button tall) cannot clip it. */
+  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px hsl(0 0% 100% / 0.45); }
 
-  /* The first and last buttons tuck 8px into the slanted sides, and their
-     fill reaches 7px further with an angled outer edge that follows the
-     slant. The fill moves to ::before so it can take that shape. */
-  .dock-edge {
-    --edge-reach: 7px;
-    background: transparent;
-  }
-  .dock-edge::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    z-index: -1;
-    width: calc(100% + var(--edge-reach));
-    background: var(--item-bg, transparent);
-    clip-path: path("M 22.14 0 H 33 A 6 6 0 0 1 39 6 V 26 A 6 6 0 0 1 33 32 H 9.34 A 6 6 0 0 1 3.78 23.75 L 10.09 8.13 A 13 13 0 0 1 22.14 0 Z");
-    transition: background-color var(--duration-fast) var(--ease-out);
-  }
-  .dock-edge-l { margin-left: -8px; }
-  .dock-edge-l::before { left: calc(var(--edge-reach) * -1); }
-  .dock-edge-r { margin-right: -8px; }
-  .dock-edge-r::before { right: calc(var(--edge-reach) * -1); transform: scaleX(-1); }
-
+  /* The theme switcher is a bare cowl: no fill at rest or on hover. */
+  .dock-btn.dock-cowl, .dock-btn.dock-cowl:hover { --item-bg: transparent; }
   .dock-cowl > span { transition: transform var(--duration-fast) var(--ease-out); }
   .dock-cowl:hover > span { transform: rotate(-6deg); }
   .dock-sep {
     flex: none;
     width: 1px;
-    height: 16px;
+    height: 14px;
     margin: 0 4px;
     background: var(--dock-edge);
   }
@@ -836,14 +864,14 @@ table {
      site dock narrows to Home and an open space on its left, and
      components/common/MobileChapters.tsx lays its button over that space. The
      dock is one element throughout, so its width really transitions and the
-     sides ride along with it. Strong ease-in-out because the bar is moving on
+     pill's round ends ride along with it. Strong ease-in-out because the bar is moving on
      screen rather than entering. */
   .dock-chapter-space {
     display: flex;
     flex: none;
     justify-content: flex-end;
     width: 0;
-    margin-right: -4px;
+    margin-right: -2px;
     overflow: hidden;
     opacity: 0;
     transition: width var(--duration-dock-morph) var(--ease-dock-morph), margin var(--duration-dock-morph) var(--ease-dock-morph), opacity var(--duration-dock-morph) var(--ease-dock-morph);
@@ -854,34 +882,28 @@ table {
   .dock-rest {
     display: grid;
     grid-template-columns: 1fr;
-    /* Past the bar on every side at rest, so the last button's slanted fill and
-       the focus rings show. Closes on the right as the group collapses, so the
-       icons never spill over the dock's side. */
+    /* Past the bar on every side at rest, so the focus rings show. Closes on
+       the right as the group collapses, so the icons never spill over the
+       pill's end. */
     clip-path: inset(-20px -24px -20px -4px);
     transition: grid-template-columns var(--duration-dock-morph) var(--ease-dock-morph), margin var(--duration-dock-morph) var(--ease-dock-morph), clip-path var(--duration-dock-morph) var(--ease-dock-morph), opacity var(--duration-fast) var(--ease-out) var(--duration-fast), visibility 0s;
   }
   .dock-rest > div {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
   }
   @media (max-width: 1279px) {
     body:has(.chapter-dock):not(:has(.no-script)) .dock-chapter-space {
-      /* The button, the bar's 4px gap, and the separator with its margins. */
-      width: calc(var(--dock-chapter-width) + 13px);
+      /* The button, the bar's 2px gap, and the separator with its margins. */
+      width: calc(var(--dock-chapter-width) + 11px);
       margin-right: 0;
       opacity: 1;
     }
-    body:has(.chapter-dock):not(:has(.no-script)) .dock-btn.dock-home { margin-left: 0; margin-right: -8px; }
-    body:has(.chapter-dock):not(:has(.no-script)) .dock-home::before {
-      left: auto;
-      right: calc(var(--edge-reach) * -1);
-      transform: scaleX(-1);
-    }
     body:has(.chapter-dock):not(:has(.no-script)) .dock-rest {
       grid-template-columns: 0fr;
-      margin-left: -4px;
+      margin-left: -2px;
       clip-path: inset(-20px 0 -20px 0);
       opacity: 0;
       visibility: hidden;
@@ -899,28 +921,28 @@ table {
 
   /* Same place and stacking level as the dock, later in the page so it sits on
      top, and before the chapter sheet's scrim so the scrim still covers it. The
-     row's width matches the open dock: the button, then room for the separator
-     and Home. Its top padding is the dock's 6px plus the bar's 5px. */
+     row's width matches the open pill: the bar's 4px padding, the button, then
+     room for the 2px gap, the separator with its margins (9px), the gap before
+     Home, Home, and the bar's padding again. */
   .chapter-dock, .chapter-dock-ghost {
     position: fixed;
     inset-inline: 0;
-    bottom: 0;
+    bottom: var(--dock-bottom);
     z-index: 40;
     display: flex;
     justify-content: center;
-    height: 54px;
     pointer-events: none;
   }
-  .chapter-dock-row { display: flex; padding: 11px 41px 0 0; }
+  .chapter-dock-row { display: flex; padding: 4px calc(var(--dock-btn) + 17px) 4px 4px; }
   .dock-chapters {
     display: flex;
     flex: none;
     align-items: center;
     gap: 10px;
     width: var(--dock-chapter-width);
-    height: 32px;
-    padding: 0 6px 0 2px;
-    border-radius: 6px;
+    height: var(--dock-btn);
+    padding: 0 10px 0 0;
+    border-radius: 9999px;
     color: var(--dock-text-strong);
     background: var(--item-bg, transparent);
     outline: none;
@@ -931,24 +953,24 @@ table {
     .dock-chapters:hover { --item-bg: var(--dock-hover); }
   }
   .dock-chapters:active { transform: scale(0.97); }
-  .dock-chapters:focus-visible { box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  .dock-chapters:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px hsl(0 0% 100% / 0.45); }
   .dock-chapters-caret { color: var(--dock-text); }
   .dock-ring-track { stroke: var(--dock-ring); }
   .dock-ring-fill { stroke: var(--dock-text-strong); }
 
   /* Desktop: hovering the dock, or tabbing into it, widens it in place. A
      0fr to 1fr column animates to the hidden group's real width, and the
-     sides ride outward with it. The icons blur in one after another. */
+     pill's ends ride outward with it. The icons blur in one after another. */
   .dock-more {
     display: grid;
     grid-template-columns: 0fr;
-    margin-right: -4px;
+    margin-right: -2px;
     transition: grid-template-columns var(--duration-base) var(--ease-out);
   }
   .dock-more > div {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
     overflow: hidden;
   }
@@ -981,47 +1003,30 @@ table {
 
   /* Which parts exist at which size. Here rather than as Tailwind's
      `md:hidden`, because utilities live in a layer and lose to this
-     unlayered block. Phones get the chevron and its drawer; the dock itself
-     never widens there. From 768px the dock widens on hover instead. */
-  @media (max-width: 767px) {
+     unlayered block. Phones and touch screens of any width get the chevron
+     and its drawer; the dock itself never widens there. From 768px with a
+     hovering pointer the dock widens on hover instead. */
+  @media (max-width: 767px), (hover: none) {
     .dock-more { display: none; }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (hover: hover) {
     .dock-toggle, .dock-drawer, .dock-scrim { display: none; }
   }
 
-  /* Wide screens: the same dock stands on the left edge instead. The whole
-     thing is turned a quarter clockwise, so its floor meets the left side of
-     the screen and the buttons run top to bottom; the icons turn back upright.
-     From 1280px only: below that, wide pages (1080px) would run under it. */
-  @media (min-width: 1280px) {
-    .dock-wrap {
-      inset: auto;
-      top: 50%;
-      left: 0;
-      width: max-content;
-      transform-origin: 0 0;
-      transform: rotate(90deg) translate(-50%, -100%);
-    }
-    .dock-btn > svg { transform: rotate(-90deg); }
-    .dock-cowl > span { transform: rotate(-90deg); }
-    .dock-cowl:hover > span { transform: rotate(-96deg); }
-  }
-
-  /* Phone: the chevron raises a card just above the dock, in the dock's
+  /* Phone and touch: the chevron raises a card just above the dock, in the dock's
      colours, listing the ways to reach Shashwat by name. The rows stagger in
      from the bottom up, the one nearest the dock first, so they read as
      rising out of it. Closing drops them together, with no stagger. */
   .dock-drawer {
     position: absolute;
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + 12px);
     left: 50%;
     width: min(320px, calc(100vw - 32px));
     padding: 4px;
     border: 1px solid var(--dock-edge);
     border-radius: 16px;
     background: var(--dock-inner);
-    box-shadow: 0 0 0 5px var(--dock-outer), 0 12px 32px rgb(0 0 0 / 0.18);
+    box-shadow: 0 0 0 3px var(--dock-outer), 0 12px 32px rgb(0 0 0 / 0.18);
     opacity: 0;
     visibility: hidden;
     transform: translateX(-50%) translateY(8px) scale(0.96);
@@ -1075,6 +1080,9 @@ table {
      (z-50), so nothing floats over the card or its scrim. The
      command palette (60) and shortcuts sheet (70) still open above it. */
   .dock-wrap.is-open { z-index: 56; }
+  /* The open wrap sits above the scrim, so the band's fade would paint a pale
+     strip over the dimmed page. */
+  .dock-wrap.is-open .dock-blur { visibility: hidden; }
   .dock-scrim.is-open { z-index: 55; }
   body:has([data-bare]) .dock-scrim { display: none; }
 
@@ -1189,7 +1197,7 @@ table {
    layered: a layered button rendered as a link (`asChild`) would lose its
    press transition and dim on hover. `a.btn-tactile:hover` puts the opacity
    back. Being unlayered also means Tailwind classes cannot repaint these
-   surfaces; the tinted pills go through `data-tone` below for that reason.
+   surfaces.
    Reduced motion needs nothing here: the global reduce rule drops the
    transform transition, so the 1px press becomes an instant step. */
 .btn-tactile,
@@ -1299,7 +1307,7 @@ table {
 }
 /* Focus: a ring 4px outside the edge, so it never reads as part of the face. */
 .btn-tactile:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
 }
 .btn-tactile:focus-visible::after {
   content: "";
@@ -1315,11 +1323,7 @@ table {
    and no large shadow). No border: the ring is the edge, and a border, even a
    transparent one, sat between the ring (outside it) and the inset lip
    (inside it), showing as a doubled line along the bottom. The lip runs at
-   half strength: at 28px a full one read as a dark underline. The text
-   colour stays Tailwind's, so the tones still ink it.
-   The backend and testing tints come through data-tone, because this rule
-   beats the pill's Tailwind bg-* and border-* classes. The tone rules lead
-   with `:root` so they outrank the dark mixes above, which also set the ring. */
+   half strength: at 28px a full one read as a dark underline. */
 .chip-tactile {
   --surface-fill: hsl(var(--card));
   background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
@@ -1329,48 +1333,6 @@ table {
     inset 0 -1px 0 color-mix(in oklch, var(--surface-lip) 50%, transparent),
     0 0 0 1px var(--surface-ring),
     0 1px 2px var(--surface-shadow-sm);
-}
-:root .chip-tactile[data-tone="backend"] {
-  --surface-fill: color-mix(in oklch, hsl(var(--backend)) 10%, hsl(var(--card)));
-  --surface-ring: color-mix(in oklch, hsl(var(--backend)) 30%, transparent);
-}
-:root .chip-tactile[data-tone="testing"] {
-  --surface-fill: color-mix(in oklch, hsl(var(--testing)) 10%, hsl(var(--card)));
-  --surface-ring: color-mix(in oklch, hsl(var(--testing)) 30%, transparent);
-}
-
-/* ── Live link shimmer ──────────────────────────────────────────────────
-   A light band sweeping over LiveLink's label and arrow, on a loop. It is a
-   mask rather than a gradient fill so the arrow icon catches the same light
-   as the text. Between sweeps everything sits
-   a little dimmed; the band lifts it to full strength as it passes. The
-   sweep takes the first ~45% of the cycle, then the label rests. */
-@layer components {
-  .live-shimmer {
-    -webkit-mask-image: linear-gradient(100deg, rgb(0 0 0 / var(--sheen-rest, 0.4)) 36%, #000 50%, rgb(0 0 0 / var(--sheen-rest, 0.4)) 64%);
-    mask-image: linear-gradient(100deg, rgb(0 0 0 / var(--sheen-rest, 0.4)) 36%, #000 50%, rgb(0 0 0 / var(--sheen-rest, 0.4)) 64%);
-    -webkit-mask-size: 300% 100%;
-    mask-size: 300% 100%;
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-    animation: live-sheen var(--duration-live-sheen) linear infinite;
-  }
-  .group:hover .live-shimmer {
-    -webkit-mask-image: linear-gradient(100deg, rgb(0 0 0 / 0.7) 36%, #000 50%, rgb(0 0 0 / 0.7) 64%);
-    mask-image: linear-gradient(100deg, rgb(0 0 0 / 0.7) 36%, #000 50%, rgb(0 0 0 / 0.7) 64%);
-  }
-  @keyframes live-sheen {
-    0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-    45%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .live-shimmer,
-    .group:hover .live-shimmer {
-      animation: none;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-  }
 }
 
 /* ── Hero goggles ───────────────────────────────────────────────────────

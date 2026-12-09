@@ -5,6 +5,7 @@ import { X, PaperPlaneTilt, Copy, Check, ArrowDown, ArrowRight } from "@phosphor
 import { motion, AnimatePresence } from "motion/react";
 import MarkdownMessage from "./chat/MarkdownMessage";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   parseChatFrame,
   resolveReply,
@@ -58,6 +59,11 @@ const S7Bot = () => {
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // Set by Close and Escape only: a click outside leaves focus where it landed.
+  const returnFocusRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -91,6 +97,38 @@ const S7Bot = () => {
     setIsOpen(false);
     setEmailState(null);
   }, [cleanup]);
+
+  const closeAndReturnFocus = useCallback(() => {
+    returnFocusRef.current = true;
+    handleClose();
+  }, [handleClose]);
+
+  // Focus the input on open; on close, the button, which remounts as the panel leaves.
+  // Touch devices get the Close button instead, so the keyboard does not rise
+  // before the visitor has read the panel, and focus still lands inside it.
+  useEffect(() => {
+    if (isOpen) {
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      (touch ? closeRef.current : inputRef.current)?.focus();
+    } else if (returnFocusRef.current) {
+      returnFocusRef.current = false;
+      fabRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Only when focus is in the chat (or nowhere), so Escape on the command
+      // palette or the dock drawer closes that, not the chat and its reply.
+      const active = document.activeElement;
+      const inChat = !active || active === document.body || chatContainerRef.current?.contains(active);
+      if (inChat) closeAndReturnFocus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, closeAndReturnFocus]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     messagesEndRef.current?.scrollIntoView({ behavior });
@@ -336,7 +374,7 @@ const S7Bot = () => {
   }, [currentMessageIndex, isOpen]);
 
   return (
-    <div data-chat-bubble="" className="fixed bottom-4 right-4 max-md:bottom-[4.5rem] -md:right-2.5 z-50">
+    <div data-chat-bubble="" className="fixed bottom-4 right-4 max-md:bottom-[4.5rem] max-md:right-2.5 z-50">
       {/* Notification bubble */}
       <AnimatePresence>
         {!isOpen && showNotification && (
@@ -345,7 +383,7 @@ const S7Bot = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="fixed bottom-[68px] right-4 max-md:bottom-[124px] -md:right-2.5 -md:hidden"
+            className="fixed bottom-[68px] right-4 max-md:bottom-[124px] max-md:right-2.5"
           >
             <div className="rounded-lg border border-border-strong bg-card shadow-md px-3 py-2 max-w-[200px]">
               <p className="text-xs text-card-foreground">
@@ -367,9 +405,10 @@ const S7Bot = () => {
             exit="exit"
             whileHover={hoverLiftRotate}
             whileTap={tapPress}
+            ref={fabRef}
             onClick={() => setIsOpen(true)}
             aria-label="Chat with Truffy"
-            className="group fixed bottom-4 right-4 max-md:bottom-[4.5rem] -md:right-2.5 h-14 w-14 rounded-full bg-white p-1 shadow-lg ring-2 ring-foreground/30 ring-offset-2 ring-offset-background transition-shadow duration-base ease-out hover:ring-foreground/60"
+            className="group fixed bottom-4 right-4 max-md:bottom-[4.5rem] max-md:right-2.5 h-14 w-14 rounded-full bg-white p-1 shadow-lg ring-2 ring-foreground/30 ring-offset-2 ring-offset-background transition-shadow duration-base ease-out hover:ring-foreground/60"
           >
             {/* Truffy's face, alive: it watches the cursor, blinks, squints
                 when you come close and dozes off if you leave it alone. The
@@ -390,10 +429,10 @@ const S7Bot = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="w-[360px] max-h-[520px] rounded-2xl border border-border bg-elevated shadow-2xl flex flex-col overflow-hidden"
+            className="w-[min(360px,calc(100vw-2rem))] max-h-[min(520px,calc(100dvh-6rem))] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div className="flex items-center gap-2">
                 <div className="relative h-9 w-9 shrink-0 rounded-full bg-white p-0.5 ring-1 ring-border">
                   <TruffyFace chat={chatPhase} />
@@ -409,49 +448,23 @@ const S7Bot = () => {
                 </div>
               </div>
               <button
-                onClick={handleClose}
+                type="button"
+                ref={closeRef}
+                onClick={closeAndReturnFocus}
+                aria-label="Close chat"
                 className="rounded-lg p-1.5 hover:bg-elevated text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.94]"
               >
-                <X className="w-4 h-4" />
+                <X aria-hidden className="w-4 h-4" />
               </button>
             </div>
 
             {/* Messages */}
             <div className="relative flex-1">
-              {/* Watermark. Painted as a mask over `bg-foreground` for the same
-                  reason the header's mark is: the asset is one flat colour on
-                  transparency, so as an <img> it would stay near-black and sink
-                  into the dark theme.
-
-                  It sits in the corner at 64px rather than filling the panel.
-                  A large centred mark would be behind the conversation, and
-                  every message would cross it; in a 360px column that reads as
-                  interference rather than as stationery. The opacity is doubled
-                  in dark mode because the same 5% reads far weaker as light ink
-                  on a dark ground than as dark ink on a light one.
-
-                  No z-index anywhere. The scroll container below is `relative`
-                  and comes later in the DOM, which is enough to paint it over
-                  an absolutely positioned sibling, and the "new messages" pill
-                  is later still. */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute bottom-3 right-3 h-16 w-16 bg-foreground opacity-5 dark:opacity-10"
-                style={{
-                  WebkitMaskImage: "url(/brand-mark.png)",
-                  maskImage: "url(/brand-mark.png)",
-                  WebkitMaskSize: "contain",
-                  maskSize: "contain",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskRepeat: "no-repeat",
-                  WebkitMaskPosition: "center",
-                  maskPosition: "center",
-                }}
-              />
               <div
                 ref={chatWindowRef}
                 onScroll={onMessagesScroll}
-                className="relative h-full overflow-y-auto p-3 space-y-3 min-h-[280px] max-h-[340px]"
+                // Capped with the panel (header and input take about 8rem) so a short screen keeps the input.
+                className="relative h-full overflow-y-auto p-3 space-y-3 min-h-[min(280px,calc(100dvh-14rem))] max-h-[min(340px,calc(100dvh-14rem))]"
               >
               {messages.length === 0 && (
                 /* Empty state. Text only.
@@ -528,7 +541,7 @@ const S7Bot = () => {
                         "relative px-3 py-2 text-sm max-w-[85%]",
                         msg.role === "user"
                           ? "bg-accent text-accent-foreground rounded-2xl rounded-br-md"
-                          : "bg-card border border-border text-foreground rounded-2xl rounded-bl-md"
+                          : "bg-elevated text-foreground rounded-2xl rounded-bl-md"
                       )}
                     >
                       {showThinking ? (
@@ -557,7 +570,7 @@ const S7Bot = () => {
                             "absolute -bottom-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-md bg-card text-subtle transition-[opacity,color] duration-base ease-out hover:text-foreground",
                             copiedIndex === index
                               ? "text-foreground opacity-100"
-                              : "opacity-0 group-hover/msg:opacity-100"
+                              : "opacity-0 group-hover/msg:opacity-100 focus-visible:opacity-100"
                           )}
                         >
                           <IconSwap
@@ -596,25 +609,30 @@ const S7Bot = () => {
             </div>
 
             {/* Input */}
-            <form onSubmit={handleSubmit} className="border-t border-border bg-card p-3">
+            <form onSubmit={handleSubmit} className="p-3 pt-2">
               <div className="flex gap-2">
                 <input
+                  ref={inputRef}
                   type="text"
+                  aria-label="Message Truffy"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={
                     emailState ? "Type your response..." : "Ask a question..."
                   }
-                  disabled={isStreaming}
-                  className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+                  // Not `disabled`: that would drop focus mid-reply. sendMessage guards the submit.
+                  readOnly={isStreaming}
+                  aria-disabled={isStreaming || undefined}
+                  className="flex-1 px-3 py-2 rounded-lg border border-border bg-transparent text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
                 />
-                <button
+                <Button
                   type="submit"
+                  size="icon"
+                  aria-label="Send"
                   disabled={isStreaming || !message.trim()}
-                  className="flex items-center justify-center h-9 w-9 rounded-lg bg-accent text-accent-foreground hover:opacity-90 transition-[opacity,transform] duration-150 ease-out disabled:opacity-40 disabled:cursor-not-allowed shrink-0 active:scale-[0.94]"
                 >
-                  <PaperPlaneTilt className="h-4 w-4" />
-                </button>
+                  <PaperPlaneTilt aria-hidden />
+                </Button>
               </div>
             </form>
           </motion.div>

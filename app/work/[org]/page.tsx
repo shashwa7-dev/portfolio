@@ -1,17 +1,16 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { ArrowRight, ArrowSquareOut } from "@phosphor-icons/react/ssr";
 import { organizations, getOrganization } from "@/lib/workData";
 import { getDiary } from "@/lib/diaryData";
 import { baseUrl } from "@/app/sitemap";
 import Container from "@/components/layout/Container";
-import Label from "@/components/layout/Label";
 import ProjectShowcaseCard from "@/components/ProjectShowcaseCard";
 import { workProjectToCard } from "@/lib/projectCards";
 import DiaryEntry from "@/components/common/DiaryEntry";
 import ProductMark from "@/components/common/ProductMark";
 import CollapsibleGrid from "@/components/common/CollapsibleGrid";
-import { EmploymentTag, OrgLinkChip, WorkModeTag } from "@/components/common/OrgChips";
+import { MetaLine, MetaLink } from "@/components/common/MetaLine";
+import { engagementLabel, orgLinks, splitMentions } from "@/lib/orgIntro";
 import { formatPeriod, formatTenure } from "@/lib/tenure";
 import { breadcrumbLd, ogUrl } from "@/lib/seo";
 
@@ -47,6 +46,10 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
   const org = getOrganization(orgSlug);
   if (!org) notFound();
   const diary = getDiary(orgSlug);
+  // Only a diary with several entries needs its products linked from the intro.
+  const linked = diary && diary.featured.length > 1 ? diary.featured : [];
+  const mentions = linked.flatMap((e) => (e.mention ? [{ id: e.id, phrase: e.mention }] : []));
+  const logos = new Map(linked.map((e) => [e.id, e.logo]));
 
   return (
     <main className="pt-8 md:pt-12 pb-8 md:pb-12">
@@ -63,96 +66,47 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
         }}
       />
       <Container width="reading" className="space-y-10">
-        {/* ── Header ─────────────────────────────────────────────────── */}
-        <header className="space-y-5">
+        {/* ── Header ─────────────────────────────────────────────────
+            Name, the intro, one meta line. The intro names the org's
+            products, and each name links to its entry below, so the page
+            needs no separate index (spec 2026-12-09-org-page-trim). */}
+        <header className="space-y-4">
           <div className="flex items-center gap-3">
-            <span className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-elevated ring-1 ring-border">
-              <Image
-                src={org.logo}
-                alt={org.name}
-                fill
-                sizes="48px"
-                className="object-cover"
-              />
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-elevated ring-1 ring-border">
+              <Image src={org.logo} alt="" fill sizes="40px" className="object-cover" />
             </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-medium tracking-tight">{org.name}</h1>
-                {org.link && (
-                  <a href={org.link} target="_blank" rel="noopener noreferrer" className="text-muted-foreground transition-colors hover:text-foreground">
-                    <ArrowSquareOut className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <span>{org.role}</span>
-                <EmploymentTag employment={org.employment} />
-                <WorkModeTag mode={org.workMode} />
-                <span className="text-border-strong">·</span>
-                <span className="font-label text-xs tabular-nums text-subtle">{formatPeriod(org.period)}</span>
-                {formatTenure(org.period) && (
-                  <>
-                    <span aria-hidden className="text-border-strong">·</span>
-                    <span className="font-label text-xs tabular-nums text-subtle">{formatTenure(org.period)}</span>
-                  </>
-                )}
-              </p>
-            </div>
+            <h1 className="text-3xl font-medium tracking-tight">{org.name}</h1>
           </div>
-          {org.description && <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground">{org.description}</p>}
-
-          {/* outbound links — site / app / X (each guard short-circuits internally) */}
-          {org.links && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {org.links.web && <OrgLinkChip href={org.links.web} label="Site" icon="external" />}
-              {org.links.app && <OrgLinkChip href={org.links.app} label="App" icon="external" />}
-              {org.links.twitter && <OrgLinkChip href={org.links.twitter} label="X" icon="external" />}
-            </div>
+          {org.description && (
+            <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+              {splitMentions(org.description, mentions).map((seg, i) =>
+                typeof seg === "string" ? (
+                  seg
+                ) : (
+                  <IntroLink key={i} id={seg.id} phrase={seg.phrase} logo={logos.get(seg.id)} />
+                )
+              )}
+            </p>
           )}
+          <MetaLine
+            items={[
+              org.role,
+              engagementLabel(org.employment, org.workMode),
+              <span key="period" className="tabular-nums">{formatPeriod(org.period)}</span>,
+              formatTenure(org.period),
+              ...orgLinks(org).map((l) => <MetaLink key={l.label} href={l.href} label={l.label} />),
+            ]}
+          />
         </header>
 
-        {/* ── Key contributions ──────────────────────────────────────
-            With a multi-entry diary, this is its table of contents: one row
-            per product, each jumping to its entry below. No hairlines: the
-            marks and the hover fill carry the rows. A single-entry diary needs
-            no index, so it gets nothing. Without a diary, the org's highlight
-            bullets. */}
-        {diary ? (
-          diary.featured.length > 1 && (
-            <nav aria-label="Key contributions" className="space-y-3">
-              <Label>Key contributions</Label>
-              <ol className="-mx-3 space-y-1">
-                {diary.featured.map((entry, i) => (
-                  <li key={entry.id}>
-                    <a
-                      href={`#${entry.id}`}
-                      className="group flex items-center gap-4 rounded-lg px-3 py-3 transition-colors duration-base ease-out hover:bg-muted"
-                    >
-                      <span className="w-6 shrink-0 font-label text-xs tabular-nums text-subtle">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      {entry.logo && <ProductMark src={entry.logo} size={28} />}
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-medium text-foreground">{entry.title}</span>
-                        <span className="block truncate text-sm text-muted-foreground">{firstSentence(entry.summary)}</span>
-                      </span>
-                      <ArrowRight
-                        aria-hidden
-                        className="h-4 w-4 shrink-0 text-subtle transition-[color,transform] duration-base ease-out group-hover:translate-x-0.5 group-hover:text-foreground"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )
-        ) : (
-          <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-            <Label>Key contributions</Label>
-            <ul className="space-y-2">
+        {/* Without a diary, the org's highlights, as plain text. */}
+        {!diary && org.highlights.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-2xl font-medium tracking-tight">Highlights</h2>
+            <ul className="space-y-1.5">
               {org.highlights.map((h, i) => (
-                <li key={i} className="flex gap-2.5 text-sm text-muted-foreground">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                <li key={i} className="flex gap-2.5 text-base text-muted-foreground">
+                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
                   {h}
                 </li>
               ))}
@@ -162,51 +116,52 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* ── Projects ───────────────────────────────────────────────── */}
         {org.projects.length > 0 && (
-          <>
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-xl font-medium tracking-tight">Projects</h2>
-                <span className="font-label text-xs uppercase tracking-label text-subtle">
-                  {org.projects.length} shipped
-                </span>
-              </div>
-              <CollapsibleGrid visible={4}>
-                {org.projects.map((p) => (
-                  <ProjectShowcaseCard key={p.id} project={workProjectToCard(org.slug, p)} />
-                ))}
-              </CollapsibleGrid>
-            </section>
-          </>
+          <section className="space-y-4">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-2xl font-medium tracking-tight">Projects</h2>
+              <span className="font-label text-xs uppercase tracking-label text-subtle">
+                {org.projects.length} shipped
+              </span>
+            </div>
+            <CollapsibleGrid visible={4}>
+              {org.projects.map((p) => (
+                <ProjectShowcaseCard key={p.id} project={workProjectToCard(org.slug, p)} />
+              ))}
+            </CollapsibleGrid>
+          </section>
         )}
 
-        {/* ── Diary entries ──────────────────────────────────────────── */}
+        {/* ── Diary entries: each title is the entry's h2. ───────────── */}
         {diary && (
-          <>
-            <section id="diary" className="scroll-mt-16 space-y-6">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-xl font-medium tracking-tight">What I built</h2>
-                <span className="font-label text-xs uppercase tracking-label text-subtle">
-                  {diary.featured.length} featured
-                </span>
-              </div>
-              <ol className="divide-y divide-border">
-                {diary.featured.map((entry, idx) => (
-                  <li key={entry.id} id={entry.id} className="scroll-mt-20 py-10 first:pt-0 last:pb-0">
-                    <DiaryEntry entry={entry} index={idx + 1} total={diary.featured.length} />
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </>
+          <ol id="diary" className="scroll-mt-16 divide-y divide-border">
+            {diary.featured.map((entry) => (
+              <li key={entry.id} id={entry.id} className="scroll-mt-20 py-10 first:pt-0 last:pb-0">
+                <DiaryEntry entry={entry} />
+              </li>
+            ))}
+          </ol>
         )}
       </Container>
     </main>
   );
 }
 
-
-/** The index row's one-liner: the summary up to its first full stop. */
-function firstSentence(text: string): string {
-  const i = text.indexOf(". ");
-  return i === -1 ? text : text.slice(0, i + 1);
+/**
+ * A product named in the intro: its mark, then the name, linking to its
+ * entry. The mark and the first word never part at a line break.
+ */
+function IntroLink({ id, phrase, logo }: { id: string; phrase: string; logo?: string }) {
+  const [first, ...rest] = phrase.split(" ");
+  return (
+    <a
+      href={`#${id}`}
+      className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground"
+    >
+      <span className="whitespace-nowrap">
+        {logo && <ProductMark src={logo} size={16} className="mr-1 inline-block rounded-sm align-middle" />}
+        {first}
+      </span>
+      {rest.length > 0 && ` ${rest.join(" ")}`}
+    </a>
+  );
 }

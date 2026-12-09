@@ -3,7 +3,7 @@ import { HERO_PHRASES, nextPhrase, phraseWords } from "./heroPhrases";
 
 describe("HERO_PHRASES", () => {
   it("opens on ship and scale, then the mixed set", () => {
-    expect(HERO_PHRASES).toEqual(["ship and scale", "feel effortless", "make AI usable", "feel instant"]);
+    expect(HERO_PHRASES).toEqual(["ship and scale", "feel effortless", "feel crafted", "feel instant"]);
   });
 
   it("has no em-dash", () => {

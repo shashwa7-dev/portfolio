@@ -4,7 +4,7 @@
  * stays under reduced motion, so it has to carry the claim alone. Each one has
  * to read as a full sentence in that slot.
  */
-export const HERO_PHRASES = ["ship and scale", "feel effortless", "make AI usable", "feel instant"] as const;
+export const HERO_PHRASES = ["ship and scale", "feel effortless", "feel crafted", "feel instant"] as const;
 
 /** The index after `i`, wrapping back to the first phrase. */
 export function nextPhrase(i: number): number {
