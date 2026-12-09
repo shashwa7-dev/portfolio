@@ -4,11 +4,22 @@ Updated 2026-12-09.
 
 ## Where things stand
 
-### Next: the dock becomes a bottom pill (planned, not started)
+### Latest: the dock is a bottom pill (built, branch `home-cleanup`, not pushed)
 
-**Start here.** Read, in order: this section; `docs/superpowers/specs/2026-12-09-dock-bottom-pill-design.md` (with its "Builder check" notes); `docs/superpowers/plans/2026-12-09-dock-bottom-pill.md`. Then run the plan from Task 1 (Shashwat chose inline execution with one final reviewer for the earlier plans; ask again if unsure). Decided by Shashwat in the visual companion (`.superpowers/brainstorm/84744-1796834938/content/site-nav*.html`): option B, a pill at the bottom centre on every screen, with the **soft** progressive blur, and then "shorter and compact" (28px round buttons, 36px tall pill). Builder check: nothing important left.
+Spec `docs/superpowers/specs/2026-12-09-dock-bottom-pill-design.md`, plan `docs/superpowers/plans/2026-12-09-dock-bottom-pill.md` (all four tasks done, inline execution, one fresh reviewer at the end).
 
-Gotchas for it: the dock CSS is unlayered on purpose (read its header comment); Tailwind's `-md:` is a no-op here; Vice Hunt's `GameMode.tsx` hides `.dock-wrap` during play, so the blur band must live inside it; `components/gta6/game/ControlsNotch.tsx` has its own notch shapes, not the site's, and stays.
+| Commit | What |
+|---|---|
+| `eb2b66b` | Verify check C30 (seen failing with 25 matches first); the notch's SVG layers, slanted `.dock-edge` fills and the 1280px left-edge dock deleted; `.dock` is the pill (radius 9999px, 1px edge + 3px outer ring + drop shadow as box-shadows, a transparent inset outline for forced colors), 28px round buttons, bar padding 4px, gap 2px, 14px separator; bottom `16px` / `20px` from 768px, plus the safe-area inset (`--dock-bottom`). |
+| `f77b98a` | `--dock-btn` (28px, 32px on coarse pointers) shared by the bar and the chapter row; the chapter overlay placed on the pill (`.chapter-dock-row` padding derived from it); round chapter button; drawer ring 3px; the upright drawer for >=1280px touch deleted. |
+| `9eb1ba4` | `.dock-blur` inside `.dock-wrap`: six masked backdrop blurs (`--dock-blur-max` / 32 .. / 1), band `--dock-blur-h` 88px, 96px from 768px, three layers on phones and touch, the fade only under reduced transparency or without `backdrop-filter`. |
+| Task 4 | Footer `pb-24` at every width (the footer is global, so every route ends clear of the pill); CLAUDE.md Navbar paragraph rewritten (`docs/design-system.md` does not describe the dock). |
+
+Verified on the Task 4 tree: `npm run build` ok, `npm test` 570/570, `npm run lint` 0 errors (18 old warnings), `scripts/verify-simplification.sh` exit 0 (C30 passes), `check-gta6-bundle.sh` and `check-starter-pack-bundle.sh` pass; the built CSS carries the six layers, the `@supports not` and reduced-transparency fallbacks and `:nth-child(-n+3)`; curl of `/` and `/blogs/building-a-nudge-service` shows `.dock-blur`, `.dock-more`, `.dock-drawer`, `.dock-chapter-space` and (on the post) `.chapter-dock`. Rulings are in the plan ledger summary given to Shashwat at the end of the session.
+
+**For Shashwat to look at** (`npm run dev`, port 3001): the homepage, light and dark; a blog post with headings at a phone width (the chapter bar inside the pill, a hard load with no animation); `/cv` and the footer's last line at every width; Tab through the pill (X / GitHub / Email reveal, focus rings on round buttons); a touch tablet if possible (chevron drawer at any width); scrolling smoothness over the blur on a phone.
+
+Gotchas: `.dock-wrap` must not take a `filter`, `opacity` or `mask` (it would become the blur's backdrop root; the old `filter: drop-shadow` on it is gone for that reason). Vice Hunt's `ControlsNotch.tsx` keeps its own notch and was not touched.
 
 ### Also this session (all committed on `home-cleanup`, not pushed)
 

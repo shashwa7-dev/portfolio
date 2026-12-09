@@ -59,8 +59,9 @@ const Footer = () => {
   const navSecondary = footerLinks.slice(half);
 
   return (
-    /* `pb-16` keeps the footer's last line clear of the bottom dock (left-docked from xl). */
-    <footer className="site-footer mt-12 pb-16 xl:pb-0">
+    /* `pb-24` keeps the footer's last line clear of the floating dock pill and
+       its blur band (96px) at every width. */
+    <footer className="site-footer mt-12 pb-24">
       <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pt-10 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Label className="mb-3 block">Studio</Label>
