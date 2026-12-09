@@ -68,12 +68,6 @@ export const duration = {
   phraseStart: 1.5,
   phraseHold: 3.5,
   /**
-   * One cycle of the Live link's shimmer (LiveLink.tsx): a sweep, then a
-   * rest. Ambient and looping on purpose, since that link is meant to be
-   * noticed, so outside the UI budget. Stops under reduced motion.
-   */
-  liveSheen: 2.8,
-  /**
    * The hero goggles (AvatarHover). They slide on with a small overshoot and
    * off faster, accelerating out of frame. Mirrored as --duration-goggles-*.
    */

@@ -4,6 +4,14 @@ Updated 2026-12-09.
 
 ## Where things stand
 
+### Latest: org pages trimmed in place (branch `home-cleanup`, not pushed)
+
+Spec `docs/superpowers/specs/2026-12-09-org-page-trim-design.md`, plan `docs/superpowers/plans/2026-12-09-org-page-trim.md` (layout A and "products linked in the intro" picked by Shashwat in the visual companion; Dehidden's intro rewritten at his OK). `/work/<org>` now: logo and `h1`, the intro with each product linked to its entry (`mention` on each diary entry, `lib/orgIntro.ts`), one meta line (`components/common/MetaLine.tsx`, shared with `CaseStudy`), projects, then the entries (title as `h2`, one meta line with the stack as icons, no "What it does" label, Impact as a sentence). Deleted: the Key contributions index, `OrgChips.tsx`, `Callout.tsx`, `LiveLink.tsx` with its shimmer CSS and `liveSheen` token. `data/agent-memory.md` follows Dehidden's new intro.
+
+Verified on the Task 4 commit: `npm run build` ok (all three org pages prerendered), `npm test` 563/563, lint 0 errors (18 old warnings), verify exit 0, both bundle checks pass; the dev server's `/work/shopos` links 3 products, `/work/dehidden` 5, `/work/copestudio` none. No browser check (Shashwat looks: the three org pages, light and dark, a narrow window).
+
+Still uncommitted from earlier in the session: the chat panel changes in `components/ChatBot.tsx` and `app/offcod8/page.tsx` (see the next section's "Decided"). CLAUDE.md's matching Button line went in with the org page header commit.
+
 ### Latest: project pages in one column, homepage cleanup and a11y fixes (branch `home-cleanup`, not pushed)
 
 Branch `home-cleanup` sits on `master` at `d8678a3` (badge PR #91 merged; local `master` fast-forwarded). Spec `docs/superpowers/specs/2026-12-09-project-page-one-column-and-home-fixes-design.md`. Reviews that led here used the jakubkrehel skills installed globally on 2026-12-09 (`~/.claude/skills/better-*`, `interface-review`, `viewport-audit`; `better-writing`, `better-motion` and `afk` were left out on purpose, they overlap existing skills). Layouts and homepage changes were picked by Shashwat in the visual companion (mockups in the git-ignored `.superpowers/brainstorm/`).
@@ -17,9 +25,7 @@ Verified on `fb10e5e`: `npm run build` ok, `npm test` 553/553, `npm run lint` 0 
 
 **Next step:** Shashwat checks it visually (homepage, the chat widget, `/work/dehidden/coinbase-polygon-nft`, a side project like `/project/<slug>`, a touch tablet if possible), then push and open the PR to `master`. Read first: this section, then the spec.
 
-**Open decisions for Shashwat:**
-- `components/ChatBot.tsx` notification bubble still has a no-op `-md:hidden`, so it shows on phones. `max-md:hidden` would hide it there (visible change); dropping the class keeps today's look.
-- Opening the chat focuses its input, so on phones the keyboard rises at once. Could skip autofocus on `(pointer: coarse)`.
+**Decided 2026-12-09 (uncommitted, in `components/ChatBot.tsx`):** the bubble's no-op `-md:hidden` is dropped (looks the same, still shows on phones); on `(pointer: coarse)` opening the chat focuses the Close button instead of the input, so the keyboard does not rise at once. Also at Shashwat's request: the send button is now the tactile `Button` (`size="icon"`, CLAUDE.md updated), and the panel is one `bg-card` surface (no header or input bands, no input divider, the brand-mark watermark removed, Truffy's bubbles `bg-elevated` without a border, the input transparent). Checked: tsc clean, eslint 0 errors on the file, verify exit 0.
 
 **Left as is (minor, from the review):** a one-item highlights list renders as a paragraph (`CaseStudy.tsx`); the "Watch demo" pill uses the browser's default focus ring; `Projects.tsx` keeps an `external` arrow branch that no project uses yet.
 
@@ -114,9 +120,9 @@ Ruling to check: `foilMoved` treats exactly 0.05 as moved (a 1e-9 allowance for 
 ## Open decisions for Shashwat
 
 - Review minors left open: the toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3, label in name); the badge mounts before `<About>` in `app/page.tsx`, so its four controls come first in tab order; `frost.ts` still saturates copies that are now shown grayscale; a few weak tests (`socials.test.ts` About check, `PANEL.h` literal, the frost "new figure" check covers one level).
-- Pull any of the borderline controls onto the Button (chat send, card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
+- Pull any of the borderline controls onto the Button (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips)?
 - Merge the three duplicate public assets (about 45 KB)?
 
 ## Uncommitted changes
 
-- `components/gta6/track.ts` (unrelated, pre-existing).
+- `components/ChatBot.tsx` and this file (the two chat decisions above). Commit with the branch once Shashwat has looked.

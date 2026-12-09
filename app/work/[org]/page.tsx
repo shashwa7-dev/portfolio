@@ -137,9 +137,9 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
         {/* ── Diary entries: each title is the entry's h2. ───────────── */}
         {diary && (
           <ol id="diary" className="scroll-mt-16 divide-y divide-border">
-            {diary.featured.map((entry, idx) => (
+            {diary.featured.map((entry) => (
               <li key={entry.id} id={entry.id} className="scroll-mt-20 py-10 first:pt-0 last:pb-0">
-                <DiaryEntry entry={entry} index={idx + 1} total={diary.featured.length} />
+                <DiaryEntry entry={entry} />
               </li>
             ))}
           </ol>
