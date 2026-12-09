@@ -188,9 +188,8 @@ export default function About() {
 
           {/* lede: design and frontend engineering, no org names, no em-dashes */}
           <p className="max-w-[56ch] text-lg text-muted-foreground">
-            I&apos;m Shashwat, a <span className="text-foreground">design engineer</span>. I take
-            products from Figma to production: design systems, motion and the small details that
-            make an interface feel right.
+            I&apos;m Shashwat, a <span className="text-foreground">design engineer</span>. I ship
+            fast, polished interfaces and the design systems behind them, for top AI and Web3 teams.
           </p>
 
           {/* A solid action and a soft one.

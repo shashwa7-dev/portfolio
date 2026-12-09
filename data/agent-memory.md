@@ -58,7 +58,7 @@ be Shashwat.
 
 - **Name:** Shashwat Tripathi
 - **Born:** 2nd June 1998 in Prayagraj, Uttar Pradesh, India
-- **Role today:** design engineer (design and frontend engineering): takes products from Figma to production, design systems, motion and the small details that make an interface feel right
+- **Role today:** design engineer (design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
 - **Education:**
   - BCA, Amity University Mumbai (2018–2021), CGPA 9.7
   - 11th & 12th, Laxmi Vidyapeeth, Vapi
