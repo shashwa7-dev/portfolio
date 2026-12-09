@@ -1,7 +1,7 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
+import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import { ActiveBadge } from "@/components/common/ActiveBadge";
 import StackIcon, { type StackName } from "@/components/common/StackIcon";
 import Container from "@/components/layout/Container";
@@ -68,21 +68,8 @@ export default function CaseStudy({
     role && <span key="role">{role}</span>,
     date && <span key="date">{date}</span>,
     isActive && <ActiveBadge key="active" label="Active project" />,
-    ...links.map((l) => (
-      <a
-        key={l.label}
-        href={l.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group inline-flex items-center gap-0.5 text-foreground"
-      >
-        <span className="underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out group-hover:decoration-foreground">
-          {l.label}
-        </span>
-        <ArrowUpRight size={12} aria-hidden className="shrink-0" />
-      </a>
-    )),
-  ].filter(Boolean);
+    ...links.map((l) => <MetaLink key={l.label} href={l.href} label={l.label} />),
+  ];
 
   return (
     <Container width="reading" className="space-y-8">
@@ -97,20 +84,7 @@ export default function CaseStudy({
       <header className="space-y-4">
         <h1 className="text-[clamp(2.2rem,5vw,3rem)] font-medium leading-[1.03] tracking-tight">{title}</h1>
         {lede && <p className="text-lg text-muted-foreground">{lede}</p>}
-        {meta.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            {meta.map((item, i) => (
-              <Fragment key={i}>
-                {i > 0 && (
-                  <span aria-hidden className="text-border-strong">
-                    ·
-                  </span>
-                )}
-                {item}
-              </Fragment>
-            ))}
-          </div>
-        )}
+        <MetaLine items={meta} />
       </header>
 
       <ProjectMedia thumbnail={media.thumbnail} preview={media.preview} title={title} />
