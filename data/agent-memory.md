@@ -91,8 +91,9 @@ app for brands, and **Spacelab**, the node canvas both of them run on.
 
 **Dehidden**, Frontend Developer, Web3 (**contract, remote**, Jan 2022 – Dec 2025)
 
-Built AI × Web3 products including DeFi platforms, NFT minting solutions,
-and blockchain integrations.
+Four years building AI and Web3 products at Dehidden: the PlayAI product
+line, NFT launches with Coinbase × Polygon, Polygon Copilot, NFT Wrapped 2022
+and Dehidden Quest at Web3Conf.
 
 ### Most notable Dehidden ships
 

@@ -25,6 +25,8 @@ export type TDiaryEntry = {
   logo?: string;
   /** The live product, shown as "Live ↗" in the meta line. */
   link?: string;
+  /** The exact phrase in the org's description that names this entry; the org page links it to the entry. */
+  mention?: string;
   context?: string;
   contributions: string[];
   impact?: string;
@@ -48,6 +50,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "sloosh",
         title: "Sloosh",
+        mention: "Sloosh",
         logo: "/images/sloosh.png",
         link: "https://sloosh.ai/",
         summary:
@@ -70,6 +73,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "spacelab",
         title: "Spacelab",
+        mention: "Spacelab",
         logo: "/images/spacelab.svg",
         summary:
           "A node canvas for AI content pipelines. Wire inputs, models and tools into a graph, run it on one product or a whole catalog, and publish it as a one-click Space.",
@@ -93,6 +97,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "shopos",
         title: "ShopOS",
+        mention: "the ShopOS app",
         logo: "/images/shopos.jpeg",
         summary:
           "An AI workspace where e-commerce brands create, market and sell, with a team of agents working alongside the tools they already use.",
@@ -126,6 +131,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "playai",
         title: "PlayAI",
+        mention: "the PlayAI product line",
         logo: "/clients/client_playai.jpg",
         summary:
           "Five products for an AI network spanning agents, DeFi, node infrastructure and hardware.",
@@ -146,6 +152,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "coinbase-polygon-nft",
         title: "Coinbase × Polygon NFT",
+        mention: "NFT launches with Coinbase × Polygon",
         logo: "/clients/client_coinbase.png",
         summary:
           "A high-scale NFT minting platform that onboarded users to Web3, built with Coinbase, Polygon and partners.",
@@ -163,6 +170,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "polygon-copilot",
         title: "Polygon Copilot",
+        mention: "Polygon Copilot",
         logo: "/clients/client_polygon.jpg",
         summary:
           "An AI chatbot for Web3 developers, delivering blockchain insights within the zkEVM ecosystem.",
@@ -181,6 +189,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "nft-wrapped",
         title: "NFT Wrapped 2022",
+        mention: "NFT Wrapped 2022",
         logo: "/images/dehidden_logo.jpeg",
         summary:
           "A personalised, gamified year in NFTs, inspired by Spotify Wrapped.",
@@ -198,6 +207,7 @@ export const diaries: TOrgDiary[] = [
       {
         id: "dehidden-quest",
         title: "Dehidden Quest × Web3Conf",
+        mention: "Dehidden Quest at Web3Conf",
         logo: "/images/dehidden_logo.jpeg",
         summary:
           "Gamified Web3 onboarding at Web3Conf India 2022, with booth challenges and on-chain tasks.",
