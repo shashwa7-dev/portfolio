@@ -1,10 +1,33 @@
 # Handoff
 
-Updated 2026-12-07 (night).
+Updated 2026-12-09.
 
 ## Where things stand
 
-### Latest: badge panel, socials on the badge, closing sign removed (branch `compact-badge`, PR to `master`)
+### Latest: project pages in one column, homepage cleanup and a11y fixes (branch `home-cleanup`, not pushed)
+
+Branch `home-cleanup` sits on `master` at `d8678a3` (badge PR #91 merged; local `master` fast-forwarded). Spec `docs/superpowers/specs/2026-12-09-project-page-one-column-and-home-fixes-design.md`. Reviews that led here used the jakubkrehel skills installed globally on 2026-12-09 (`~/.claude/skills/better-*`, `interface-review`, `viewport-audit`; `better-writing`, `better-motion` and `afk` were left out on purpose, they overlap existing skills). Layouts and homepage changes were picked by Shashwat in the visual companion (mockups in the git-ignored `.superpowers/brainstorm/`).
+
+| Commit | What |
+|---|---|
+| `fb10e5e` | Both project pages render `components/project/CaseStudy.tsx` (layout B: one meta line, one heading per section, "Built with" row); `ProseGutter` deleted; always-visible "Watch demo" pill. Homepage: Work tags gone, one list row style, hero lede without the email, one dot-label size, `Section` label `mb-3`, Closing/Footer links aligned, footer dividers gone. A11y: ChatBot names, focus in/out, Escape, readOnly while streaming, viewport caps; forced-colors-safe focus outlines; touch devices of any width get the dock drawer (incl. a new upright drawer beside the >=1280px left dock); Currently grouped by labelled rows, backend/testing tint tokens deleted. CLAUDE.md and design-system doc updated. |
+| `1067107` | Review fixes: Escape closes the chat only when focus is in it (it used to also close it, aborting a reply, when Escape was meant for the palette or drawer); stale tint comments; stack groups get `role="group"` + `aria-labelledby`. |
+
+Verified on `fb10e5e`: `npm run build` ok, `npm test` 553/553, `npm run lint` 0 errors (18 pre-existing warnings), `scripts/verify-simplification.sh` exit 0, `check-gta6-bundle.sh` and `check-starter-pack-bundle.sh` pass. On `1067107`: tsc clean, tests 553/553, verify exit 0, eslint 0 errors on the touched files (no rebuild). Fresh-reviewer verdict on `fb10e5e`: no critical or important issues; minor ones fixed in `1067107` except those below. No browser check was run (Shashwat verifies visually).
+
+**Next step:** Shashwat checks it visually (homepage, the chat widget, `/work/dehidden/coinbase-polygon-nft`, a side project like `/project/<slug>`, a touch tablet if possible), then push and open the PR to `master`. Read first: this section, then the spec.
+
+**Open decisions for Shashwat:**
+- `components/ChatBot.tsx` notification bubble still has a no-op `-md:hidden`, so it shows on phones. `max-md:hidden` would hide it there (visible change); dropping the class keeps today's look.
+- Opening the chat focuses its input, so on phones the keyboard rises at once. Could skip autofocus on `(pointer: coarse)`.
+
+**Left as is (minor, from the review):** a one-item highlights list renders as a paragraph (`CaseStudy.tsx`); the "Watch demo" pill uses the browser's default focus ring; `Projects.tsx` keeps an `external` arrow branch that no project uses yet.
+
+**Not in scope, noticed:** `app/markdown/route.ts:27` and `public/.well-known/llms.txt` still say Shashwat works at ShopOS, while `data/agent-memory.md` says that role ended. Remaining homepage review items not yet done: no skip link, the hero phrase/ring/live glyph have no pause control, chat replies are not announced (`role="log"` / status), the Doto `ROND` axis is never loaded (`axes: ["ROND"]` in `app/layout.tsx`), MarginNote `leading-none`, the ticker's decorative `✦`, near-duplicate grey tokens in light mode.
+
+**Gotchas:** the visual companion's `/files/` route serves only files at the top of the content folder (no subfolders). Tailwind's custom `-md:` variant really is a no-op here; three ChatBot uses were fixed to `max-md:`.
+
+### Earlier: badge panel, socials on the badge, closing sign removed (branch `compact-badge`, PR to `master`)
 
 All on `compact-badge`, after the holo strip below. Spec `docs/superpowers/specs/2026-12-07-badge-panel-design.md` (no plan: small iterative changes picked in the Visual Companion).
 
