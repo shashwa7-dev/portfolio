@@ -62,8 +62,6 @@ export const duration = {
 export const stagger = {
   /** Tight lists: chips, palette rows. */
   tight: 0.04,
-  /** Default list/grid stagger. */
-  base: 0.06,
   /** Card grids, nav cards. */
   loose: 0.08,
 } as const;
