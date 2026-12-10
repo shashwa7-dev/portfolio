@@ -70,6 +70,22 @@
   --sh-jsxliterals: hsl(25 45% 40%);
   --sh-property: hsl(25 50% 36%);
   --sh-entity: hsl(180 40% 30%);
+
+  /* Homepage grid. Full colours, not triplets. */
+  --signal: #087068;
+  --line: hsl(35 10% 87%);
+  --line-soft: hsl(35 10% 92%);
+  --cell-hover: hsl(35 9% 11% / 0.03);
+  --dot-off: hsl(35 10% 89%);
+  --dot-year: hsl(35 12% 82%);
+  --dot-year-strong: hsl(35 12% 72%);
+  --dot-span: #a8a29e;
+  --strip-bg: hsl(35 9% 11%);
+  --strip-fg: hsl(40 10% 86%);
+  --strip-dim: hsl(40 8% 46%);
+  --tip-bg: hsl(35 9% 11%);
+  --tip-fg: hsl(40 33% 98.5%);
+  --tip-dim: hsl(40 8% 64%);
 }
 
   /* /offcod8, and nothing else.
@@ -132,6 +148,22 @@
     --sh-jsxliterals: hsl(30 55% 68%);
     --sh-property: hsl(28 60% 70%);
     --sh-entity: hsl(180 45% 62%);
+
+    /* Homepage grid, dark. */
+    --signal: #22c7ad;
+    --line: hsl(30 6% 18%);
+    --line-soft: hsl(30 6% 13%);
+    --cell-hover: hsl(35 6% 94% / 0.03);
+    --dot-off: hsl(30 6% 13%);
+    --dot-year: hsl(30 6% 22%);
+    --dot-year-strong: hsl(30 6% 32%);
+    --dot-span: #78716c;
+    --strip-bg: hsl(30 7% 12%);
+    --strip-fg: hsl(35 6% 88%);
+    --strip-dim: hsl(30 5% 50%);
+    --tip-bg: hsl(35 6% 94%);
+    --tip-fg: hsl(30 7% 8%);
+    --tip-dim: hsl(30 5% 36%);
   }
 
   * {
@@ -283,6 +315,43 @@
   }
 }
 
+/* Homepage grid scale. Phones scale with the screen (k = clamp(0.82, width/390,
+   1.1)); from 1024px everything is fixed. Read through the Tailwind keys meta,
+   ui, body, row, title and numeral. */
+:root {
+  --fs-meta: clamp(9.5px, 2.821vw, 12.1px);
+  --fs-ui: clamp(11.5px, 3.333vw, 14.3px);
+  --fs-body: clamp(13px, 3.846vw, 16.5px);
+  --fs-row: clamp(15px, 4.359vw, 18.7px);
+  --fs-title: clamp(30px, 9.744vw, 41.8px);
+  --fs-numeral: clamp(32.8px, 10.256vw, 44px);
+  --s-1: clamp(6.56px, 2.051vw, 8.8px);
+  --s-2: clamp(13.12px, 4.103vw, 17.6px);
+  --s-3: clamp(19.68px, 6.154vw, 26.4px);
+  --s-4: clamp(26.24px, 8.205vw, 35.2px);
+  --s-5: clamp(39.36px, 12.308vw, 52.8px);
+  --s-6: clamp(52.48px, 16.41vw, 70.4px);
+  --m: clamp(16.4px, 5.128vw, 22px);
+  --h-xl: clamp(44px, 12.308vw, 52.8px);
+}
+@media (min-width: 1024px) {
+  :root {
+    --fs-meta: 12px;
+    --fs-ui: 14px;
+    --fs-body: 16px;
+    --fs-row: 18px;
+    --fs-title: clamp(2.5rem, 1rem + 3.1vw, 4rem);
+    --fs-numeral: 52px;
+    --s-1: 8px;
+    --s-2: 16px;
+    --s-3: 24px;
+    --s-4: 32px;
+    --s-5: 48px;
+    --s-6: 64px;
+    --h-xl: 48px;
+  }
+}
+
 /* Motion tokens — the CSS side of lib/motionVariants.ts. Keep both in sync.
    Easing is punchier than the browser default; durations follow the same
    fast/base/med/slow/hero scale as the TS `duration` export. */
@@ -317,6 +386,13 @@
   --duration-curtain: 1200ms;
   /* Mirrors duration.ticker in lib/motionVariants.ts. */
   --duration-ticker: 40s;
+  /* Homepage grid. Mirror duration.swap / strip / holoDrift / dotBoot and
+     DOT_BOOT_STEP_MS in lib/motionVariants.ts. */
+  --duration-swap: 160ms;
+  --duration-strip: 60s;
+  --duration-holo-drift: 14s;
+  --duration-dot-boot: 240ms;
+  --dot-boot-step: 11ms;
   /* Vice FM's track fade and the game's fades (components/vice-hunt); the track
      fades over the same time (read from the computed value). */
   --duration-gta-fade: 700ms;

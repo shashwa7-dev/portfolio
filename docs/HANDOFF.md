@@ -74,6 +74,10 @@ Read first, in order: this file; the design doc in full; the facts file sections
 - **Hologram:** the foil is a CSS `conic-gradient`, which sharp and SVG cannot render, so baking its blur needs canvas (`@napi-rs/canvas` is already a devDependency; `sharp` is only transitive). `lib/starter-pack/holo.ts` uses a different glint ratio than the mockup, so the shared maths takes parameters.
 - **Not in the design doc, decide:** `LaunchNudge` (the Mehfil nudge mounted in `app/page.tsx`), `CardNudge` (in `Closing.tsx`), the Reading row in `Currently` (the design drops it and relabels "Frontend" to "Core"), the footer's MIT License link, and the "Twitter" label in `socialLinks` versus the design's "X".
 
+## Phase 2 baseline
+
+Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in `.next/server/app/index.html`): **274185 bytes**. Command: `npm run build && bash scripts/home-first-load.sh`. Measured at commit `49fb08c` (before any phase 2 code). Task 17 compares against this.
+
 ## Gotchas learned
 
 - In Next 16, `next/image`'s `priority` is deprecated: use `loading="eager"` (or `fetchPriority`); see `node_modules/next/dist/docs/01-app/03-api-reference/02-components/image.md`.

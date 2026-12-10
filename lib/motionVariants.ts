@@ -56,7 +56,21 @@ export const duration = {
    * hover and does not run under reduced motion.
    */
   ticker: 40,
+  /** Homepage grid: the caption/strip text swap. */
+  swap: 0.16,
+  /** The strip's loop, in seconds. A drift, far outside the UI budget on purpose. */
+  strip: 60,
+  /** The hologram's idle drift loop, in seconds. */
+  holoDrift: 14,
+  /** One dot of the matrix boot: its fade-in. */
+  dotBoot: 0.24,
 } as const;
+
+/** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
+export const DOT_BOOT_STEP_MS = 11;
+
+/** How long a copy button shows its tick before it reverts, in ms. */
+export const COPY_HOLD_MS = 1600;
 
 /** Per-item stagger offsets (seconds). Use instead of literal `i * 0.05`. */
 export const stagger = {
