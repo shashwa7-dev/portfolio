@@ -69,8 +69,8 @@ export const duration = {
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
 export const DOT_BOOT_STEP_MS = 11;
 
-/** How long a copy button shows its tick before it reverts, in ms. */
-export const COPY_HOLD_MS = 1600;
+/** How long a copy button shows its tick before it reverts, in ms (defined in lib/motion/copy.ts). */
+export { COPY_HOLD_MS } from "@/lib/motion/copy";
 
 /** Per-item stagger offsets (seconds). Use instead of literal `i * 0.05`. */
 export const stagger = {

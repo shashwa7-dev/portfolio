@@ -24,8 +24,9 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * runs through a block of text. The contact cell holds the hologram and the
  * mail and copy buttons (GetInTouch). The badge cell stays empty paper: the
  * starter pack badge hangs in it from a layer over the whole hero, so its
- * swing is clipped only by the first screen. The section itself is HeroInteractions, the client
- * island for the cell highlight, the stat spotlight and the dot tooltips.
+ * swing is clipped only by the first screen. The section itself is
+ * HeroInteractions, the client island for the cell highlight, the stat
+ * spotlight and the dot tooltips.
  */
 export default function Hero() {
   // "Now" is the render time; the page is static, so it is the build's month.
