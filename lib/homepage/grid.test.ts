@@ -17,6 +17,8 @@ describe("grid maths", () => {
     expect(fitTag(60, 400, 0, 100)).toEqual({ size: 20, weight: 400 });
     expect(fitTag(100, 300, 0, 300)).toEqual({ size: 34, weight: 300 });
     expect(fitTag(100, 300, 0, 60).size).toBe(20); // the cell wins when narrow
+    expect(fitTag(100, 300, 0, 82)).toEqual({ size: 27, weight: 400 });
+    expect(fitTag(100, 300, 0, 84)).toEqual({ size: 28, weight: 300 });
   });
 
   it("snaps the highlight to the cell under the pointer, the lede cell as one", () => {
@@ -27,6 +29,16 @@ describe("grid maths", () => {
     expect(cellAt(500, 850, cols, rows)).toBeNull(); // the strip
   });
 
+  it("merges the lede cell in its own row only", () => {
+    expect(cellAt(500, 100, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 0, y1: 410 });
+    expect(cellAt(500, 600, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 560, y1: 801 });
+  });
+
+  it("treats edges as belonging to the cell they start", () => {
+    expect(cellAt(500, rows[3], cols, rows)).toBeNull();
+    expect(cellAt(cols[1], 100, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 0, y1: 410 });
+  });
+
   it("picks the stat under the pointer above the matrix", () => {
     const g = { cols, rows, matrixTop: 700 };
     expect(focusAt(500, 600, g)).toBe("reach");
@@ -35,6 +47,9 @@ describe("grid maths", () => {
     expect(focusAt(300, 600, g)).toBeNull();
     expect(focusAt(500, 500, g)).toBeNull();
     expect(focusAt(500, 750, g)).toBeNull();
+    expect(focusAt(500, rows[2], g)).toBe("reach");
+    expect(focusAt(500, g.matrixTop, g)).toBe("reach");
+    expect(focusAt(cols[1], 600, g)).toBe("reach");
   });
 
   // Task 6 writes the grid CSS and turns this on.
