@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Pause, Play } from "@phosphor-icons/react/ssr";
 import { STRIP_PHRASES } from "@/lib/homepage/content";
 import { contactEmail } from "@/lib/siteLinks";
@@ -10,6 +10,8 @@ import { tickerControl } from "@/lib/ticker";
  * One run of the phrases is about 845px wide at desktop sizes, and the -50%
  * drift is only seamless if one sequence covers the whole strip, so each
  * sequence repeats the run: four times covers screens up to about 3380px.
+ * The track hands the count to CSS, which stretches the loop by it, so
+ * `--duration-strip` stays the time for one run and the speed never changes.
  */
 const REPEATS = 4;
 
@@ -55,7 +57,7 @@ export default function Strip() {
   const Icon = control.icon === "pause" ? Pause : Play;
   return (
     <div className="strip" data-paused={paused || undefined}>
-      <div className="strip-track">
+      <div className="strip-track" style={{ "--strip-repeats": REPEATS } as CSSProperties}>
         <Sequence />
         <Sequence copy />
       </div>

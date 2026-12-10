@@ -1295,7 +1295,8 @@ table {
   .strip-track {
     display: flex;
     width: max-content;
-    animation: ticker-drift var(--duration-strip) linear infinite;
+    /* One run per --duration-strip, however many runs a sequence holds. */
+    animation: ticker-drift calc(var(--duration-strip) * var(--strip-repeats, 1)) linear infinite;
   }
   .strip:hover .strip-track,
   .strip[data-paused] .strip-track {
@@ -1349,7 +1350,9 @@ table {
       display: none;
     }
     /* One line, never more: a phrase that does not fit wraps onto a second
-       line, which the set's own height clips, so it drops out whole. */
+       line, which the set's own height clips, so it drops out whole. Items
+       are centred, so the line is exactly as tall as the tallest item (a
+       text-ui phrase, var(--fs-ui) x 1.4), which is the set's height. */
     .strip-seq,
     .strip-set {
       flex-shrink: 1;
@@ -1357,7 +1360,8 @@ table {
     }
     .strip-set {
       flex-wrap: wrap;
-      height: 1.4em;
+      align-items: center;
+      height: calc(var(--fs-ui) * 1.4);
       overflow: hidden;
       padding-inline: var(--pad);
     }
