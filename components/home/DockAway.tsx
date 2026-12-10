@@ -5,16 +5,20 @@ import { HERO } from "@/lib/homepage/grid";
 
 /**
  * Keeps the global dock away while the homepage's first screen is in view.
- * A 1px sentinel at `HERO.dockRevealAt` (85%) of the hero's real height (a
- * percentage `top`, so a first screen taller than 100dvh still counts); once
- * it has scrolled above the viewport the dock comes back, and it goes again
- * when the visitor returns.
+ * A sentinel spans the hero from its top to `HERO.dockRevealAt` (85%) of its
+ * real height (a percentage, so a first screen taller than 100dvh still
+ * counts): while any of it is in the viewport the dock stays away; once it has
+ * all scrolled above, the dock comes back, and it goes again when the visitor
+ * returns. A region rather than a line, so an instant jump (an anchor link,
+ * End, "Back to top", back/forward) cannot skip it unseen: a 1px line that
+ * starts below the viewport goes from below to above with no callback.
  *
  * The sentinel itself carries `data-dock-away`, from this component's own
  * state, so React is the attribute's one owner: it is server-rendered on (the
  * dock starts hidden, no flash) and nothing else can write it back. The Dock
  * block in app/globals.css keys on `body:has([data-dock-away])`, except
- * when `.no-script` is present, so visitors without JavaScript keep the dock.
+ * when `.no-script` is present, so visitors without JavaScript keep the dock,
+ * or while the dock holds focus, so it never hides a focused control.
  * Only the homepage renders it, and it leaves with the hero on navigation.
  */
 export default function DockAway() {
@@ -24,9 +28,9 @@ export default function DockAway() {
   useEffect(() => {
     const sentinel = ref.current;
     if (!sentinel) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      const past = !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
-      setAway(!past);
+    const observer = new IntersectionObserver((entries) => {
+      // The newest entry: several can be queued before delivery.
+      setAway(entries[entries.length - 1].isIntersecting);
     });
     observer.observe(sentinel);
     return () => observer.disconnect();
@@ -37,8 +41,8 @@ export default function DockAway() {
       ref={ref}
       aria-hidden
       data-dock-away={away ? "" : undefined}
-      className="pointer-events-none absolute left-0 h-px w-px"
-      style={{ top: `${HERO.dockRevealAt * 100}%` }}
+      className="pointer-events-none absolute left-0 top-0 w-px"
+      style={{ height: `${HERO.dockRevealAt * 100}%` }}
     />
   );
 }
