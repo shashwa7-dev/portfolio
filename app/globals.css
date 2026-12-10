@@ -1074,6 +1074,38 @@ table {
   .dock-scrim.is-open { z-index: 55; }
   body:has([data-bare]) .dock-scrim { display: none; }
 
+  /* The homepage's first screen keeps the dock away until the visitor is past
+     85% of it (components/home/DockAway.tsx sets `data-dock-away`). The pill
+     drops 24px and fades; `visibility` takes its buttons out of the tab order,
+     flipping at the end when it hides and at once when it shows. The blur band
+     slides out under it. Only the pill and the band move, never `.dock-wrap`:
+     a transform there would make it the fixed band's containing block, and a
+     filter, opacity or mask would blank the blur. Visitors without JavaScript
+     keep the dock (`.no-script`, as for the chapter dock). */
+  .dock {
+    transition: translate var(--duration-slow) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility 0s;
+  }
+  .dock-blur {
+    transition: translate var(--duration-slow) var(--ease-out), visibility 0s;
+  }
+  body:has([data-dock-away]):not(:has(.no-script)) .dock {
+    translate: 0 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: translate var(--duration-slow) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-slow);
+  }
+  body:has([data-dock-away]):not(:has(.no-script)) .dock-blur {
+    translate: 0 100%;
+    visibility: hidden;
+    transition: translate var(--duration-slow) var(--ease-out), visibility 0s linear var(--duration-slow);
+  }
+  /* An open phone drawer goes with the pill (it sets its own `visibility`
+     when open, so it would otherwise stay), and its scrim fades. The next tap
+     anywhere closes it, as before. */
+  body:has([data-dock-away]):not(:has(.no-script)) .dock-wrap.is-open .dock-drawer { visibility: inherit; }
+  body:has([data-dock-away]):not(:has(.no-script)) .dock-scrim.is-open { opacity: 0; pointer-events: none; }
+
   @media (prefers-reduced-motion: reduce) {
     /* No sliding: the dock changes width at once, and the icons still fade. */
     .dock-chapter-space, .dock-btn.dock-home { transition: none; }
@@ -1081,6 +1113,21 @@ table {
     .dock-more > div > *,
     .dock-row, .dock-wrap.is-open .dock-row { filter: none; transform: none; }
     .dock-drawer, .dock-wrap.is-open .dock-drawer { transform: translateX(-50%); }
+    /* The first-screen dock fades instead of sliding. The global reduce rule
+       limits transition-property to colours and opacity with !important, so
+       the hiding rules restore `visibility` the same way, or it would flip at
+       once and cut the fade short. */
+    .dock { transition: opacity var(--duration-base) var(--ease-out); }
+    .dock-blur { transition: none; }
+    body:has([data-dock-away]):not(:has(.no-script)) :is(.dock, .dock-blur) { translate: none; }
+    body:has([data-dock-away]):not(:has(.no-script)) .dock {
+      transition: opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
+      transition-property: opacity, visibility !important;
+    }
+    body:has([data-dock-away]):not(:has(.no-script)) .dock-blur {
+      transition: visibility 0s linear var(--duration-base);
+      transition-property: visibility !important;
+    }
   }
 
 @layer components {

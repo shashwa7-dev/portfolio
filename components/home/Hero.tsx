@@ -1,3 +1,4 @@
+import DockAway from "@/components/home/DockAway";
 import GetInTouch from "@/components/home/GetInTouch";
 import HeroIndex from "@/components/home/HeroIndex";
 import HeroInteractions from "@/components/home/HeroInteractions";
@@ -28,7 +29,8 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * swing is clipped only by the first screen, and its hologram is not shown
  * there. Below 1280px the hologram fills it. The section itself is
  * HeroInteractions, the client island for the cell highlight, the stat
- * spotlight and the dot tooltips.
+ * spotlight and the dot tooltips. DockAway keeps the global dock hidden
+ * while this screen is in view.
  */
 export default function Hero() {
   // "Now" is the render time: the homepage is static and regenerated daily
@@ -74,6 +76,9 @@ export default function Hero() {
       <div data-cell="strip" className="home-cell">
         <Strip />
       </div>
+
+      {/* Hides the global dock until the visitor is past 85% of this screen. */}
+      <DockAway />
 
       {/* The starter pack badge (desktop only), measured against the contact
           cell and its buttons. Last, so its links and toggle follow the
