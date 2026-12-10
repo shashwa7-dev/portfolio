@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MusicNotes, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react/ssr";
 import { radio, radioElapsed, useRadio } from "@/components/vice-hunt/useMusic";
-import { countHud, cover, nowPlaying, PlayPause } from "@/components/vice-hunt/radioParts";
+import { cover, nowPlaying, PlayPause } from "@/components/vice-hunt/radioParts";
 import { clock } from "@/lib/vice-hunt/radio";
 import Radio from "@/components/vice-hunt/Radio";
 import s from "@/components/vice-hunt/game/game.module.css";
@@ -19,9 +19,6 @@ const ELAPSED_EVERY = 1000; // ms
  * drops the full card A (`Radio`, with the track list) below it; a click on
  * the disc pins that card open until the disc is clicked again or a click
  * lands outside. The card mounts only while shown.
- *
- * It is the live region while it is mounted (`countHud`), so no other
- * radio under the overlay announces as well.
  */
 export default function HudRadio() {
   const r = useRadio();
@@ -29,11 +26,6 @@ export default function HudRadio() {
   const [hovered, setHovered] = useState(false);
   const open = pinned || hovered;
   const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    countHud(1);
-    return () => countHud(-1);
-  }, []);
 
   // A click anywhere else unpins it.
   useEffect(() => {

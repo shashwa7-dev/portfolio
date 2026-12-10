@@ -132,8 +132,9 @@ absent C31 "spin sound gone"            components/common/spinSound.ts
 absent C31 "Goggles gone"               components/common/Goggles.tsx
 absent C31 "AvatarHover gone"           components/AvatarHover.tsx
 absent C31 "spin clip gone"             public/video/spin-me-round.webm
+absent C31 "spin clip mp4 gone"         public/video/spin-me-round.mp4
 absent C31 "scold audio gone"           public/audio/mat-kar-lala.mp3
-count C31 "no spinner references"       0 grep -rEoh "SpinAvatar|spinSound|Goggles|AvatarHover|status-ring|spin-clip|goggles" --include=*.tsx --include=*.ts --include=*.css app components lib
+count C31 "no spinner references"       0 grep -rEoh "SpinAvatar|spinSound|Goggles|AvatarHover|status-ring|spin-clip|goggles|Spin the photo" --include=*.tsx --include=*.ts --include=*.css app components lib
 
 # C32: the hero phrase cycle is deleted (2026-12-10, homepage rebuild phase 1).
 absent C32 "HeroPhrase gone"            components/common/HeroPhrase.tsx

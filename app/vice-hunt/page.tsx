@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     description: "A GTA VI tribute mini-game. Play now.",
     images: ["/og/vice-hunt.jpg"],
   },
-  /** Unlisted: a direct way into the game, not in the nav or the sitemap. */
+  /** Not in the sitemap and noindexed; the global footer links to it ("Play Vice Hunt") on every route. */
   robots: { index: false, follow: false },
 };
 

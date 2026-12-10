@@ -1,6 +1,5 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { Pause, Play } from "@phosphor-icons/react/ssr";
 import { PLAYLIST } from "@/components/vice-hunt/track";
 import { radio, type RadioState } from "@/components/vice-hunt/useMusic";
@@ -41,25 +40,4 @@ export function PlayPause({ r, className }: { r: RadioState; className?: string 
       {showPause ? <Pause aria-hidden weight="fill" /> : <Play aria-hidden weight="fill" />}
     </button>
   );
-}
-
-/**
- * How many HUD radios are mounted. While the game is open its HUD radio is
- * the one in view, so only it announces track changes: one live region at a
- * time, never a second radio under the overlay as well.
- */
-let huds = 0;
-const hudWatchers = new Set<() => void>();
-function watchHuds(fn: () => void) {
-  hudWatchers.add(fn);
-  return () => {
-    hudWatchers.delete(fn);
-  };
-}
-export function countHud(delta: number) {
-  huds += delta;
-  for (const fn of hudWatchers) fn();
-}
-export function useHudOpen(): boolean {
-  return useSyncExternalStore(watchHuds, () => huds > 0, () => false);
 }

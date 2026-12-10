@@ -8,9 +8,9 @@
  * nothing.
  *
  * `primeYouTube(timeoutMs)` rejects instead if the API has not arrived by
- * then (a blocker, say), so a caller never waits forever. Without a timeout
- * it waits as long as it takes. A late arrival still
- * completes the shared load for the next call.
+ * then, so a caller never waits forever. Without a timeout it waits as long
+ * as it takes. A late arrival still completes the shared load for the next
+ * call.
  */
 
 /** The slice of the IFrame API this file uses. */

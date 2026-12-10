@@ -50,7 +50,7 @@ Modules: `render.ts` (canvas: animals, finishing entries, poofs), `gun.ts` (firs
 
 ## Flags
 
-The game has no on/off flag: the host app serves it at `/vice-hunt` (`app/vice-hunt/page.tsx`, rendering `components/vice-hunt/ViceHuntRoute.tsx`) and the homepage links to it.
+The game has no on/off flag: the host app serves it at `/vice-hunt` (`app/vice-hunt/page.tsx`, rendering `components/vice-hunt/ViceHuntRoute.tsx`) and the global footer links to it ("Play Vice Hunt") on every route. It is noindexed and absent from the sitemap.
 
 ## Dev page
 

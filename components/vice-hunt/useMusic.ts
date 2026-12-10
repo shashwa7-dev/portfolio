@@ -20,8 +20,8 @@ function fadeMs(): number {
 }
 
 /**
- * The only radio. Module-level, so there is one player at a time and every
- * card (every copy of the radio) shows the same track, even across remounts.
+ * The only radio. Module-level, so there is one player at a time and the
+ * radio card shows the same track, even across remounts.
  */
 const engine = createRadio({
   ids: PLAYLIST.map((t) => t.id),
