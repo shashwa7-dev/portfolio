@@ -112,7 +112,7 @@ count C26 "no arbitrary values in Button" 0 grep -rEoh "text-\[|rounded-\[|scale
 count C26 "shadcn CLI not on lucide"      0 grep -rEoh '"iconLibrary": "lucide"' components.json
 # C27: every CTA listed in the tactile button spec renders through the Button,
 # and no caller squeezes its height back out with h-fit.
-CTA_FILES=(components/Closing.tsx components/CardNudge.tsx app/swoopy/page.tsx app/cv/page.tsx components/common/CopyMarkdown.tsx app/not-found.tsx)
+CTA_FILES=(components/Closing.tsx components/CardNudge.tsx app/swoopy/page.tsx app/cv/page.tsx components/common/CopyMarkdown.tsx app/not-found.tsx components/home/GetInTouch.tsx)
 count C27 "CTAs use the Button"           0 grep -L "components/ui/button" "${CTA_FILES[@]}"
 count C27 "no size overrides on LinkCTA"  0 grep -rEoh "<LinkCTA[^>]*h-fit" --include=*.tsx app components
 # C28: the CTAs and stack pills are painted by the --surface-* recipe; the

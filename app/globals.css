@@ -1746,6 +1746,53 @@ table {
   overflow-x: clip;
 }
 
+/* Homepage hologram (components/home/Hologram.tsx): fills its cell's padding
+   box, so the cell's borders (the grid lines) stay on top. Back to front: the
+   baked foil (3 x the cell's longer side, centred), the glint (3 x its width,
+   from -1 width; wide stops instead of a live blur), the tint, then the two
+   grain layers below. Its own paper and isolation keep the pastels the same
+   in dark mode. The script moves the foil and the glint by `translate`. */
+@layer components {
+  .home-holo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;
+    container-type: size;
+    /* The light --background, held literal so dark mode keeps the pastels. */
+    background: hsl(40 33% 98.5%);
+  }
+  .home-holo-foil {
+    position: absolute;
+    --holo-side: calc(3 * max(100cqw, 100cqh));
+    left: calc(50cqw - var(--holo-side) / 2);
+    top: calc(50cqh - var(--holo-side) / 2);
+    width: var(--holo-side);
+    height: var(--holo-side);
+    max-width: none;
+    opacity: 0.82;
+    will-change: translate;
+  }
+  .home-holo-glint {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -100%;
+    width: 300%;
+    opacity: 0.8;
+    mix-blend-mode: soft-light;
+    background: linear-gradient(100deg, #fff0 22%, #ffffffa0 48%, #fff0 72%);
+    will-change: translate;
+  }
+  .home-holo-tint {
+    position: absolute;
+    inset: 0;
+    opacity: 0.55;
+    background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
+  }
+}
+
 /* Film grain over the homepage's hologram: still SVG noise, no live filter. */
 @layer utilities {
   .holo-grain,

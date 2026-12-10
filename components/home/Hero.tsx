@@ -1,3 +1,4 @@
+import GetInTouch from "@/components/home/GetInTouch";
 import HeroIndex from "@/components/home/HeroIndex";
 import HeroInteractions from "@/components/home/HeroInteractions";
 import Identity from "@/components/home/Identity";
@@ -20,10 +21,10 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * The homepage's first screen: a hairline grid over 100dvh, its columns and
  * rows on the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
  * app/globals.css). The lines are the cells' own borders, so no line ever
- * runs through a block of text. The contact cell is left empty here and
- * filled later. The badge cell stays empty paper: the starter pack badge
- * hangs in it from a layer over the whole hero, so its swing is clipped only
- * by the first screen. The section itself is HeroInteractions, the client
+ * runs through a block of text. The contact cell holds the hologram and the
+ * mail and copy buttons (GetInTouch). The badge cell stays empty paper: the
+ * starter pack badge hangs in it from a layer over the whole hero, so its
+ * swing is clipped only by the first screen. The section itself is HeroInteractions, the client
  * island for the cell highlight, the stat spotlight and the dot tooltips.
  */
 export default function Hero() {
@@ -42,7 +43,9 @@ export default function Hero() {
       </div>
       <Wordmark />
       <div data-cell="badge" data-badge-cell className="home-cell" />
-      <div data-cell="contact" className="home-cell" />
+      <div data-cell="contact" className="home-cell">
+        <GetInTouch />
+      </div>
 
       <div data-cell="gap-left" aria-hidden className="home-cell" />
       <div data-cell="lede" className="home-cell">

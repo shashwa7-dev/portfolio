@@ -107,6 +107,10 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 - The `/dev/radio` editor rewrites `components/vice-hunt/track.ts` by path; its "Create update PR" needs that path on a pushed ref, so it works once this branch merges.
 - `public/audio/card-reveal.mp3` is the visitor card's chime, not the spinner's.
 
+## Manual checks for Shashwat
+
+- [ ] Copy button with the clipboard refused (Task 10, Review Focus 1): open the homepage over plain `http://` from another device on the network (for example `http://<laptop-ip>:3001/`), press the address button under "Get in touch". It must show no tick, and a screen reader (VoiceOver) must announce "Couldn't copy. The address is contact@shashwa7.in". Over `https://` or `localhost` it shows the tick for 1.6s and announces "Email address copied".
+
 ## Open decisions for Shashwat
 
 - Push `homepage-removal` and open the PR?
