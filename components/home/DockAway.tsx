@@ -18,7 +18,8 @@ import { HERO } from "@/lib/homepage/grid";
  * dock starts hidden, no flash) and nothing else can write it back. The Dock
  * block in app/globals.css keys on `body:has([data-dock-away])`, except
  * when `.no-script` is present, so visitors without JavaScript keep the dock,
- * or while the dock holds focus, so it never hides a focused control.
+ * or while the dock holds keyboard focus (`:focus-visible`), so it never
+ * hides a control the visitor tabbed to; a mouse click does not hold it.
  * Only the homepage renders it, and it leaves with the hero on navigation.
  */
 export default function DockAway() {

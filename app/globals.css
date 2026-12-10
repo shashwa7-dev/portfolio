@@ -1082,7 +1082,9 @@ table {
      a transform there would make it the fixed band's containing block, and a
      filter, opacity or mask would blank the blur. Visitors without JavaScript
      keep the dock (`.no-script`, as for the chapter dock), and a dock holding
-     focus (Home pressed from the keyboard) stays until focus leaves it.
+     keyboard focus (`:focus-visible`: Home pressed from the keyboard) stays
+     until focus leaves it; a mouse or touch click does not hold it. Every
+     focusable dock control is inside `.dock` (the scrim is not focusable).
      If `cacheComponents` is ever turned on, a hidden homepage kept under
      <Activity> still matches `body:has([data-dock-away])` and would hide the
      dock on every route (the chapter-dock rule has the same exposure). */
@@ -1092,14 +1094,14 @@ table {
   .dock-blur {
     transition: translate var(--duration-slow) var(--ease-out), visibility 0s;
   }
-  body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) .dock {
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock {
     translate: 0 24px;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition: translate var(--duration-slow) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-slow);
   }
-  body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) .dock-blur {
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-blur {
     translate: 0 100%;
     visibility: hidden;
     transition: translate var(--duration-slow) var(--ease-out), visibility 0s linear var(--duration-slow);
@@ -1107,8 +1109,8 @@ table {
   /* An open phone drawer goes with the pill (it sets its own `visibility`
      when open, so it would otherwise stay), and its scrim fades. The next tap
      anywhere closes it, as before. */
-  body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) .dock-wrap.is-open .dock-drawer { visibility: inherit; }
-  body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) .dock-scrim.is-open { opacity: 0; pointer-events: none; }
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-wrap.is-open .dock-drawer { visibility: inherit; }
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-scrim.is-open { opacity: 0; pointer-events: none; }
 
   @media (prefers-reduced-motion: reduce) {
     /* No sliding: the dock changes width at once, and the icons still fade. */
@@ -1123,12 +1125,12 @@ table {
        once and cut the fade short. */
     .dock { transition: opacity var(--duration-base) var(--ease-out); }
     .dock-blur { transition: none; }
-    body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) :is(.dock, .dock-blur) { translate: none; }
-    body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) .dock {
+    body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) :is(.dock, .dock-blur) { translate: none; }
+    body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock {
       transition: opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
       transition-property: opacity, visibility !important;
     }
-    body:has([data-dock-away]):not(:has(.no-script, .dock:focus-within)) .dock-blur {
+    body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-blur {
       transition: visibility 0s linear var(--duration-base);
       transition-property: visibility !important;
     }
