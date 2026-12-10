@@ -32,6 +32,11 @@ describe("the shared hologram", () => {
 
   it("ships both grain layers", () => {
     expect(globals).toMatch(/\.holo-grain\s*\{[^}]*mix-blend-mode:\s*overlay/);
+    const rule = (name: string) => [...globals.matchAll(new RegExp(`\\.${name}\\s*\\{[^}]*\\}`, "g"))].map((m) => m[0]).find((r) => r.includes("url(")) ?? "";
+    expect(rule("holo-grain")).toContain("width='220' height='220'");
+    expect(rule("holo-grain")).toContain("basefrequency='0.7' numoctaves='3'");
+    expect(rule("holo-grain-fine")).toContain("width='140' height='140'");
+    expect(rule("holo-grain-fine")).toContain("basefrequency='1.4' numoctaves='2'");
     expect(globals).toMatch(/\.holo-grain-fine\s*\{[^}]*mix-blend-mode:\s*multiply/);
   });
 });

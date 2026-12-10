@@ -20,17 +20,23 @@ function rgba(hex: string, alpha: number): string {
 }
 
 /** The sharp foil, painted bottom to top: the conic, then the blobs last to first (CSS lists the top layer first). */
-function drawFoil(): Buffer {
+export function drawFoil(): Buffer {
   const { size } = HOLO_SOFT;
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
 
-  // CSS conic angles run clockwise from 12 o'clock; the canvas's from 3 o'clock.
+  // This canvas build ignores createConicGradient's startAngle and always
+  // starts at 12 o'clock, clockwise: the same as CSS before `from`. So the
+  // context is turned by `from` degrees instead.
   const { from, stops } = HOLO_FOIL.conic;
-  const conic = ctx.createConicGradient(((from - 90) * Math.PI) / 180, size / 2, size / 2);
+  ctx.save();
+  ctx.translate(size / 2, size / 2);
+  ctx.rotate((from * Math.PI) / 180);
+  const conic = ctx.createConicGradient(0, 0, 0);
   for (const s of stops) conic.addColorStop(s.deg / 360, s.color);
   ctx.fillStyle = conic;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(-size, -size, size * 2, size * 2);
+  ctx.restore();
 
   for (const b of [...HOLO_FOIL.blobs].reverse()) {
     const cx = (b.cx / 100) * size;
