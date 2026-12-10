@@ -67,7 +67,9 @@ describe("grid maths", () => {
     expect(css).toContain(
       `grid-template-rows: calc(var(--hero-h) * ${HERO.base}) auto minmax(0, 1fr) calc(var(--hero-h) * ${HERO.strip});`,
     );
-    expect(css).toContain(`--pad: ${HERO.pad * 100}vw;`);
+    // One gutter, declared once for the first screen and the sections below it.
+    expect(css).toMatch(new RegExp(`\\.home-hero,\\s*\\.home-section \\{\\s*--pad: ${HERO.pad * 100}vw;`));
+    expect(css.match(/--pad:/g)).toHaveLength(1);
     // The key, inside the matrix's container: 100% is the stats cell (L1 to the edge).
     expect(css).toContain(`width: calc(100% * ${HERO.cols[0]} / ${(1 - HERO.cols[0]).toFixed(3)} - 2 * var(--pad));`);
   });

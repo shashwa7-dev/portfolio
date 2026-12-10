@@ -1153,8 +1153,14 @@ table {
    own height, so growing never moves the wordmark's line or thickens the
    strip. Below 1024px the cells stack in DOM order with no lines. */
 @layer components {
-  .home-hero {
+  /* The gutter, 1.25% of the width, shared by the first screen and the
+     sections below it. Not behind the 1024px query: the strip insets its
+     button by it at every width. */
+  .home-hero,
+  .home-section {
     --pad: 1.25vw;
+  }
+  .home-hero {
     position: relative;
   }
   .home-cell {
@@ -1618,7 +1624,6 @@ table {
    vertical line (the phone layout refines this). */
 @layer components {
   .home-section {
-    --pad: 1.25vw;
     border-top: 1px solid var(--line);
   }
   .home-section-label {
@@ -1643,9 +1648,6 @@ table {
     flex-shrink: 0;
     transition: transform var(--duration-base) var(--ease-out);
   }
-  @media (hover: hover) {
-    .home-section-link:hover .home-section-arrow { transform: translate(3px, -3px); }
-  }
 
   @media (min-width: 1024px) {
     .home-section {
@@ -1659,7 +1661,7 @@ table {
       border-right: 1px solid var(--line);
     }
     .home-section-body {
-      padding: var(--s-4) var(--s-6) var(--s-6);
+      padding: var(--s-4) var(--s-5) var(--s-6);
     }
   }
 }
@@ -1667,7 +1669,10 @@ table {
 /* The linked label cell (Writing, Projects) is a link, and the global
    unlayered `a { transition }` and `a:hover { opacity }` rules would beat a
    layered rule: they would drop the tint's fade and dim the whole cell. So
-   these few rules are unlayered too, like the dock and the tactile button. */
+   these few rules are unlayered too, like the dock and the tactile button.
+   The tint and the arrow's nudge share the hero cell highlight's gate,
+   `(hover: hover)` (HeroInteractions.tsx); it covers the global rule's
+   `(pointer: fine)` case, so the opacity reset always wins. */
 .home-section-link {
   transition: background-color var(--duration-fast) var(--ease-out);
 }
@@ -1675,10 +1680,13 @@ table {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: -2px;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) {
   .home-section-link:hover {
     opacity: 1;
     background: var(--cell-hover);
+  }
+  .home-section-link:hover .home-section-arrow {
+    transform: translate(3px, -3px);
   }
 }
 

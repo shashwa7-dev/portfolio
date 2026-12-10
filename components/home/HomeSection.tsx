@@ -6,12 +6,16 @@ type Props = {
   title: string;
   /** A short mono count from the data: "3 roles", "3 latest", "3 of 6". */
   count: string;
-  /** Makes the whole label cell a link, with an arrow at the title row's end. */
-  href?: string;
-  /** The link's accessible name ("All writing"); required with `href`. */
-  linkLabel?: string;
   children: React.ReactNode;
-};
+} & (
+  | {
+      /** Makes the whole label cell a link, with an arrow at the title row's end. */
+      href: string;
+      /** The link's accessible name ("All writing"). */
+      linkLabel: string;
+    }
+  | { href?: never; linkLabel?: never }
+);
 
 /** The ↗ at the end of a linked section's title row. Decorative: the cell is the link. */
 function Arrow() {
