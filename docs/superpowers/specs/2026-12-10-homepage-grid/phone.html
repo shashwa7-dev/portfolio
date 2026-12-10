@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homepage on a phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=IBM+Plex+Mono:wght@400;500&family=Doto:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: hsl(40 33% 98.5%); --ink: hsl(35 9% 11%); --muted: hsl(35 5% 40%); --subtle: hsl(35 5% 44%);
+    --line: hsl(35 10% 87%); --secondary: hsl(38 20% 95.5%); --accent: #087068; --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --t-cap: 0.75rem; --t-ui: 0.875rem; --t-body: 1rem; --t-row: 1.125rem;
+    --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 32px; --s-6: 48px; --s-8: 64px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e7e3; color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1.pt { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; max-width: 94ch; text-wrap: pretty; }
+  .row { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .cap { font: 12px "IBM Plex Mono", monospace; color: var(--muted); }
+  .phone { border-radius: 40px; background: #111; padding: 10px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); }
+  .screen { position: relative; border-radius: 30px; overflow: hidden; background: var(--paper); --k: 1;
+    /* phone type scale, at 390 wide. Small and tight on purpose; floors keep the smallest phone readable */
+    --t-cap: max(9.5px, calc(11px * var(--k)));     /* mono: dates, counts, captions, key */
+    --t-ui: max(11.5px, calc(13px * var(--k)));     /* sans: buttons, chips, footer links, strip */
+    --t-body: max(13px, calc(15px * var(--k)));     /* sans: lede, index, descriptions */
+    --t-row: max(15px, calc(17px * var(--k)));      /* sans: row titles, questions */
+    --s-1: calc(8px * var(--k)); --s-2: calc(16px * var(--k)); --s-3: calc(24px * var(--k)); --s-4: calc(32px * var(--k)); --s-6: calc(48px * var(--k)); }
+  .fold { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #e11d48; z-index: 25; pointer-events: none; }
+  .fold span { position: absolute; right: 6px; top: -16px; font: 10px "IBM Plex Mono", monospace; color: #e11d48; background: var(--paper); padding: 0 4px; }
+  .scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  a { color: inherit; }
+  :is(a, button, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; }
+  .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .mxs { position: absolute; z-index: 2; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+  .mxs.at-end { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
+  .mxs.at-start { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+  .mxs::-webkit-scrollbar { display: none; }
+  .hero .mxs svg { position: static; display: block; }
+  .hero svg.mx .lit { pointer-events: auto; }
+  .blk { position: absolute; z-index: 3; }
+  .id { font: 400 var(--t-ui)/1.5 "DM Sans", sans-serif; color: var(--muted); }
+  .id strong { color: var(--ink); font-weight: 500; font-size: var(--t-body); }
+  .id img { width: 16px; height: 16px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; filter: grayscale(1); box-shadow: 0 0 0 1px hsl(35 10% 84%); }
+  .id .meta { display: block; margin-top: 6px; line-height: 1.6; font: var(--t-cap) "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .id .open { color: var(--accent); }
+  .lede { font: 400 var(--t-body)/1.5 "DM Sans", sans-serif; text-wrap: pretty; }
+  .idx.stack { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .idx a { display: flex; justify-content: space-between; align-items: center; height: calc(23px * var(--k)); text-decoration: none; font: 400 var(--t-ui) "DM Sans", sans-serif; }
+  .idx a span { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); }
+  .st .n { font: 900 40px/0.85 "Doto", monospace; display: block; white-space: nowrap; }
+  .st .c { display: block; white-space: nowrap; margin-top: calc(8px * var(--k)); font: var(--t-cap)/1.45 "IBM Plex Mono", monospace; color: var(--muted); }
+  .keyline { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--muted); display: flex; flex-wrap: wrap; column-gap: calc(14px * var(--k)); row-gap: 4px; }
+  .keyline span { white-space: nowrap; }
+  .keyline i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .strip { position: absolute; left: 0; right: 0; background: var(--ink); color: hsl(40 10% 86%); overflow: hidden; display: flex; align-items: center; z-index: 1; }
+  .strip div { white-space: nowrap; font: 400 var(--t-ui) "DM Sans", sans-serif; animation: tick 40s linear infinite; }
+  .strip i { font-style: normal; color: hsl(40 8% 46%); padding: 0 12px; }
+  .strip .m { font: var(--t-cap) "IBM Plex Mono", monospace; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .strip div { animation: none; } }
+
+  /* hologram, grainy (the badge's foil recipe) */
+  .holo { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; }
+  .getin { position: absolute; z-index: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: calc(10px * var(--k)); text-decoration: none; color: var(--ink); font: 500 var(--t-body)/1.2 "DM Sans", sans-serif; letter-spacing: -0.01em; }
+  .getin svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); flex: none; transition: transform 200ms var(--ease-out); }
+  .getin:active svg { transform: translate(2px, -2px); }
+  .holo .foil { position: absolute; inset: -150%; opacity: .82; filter: blur(22px) saturate(1.2);
+    background: radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%), radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
+      conic-gradient(from 210deg at 50% 50%, #a7b6f4 0deg, #c4a9f3 35deg, #f2a7e3 70deg, #f6eea4 105deg, #bdf1ac 135deg, #92ecd9 165deg, #9ccaf5 200deg, #a7b6f4 230deg, #c4a9f3 265deg, #f2a7e3 290deg, #f6eea4 315deg, #92ecd9 340deg, #a7b6f4 360deg);
+    animation: drift 14s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+  @keyframes drift { to { transform: translate(18%, 10%); } }
+  @media (prefers-reduced-motion: reduce) { .holo .foil { animation: none; } }
+  .holo .tint { position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60); opacity: .55; }
+  .holo .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* tactile buttons */
+  .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; background: none; border-radius: 9px; font: 500 var(--t-ui) "DM Sans", sans-serif; color: var(--ink); text-decoration: none; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform 120ms var(--ease-out); }
+  .btn.xl { height: max(44px, calc(48px * var(--k))); padding: 0 18px; font-size: var(--t-body); border-radius: 11px; }
+  .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: linear-gradient(180deg, color-mix(in oklch, var(--secondary) 62%, var(--paper)), color-mix(in oklch, var(--secondary) 94%, var(--ink)));
+    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), inset 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  .btn.solid { color: var(--paper); }
+  .btn.solid::before { background: linear-gradient(180deg, color-mix(in oklch, var(--ink) 88%, var(--paper)), var(--ink));
+    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 22%, transparent), inset 0 -1px 0 color-mix(in oklch, black 25%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 80%, black), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 14px; height: 14px; flex: none; }
+  .btn.xl svg { width: 16px; height: 16px; }
+  .btn .sw { display: inline-grid; } .btn .sw > * { grid-area: 1 / 1; transition: opacity 160ms var(--ease-out); }
+  .btn .sw .b { opacity: 0; } .btn.copied .sw .a { opacity: 0; } .btn.copied .sw .b { opacity: 1; }
+
+  /* ---------- sections: the margin lines run on; head on top, then content ---------- */
+  .s { position: relative; border-top: 1px solid var(--line); padding: var(--s-4) calc(30px * var(--k)) var(--s-6); }
+  .shead { display: block; text-decoration: none; color: inherit; margin: calc(var(--s-4) * -1) -16px var(--s-3); padding: var(--s-4) 16px 0; }
+  a.shead:active { background: hsl(35 9% 11% / .03); }
+  .meta { display: flex; align-items: center; gap: 10px; color: var(--subtle); font: var(--t-cap) "IBM Plex Mono", monospace; }
+  .glyph { display: grid; grid-template-columns: repeat(3, 3px); gap: 2px; color: var(--muted); }
+  .glyph i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .25; } .glyph i.on { opacity: 1; }
+  .meta .cnt { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: var(--s-2); }
+  .stitle { margin: 0; font: 900 max(30px, calc(38px * var(--k)))/1 "Doto", monospace; color: var(--ink); min-width: 0; }
+  .seeall { flex: none; }
+  .seeall svg { width: calc(28px * var(--k)); height: calc(28px * var(--k)); display: block; }
+  .rowlink { display: flex; gap: 14px; align-items: flex-start; padding: 0 0 var(--s-3); text-decoration: none; }
+  .rowlink:last-child { padding-bottom: 0; }
+  .rowlink img { width: calc(26px * var(--k)); height: calc(26px * var(--k)); border-radius: 6px; box-shadow: 0 0 0 1px hsl(35 10% 86%); flex: none; margin-top: -2px; }
+  .rowlink .m { flex: 1; min-width: 0; }
+  .rowlink .top { display: block; }
+  .rowlink .name { display: block; font-weight: 500; font-size: var(--t-row); line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: break-word; }
+  .rowlink .date { display: block; margin-top: 4px; font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); font-variant-numeric: tabular-nums; }
+  .rowlink .sub { display: block; font-size: var(--t-body); line-height: 1.5; color: var(--muted); margin-top: var(--s-1); text-wrap: pretty; }
+  .stackrow { padding-top: var(--s-3); } .stackrow:first-child { padding-top: 0; }
+  .more summary { padding: var(--s-3) 0 0 !important; font: var(--t-ui) "DM Sans", sans-serif; color: var(--muted); justify-content: flex-start; gap: 8px; }
+  .more summary b { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); font-weight: 400; }
+  .more summary::after { margin-left: auto; }
+  .more { border: 0 !important; }
+  .stackrow > span { display: block; font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); margin-bottom: var(--s-1); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .chip { position: relative; isolation: isolate; height: 30px; padding: 0 11px; display: inline-flex; align-items: center; font: 400 var(--t-ui) "DM Sans"; border-radius: 7px; }
+  .chip::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, color-mix(in oklch, var(--secondary) 62%, var(--paper)), color-mix(in oklch, var(--secondary) 94%, var(--ink))); box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 10%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  details { border-bottom: 1px solid hsl(35 10% 92%); } details:last-child { border-bottom: 0; }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); padding: calc(18px * var(--k)) 0; font-weight: 500; font-size: var(--t-row); line-height: 1.3; }
+  details:first-child summary { padding-top: 0; } details:last-child:not([open]) summary { padding-bottom: 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 300 var(--t-row) "DM Sans", sans-serif; color: var(--subtle); transition: transform 200ms var(--ease-out); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: -8px 0 20px; color: var(--muted); font-size: var(--t-body); line-height: 1.6; text-wrap: pretty; }
+  details:last-child p { margin-bottom: 0; }
+  .hi-ctas { display: grid; gap: var(--s-1); }
+  .hi-ctas .btn { width: 100%; }
+  .cards { position: relative; isolation: isolate; display: grid; margin-top: var(--s-3); border-radius: 12px; }
+  .cards::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, color-mix(in oklch, var(--secondary) 62%, var(--paper)), color-mix(in oklch, var(--secondary) 94%, var(--ink))); box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  .card-l + .card-l { border-top: 1px solid hsl(35 10% 89%); }
+  .card-l { position: relative; isolation: isolate; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; min-height: max(52px, calc(58px * var(--k))); padding: 0 16px; text-decoration: none; }
+  .card-l > span { min-width: 0; }
+  .card-l::before { display: none; content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, color-mix(in oklch, var(--secondary) 62%, var(--paper)), color-mix(in oklch, var(--secondary) 94%, var(--ink))); box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), inset 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  .card-l:active { transform: translateY(1px); }
+  .card-l .ico { width: 24px; height: 24px; }
+  .card-l .nm { font-weight: 500; font-size: var(--t-body); display: block; }
+  .card-l .hd { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--muted); display: block; margin-top: 2px; }
+  .card-l .arr { width: 22px; height: 22px; color: var(--muted); }
+
+  /* ---------- footer: identity across, then two columns ---------- */
+  footer { position: relative; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; }
+  footer > .fc { padding: var(--s-3) 12px var(--s-3) calc(30px * var(--k)); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  footer > .fc { padding-left: calc(30px * var(--k)); padding-right: 12px; }
+  footer .fid { grid-column: 1 / -1; padding-right: calc(30px * var(--k)); }
+  footer .wide { grid-column: 1 / -1; padding-top: 0; }
+  footer .wide .links { display: flex; flex-wrap: wrap; column-gap: 20px; }
+  footer .fl { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); margin-bottom: 4px; }
+  footer nav a { font: 400 var(--t-ui) "DM Sans", sans-serif; text-decoration: none; min-height: 36px; display: flex; align-items: center; }
+  .flock { font: 600 calc(26px * var(--k))/1 "DM Sans", sans-serif; letter-spacing: -0.045em; }
+  .flock i { font-style: normal; color: var(--accent); } .flock em { font-weight: 300; letter-spacing: -0.01em; color: var(--muted); }
+  .fid p { margin: 10px 0 0; font: 400 var(--t-ui)/1.5 "DM Sans", sans-serif; color: var(--muted); }
+  .fid .fm { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--muted); margin-top: 12px; }
+  .fid .open { color: var(--accent); }
+  .fbar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding: 14px calc(30px * var(--k)) 104px; font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); }
+  .fbar a { color: var(--muted); text-decoration: none; min-height: 36px; display: inline-flex; align-items: center; }
+
+  /* dock: hidden over the first screen */
+  .dock { position: absolute; left: 50%; bottom: 14px; z-index: 20; display: flex; gap: 4px; padding: 4px; background: #1b1a18; border-radius: 999px; box-shadow: 0 0 0 1px hsl(0 0% 100% / .1), 0 8px 20px -6px rgb(0 0 0 / .5); transform: translate(-50%, 24px); opacity: 0; transition: transform 240ms var(--ease-out), opacity 200ms; pointer-events: none; }
+  .dock.on { transform: translate(-50%, 0); opacity: 1; }
+  .dock i { width: 32px; height: 32px; border-radius: 50%; background: #2e2c29; display: block; }
+  .tip { position: absolute; z-index: 30; pointer-events: none; background: var(--ink); color: var(--paper); font: 500 var(--t-ui)/1.4 "DM Sans", sans-serif; padding: 7px 10px; border-radius: 8px; opacity: 0; transition: opacity 120ms; max-width: 220px; }
+  .tip.on { opacity: 1; } .tip span { display: block; font: 400 var(--t-cap)/1.6 "IBM Plex Mono", monospace; color: hsl(40 8% 64%); }
+  .bad { outline: 2px solid #e11d48 !important; outline-offset: -1px; }
+  .cap b.ok { color: #15803d; } .cap b.no { color: #e11d48; }
+  .notes { margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; font-size: 13.5px; color: var(--muted); max-width: 1000px; }
+  .notes b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="pt">The homepage on a phone, v8: a smaller index</h1>
+  <p class="sub">Five real phones, smallest first. One layout everywhere: every size, gap and the timeline's dot pitch follow one factor (screen width / 390), with floors so the smallest phone stays readable. The red dashed line marks where each phone's first screen ends. Each runs an overflow check on itself after it lays out (the result is in its caption, and anything that pokes out gets a red outline). Open the FAQ answers and "Backend and testing" too: the check runs again.</p>
+  <div class="row" id="row"></div>
+  <div class="notes">
+    <div><b>A calmer first screen</b>The three numbers sit in one row, same size, each caption under its number, instead of three stacked rows. Lines: the two margins, the middle line where two cells sit side by side, and three row lines. Nothing between the numbers, nothing running through the sections.</div>
+    <div><b>Get in touch is the whole cell</b>The hologram cell itself is the link, with its label and a big arrow. A button inside a 128px cell did not fit on a 320 phone.</div>
+    <div><b>Holds, then breaks</b>Lede and index stay side by side while the index cell is at least 110px wide (390 and 360). On 320 the index moves under the lede, in two columns. Captions under the numbers wrap instead of running off.</div>
+    <div><b>The timeline scrolls sideways</b>One band, 9px a month, opening on now (the pulsing mint dot). The earlier years fade in from the left edge and the 24 peeks in, so it is clear there is more; swipe to reach 2022 and the Coinbase dot. Tap any dot for its project. The page itself never scrolls sideways.</div>
+    <div><b>Sections</b>No rules between rows (24px of space instead). Dates sit under the title, so a long title never squeezes them. The stack shows Core and folds the other 13 tools behind "Backend and testing". Say hi: the buttons go full width, and the three links share one card.</div>
+    <div><b>Footer</b>One rule at the top only. Identity, then Site and Elsewhere side by side, Extras in a line, then the bar.</div>
+  </div>
+</div>
+
+<template id="tpl">
+  <div class="phone"><div class="screen"><div class="scroller"><div class="pg">
+    <div class="hero">
+      <div class="holo"><div class="foil"></div><div class="tint"></div><div class="grain"></div></div>
+      <svg class="g"></svg>
+      <div class="blk id"><strong><img src="../../../../public/images/avatar.png" alt="">Shashwat Tripathi</strong><br>Design engineer, Bengaluru<span class="meta"><span class="clock">10:42</span> IST<br><span class="open">● Open to work</span></span></div>
+      <a class="getin" href="mailto:contact@shashwa7.in">Get in touch<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg></a>
+      <div class="blk lede">I build interfaces that scale to millions and still feel hand-made.</div>
+      <div class="blk idx"><a href="#"><b style="font-weight:400">Work</b><span>03</span></a><a href="#"><b style="font-weight:400">Projects</b><span>03</span></a><a href="#"><b style="font-weight:400">Writing</b><span>03</span></a><a href="#"><b style="font-weight:400">Coffee</b><span>↗</span></a></div>
+      <div class="blk st" data-k="0"><span class="n">1M+</span><span class="c">users reached</span></div>
+      <div class="blk st" data-k="1"><span class="n">12+</span><span class="c">products shipped</span></div>
+      <div class="blk st" data-k="2"><span class="n">5 yrs</span><span class="c">building web apps</span></div>
+      <div class="blk keyline"><span><i style="background:#1e1c19"></i>Work</span><span><i style="background:#087068"></i>Side project</span><span><i style="background:#a8a29e"></i>Where I was</span></div>
+      <div class="mxs" aria-label="Timeline, Jan 2022 to now. Scroll sideways." tabindex="0"><svg class="mx" aria-hidden="true"></svg></div>
+      <div class="strip"><div>&nbsp;Open to work<i>*</i>Design engineering for AI and Web3 teams<i>*</i>Bengaluru, working worldwide<i>*</i><span class="m">contact@shashwa7.in</span><i>*</i>Open to work<i>*</i>Design engineering for AI and Web3 teams<i>*</i>Bengaluru, working worldwide<i>*</i><span class="m">contact@shashwa7.in</span><i>*</i></div></div>
+    </div>
+
+    <section class="s"><div class="shead" data-l="Work" data-c="3 roles" data-n="1"></div>
+      <a class="rowlink" href="#"><img src="../../../../public/images/shopos.jpeg" alt=""><span class="m"><span class="top"><span class="name">ShopOS</span><span class="date">01.2026 → 10.2026</span></span><span class="sub">Frontend Engineer. Built Sloosh, Spacelab and the ShopOS app.</span></span></a>
+      <a class="rowlink" href="#"><img src="../../../../public/images/dehidden_logo.jpeg" alt=""><span class="m"><span class="top"><span class="name">Dehidden</span><span class="date">01.2022 → 12.2025</span></span><span class="sub">Frontend Developer (Web3). Sole frontend engineer on 9 AI and Web3 products for Coinbase, Polygon and Play AI.</span></span></a>
+      <a class="rowlink" href="#"><img src="../../../../public/images/copestudio.jpeg" alt=""><span class="m"><span class="top"><span class="name">Cope.Studio</span><span class="date">01.2022 → 03.2022</span></span><span class="sub">Frontend Developer. Frontend internship on client-facing React work.</span></span></a>
+    </section>
+    <section class="s"><a class="shead" href="#" aria-label="All writing" data-l="Writing" data-c="3 latest" data-n="2" data-link="1"></a>
+      <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">What I learned building a nudge service</span><span class="date">Aug 2026</span></span></span></a>
+      <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Teaching JavaScript to hold a pencil</span><span class="date">Aug 2026</span></span></span></a>
+      <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">AI Assistant with SMTP setup</span><span class="date">Jan 2025</span></span></span></a>
+    </section>
+    <section class="s"><div class="shead" data-l="Currently" data-c="19 tools" data-n="3"></div>
+      <div class="stackrow"><span>Core</span><div class="chips"><b class="chip">TypeScript</b><b class="chip">React</b><b class="chip">Next.js</b><b class="chip">Tailwind</b><b class="chip">shadcn/ui</b><b class="chip">Figma</b></div></div>
+      <details class="more"><summary>Backend and testing <b>13</b></summary>
+      <div class="stackrow"><span>Backend</span><div class="chips"><b class="chip">Node</b><b class="chip">Express</b><b class="chip">Postgres</b><b class="chip">MongoDB</b><b class="chip">Redis</b><b class="chip">Docker</b><b class="chip">AWS</b><b class="chip">Cloudflare</b><b class="chip">Vercel</b></div></div>
+      <div class="stackrow"><span>Testing</span><div class="chips"><b class="chip">Vitest</b><b class="chip">Playwright</b><b class="chip">Jest</b><b class="chip">Testing Library</b></div></div></details>
+    </section>
+    <section class="s"><a class="shead" href="#" aria-label="All projects" data-l="Projects" data-c="3 of 6" data-n="4" data-link="1"></a>
+      <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Swoopy</span><span class="date">Oct 2026</span></span><span class="sub">A Chrome extension that saves the images Chrome won't.</span></span></a>
+      <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Santul</span><span class="date">Oct 2026</span></span><span class="sub">Meals, workouts and weight, kept in balance.</span></span></a>
+      <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Kiryouku</span><span class="date">Dec 2025</span></span><span class="sub">Productivity tool that blocks distracting sites</span></span></a>
+    </section>
+    <section class="s"><div class="shead" data-l="Questions" data-c="5" data-n="5"></div>
+      <details><summary>Are you available for new work?</summary><p>Yes. I'm open to senior frontend and full-stack roles, plus freelance or consulting engagements. The fastest way to start is an email to contact@shashwa7.in.</p></details>
+      <details><summary>What's your core stack?</summary><p>React, Next.js, TypeScript and Tailwind on the frontend. On the backend I work with Node, PostgreSQL, Vercel, AWS and event/trigger workflows (Trigger.dev).</p></details>
+      <details><summary>Do you work remotely?</summary><p>Yes. I spent four years working remotely with distributed teams and partners including Coinbase, Polygon and Sentient, and I'm open to remote roles.</p></details>
+      <details><summary>What kind of projects do you take on?</summary><p>Product UIs, design systems, complex AI and Web3 frontends, and performance work. I can own a build end to end or embed with an existing team.</p></details>
+      <details><summary>How do we get started?</summary><p>Email contact@shashwa7.in with a short note about your project or role, and I'll reply quickly.</p></details>
+    </section>
+    <section class="s"><div class="shead" data-l="Say hi" data-c="contact@shashwa7.in" data-n="6"></div>
+      <div class="hi-ctas">
+        <a class="btn solid xl" href="mailto:contact@shashwa7.in">Email me <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+        <button class="btn xl copy" type="button" aria-label="Copy email address contact@shashwa7.in">Copy email <span class="sw"><svg class="a" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="7" height="7" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg><svg class="b" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3.5 8.5 3 3 6-7"/></svg></span></button>
+      </div>
+      <div class="cards">
+        <a class="card-l" href="#"><svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg><span><span class="nm">GitHub</span><span class="hd">shashwa7-dev</span></span><svg class="arr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg></a>
+        <a class="card-l" href="#"><svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z"/></svg><span><span class="nm">LinkedIn</span><span class="hd">in/shashwa7</span></span><svg class="arr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg></a>
+        <a class="card-l" href="#"><svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z"/></svg><span><span class="nm">X</span><span class="hd">@offcod8</span></span><svg class="arr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg></a>
+      </div>
+    </section>
+    <footer>
+      <div class="fc fid"><div class="flock">offcod8<i>.</i> <em>/ creatives</em></div><p>Design engineer, Bengaluru. Interfaces that scale to millions and still feel hand-made.</p><span class="fm"><span class="clock">10:42</span> IST · <span class="open">● Open to work</span></span></div>
+      <nav class="fc" aria-label="Site"><span class="fl">Site</span><a href="#">Work</a><a href="#">Projects</a><a href="#">Writing</a><a href="#">Shelf</a><a href="#">CV</a><a href="#">Coffee</a></nav>
+      <nav class="fc" aria-label="Elsewhere"><span class="fl">Elsewhere</span><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">X</a><a href="mailto:contact@shashwa7.in">Email</a></nav>
+      <nav class="fc wide" aria-label="Extras"><span class="fl">Extras</span><span class="links"><a href="#">Souvenir card</a><a href="#">Play Vice Hunt</a><a href="#">For agents</a></span></nav>
+      <div class="fbar"><span>© 2026 Shashwat Tripathi</span><a href="#">Back to top ↑</a></div>
+    </footer>
+  </div></div><nav class="dock" aria-label="Site"><i></i><i></i><i></i><i></i><i></i></nav><div class="tip"></div></div></div>
+</template>
+
+<script>
+const LS = -0.045, MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const place = (el, x, y, w) => Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w == null ? '' : w + 'px' });
+const SHIPS = [
+  ['Coinbase × Polygon NFT', 2022, 6, 'work'], ['Dehidden Quest × Web3Conf', 2022, 8, 'work'], ['NFT Wrapped 2022', 2022, 12, 'work'],
+  ['Polygon Copilot', 2023, 6, 'work'], ['PlayAI.network', 2024, 6, 'work'], ['Node Explorer', 2024, 9, 'work'],
+  ['Agent Experience', 2025, 3, 'work'], ['MadRims by PlayAI', 2025, 9, 'work'], ['PlayAI Hub', 2026, 1, 'work'],
+  ['Kiryouku', 2025, 12, 'side'], ['PaperNoise', 2026, 1, 'side'], ['Ganapati', 2026, 9, 'side'], ['Swoopy', 2026, 10, 'side'], ['Santul', 2026, 10, 'side'],
+];
+const DIG = { 2: ['01110','10001','00001','00010','00100','01000','11111'], 3: ['11111','00010','00100','00010','00001','10001','01110'],
+  4: ['00010','00110','01010','10010','11111','00010','00010'], 5: ['11111','10000','11110','00001','00001','10001','01110'], 6: ['00110','01000','10000','11110','10001','10001','01110'] };
+const where = c => c <= 47 ? 'Dehidden' : c <= 57 ? 'ShopOS' : null;
+
+function build(W, H, name) {
+  const col = document.createElement('div'); col.className = 'col';
+  col.innerHTML = `<div class="cap"><b style="color:var(--ink);font-weight:500">${name}</b> · ${W} × ${H}<br>overflow check: <b class="res">…</b></div>`;
+  const ph = document.getElementById('tpl').content.firstElementChild.cloneNode(true);
+  const screen = ph.querySelector('.screen'); Object.assign(screen.style, { width: W + 'px', height: H + 'px' });
+  const K = Math.max(.82, Math.min(1.1, W / 390)); screen.style.setProperty('--k', K);
+  col.appendChild(ph); document.getElementById('row').appendChild(col);
+  const q = s => ph.querySelector(s), qa = s => ph.querySelectorAll(s);
+  const L1 = Math.round(20 * K), L2 = Math.round(W * 0.6), LR = W - L1, pad = Math.round(10 * K);
+
+  // top row: identity left; the hologram cell right IS the Get in touch link
+  const id = q('.id'); place(id, L1 + pad, Math.round(14 * K), L2 - L1 - 2 * pad);
+  const r1 = Math.round(id.offsetTop + id.offsetHeight + 14 * K);
+  // the cell is bounded by its own lines: line 2 on the left, the right margin line, and the row line under it. Nothing past them.
+  const cell = { left: L2 + 1 + 'px', top: '0px', width: LR - L2 - 1 + 'px', height: r1 + 'px' };
+  Object.assign(q('.holo').style, cell); Object.assign(q('.getin').style, cell);
+  // wordmark on its baseline
+  const c = document.createElement('canvas').getContext('2d'); c.font = '600 200px "DM Sans"'; c.letterSpacing = (LS * 200) + 'px';
+  const t = c.measureText('offcod8.'), size = 200 * (L2 - L1 - 2 * pad) / (t.actualBoundingBoxLeft + t.actualBoundingBoxRight), x0 = L1 + pad + t.actualBoundingBoxLeft * size / 200;
+  const base = r1 + Math.round(size * 0.72 + 30 * K);
+  c.font = 'italic 300 100px "DM Sans"'; const tag = Math.min(Math.round(size * .34), Math.floor(100 * (LR - L2 - 2 * pad) / c.measureText('/ creatives').width));
+  // lede and index side by side while the index cell holds its links; below that, the index goes under the lede in two columns
+  const lede = q('.lede'), idx = q('.idx'), side = true; // one layout on every phone: the type scales instead
+  if (side) { place(lede, L1 + pad, base + Math.round(18 * K), L2 - L1 - 2 * pad); place(idx, L2 + pad, base + Math.round(12 * K), LR - L2 - 2 * pad); }
+  else { place(lede, L1 + pad, base + 20, LR - L1 - 2 * pad); idx.classList.add('stack'); place(idx, L1 + pad, lede.offsetTop + lede.offsetHeight + 12, LR - L1 - 2 * pad); }
+  const r4 = Math.round(Math.max(lede.offsetTop + lede.offsetHeight, idx.offsetTop + idx.offsetHeight) + 18 * K);
+  // stats as a grid on the hero's own lines: row one is two cells split on line 2 (1M+, 12+), row two is one cell across (5 yrs),
+  // which then heads the timeline under it. One numeral size for all three: the largest that fits every cell, 40px at most (scaled).
+  const cellsSt = [[L1, L2], [L2, LR], [L1, LR]], mc = document.createElement('canvas').getContext('2d'); mc.font = '900 100px "Doto"';
+  const nfs = Math.floor(Math.min(40 * K, ...['1M+', '12+', '5 yrs'].map((t, i) => 100 * (cellsSt[i][1] - cellsSt[i][0] - 2 * pad) / mc.measureText(t).width)));
+  const sts = [...qa('.st')]; sts.forEach(el => el.querySelector('.n').style.fontSize = nfs + 'px');
+  const stTop = r4 + Math.round(18 * K);
+  sts.slice(0, 2).forEach((el, i) => place(el, cellsSt[i][0] + pad, stTop, cellsSt[i][1] - cellsSt[i][0] - 2 * pad));
+  const rowA = Math.round(Math.max(...sts.slice(0, 2).map(el => el.offsetTop + el.offsetHeight)) + 18 * K);
+  place(sts[2], L1 + pad, rowA + Math.round(18 * K), LR - L1 - 2 * pad);
+  const stBottom = sts[2].offsetTop + sts[2].offsetHeight;
+  // the key, then the timeline: one band, 9px a month, scrolled sideways; it opens on now, with the earlier years fading in from the left
+  const kl = q('.keyline'); place(kl, L1 + pad, stBottom + Math.round(22 * K), LR - L1 - 2 * pad);
+  const pitch = 9 * K, R = 2.3 * K, r0 = 1 * K, ROWS = 8, inset = 10, bandW = 60 * pitch + inset * 2;
+  const mxs = q('.mxs'), mTop = kl.offsetTop + kl.offsetHeight + Math.round(14 * K), bandH = Math.ceil((ROWS - 1) * pitch + R * 2 + 4);
+  Object.assign(mxs.style, { left: L1 + 1 + 'px', width: (LR - L1 - 1) + 'px', top: mTop + 'px', height: bandH + 'px' });
+  const pos = cc => ({ x: inset + pitch * (cc + .5), top: R + 2 });
+  const floor = mTop + bandH;
+  const cells = {}, glyph = {};
+  for (let cc = 0; cc < 60; cc++) { const w = where(cc); if (w) cells[cc + ',7'] = { k: 'span', t: w, d: `${MON[cc % 12]} ${2022 + Math.floor(cc / 12)}` }; }
+  SHIPS.forEach(([n, y, m, k]) => { const cc = (y - 2022) * 12 + m - 1; let r = k === 'work' ? 5 : 4; if (cells[cc + ',' + r]) r = 3; cells[cc + ',' + r] = { k, t: n, d: `${MON[m - 1]} ${y}` }; });
+  for (let y = 0; y < 5; y++) [...String(22 + y)].forEach((d, j) => DIG[d].forEach((row, r) => [...row].forEach((b, k) => { if (b === '1') glyph[(y * 12 + j * 6 + k) + ',' + r] = 1; })));
+  const fill = { work: '#1e1c19', side: '#087068', span: '#a8a29e' }, hits = [];
+  let m = '';
+  for (let cc = 0; cc < 60; cc++) for (let r = 0; r < ROWS; r++) {
+    const cl = cells[cc + ',' + r], p0 = pos(cc), x = p0.x, y = p0.top + r * pitch;
+    if (!cl) { m += glyph[cc + ',' + r] ? `<circle cx="${x}" cy="${y}" r="${R * .8}" fill="hsl(35 12% 80%)"/>` : `<circle cx="${x}" cy="${y}" r="${r0}" fill="hsl(35 10% 88%)"/>`; continue; }
+    m += `<circle class="lit" data-i="${hits.length}" cx="${x}" cy="${y}" r="${cl.k === 'span' ? R * .85 : R}" fill="${fill[cl.k]}"/>`; hits.push({ ...cl, x, y });
+  }
+  const nw = pos(59);
+  m += `<circle cx="${nw.x}" cy="${nw.top + 7 * pitch}" r="${R}" fill="#087068"><animate attributeName="opacity" values="1;.35;1" dur="1.8s" repeatCount="indefinite"/></circle>`;
+  const stripH = Math.round(48 * K), heroH = floor + stripH;
+  const fold = document.createElement('div'); fold.className = 'fold'; fold.style.top = H + 'px'; fold.innerHTML = '<span>first screen ends</span>'; q('.pg').style.position = 'relative'; q('.pg').appendChild(fold);
+  q('.hero').style.height = heroH + 'px';
+  Object.assign(q('.strip').style, { top: floor + 'px', height: stripH + 'px' });
+  // lines: the two margins, the middle line where two cells sit side by side, and three rows. Nothing else.
+  const Ls = 'stroke="hsl(35 10% 87%)" stroke-width="1" shape-rendering="crispEdges"';
+  let s = '';
+  [L1, LR].forEach(x => s += `<line x1="${x}" y1="0" x2="${x}" y2="${floor}" ${Ls}/>`);
+  s += `<line x1="${L2}" y1="0" x2="${L2}" y2="${rowA}" ${Ls}/>`;
+  [r1, base, r4, rowA].forEach(y => s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" ${Ls}/>`);
+  s += `<text x="${x0}" y="${base - Math.round(size * .02)}" font-family="DM Sans" font-weight="600" font-size="${size}" letter-spacing="${LS * size}" fill="hsl(35 9% 11%)">offcod8<tspan fill="#087068">.</tspan></text>`;
+  s += `<text x="${L2 + pad}" y="${base - Math.round(size * .02)}" font-family="DM Sans" font-style="italic" font-weight="300" font-size="${tag}" fill="hsl(35 5% 40%)">/ creatives</text>`;
+  const g = q('svg.g'), mx = q('svg.mx'), tip = q('.tip');
+  g.setAttribute('viewBox', `0 0 ${W} ${heroH}`); g.innerHTML = s;
+  Object.assign(mx.style, { width: bandW + 'px', height: bandH + 'px' }); mx.setAttribute('viewBox', `0 0 ${bandW} ${bandH}`); mx.innerHTML = m;
+  const edges = () => { mxs.classList.toggle('at-end', mxs.scrollLeft + mxs.clientWidth >= mxs.scrollWidth - 2); mxs.classList.toggle('at-start', mxs.scrollLeft <= 2); };
+  mxs.scrollLeft = mxs.scrollWidth; edges(); mxs.addEventListener('scroll', () => { edges(); tip.classList.remove('on'); }, { passive: true });
+  mx.addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.i; if (i == null) return tip.classList.remove('on');
+    const h = hits[+i], sb = screen.getBoundingClientRect(), r = e.target.getBoundingClientRect(); tip.innerHTML = `${h.t}<span>${h.d}</span>`; tip.classList.add('on');
+    Object.assign(tip.style, { left: Math.min(W - 230, Math.max(8, r.left - sb.left - 40)) + 'px', top: (r.top - sb.top - 54) + 'px' }); });
+  q('.scroller').addEventListener('scroll', () => { tip.classList.remove('on'); q('.dock').classList.toggle('on', q('.scroller').scrollTop > heroH * 0.85); }, { passive: true });
+
+  // section heads: glyph, number, count; then the dot title, shrunk only if it would not fit (never under 32px)
+  qa('.shead').forEach(el => {
+    const tt = el.dataset.l; let h = 0; for (const ch of tt) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const dots = [...Array(9)].map((_, i) => `<i class="${(h >> i) & 1 || i === 4 ? 'on' : ''}"></i>`).join('');
+    el.innerHTML = `<div class="meta"><span class="glyph">${dots}</span><span>${String(el.dataset.n).padStart(2, '0')}</span><span class="cnt">${el.dataset.c}</span></div>
+      <div class="trow"><h2 class="stitle">${tt}</h2>${el.dataset.link ? '<span class="seeall" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square"><path d="M9 23 23 9M11 9h12v12"/></svg></span>' : ''}</div>`;
+    const ti = el.querySelector('.stitle'), room = el.querySelector('.trow').clientWidth - (el.dataset.link ? 44 : 0);
+    let fs = parseFloat(getComputedStyle(ti).fontSize); while (ti.scrollWidth > room && fs > 28) { fs -= 1; ti.style.fontSize = fs + 'px'; }
+  });
+  qa('.copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText('contact@shashwa7.in'); } catch (e) {} b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1600); });
+
+  // overflow check: anything poking past the screen's edges, or text wider than its own box. The marquee and the clipped foil are meant to.
+  const audit = () => {
+    qa('.bad').forEach(e => e.classList.remove('bad'));
+    const sb = screen.getBoundingClientRect(); let n = 0;
+    q('.pg').querySelectorAll('*').forEach(el => {
+      if (el.closest('.strip, .holo, svg, .tip, .fold')) return;
+      const r = el.getBoundingClientRect(); if (!r.width) return;
+      const out = r.right > sb.right + .5 || r.left < sb.left - .5, spill = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0;
+      if (out || spill) { el.classList.add('bad'); n++; }
+    });
+    const res = col.querySelector('.res'); res.textContent = n ? `${n} element${n > 1 ? 's' : ''} overflow` : 'nothing overflows'; res.className = 'res ' + (n ? 'no' : 'ok');
+  };
+  audit(); qa('details').forEach(d => d.addEventListener('toggle', audit));
+}
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+const tick = () => document.querySelectorAll('.clock').forEach(c => c.textContent = fmt.format(new Date()));
+document.fonts.ready.then(() => { [[320, 568, 'iPhone SE (1st gen)'], [375, 667, 'iPhone 7 / 8'], [375, 812, 'iPhone X / 11 Pro'], [390, 844, 'iPhone 12 to 15'], [430, 932, 'iPhone Pro Max']].forEach(([w, h, n]) => build(w, h, n)); tick(); setInterval(tick, 15000); });
+</script>
+</body>
+</html>

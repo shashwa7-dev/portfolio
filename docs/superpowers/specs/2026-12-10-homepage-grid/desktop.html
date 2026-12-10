@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage, final mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=IBM+Plex+Mono:wght@400;500&family=Doto:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: hsl(40 33% 98.5%); --ink: hsl(35 9% 11%); --muted: hsl(35 5% 40%); --subtle: hsl(35 5% 44%);
+    --line: hsl(35 10% 87%); --secondary: hsl(38 20% 95.5%); --accent: #087068; --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --L1: 30.3%; --pad: 16px;
+    /* type scale: one size per role */
+    /* THE RULE. Three faces, one job each.
+       Dot  (Doto 900)      = display: the stat numbers and section titles. Never under 40px.
+       Sans (DM Sans)       = content: anything you read as words. Names, titles, sentences, links, buttons, tags.
+       Mono (IBM Plex Mono) = metadata: values about the content. Dates, times, counts, years, the email address,
+                              captions under numbers, legends, the section number row. Always 12px, never a sentence.
+       Sans steps: 14 (controls, tags, small links) · 16 (body, index) · 18 (row titles, questions, the lede). */
+    --t-cap: 0.75rem;
+    /* spacing scale: every gap on the page is one of these */
+    --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 32px; --s-6: 48px; --s-8: 64px;
+    --measure: 46rem; --t-ui: 0.875rem; --t-body: 1rem; --t-row: 1.125rem; --t-title: clamp(2.75rem, 1.2rem + 3.4vw, 4.5rem);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :is(a, button, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+
+  /* ---------- hero ---------- */
+  #hero { position: relative; height: 100vh; height: 100dvh; min-height: 640px; overflow: hidden; cursor: crosshair; }
+  #hero svg.g { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .blk { position: absolute; z-index: 2; }
+  .hl { position: absolute; left: 0; top: 0; background: hsl(35 9% 11% / 0.03); opacity: 0; pointer-events: none; transition: transform 150ms var(--ease-out), width 150ms var(--ease-out), height 150ms var(--ease-out), opacity 150ms; }
+  #hero.live .hl { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .hl { transition: opacity 150ms; } }
+  .id { font: 400 var(--t-ui)/1.55 "DM Sans", sans-serif; color: var(--muted); cursor: auto; }
+  .id strong { font-size: var(--t-body); }
+  .id .meta { display: block; margin-top: 6px; font: var(--t-cap) "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .id strong { color: var(--ink); font-weight: 500; }
+  .id img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; vertical-align: -3px; margin-right: 7px; box-shadow: 0 0 0 1px hsl(35 10% 84%); filter: grayscale(1); }
+  .id .open { color: var(--accent); }
+  .lede { font: 400 var(--t-row)/1.5 "DM Sans", sans-serif; letter-spacing: -0.005em; text-wrap: pretty; max-width: 34ch; }
+  .idx { font: 400 var(--t-body) "DM Sans", sans-serif; cursor: auto; }
+  .idx a span { font: var(--t-cap) "IBM Plex Mono", monospace; }
+  .idx a { display: flex; justify-content: space-between; text-decoration: none; height: 28px; align-items: center; }
+  .idx a b { font-weight: 400; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px; padding-bottom: 1px; transition: background-size 200ms var(--ease-out); }
+  .idx a:hover b { background-size: 100% 1px; }
+  .idx a span { color: var(--subtle); font-variant-numeric: tabular-nums; }
+  .cn { position: absolute; z-index: 2; font-variant-numeric: tabular-nums; }
+  .cn .n { font: 900 52px/0.85 "Doto", monospace; letter-spacing: 0; color: var(--ink); display: block; }
+  .cn .cap { display: grid; margin-top: 10px; font: var(--t-cap) "IBM Plex Mono", monospace; }
+  .cn .cap > span { grid-area: 1 / 1; white-space: nowrap; transition: opacity 160ms var(--ease-out), filter 160ms var(--ease-out); }
+  .cn .c { color: var(--muted); }
+  .cn .x { color: var(--accent); opacity: 0; filter: blur(2px); }
+  #hero[data-focus="reach"] .cn[data-k="0"] .c, #hero[data-focus="ship"] .cn[data-k="1"] .c, #hero[data-focus="years"] .cn[data-k="2"] .c { opacity: 0; filter: blur(2px); }
+  #hero[data-focus="reach"] .cn[data-k="0"] .x, #hero[data-focus="ship"] .cn[data-k="1"] .x, #hero[data-focus="years"] .cn[data-k="2"] .x { opacity: 1; filter: none; }
+  /* the dot matrix: one column a month, Jan 2022 to Dec 2026 */
+  #mx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  #mx .lit { pointer-events: auto; cursor: pointer; transition: opacity 160ms var(--ease-out); }
+  #mx .hit { pointer-events: auto; cursor: pointer; fill: transparent; }
+  #hero[data-focus="reach"] #mx .lit:not([data-g~="reach"]), #hero[data-focus="ship"] #mx .lit:not([data-g~="ship"]), #hero[data-focus="years"] #mx .lit:not([data-g~="years"]) { opacity: .14; }
+  #hero[data-focus="work"] #mx .lit:not([data-g~="work"]), #hero[data-focus="side"] #mx .lit:not([data-g~="side"]), #hero[data-focus="span"] #mx .lit:not([data-g~="span"]) { opacity: .14; }
+  #mx .key { pointer-events: auto; cursor: default; }
+  #mx .key text { transition: fill 160ms var(--ease-out); }
+  #mx .key:hover text { fill: hsl(35 9% 11%); }
+  #mx .yr { transition: fill 200ms var(--ease-out); }
+  #hero[data-focus="years"] #mx text.yr { fill: hsl(35 14% 88%); }
+  #hero[data-focus="years"] #mx circle.yr { fill: hsl(35 12% 72%); }
+  #mx .lead { opacity: 0; transition: opacity 160ms var(--ease-out); }
+  #hero[data-focus="reach"] #mx .lead { opacity: 1; }
+  #mx.boot .lit { animation: boot 240ms var(--ease-out) both; }
+  @keyframes boot { from { opacity: 0; transform: scale(.6); } }
+  #mx .lit { transform-box: fill-box; transform-origin: center; }
+  #mx .now { animation: nowpulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes nowpulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { #mx.boot .lit, #mx .now { animation: none; } .cn .cap > span { transition: opacity 160ms; filter: none; } }
+  .strip { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); color: hsl(40 10% 86%); overflow: hidden; z-index: 1; display: flex; align-items: center; cursor: auto; }
+  .strip div { white-space: nowrap; font: 400 var(--t-ui) "DM Sans", sans-serif; animation: tick 60s linear infinite; }
+  .strip i { font-style: normal; color: hsl(40 8% 46%); padding: 0 16px; }
+  .strip .m { font: var(--t-cap) "IBM Plex Mono", monospace; }
+  .strip:hover div { animation-play-state: paused; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .strip div { animation: none; } }
+  .ctas { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; cursor: auto; }
+
+  /* ---------- hologram: the badge's own foil recipe, as a cell background ---------- */
+  .holo { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; transition: opacity 300ms var(--ease-out); }
+  .holo.off { opacity: 0; }
+  .holo .foil, .holo .glint { position: absolute; will-change: transform; }
+  .holo .foil { opacity: .82;
+    background:
+      radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
+      radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
+      conic-gradient(from 210deg at 50% 50%, #a7b6f4 0deg, #c4a9f3 35deg, #f2a7e3 70deg, #f6eea4 105deg, #bdf1ac 135deg, #92ecd9 165deg, #9ccaf5 200deg, #a7b6f4 230deg, #c4a9f3 265deg, #f2a7e3 290deg, #f6eea4 315deg, #92ecd9 340deg, #a7b6f4 360deg); }
+  .holo .glint { top: 0; bottom: 0; mix-blend-mode: soft-light; background: linear-gradient(100deg, #ffffff00 30%, #ffffffa0 48%, #ffffff00 62%); }
+  .holo .tint { position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60); }
+  .holo .grain { position: absolute; inset: 0; opacity: .16; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* grainy variant: the foil goes soft-focus and a film grain sits on top.
+     In the build the blur is baked (a pre-blurred foil image), never a live filter. */
+  .holo .grain2 { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  body.grainy .holo .foil { filter: blur(26px) saturate(1.2); }
+  body.grainy .holo .glint { filter: blur(14px); opacity: .8; }
+  body.grainy .holo .tint { opacity: .55; }
+  body.grainy .holo .grain { opacity: .5; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body.grainy .holo .grain2 { opacity: .22; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* ---------- tactile buttons (the site's surface recipe, literal) ---------- */
+  .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; background: none; border-radius: 9px; font: 500 14px "DM Sans", sans-serif; color: var(--ink); text-decoration: none; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform 120ms var(--ease-out); }
+  .btn.sm { height: 32px; padding: 0 12px; font-size: var(--t-ui); }
+  .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    --fill: var(--secondary);
+    background: linear-gradient(180deg, color-mix(in oklch, var(--fill) 62%, var(--paper)), color-mix(in oklch, var(--fill) 94%, var(--ink)));
+    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), inset 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent);
+    transition: filter 120ms var(--ease-out), box-shadow 120ms var(--ease-out); }
+  .btn.solid { color: var(--paper); }
+  .btn.solid::before { background: linear-gradient(180deg, color-mix(in oklch, var(--ink) 88%, var(--paper)), var(--ink));
+    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 22%, transparent), inset 0 -1px 0 color-mix(in oklch, black 25%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 80%, black), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover::before { filter: brightness(.985); } }
+  .btn:active { transform: translateY(1px); }
+  .btn:active::before { box-shadow: inset 0 1px 2px color-mix(in oklch, var(--ink) 12%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent); }
+  .btn svg { width: 14px; height: 14px; flex: none; }
+  .btn .sw { position: relative; display: inline-grid; }
+  .btn .sw > * { grid-area: 1 / 1; transition: opacity 160ms var(--ease-out), filter 160ms var(--ease-out), transform 160ms var(--ease-out); }
+  .btn .sw .b { opacity: 0; filter: blur(2px); transform: scale(.96); }
+  .btn.copied .sw .a { opacity: 0; filter: blur(2px); transform: scale(.96); }
+  .btn.copied .sw .b { opacity: 1; filter: none; transform: none; }
+  .btn .mail { font: 400 var(--t-cap) "IBM Plex Mono", monospace; }
+
+  /* ---------- the stand-in badge ---------- */
+  .badge { position: absolute; z-index: 4; width: 0; height: 0; }
+  .badge .rig { position: absolute; left: 0; top: 0; transform-origin: 0 0; animation: sway 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+  @keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+  @media (prefers-reduced-motion: reduce) { .badge .rig { animation: none; } }
+  .badge .strap { position: absolute; left: -4px; top: 0; width: 8px; background: linear-gradient(90deg, #26241f, #3a3732 50%, #26241f); }
+  .badge .clip { position: absolute; left: -7px; width: 14px; height: 10px; border-radius: 3px; background: linear-gradient(#c9c6bf, #8f8b84); }
+  .badge .card { position: absolute; border-radius: 9px; background: var(--paper); overflow: hidden; box-shadow: 0 0 0 1px hsl(35 10% 84%), 0 10px 18px -8px hsl(35 20% 15% / .35); }
+  .badge .fig { position: absolute; top: 0; filter: grayscale(1) contrast(1.05); }
+  .badge .fade { position: absolute; left: 0; right: 0; background: linear-gradient(transparent, var(--paper)); }
+  .badge .side { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(160deg, hsl(0 0% 100% / .78), hsl(190 60% 92% / .7) 35%, hsl(300 50% 93% / .7) 65%, hsl(0 0% 100% / .8)); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; }
+  .badge .side span { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 8px "IBM Plex Mono", monospace; letter-spacing: .08em; padding-bottom: 8px; }
+  .badge .hole { position: absolute; width: 14px; height: 4px; border-radius: 2px; background: #e9e7e3; box-shadow: inset 0 1px 1px rgb(0 0 0 / .2); }
+  .badge .pill { position: absolute; background: var(--ink); color: var(--paper); border-radius: 999px; font: 500 7.5px "IBM Plex Mono", monospace; letter-spacing: .06em; padding: 4px 7px; white-space: nowrap; }
+
+  /* ---------- sections below: label cell left of line 1, content right of it ---------- */
+  .s { position: relative; display: grid; grid-template-columns: var(--L1) minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .s::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--L1); width: 1px; background: var(--line); }
+  .s > .lab { padding: var(--s-4) var(--pad) var(--s-8); }
+  .s > .body { padding: var(--s-4) var(--s-6) var(--s-8) var(--s-6); min-width: 0; }
+  .s > .body > * { max-width: var(--measure); }
+  .s > .lab { position: relative; }
+  .slabel { height: 100%; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; color: var(--muted); }
+  .slabel .meta { display: flex; align-items: center; gap: 10px; }
+  .slabel .stitle { margin: 0; font: 500 var(--t-title)/1.05 "DM Sans", sans-serif; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
+  .slabel .stitle em { font-style: italic; font-weight: 300; color: var(--muted); }
+  .slabel .trow { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .seeall { flex: none; width: 56px; height: 56px; display: grid; place-items: center; color: var(--ink); border-radius: 12px; margin: 0 -8px -6px 0; transition: background-color 150ms var(--ease-out); }
+  .seeall svg { width: 40px; height: 40px; transition: transform 200ms var(--ease-out); }
+  .lablink { display: block; color: inherit; text-decoration: none; cursor: pointer; transition: background-color 160ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .lablink:hover { background: hsl(35 9% 11% / .025); } .lablink:hover .seeall svg { transform: translate(3px, -3px); } .lablink:hover .stitle { color: var(--ink); } }
+  .lablink:active .seeall svg { transform: translate(1px, -1px) scale(.96); }
+  .lablink:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) { .seeall svg { transition: none; } }
+  /* dot face titles */
+  body.dot .slabel .stitle { font-family: "Doto", monospace; font-weight: 900; font-size: clamp(2.5rem, 1rem + 3.1vw, 4rem); letter-spacing: 0; line-height: 1; }
+  body.dot .slabel .stitle em { font-style: normal; font-weight: 500; color: var(--subtle); }
+  .switch { position: fixed; left: 14px; bottom: 14px; z-index: 70; display: flex; gap: 2px; padding: 3px; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px hsl(35 10% 84%); font: var(--t-cap) "IBM Plex Mono", monospace; }
+  .switch button { border: 0; background: none; padding: 4px 9px; border-radius: 5px; cursor: pointer; color: var(--muted); font: inherit; }
+  [data-face="sans"] { outline: 1px solid hsl(210 90% 55% / .7); }
+  [data-face="mono"] { outline: 1px solid hsl(25 95% 50% / .8); }
+  [data-face="dot"] { outline: 1px solid hsl(150 70% 35% / .8); }
+  text[data-face="sans"] { fill: hsl(210 90% 45%); } text[data-face="mono"] { fill: hsl(25 95% 45%); }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .slabel .cnt { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .slabel .glyph { display: grid; grid-template-columns: repeat(3, 3px); gap: 2px; }
+  .slabel .glyph i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .25; }
+  .slabel .glyph i.on { opacity: 1; }
+    .slabel .lead { flex: 1; border-bottom: 1px dotted hsl(35 8% 76%); transform: translateY(-3px); }
+  .slabel .no { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); font-variant-numeric: tabular-nums; }
+  .lab .hint { margin-top: 10px; font: 10.5px/1.6 "IBM Plex Mono", monospace; color: var(--subtle); }
+  .rowlink { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3) 0; text-decoration: none; border-bottom: 1px solid hsl(35 10% 92%); }
+  .rowlink:first-child { padding-top: 0; }
+  .rowlink:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rowlink img { margin-top: -4px; width: 32px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px hsl(35 10% 86%); flex: none; }
+  .rowlink .m { flex: 1; min-width: 0; }
+  .rowlink .top { display: flex; justify-content: space-between; gap: var(--s-3); align-items: baseline; }
+  .rowlink .name { font-weight: 500; font-size: var(--t-row); line-height: 1.3; letter-spacing: -0.01em; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px; padding-bottom: 1px; transition: background-size 200ms var(--ease-out); }
+  .rowlink:hover .name { background-size: 100% 1px; }
+  .rowlink .date { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rowlink .sub { font-size: var(--t-body); line-height: 1.5; color: var(--muted); margin-top: var(--s-1); text-wrap: pretty; max-width: 60ch; }
+  .stackrow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) 0 0; align-items: start; }
+  .stackrow:first-child { padding-top: 0; }
+  .stackrow > span { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); padding-top: 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .chip { position: relative; isolation: isolate; height: 30px; padding: 0 11px; display: inline-flex; align-items: center; font: 400 var(--t-ui) "DM Sans"; border-radius: 7px; }
+  .chip::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, color-mix(in oklch, var(--secondary) 62%, var(--paper)), color-mix(in oklch, var(--secondary) 94%, var(--ink))); box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 10%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 8%, transparent); }
+  details { border-bottom: 1px solid hsl(35 10% 92%); }
+  details:first-child summary { padding-top: 0; }
+  details:last-child { border-bottom: 0; }
+  details:last-child summary { padding-bottom: 0; }
+  details[open]:last-child summary { padding-bottom: var(--s-3); }
+  details:last-child p { margin-bottom: 0; }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding: var(--s-3) 0; font-weight: 500; font-size: var(--t-row); line-height: 1.3; letter-spacing: -0.01em; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 300 var(--t-row) "DM Sans", sans-serif; color: var(--subtle); transition: transform 200ms var(--ease-out); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: calc(var(--s-1) * -1) 0 var(--s-3); color: var(--muted); font-size: var(--t-body); line-height: 1.6; max-width: 64ch; text-wrap: pretty; }
+  /* Say hi: the hologram fills the whole content cell, the buttons sit bottom-left on the title's line */
+  #closing .body.holo-host { position: relative; overflow: hidden; min-height: 340px; display: flex; align-items: flex-end; padding-bottom: calc(var(--pad) * 2.5); }
+  #closing .holo { inset: 0; }
+  #closing .closing { position: relative; z-index: 1; }
+  #closing .closing .links a { color: var(--ink); text-decoration-color: hsl(35 9% 11% / .3); }
+  .closing { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .closing .links { display: flex; gap: 24px; margin-left: 12px; font: 400 var(--t-ui) "DM Sans", sans-serif; }
+  .closing .links a { color: var(--muted); text-decoration: underline; text-decoration-color: hsl(35 8% 78%); text-underline-offset: 4px; }
+  /* Say hi: big CTAs, then three link cards */
+  .hi { display: flex; flex-direction: column; gap: var(--s-4); }
+  .hi-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn.xl { height: 48px; padding: 0 20px; font-size: var(--t-body); border-radius: 11px; gap: 10px; }
+  .btn.xl svg { width: 16px; height: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .card-l { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto auto; min-height: 168px; padding: 18px; border-radius: 14px; text-decoration: none; color: var(--ink); transition: transform 160ms var(--ease-out); }
+  .card-l::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: linear-gradient(180deg, color-mix(in oklch, var(--secondary) 62%, var(--paper)), color-mix(in oklch, var(--secondary) 94%, var(--ink)));
+    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--paper) 85%, transparent), inset 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 12%, transparent), 0 1px 2px color-mix(in oklch, var(--ink) 10%, transparent), 0 3px 8px -2px color-mix(in oklch, var(--ink) 8%, transparent);
+    transition: filter 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+  .card-l .ico { width: 28px; height: 28px; flex: none; }
+  .card-l .arr { width: 28px; height: 28px; grid-column: 2; grid-row: 1; color: var(--muted); transition: transform 200ms var(--ease-out), color 160ms var(--ease-out); }
+  .card-l .nm { grid-column: 1 / -1; grid-row: 3; font-weight: 500; font-size: var(--t-row); letter-spacing: -0.01em; }
+  .card-l .hd { grid-column: 1 / -1; grid-row: 4; margin-top: 4px; font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--muted); }
+  @media (hover: hover) and (pointer: fine) { .card-l:hover::before { filter: brightness(.985); } .card-l:hover .arr { transform: translate(3px, -3px); color: var(--ink); } }
+  .card-l:active { transform: translateY(1px); }
+  .card-l:active::before { box-shadow: inset 0 1px 2px color-mix(in oklch, var(--ink) 12%, transparent), 0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent); }
+  .card-l:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } .card-l { min-height: 0; grid-template-rows: auto auto auto; } }
+  /* footer: four cells on the hero's own column lines, then a bar */
+  footer { display: grid; grid-template-columns: 30.3% 17.7% 26.5% 25.5%; border-top: 1px solid var(--line); }
+  footer > .fc { padding: calc(var(--pad) * 1.5) var(--pad) calc(var(--pad) * 2.5); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  footer > .fc + .fc { border-left: 1px solid var(--line); }
+  footer .fl { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); margin-bottom: 4px; }
+  footer nav a { font: 400 var(--t-ui)/1.4 "DM Sans", sans-serif; color: var(--ink); text-decoration: none; display: flex; justify-content: space-between; gap: 12px; width: fit-content; max-width: 100%;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px; padding-bottom: 1px; transition: background-size 200ms var(--ease-out); }
+  footer nav a:hover { background-size: 100% 1px; }
+  footer .fv { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); align-self: center; }
+  .fid p { margin: 6px 0 0; font: 400 var(--t-ui)/1.5 "DM Sans", sans-serif; color: var(--muted); max-width: 34ch; text-wrap: pretty; }
+  .fid .fm { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: auto; padding-top: 16px; }
+  .fid .open { color: var(--accent); }
+  .flock { font: 600 28px/1 "DM Sans", sans-serif; letter-spacing: -0.045em; color: var(--ink); }
+  .flock i { font-style: normal; color: var(--accent); }
+  .flock em { font-weight: 300; letter-spacing: -0.01em; color: var(--muted); }
+  .fbar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding: 14px var(--pad) 110px; font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); }
+  .fbar .top { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
+  .fbar .top svg { width: 14px; height: 14px; transition: transform 200ms var(--ease-out); }
+  .fbar .top:hover { color: var(--ink); } .fbar .top:hover svg { transform: translateY(-2px); }
+
+  /* ---------- record (desktop sankey) ---------- */
+  #rec { position: relative; border-top: 0; }
+  #rec svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #rec .h { position: absolute; z-index: 2; }
+  .colhead { font: var(--t-cap) "IBM Plex Mono", monospace; color: var(--subtle); text-transform: uppercase; letter-spacing: .06em; }
+  .legend { font: var(--t-cap)/2 "IBM Plex Mono", monospace; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; vertical-align: -0.5px; }
+  .lk, .nd, .labg { transition: opacity 180ms; }
+  svg.focus .lk.dim { opacity: .06; }
+  svg.focus .nd.dim, svg.focus .labg.dim { opacity: .3; }
+  .tip { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; background: var(--ink); color: var(--paper); font: 500 var(--t-ui)/1.45 "DM Sans", sans-serif; padding: 8px 11px; border-radius: 8px; max-width: 320px; opacity: 0; transition: opacity 120ms; box-shadow: 0 6px 16px -6px rgb(0 0 0 / .4); }
+  .tip.on { opacity: 1; }
+  .tip .hd { display: flex; align-items: center; gap: 6px; }
+  .tip .swc { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .tip span.l { color: hsl(40 8% 64%); display: block; font: 400 var(--t-cap)/1.6 "IBM Plex Mono", monospace; }
+
+  /* ---------- dock: hidden over the first screen ---------- */
+  .dock { position: fixed; left: 50%; bottom: 16px; z-index: 50; display: flex; gap: 4px; padding: 4px; background: #1b1a18; border-radius: 999px; box-shadow: 0 0 0 1px hsl(0 0% 100% / .1), 0 8px 20px -6px rgb(0 0 0 / .5);
+    transform: translate(-50%, 24px); opacity: 0; pointer-events: none; transition: transform 240ms var(--ease-out), opacity 200ms; }
+  .dock.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  .dock i { width: 28px; height: 28px; border-radius: 50%; background: #2e2c29; display: block; }
+  @media (prefers-reduced-motion: reduce) { .dock { transform: translate(-50%, 0); transition: opacity 200ms; } }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 70; font: 11px "IBM Plex Mono", monospace; background: #fff; color: var(--muted); border-radius: 6px; padding: 5px 9px; box-shadow: 0 0 0 1px hsl(35 10% 84%); }
+</style>
+</head>
+<body class="dot grainy" id="top">
+<div class="switch" role="group" aria-label="Mockup controls"><button type="button" aria-pressed="false" data-g="clean">Holo clean</button><button type="button" aria-pressed="true" data-g="grainy">Holo grainy</button><button type="button" aria-pressed="false" data-h="off">Holo off</button><span style="width:1px;background:hsl(35 10% 86%);margin:2px 3px"></span><button type="button" aria-pressed="false" id="roles">Show faces</button><span style="width:1px;background:hsl(35 10% 86%);margin:2px 3px"></span><button type="button" aria-pressed="true" data-f="dot">Dot titles</button><button type="button" aria-pressed="false" data-f="sans">Sans titles</button></div>
+<div class="toast">Mockup · desktop · scroll for the record and the rest of the page</div>
+
+<!-- ======================= first screen ======================= -->
+<header id="hero">
+  <div class="holo" id="holo" aria-hidden="true"><div class="foil" id="foil"></div><div class="glint" id="glint"></div><div class="tint"></div><div class="grain"></div><div class="grain2"></div></div>
+  <svg class="g" id="g"></svg>
+  <div class="hl" id="hl"></div>
+
+  <div class="blk id" id="idb">
+    <strong><img src="../../../../public/images/avatar.png" alt="">Shashwat Tripathi</strong><br>
+    Design engineer, Bengaluru
+    <span class="meta"><span id="clock">10:42</span> IST · <span class="open">● Open to work</span></span>
+  </div>
+
+  <div class="blk ctas" id="ctas">
+    <a class="btn solid" href="mailto:contact@shashwa7.in">Get in touch
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+    <button class="btn sm" id="copy" type="button" aria-label="Copy email address contact@shashwa7.in">
+      <span class="mail">contact@shashwa7.in</span>
+      <span class="sw"><svg class="a" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="7" height="7" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg><svg class="b" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+    </button>
+  </div>
+
+  <div class="blk lede" id="lede">I build interfaces that scale to millions and still feel hand-made.</div>
+
+  <div class="blk idx" id="idx">
+    <a href="#work"><b>Work</b><span>03</span></a>
+    <a href="#projects"><b>Projects</b><span>03</span></a>
+    <a href="#writing"><b>Writing</b><span>03</span></a>
+    <a href="#"><b>Coffee</b><span>↗</span></a>
+  </div>
+
+  <svg id="mx" aria-hidden="true"></svg>
+  <div class="sr"><h2>Shipped, Jan 2022 to now</h2><ul>
+    <li>Jun 2022: Coinbase × Polygon NFT (Dehidden), 1M+ users</li><li>Aug 2022: Dehidden Quest × Web3Conf</li><li>Dec 2022: NFT Wrapped 2022</li>
+    <li>Jun 2023: Polygon Copilot</li><li>Jun 2024: PlayAI.network</li><li>Sep 2024: Node Explorer</li><li>Mar 2025: Agent Experience</li>
+    <li>Sep 2025: MadRims by PlayAI</li><li>Dec 2025: Kiryouku (side project)</li><li>Jan 2026: PlayAI Hub; PaperNoise (side project)</li>
+    <li>2026 at ShopOS: Sloosh, Spacelab, the ShopOS app</li><li>Sep 2026: Ganapati (side project)</li><li>Oct 2026: Swoopy and Santul (side projects)</li></ul></div>
+  <div class="cn" data-k="0"><span class="n">1M+</span><span class="cap"><span class="c">users reached</span><span class="x">Coinbase × Polygon NFT, Jun 2022</span></span></div>
+  <div class="cn" data-k="1"><span class="n">12+</span><span class="cap"><span class="c">products shipped</span><span class="x">9 dated here, 3 at ShopOS in 2026</span></span></div>
+  <div class="cn" data-k="2"><span class="n">5 yrs</span><span class="cap"><span class="c">building web apps</span><span class="x">Jan 2022 to now</span></span></div>
+
+  <div class="badge" id="badge"><div class="rig">
+    <div class="strap" id="strap"></div><div class="clip" id="clip"></div>
+    <div class="card" id="card"><img class="fig" id="fig" src="../../../../public/starter-pack/mascot.webp" alt=""><div class="fade" id="fade"></div>
+      <div class="side" id="side"><span>offcod8.</span></div><div class="hole" id="hole"></div><div class="pill" id="pill">● SHIPPED 08</div></div>
+  </div></div>
+
+  <div class="strip" id="strip"><div>&nbsp;Open to work<i>*</i>Design engineering for AI and Web3 teams<i>*</i>Bengaluru, working worldwide<i>*</i><span class="m">contact@shashwa7.in</span><i>*</i>Open to work<i>*</i>Design engineering for AI and Web3 teams<i>*</i>Bengaluru, working worldwide<i>*</i><span class="m">contact@shashwa7.in</span><i>*</i></div></div>
+</header>
+
+<!-- ======================= the record (desktop: sankey) ======================= -->
+
+<!-- ======================= the rest of the homepage, on line 1 ======================= -->
+<section class="s" id="work"><div class="lab"><div class="slabel" data-l="Work" data-c="3 roles"></div></div><div class="body">
+  <a class="rowlink" href="#"><img src="../../../../public/images/shopos.jpeg" alt=""><span class="m"><span class="top"><span class="name">ShopOS</span><span class="date">01.2026 → 10.2026</span></span><span class="sub">Frontend Engineer. Built Sloosh, Spacelab and the ShopOS app.</span></span></a>
+  <a class="rowlink" href="#"><img src="../../../../public/images/dehidden_logo.jpeg" alt=""><span class="m"><span class="top"><span class="name">Dehidden</span><span class="date">01.2022 → 12.2025</span></span><span class="sub">Frontend Developer (Web3). Sole frontend engineer on 9 AI and Web3 products for Coinbase, Polygon and Play AI.</span></span></a>
+  <a class="rowlink" href="#"><img src="../../../../public/images/copestudio.jpeg" alt=""><span class="m"><span class="top"><span class="name">Cope.Studio</span><span class="date">01.2022 → 03.2022</span></span><span class="sub">Frontend Developer. Frontend internship on client-facing React work.</span></span></a>
+</div></section>
+
+<section class="s" id="writing"><a class="lab lablink" href="#" aria-label="All writing"><div class="slabel" data-l="Writing" data-c="3 latest" data-href="All writing"></div></a><div class="body">
+  <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">What I learned building a nudge service</span><span class="date">Aug 2026</span></span></span></a>
+  <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Teaching JavaScript to hold a pencil</span><span class="date">Aug 2026</span></span></span></a>
+  <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">AI Assistant with SMTP setup</span><span class="date">Jan 2025</span></span></span></a>
+</div></section>
+
+<section class="s" id="currently"><div class="lab"><div class="slabel" data-l="Currently" data-c="19 tools"></div></div><div class="body">
+  <div class="stackrow"><span>Core</span><div class="chips"><b class="chip">TypeScript</b><b class="chip">React</b><b class="chip">Next.js</b><b class="chip">Tailwind</b><b class="chip">shadcn/ui</b><b class="chip">Figma</b></div></div>
+  <div class="stackrow"><span>Backend</span><div class="chips"><b class="chip">Node</b><b class="chip">Express</b><b class="chip">Postgres</b><b class="chip">MongoDB</b><b class="chip">Redis</b><b class="chip">Docker</b><b class="chip">AWS</b><b class="chip">Cloudflare</b><b class="chip">Vercel</b></div></div>
+  <div class="stackrow"><span>Testing</span><div class="chips"><b class="chip">Vitest</b><b class="chip">Playwright</b><b class="chip">Jest</b><b class="chip">Testing Library</b></div></div>
+</div></section>
+
+<section class="s" id="projects"><a class="lab lablink" href="#" aria-label="All projects"><div class="slabel" data-l="Projects" data-c="3 of 6" data-href="All projects"></div></a><div class="body">
+  <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Swoopy</span><span class="date">Oct 2026</span></span><span class="sub">A Chrome extension that saves the images Chrome won't.</span></span></a>
+  <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Santul</span><span class="date">Oct 2026</span></span><span class="sub">Meals, workouts and weight, kept in balance.</span></span></a>
+  <a class="rowlink" href="#"><span class="m"><span class="top"><span class="name">Kiryouku</span><span class="date">Dec 2025</span></span><span class="sub">Productivity tool that blocks distracting sites</span></span></a>
+</div></section>
+
+<section class="s" id="faq"><div class="lab"><div class="slabel" data-l="Questions" data-c="5"></div></div><div class="body">
+  <details><summary>Are you available for new work?</summary><p>Yes. I'm open to senior frontend and full-stack roles, plus freelance or consulting engagements. The fastest way to start is an email to contact@shashwa7.in.</p></details>
+  <details><summary>What's your core stack?</summary><p>React, Next.js, TypeScript and Tailwind on the frontend. On the backend I work with Node, PostgreSQL, Vercel, AWS and event/trigger workflows (Trigger.dev).</p></details>
+  <details><summary>Do you work remotely?</summary><p>Yes. I spent four years working remotely with distributed teams and partners including Coinbase, Polygon and Sentient, and I'm open to remote roles.</p></details>
+  <details><summary>What kind of projects do you take on?</summary><p>Product UIs, design systems, complex AI and Web3 frontends, and performance work. I can own a build end to end or embed with an existing team.</p></details>
+  <details><summary>How do we get started?</summary><p>Email contact@shashwa7.in with a short note about your project or role, and I'll reply quickly.</p></details>
+</div></section>
+
+<section class="s" id="closing"><div class="lab"><div class="slabel" data-l="Say hi" data-c="contact@shashwa7.in"></div></div><div class="body">
+  <div class="hi">
+    <div class="hi-ctas">
+      <a class="btn solid xl" href="mailto:contact@shashwa7.in">Email me <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+      <button class="btn xl" id="copy2" type="button" aria-label="Copy email address contact@shashwa7.in">Copy email <span class="sw"><svg class="a" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="7" height="7" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg><svg class="b" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3.5 8.5 3 3 6-7"/></svg></span></button>
+    </div>
+    <div class="cards">
+      <a class="card-l" href="https://github.com/shashwa7-dev"><svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg><svg class="arr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg><span class="nm">GitHub</span><span class="hd">shashwa7-dev</span></a>
+      <a class="card-l" href="https://www.linkedin.com/in/shashwa7/"><svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z"/></svg><svg class="arr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg><span class="nm">LinkedIn</span><span class="hd">in/shashwa7</span></a>
+      <a class="card-l" href="https://x.com/offcod8"><svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z"/></svg><svg class="arr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M9 23 23 9M11 9h12v12"/></svg><span class="nm">X</span><span class="hd">@offcod8</span></a>
+    </div>
+  </div>
+</div></section>
+
+<footer>
+  <div class="fc fid">
+    <div class="flock">offcod8<i>.</i> <em>/ creatives</em></div>
+    <p>Design engineer, Bengaluru.<br>Interfaces that scale to millions and still feel hand-made.</p>
+    <span class="fm"><span id="clock2">10:42</span> IST · <span class="open">● Open to work</span></span>
+  </div>
+  <nav class="fc" aria-label="Site"><span class="fl">Site</span><a href="#">Work</a><a href="#">Projects</a><a href="#">Writing</a><a href="#">Shelf</a><a href="#">CV</a><a href="#">Coffee</a></nav>
+  <nav class="fc" aria-label="Elsewhere"><span class="fl">Elsewhere</span><a href="#">GitHub <span class="fv">shashwa7-dev</span></a><a href="#">LinkedIn <span class="fv">in/shashwa7</span></a><a href="#">X <span class="fv">@offcod8</span></a><a href="mailto:contact@shashwa7.in">Email <span class="fv">contact@shashwa7.in</span></a></nav>
+  <nav class="fc" aria-label="Extras"><span class="fl">Extras</span><a href="#">Souvenir card</a><a href="#">Play Vice Hunt ↗</a><a href="#">For agents <span class="fv">llms.txt</span></a></nav>
+  <div class="fbar"><span>© 2026 Shashwat Tripathi</span><a href="#top" class="top">Back to top <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></a></div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="Site"><i></i><i></i><i></i><i></i><i></i></nav>
+<div class="tip" id="tip"></div>
+<div class="sr" role="status" id="live"></div>
+
+<script>
+const hero = document.getElementById('hero'), g = document.getElementById('g');
+const LS = -0.045;
+let cols = [], rows = [];
+const place = (el, x, y, w) => Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w == null ? '' : w + 'px' });
+function ink(size) { const c = document.createElement('canvas').getContext('2d'); c.font = `600 ${size}px "DM Sans"`; c.letterSpacing = (LS * size) + 'px'; const t = c.measureText('offcod8.'); return { left: t.actualBoundingBoxLeft, right: t.actualBoundingBoxRight }; }
+
+/* ---------------- first screen ---------------- */
+function layoutHero() {
+  const W = hero.clientWidth, H = hero.clientHeight;
+  cols = [0, .303, .48, .582, .745, 1].map(f => Math.round(f * W));
+  const pad = Math.round(W * 0.0125), stripH = Math.round(H * 0.11), floor = H - stripH, base = Math.round(H * 0.455);
+  const lede = document.getElementById('lede'), idx = document.getElementById('idx');
+  place(lede, cols[1] + pad, base + pad * 2.5, cols[3] - cols[1] - pad * 2);
+  place(idx, cols[4] + pad, base + pad * 2.5 - 4, W - cols[4] - pad * 2);
+  const r4 = Math.round(Math.max(lede.offsetTop + lede.offsetHeight, idx.offsetTop + idx.offsetHeight) + pad * 2);
+  rows = [0, base, r4, floor, H];
+  const L = 'stroke="hsl(35 10% 87%)" stroke-width="1" shape-rendering="crispEdges"';
+  let s = '';
+  for (const i of [1, 3, 4]) s += `<line x1="${cols[i]}" y1="0" x2="${cols[i]}" y2="${floor}" ${L}/>`;
+  s += `<line x1="${cols[2]}" y1="0" x2="${cols[2]}" y2="${base}" ${L}/><line x1="${cols[2]}" y1="${r4}" x2="${cols[2]}" y2="${floor}" ${L}/>`;
+  [base, r4].forEach(y => s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" ${L}/>`);
+  const ref = 200, m = ink(ref), size = ref * (cols[2] - cols[1] - 2 * pad) / (m.left + m.right), x0 = cols[1] + pad + m.left * size / ref, by = base - Math.round(size * 0.02);
+  s += `<text x="${x0}" y="${by}" font-family="DM Sans" font-weight="600" font-size="${size}" letter-spacing="${LS * size}" fill="hsl(35 9% 11%)">offcod8<tspan fill="#087068">.</tspan></text>`;
+  const tc = document.createElement('canvas').getContext('2d'); tc.font = 'italic 300 100px "DM Sans"';
+  const tagSize = Math.min(Math.round(size * 0.34), Math.floor(100 * (cols[3] - cols[2] - 2 * pad) / tc.measureText('/ creatives').width));
+  s += `<text x="${cols[2] + pad}" y="${by}" font-family="DM Sans" font-style="italic" font-weight="300" font-size="${tagSize}" fill="hsl(35 5% 40%)">/ creatives</text>`;
+  g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.innerHTML = s;
+
+  place(document.getElementById('idb'), pad, pad, cols[1] - pad * 2);
+  place(document.getElementById('ctas'), cols[4] + pad, pad);
+  const cells = [[cols[1], cols[2]], [cols[2], cols[4]], [cols[4], W]];
+  document.querySelectorAll('#hero .cn').forEach(el => { const [a] = cells[el.dataset.k]; place(el, a + pad, r4 + pad * 1.5); });
+  document.getElementById('strip').style.height = stripH + 'px';
+  // badge from the top edge, centred between lines 3 and 4, resting above the baseline
+  const cw = Math.round(Math.min(118, (cols[4] - cols[3]) * 0.6)), k = cw / 256, ch = Math.round(368 * k), strap = Math.round(base - ch - 40);
+  Object.assign(document.getElementById('badge').style, { left: Math.round((cols[3] + cols[4]) / 2) + 'px', top: '0px' });
+  document.getElementById('strap').style.height = (strap + 6) + 'px'; document.getElementById('clip').style.top = (strap - 2) + 'px';
+  Object.assign(document.getElementById('card').style, { left: -cw / 2 + 'px', top: (strap + 4) + 'px', width: cw + 'px', height: ch + 'px' });
+  const fh = 368 * 1.75 * k, fw = fh * 262 / 829;
+  Object.assign(document.getElementById('fig').style, { left: ((256 - fw / k) * 0.58 * k) + 'px', width: fw + 'px', height: fh + 'px' });
+  const panel = 98 * k;
+  Object.assign(document.getElementById('fade').style, { top: (ch - panel - 40 * k) + 'px', height: (panel + 40 * k) + 'px' });
+  document.getElementById('side').style.width = (60 * k) + 'px';
+  Object.assign(document.getElementById('hole').style, { left: (cw / 2 - 7) + 'px', top: (17 * k - 2) + 'px' });
+  Object.assign(document.getElementById('pill').style, { left: (60 * k + 8) + 'px', bottom: Math.round(panel / 2 - 8) + 'px' });
+  document.documentElement.style.setProperty('--pad', pad + 'px');
+  drawMatrix(W, pad, floor);
+  placeHolo(W, base);
+}
+const hl = document.getElementById('hl');
+hero.addEventListener('pointermove', e => {
+  const b = hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  if (y >= rows[3]) return hero.classList.remove('live');
+  const ci = cols.findIndex((c, i) => x >= c && x < cols[i + 1]), ri = rows.findIndex((r, i) => y >= r && y < rows[i + 1]);
+  if (ci < 0 || ri < 0) return;
+  hero.classList.add('live');
+  const merged = ri === 1 && (ci === 1 || ci === 2), x0 = merged ? cols[1] : cols[ci], x1 = merged ? cols[3] : cols[ci + 1];
+  Object.assign(hl.style, { width: (x1 - x0) + 'px', height: (rows[ri + 1] - rows[ri]) + 'px', transform: `translate(${x0}px, ${rows[ri]}px)` });
+});
+hero.addEventListener('pointerleave', () => { hero.classList.remove('live'); delete hero.dataset.focus; });
+
+/* ---------------- hologram ----------------
+   Same maths as the badge (lib/starter-pack/holo.ts): the pointer's offset from the
+   centre, -0.5 to 0.5, slides an oversized foil and a glint at a third of the rate,
+   eased 12% of the way per 60 Hz frame. Still under reduced motion. */
+let holoMode = 'cta', holoBox = null;
+const tilt = { x: 0, y: 0, tx: 0, ty: 0 }, foilEl = document.getElementById('foil'), glintEl = document.getElementById('glint'), holoEl = document.getElementById('holo');
+function placeHolo(W, base) {
+  holoEl.classList.toggle('off', holoMode === 'off');
+  holoBox = { x: cols[4] + 1, y: 0, w: W - cols[4] - 1, h: base };
+  Object.assign(holoEl.style, { left: holoBox.x + 'px', top: holoBox.y + 'px', width: holoBox.w + 'px', height: holoBox.h + 'px' });
+  const fw = Math.max(holoBox.w, holoBox.h) * 3;
+  Object.assign(foilEl.style, { width: fw + 'px', height: fw + 'px', left: (holoBox.w - fw) / 2 + 'px', top: (holoBox.h - fw) / 2 + 'px' });
+  Object.assign(glintEl.style, { width: holoBox.w * 3 + 'px', left: -holoBox.w + 'px' });
+  paintHolo();
+}
+function paintHolo() {
+  if (!holoBox) return;
+  const reach = Math.max(holoBox.w, holoBox.h), a = tilt.x * 1.6 + tilt.y * 0.6, cl = (v, r) => Math.max(-r, Math.min(r, v));
+  foilEl.style.transform = `translate(${cl(a * reach * .8, reach)}px, ${cl(a * reach * .4 + tilt.y * reach * .27, reach)}px)`;
+  glintEl.style.transform = `translateX(${cl(a * holoBox.w * .9, holoBox.w)}px)`;
+}
+let holoRaf = 0, lastT = 0;
+function holoTick(t) {
+  const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 1 / 60; lastT = t;
+  const k = 1 - Math.exp(-dt / (-1 / (60 * Math.log(1 - .12))));
+  tilt.x += (tilt.tx - tilt.x) * k; tilt.y += (tilt.ty - tilt.y) * k; paintHolo();
+  if (Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > .001) holoRaf = requestAnimationFrame(holoTick); else { holoRaf = 0; lastT = 0; }
+}
+const kick = () => { if (!holoRaf && !matchMedia('(prefers-reduced-motion: reduce)').matches) holoRaf = requestAnimationFrame(holoTick); };
+hero.addEventListener('pointermove', e => { const b = hero.getBoundingClientRect(); tilt.tx = (e.clientX - b.left) / b.width - .5; tilt.ty = (e.clientY - b.top) / b.height - .5; kick(); });
+hero.addEventListener('pointerleave', () => { tilt.tx = 0; tilt.ty = 0; kick(); });
+
+/* the same hologram, for any cell that hosts one (Say hi): tilt measured against the cell itself */
+function holoIn(host) {
+  const holo = host.querySelector('.holo'), foil = holo.querySelector('.foil'), glint = holo.querySelector('.glint'), st = { x: 0, y: 0, tx: 0, ty: 0 };
+  let raf = 0, last = 0, w = 0, h = 0;
+  const size = () => { w = host.clientWidth; h = host.clientHeight; const fw = Math.max(w, h) * 3;
+    Object.assign(foil.style, { width: fw + 'px', height: fw + 'px', left: (w - fw) / 2 + 'px', top: (h - fw) / 2 + 'px' });
+    Object.assign(glint.style, { width: w * 3 + 'px', left: -w + 'px' }); paint(); };
+  const paint = () => { const reach = Math.max(w, h), a = st.x * 1.6 + st.y * .6, cl = (v, r) => Math.max(-r, Math.min(r, v));
+    foil.style.transform = `translate(${cl(a * reach * .8, reach)}px, ${cl(a * reach * .4 + st.y * reach * .27, reach)}px)`;
+    glint.style.transform = `translateX(${cl(a * w * .9, w)}px)`; };
+  const tick = t => { const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; const k = 1 - Math.exp(-dt / (-1 / (60 * Math.log(1 - .12))));
+    st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k; paint();
+    if (Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) > .001) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; } };
+  const go = () => { if (!raf && !matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(tick); };
+  host.addEventListener('pointermove', e => { const b = host.getBoundingClientRect(); st.tx = (e.clientX - b.left) / b.width - .5; st.ty = (e.clientY - b.top) / b.height - .5; go(); });
+  host.addEventListener('pointerleave', () => { st.tx = 0; st.ty = 0; go(); });
+  new ResizeObserver(size).observe(host);
+}
+document.querySelectorAll('.holo-host').forEach(holoIn);
+
+/* ---------------- dot matrix: the proof under the three numbers ---------------- */
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SHIPS = [
+  ['Coinbase × Polygon NFT', 2022, 6, 'work', 'reach'], ['Dehidden Quest × Web3Conf', 2022, 8, 'work'], ['NFT Wrapped 2022', 2022, 12, 'work'],
+  ['Polygon Copilot', 2023, 6, 'work'], ['PlayAI.network', 2024, 6, 'work'], ['Node Explorer', 2024, 9, 'work'],
+  ['Agent Experience', 2025, 3, 'work'], ['MadRims by PlayAI', 2025, 9, 'work'], ['PlayAI Hub', 2026, 1, 'work'],
+  ['Kiryouku', 2025, 12, 'side'], ['PaperNoise', 2026, 1, 'side'], ['Ganapati', 2026, 9, 'side'], ['Swoopy', 2026, 10, 'side'], ['Santul', 2026, 10, 'side'],
+];
+const where = c => c <= 47 ? (c <= 2 ? 'Dehidden and Cope.Studio' : 'Dehidden') : c <= 57 ? 'ShopOS' : null; // c = months since Jan 2022
+let booted = false, mxHits = [], mxTop = 0;
+/* 5x7 bitmap digits, for drawing the years with the matrix's own dots */
+const DIG = { 2: ['01110','10001','00001','00010','00100','01000','11111'], 3: ['11111','00010','00100','00010','00001','10001','01110'],
+  4: ['00010','00110','01010','10010','11111','00010','00010'], 5: ['11111','10000','11110','00001','00001','10001','01110'], 6: ['00110','01000','10000','11110','10001','10001','01110'] };
+let yearMode = 'dots';
+function drawMatrix(W, pad, floor) {
+  const mx = document.getElementById('mx'), N = 60, dots = yearMode === 'dots';
+  // rows from the top. solid: side, side, work, where I was. dots: 7 rows of year glyphs (ships drawn over the lower ones), then where I was.
+  const ROWS = dots ? 8 : 4, rSide = dots ? [4, 3] : [1, 0], rWork = dots ? 5 : 2, rSpan = ROWS - 1;
+  const x0 = cols[1] + pad, x1 = W - pad, pitch = (x1 - x0) / N, rp = Math.min(pitch, dots ? 12 : 13);
+  const R = Math.min(2.7, rp * .22), r0 = Math.max(1.1, R * .5);
+  const yBase = dots ? floor - R - 2 : floor - Math.round(pad * 1.1);           // dots: the grid itself touches the bottom
+  const ys = [...Array(ROWS)].map((_, i) => yBase - (ROWS - 1 - i) * rp);
+  mxTop = ys[0] - rp; const cx = c => x0 + pitch * (c + .5);
+  const cells = {};
+  for (let c = 0; c < N; c++) { const w = where(c); if (w) cells[c + ',' + rSpan] = { kind: 'span', g: 'years' + (w === 'ShopOS' ? ' ship' : ''), t: w, d: `${MON[c % 12]} ${2022 + Math.floor(c / 12)}` }; }
+  SHIPS.forEach(([n, y, m, k, g]) => { const c = (y - 2022) * 12 + m - 1; let r = k === 'work' ? rWork : rSide[0]; if (cells[c + ',' + r]) r = rSide[1];
+    cells[c + ',' + r] = { kind: k, g: (g ? g + ' ' : '') + (k === 'work' ? 'ship' : ''), t: n, d: `${MON[m - 1]} ${y} · ${k === 'work' ? 'Dehidden' : 'side project'}` }; });
+  const glyph = {};
+  if (dots) for (let y = 0; y < 5; y++) { const ds = String(22 + y); [...ds].forEach((d, j) => DIG[d].forEach((row, r) => [...row].forEach((b, k) => { if (b === '1') glyph[(y * 12 + j * 6 + k) + ',' + r] = y; }))); }
+  const fill = { work: '#1e1c19', side: '#087068', span: '#a8a29e' };
+  let s = '';
+  // solid: one silhouette numeral per year, its ink starting at January and touching the bottom of the box
+  if (!dots) {
+    const mc = document.createElement('canvas').getContext('2d'); mc.font = '600 100px "DM Sans"'; mc.letterSpacing = '-4px';
+    const m = mc.measureText('26'), inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, inkH = m.actualBoundingBoxAscent;
+    const room = floor - (r4Bottom() + 14), fs = Math.min(100 * (11 * pitch) / inkW, 100 * room / inkH);
+    for (let y = 0; y < 5; y++) {
+      const t = String(22 + y), mt = mc.measureText(t), k = fs / 100;
+      s += `<text class="yr" data-y="${y}" x="${cx(y * 12) - R + mt.actualBoundingBoxLeft * k}" y="${floor - mt.actualBoundingBoxDescent * k}" font-family="DM Sans" font-weight="600" font-size="${fs}" letter-spacing="${-4 * k}" fill="hsl(35 14% 92.5%)">${t}</text>`;
+    }
+  }
+  mxHits = [];
+  for (let c = 0; c < N; c++) for (let r = 0; r < ROWS; r++) {
+    const cell = cells[c + ',' + r], x = cx(c), y = ys[r], gl = glyph[c + ',' + r];
+    if (!cell) { s += gl != null ? `<circle class="yr" data-y="${gl}" cx="${x}" cy="${y}" r="${R * .78}" fill="hsl(35 12% 82%)"/>` : `<circle cx="${x}" cy="${y}" r="${r0}" fill="hsl(35 10% ${dots ? 89 : 85}%)"/>`; continue; }
+    s += `<circle class="lit" data-g="${cell.g} ${cell.kind === 'span' ? 'span' : cell.kind}" data-i="${mxHits.length}" cx="${x}" cy="${y}" r="${cell.kind === 'span' ? R * .8 : R}" fill="${fill[cell.kind]}" style="animation-delay:${c * 11}ms"/>`;
+    mxHits.push(cell);
+  }
+  // now: Dec 2026, open to work
+  s += `<circle class="now lit" data-g="years span" data-i="${mxHits.length}" cx="${cx(59)}" cy="${ys[rSpan]}" r="${R}" fill="#087068"/>`;
+  mxHits.push({ t: 'Now', d: 'Dec 2026 · open to work' });
+  // the leader from 1M+ down to its dot (shown on hover)
+  const cR = cx(5), capY = r4Bottom();
+  s += `<line class="lead" x1="${cR}" y1="${capY}" x2="${cR}" y2="${ys[rWork] - R - 4}" stroke="#087068" stroke-width="1" stroke-dasharray="1 3"/>`;
+  // the key, in the identity column, on the bottom row's line
+  const kc = document.createElement('canvas').getContext('2d'); kc.font = '12px "IBM Plex Mono"';
+  let kx = pad; const ky = ys[rSpan] + 4;
+  [['work', fill.work, 'Work', R], ['side', fill.side, 'Side project', R], ['span', fill.span, 'Where I was', R * .8]].forEach(([g, f, t, rr]) => {
+    const w = kc.measureText(t).width;
+    s += `<g class="key" data-k="${g}"><rect class="hit" x="${kx - 6}" y="${ky - 16}" width="${w + 26}" height="24" rx="4"/><circle cx="${kx + 3}" cy="${ky - 4}" r="${rr}" fill="${f}"/><text x="${kx + 12}" y="${ky}" font-family="IBM Plex Mono" font-size="12" fill="hsl(35 5% 40%)">${t}</text></g>`;
+    kx += w + 12 + 22;
+  });
+  mx.setAttribute('viewBox', `0 0 ${W} ${hero.clientHeight}`); mx.innerHTML = s;
+  if (!booted && !matchMedia('(prefers-reduced-motion: reduce)').matches) { booted = true; mx.classList.add('boot'); setTimeout(() => mx.classList.remove('boot'), 60 * 11 + 400); }
+  booted = true;
+}
+function r4Bottom() { const el = document.querySelector('#hero .cn[data-k="0"]'); return el.offsetTop + el.offsetHeight + 8; }
+const mxEl = document.getElementById('mx'), tip = document.getElementById('tip');
+mxEl.addEventListener('pointerover', e => { const i = e.target.dataset && e.target.dataset.i; if (i == null) return;
+  const h = mxHits[+i]; tip.innerHTML = `${h.t}<span class="l">${h.d}</span>`; tip.classList.add('on'); });
+mxEl.addEventListener('pointermove', e => { if (tip.classList.contains('on')) tip.style.transform = `translate(${Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14)}px, ${e.clientY + 14}px)`; });
+mxEl.addEventListener('pointerout', e => { if (e.target.classList.contains('lit')) tip.classList.remove('on'); });
+/* hovering a number spotlights its proof in the matrix */
+hero.addEventListener('pointermove', e => {
+  const b = hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  const key = e.target.closest && e.target.closest('.key');
+  if (key) { hero.dataset.focus = key.dataset.k; return; }
+  if (y < rows[2] || y > mxTop || x < cols[1]) { delete hero.dataset.focus; return; }
+  hero.dataset.focus = x < cols[2] ? 'reach' : x < cols[4] ? 'ship' : 'years';
+});
+
+/* section labels: 3x3 glyph hashed from the label, the label, a dotted leader, the section number */
+function buildLabel(el, no) {
+  const t = el.dataset.l; let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const dots = [...Array(9)].map((_, i) => `<i class="${(h >> i) & 1 || i === 4 ? 'on' : ''}"></i>`).join('');
+  const title = el.dataset.html || t;
+  el.innerHTML = `<div class="meta"><span class="glyph">${dots}</span><span class="no">${String(no).padStart(2, '0')}</span><span class="lead"></span><span class="cnt">${el.dataset.c || ''}</span></div><div class="trow"><h2 class="stitle">${title}</h2>${el.dataset.href ? `<span class="seeall" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square"><path d="M9 23 23 9M11 9h12v12"/></svg></span>` : ''}</div>`;
+}
+
+document.getElementById('roles').onclick = e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on);
+  document.querySelectorAll('[data-face]').forEach(el => el.removeAttribute('data-face'));
+  if (!on) return;
+  document.querySelectorAll('body *:not(script):not(style):not(.switch):not(.switch *):not(.toast)').forEach(el => {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    const f = (el.getAttribute('font-family') || getComputedStyle(el).fontFamily).toLowerCase();
+    el.setAttribute('data-face', f.includes('doto') ? 'dot' : f.includes('mono') ? 'mono' : 'sans');
+  });
+};
+const holoBtns = document.querySelectorAll('.switch button[data-g], .switch button[data-h]');
+holoBtns.forEach(b => b.onclick = () => {
+  holoMode = b.dataset.h === 'off' ? 'off' : 'cta';
+  if (b.dataset.g) document.body.classList.toggle('grainy', b.dataset.g === 'grainy');
+  holoBtns.forEach(x => x.setAttribute('aria-pressed', x === b)); layoutHero();
+});
+document.querySelectorAll('.switch button[data-y]').forEach(b => b.onclick = () => {
+  yearMode = b.dataset.y; document.querySelectorAll('.switch button[data-y]').forEach(x => x.setAttribute('aria-pressed', x === b)); layoutHero();
+});
+document.querySelectorAll('.switch button[data-f]').forEach(b => b.onclick = () => {
+  document.body.classList.toggle('dot', b.dataset.f === 'dot');
+  document.querySelectorAll('.switch button[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+/* copy email */
+function copier(btn) { btn.onclick = async () => { try { await navigator.clipboard.writeText('contact@shashwa7.in'); } catch (e) {} btn.classList.add('copied'); const lv = document.getElementById('live'); lv.textContent = ''; setTimeout(() => lv.textContent = 'Email address copied', 50); clearTimeout(btn._t); btn._t = setTimeout(() => btn.classList.remove('copied'), 1600); }; }
+copier(document.getElementById('copy')); copier(document.getElementById('copy2'));
+
+/* dock: hidden while the first screen is in view */
+const dock = document.getElementById('dock');
+const onScroll = () => dock.classList.toggle('on', scrollY > hero.offsetHeight * 0.85);
+addEventListener('scroll', onScroll, { passive: true });
+
+/* draw the record when it scrolls into view, once */
+
+function all() { layoutHero(); document.querySelectorAll('.s .slabel').forEach((el, i) => buildLabel(el, i + 1)); }
+document.fonts.ready.then(all);
+addEventListener('resize', all);
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+const tick = () => { const t = fmt.format(new Date()); document.getElementById('clock').textContent = t; const c2 = document.getElementById('clock2'); if (c2) c2.textContent = t; }; tick(); setInterval(tick, 15000);
+</script>
+</body>
+</html>
