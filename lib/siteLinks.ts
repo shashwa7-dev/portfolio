@@ -28,45 +28,13 @@ export const navLinks: NavLink[] = [
   { label: "CV", href: "/cv", match: "/cv" },
 ];
 
-/**
- * The footer's Navigate row: a curated subset of the header's list, plus the
- * two routes that are not in it.
- *
- * The footer briefly carried every route in `navLinks`, which is what the
- * sticky header already renders at every width. Repeating the whole bar is
- * what made it worth cutting; carrying the handful someone actually leaves a
- * page for is not the same thing. Shelf is a personal-interest page and stays in
- * the header only. Books is in neither bar: it is reached from the command
- * palette and the `g b` shortcut.
- *
- * `href`s come from `navLinks` rather than being retyped, so a route that
- * moves cannot leave a dead link here. The trade is that renaming a label in
- * `navLinks` drops it from this row, which is visible in the footer the
- * moment it happens.
- */
-const FOOTER_ROUTES = new Set(["Work", "Projects", "Writing", "CV"]);
-
-export const footerLinks: NavLink[] = [
-  // Not in `navLinks`: the header's own wordmark is the way home from the
-  // top of the page, so the header does not need the word as well.
-  { label: "Home", href: "/" },
-  ...navLinks.filter((l) => FOOTER_ROUTES.has(l.label)),
-  // Deliberately absent from the header: it is a toy and the header is for
-  // the work. An unlinked route is an undiscovered one, so it lives here.
-  { label: "Souvenir card", href: "/card", match: "/card" },
-];
-
-/** The new footer's site column. */
+/** The footer's Site column: the header's routes, then Coffee. */
 export const footerSite: NavLink[] = [
-  { label: "Work", href: "/#experience" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Writing", href: "/blogs", match: "/blogs" },
-  { label: "Shelf", href: "/shelf", match: "/shelf" },
-  { label: "CV", href: "/cv", match: "/cv" },
+  ...navLinks,
   { label: "Coffee", href: "/coffee", match: "/coffee" },
 ];
 
-/** The new footer's extras column: the toys and the agent entry point. */
+/** The footer's Extras column: the toys and the agent entry point. */
 export const footerExtras: NavLink[] = [
   { label: "Souvenir card", href: "/card", match: "/card" },
   { label: "Play Vice Hunt", href: "/vice-hunt", match: "/vice-hunt" },

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  * An unlisted letter, with a song behind it.
  *
  * One way in, and it is not signposted: the avatar in the homepage hero. Not
- * `navLinks`, not `footerLinks`, not the sitemap, and `robots` stays noindex
+ * `navLinks`, not the footer's lists, not the sitemap, and `robots` stays noindex
  * even though the page is now linked, because a search result would give it
  * away and the point is that you find it by poking at the one thing on the
  * homepage that looks like a person rather than a control.

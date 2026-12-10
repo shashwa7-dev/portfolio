@@ -133,8 +133,9 @@ export default function RootLayout({
       >
         <NoScript />
         <MotionConfig reducedMotion="user">
-          {/* Navbar, page and footer share one wrapper. */}
-          <div className="relative">
+          {/* Navbar, page and footer share one wrapper. Its id is the
+              footer's "Back to top" target. */}
+          <div id="top" className="relative">
             <div className="relative z-10">
               <TooltipProvider delayDuration={150} skipDelayDuration={0}>
                 <Navbar />

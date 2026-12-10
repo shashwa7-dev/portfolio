@@ -149,7 +149,7 @@ Coinbase, Polygon, Play AI, ShopOS
 
 ## Personal
 
-- **Location:** Bengaluru, India. The homepage hero shows it as "BLR" beside an Indian flag, and the footer lists it in full under "Based in".
+- **Location:** Bengaluru, India. The homepage hero shows it as "BLR" beside an Indian flag, and the footer says "Design engineer, Bengaluru."
 - **Timezone:** IST, Asia/Kolkata. The homepage hero shows his current local time live next to the city, so if someone asks about overlap or working hours, answer from IST.
 - **Starter pack badge:** the homepage has a compact paper ID badge on a lanyard you can grab and swing, with his figure on it in black and white and his GitHub, LinkedIn and X links in its top-right corner. A small ink pill reading "SHIPPED 08" drops bubbles for what he has shipped (Swoopy, Sloosh, ShopOS, Coinbase, DeHidden, Polygon, Santul, Play AI) in over the figure; press it again (it then reads "HIDE") and they fall out. It shows on desktop only, not on tablets or phones.
 - **Interests:** Music, Gym, Walking, Gaming, Cooking, Home Barista, Coffee Enthusiast

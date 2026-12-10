@@ -1,218 +1,122 @@
 import Link from "next/link";
-import { Envelope } from "@phosphor-icons/react/ssr";
-import Container from "@/components/layout/Container";
-import Label from "@/components/layout/Label";
-import { SOCIAL_ICONS } from "@/components/common/socialIcons";
-import {
-  footerLinks,
-  socialLinks,
-  contactEmail,
-  location,
-} from "@/lib/siteLinks";
+import { ArrowUp } from "@phosphor-icons/react/ssr";
+import IstClock from "@/components/common/IstClock";
+import { LEDE, ROLE } from "@/lib/homepage/content";
+import { LICENSE_URL, contactEmail, footerExtras, footerSite, socialLinks } from "@/lib/siteLinks";
+
+/** The homepage rows' underline (RowLink.tsx): drawn in on hover or focus, on
+ *  the label's span so the global `a { transition }` rule cannot flatten it. */
+const UNDERLINE =
+  "bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_1px] bg-bottom-left bg-no-repeat pb-px transition-[background-size] duration-base ease-out group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px]";
+
+const VALUE = "font-mono text-meta text-subtle";
+
+/** One footer column: a mono label naming a list of links. */
+function Column({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+  return (
+    <nav aria-labelledby={`footer-${id}`} data-cell={id} className="site-footer-cell">
+      <p id={`footer-${id}`} className="site-footer-label">
+        {label}
+      </p>
+      <ul className="flex w-full flex-col gap-(--s-1)">{children}</ul>
+    </nav>
+  );
+}
 
 /**
- * The footer, as labelled columns over a copyright row.
- *
- * It was closed by a "specimen plate", a full-bleed outlined "offcod8"
- * wordmark between two rules. That was removed: it was the loudest thing at the
- * foot of the page and said nothing the navbar's mark does not. Do not re-add
- * it; the `.plate-*` styles went with it.
- *
- * It used to be a paragraph with links under it, over a panther photograph
- * washed in at 16% and 28%. Two things were wrong with that by the time the
- * rest of the site had rails and bands.
- *
- * It was the only surface on the page with no rules in it. Every section above
- * opens with a band crossing two rails, and the footer opened with a logo and a
- * sentence, so the page's structural idea stopped one screen before the page
- * did. Each fact now gets a mono label and a column of its own, which is
- * `Band`'s vocabulary laid out in columns.
- *
- * Columns, not boxed cells. The references this came from draw a border around
- * every cell; copying that here would put a third and fourth line weight on a
- * surface that already carries two rails and a full-bleed rule. Alignment does
- * the same work, and nothing can collide with a border that is not there.
- *
- * The photograph is gone. It was the only photographic element in the design,
- * and it existed to give the foot of the page some weight. `public/footer-panther.jpg` is no longer referenced by
- * anything.
- *
- * Two facts move down here from the hero: the address and the location. Both
- * were in the identity row, the most crowded block on the page, and a footer is
- * where a reader looks for them anyway.
- *
- * Availability deliberately did NOT come with them. The hero already says it,
- * on the portrait, where it is the first thing a visitor sees; repeating it at
- * the foot of the page made the same claim twice and put a second green dot on
- * a palette that allows exactly one. The footer states where he is and how to
- * reach him, and leaves whether he is looking to the top of the page.
+ * The site footer, on every route (rendered once from app/layout.tsx). From
+ * 1024px it is four cells on the homepage grid's lines (identity, Site,
+ * Elsewhere, Extras), hairlines between them and a rule on top, then a bar
+ * with the copyright, the licence and the way back up. Every link comes from
+ * lib/siteLinks.ts. A server component: the clock is the only client island.
  */
-const Footer = () => {
-  // Six links, split down the middle so neither column runs longer than the
-  // three-item ones beside it. Slicing rather than two hand-kept lists: the
-  // source of truth stays `footerLinks`, and a seventh entry lands in "More"
-  // instead of silently going missing.
-  const half = Math.ceil(footerLinks.length / 2);
-  const navPrimary = footerLinks.slice(0, half);
-  const navSecondary = footerLinks.slice(half);
-
+export default function Footer() {
   return (
-    /* `pb-24` keeps the footer's last line clear of the floating dock pill and
-       its blur band (96px) at every width. */
-    <footer className="site-footer mt-12 pb-24">
-      <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pt-10 md:grid-cols-4">
-        <div className="col-span-2 md:col-span-1">
-          <Label className="mb-3 block">Studio</Label>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 transition-opacity duration-fast ease-out hover:opacity-80"
-          >
-            {/* Masked rather than drawn as an <img>: the asset is one flat
-                colour on transparency, so as an image it would stay #0E0D0C
-                and disappear into the dark theme. The same treatment the
-                header uses. */}
-            <span
-              aria-hidden
-              className="block h-6 w-6 shrink-0 bg-foreground"
-              style={{
-                WebkitMaskImage: "url(/brand-mark.png)",
-                maskImage: "url(/brand-mark.png)",
-                WebkitMaskSize: "contain",
-                maskSize: "contain",
-                WebkitMaskRepeat: "no-repeat",
-                maskRepeat: "no-repeat",
-                WebkitMaskPosition: "center",
-                maskPosition: "center",
-              }}
-            />
-            <span className="text-base font-semibold tracking-tight text-foreground">
-              offcod8
-            </span>
-          </Link>
-          {/* Role, then one tagline. Two lines, and the column decides what
-              fits: at four tracks this cell is 148px, roughly twenty characters
-              a line, which is why an earlier `max-w-[34ch]` never engaged and
-              the original sentence ran to four.
-
-              Measured against the rendered element rather than guessed. The
-              full hero line, "interfaces that ship and scale", runs to three
-              here; dropping "and scale" is what buys the second line back.
-
-              No employer. The current role is already in Experience and on the
-              org page, and a footer that names it becomes a thing to remember
-              to edit on the day it changes. */}
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Frontend engineer. Interfaces that ship.
-          </p>
+    <footer className="site-footer">
+      <div data-cell="identity" className="site-footer-cell">
+        <p className="site-footer-lockup">
+          offcod8<span className="text-signal">.</span>{" "}
+          <span className="font-normal italic tracking-normal text-muted-foreground">/ creatives</span>
+        </p>
+        <div className="mt-(--s-1) max-w-[34ch] text-ui text-pretty text-muted-foreground">
+          <p>{ROLE}.</p>
+          <p>{LEDE}</p>
         </div>
+        <p className="mt-auto pt-(--s-2) font-mono text-meta text-muted-foreground">
+          <IstClock /> <span aria-hidden>·</span>{" "}
+          <span className="text-signal">
+            <span aria-hidden>●</span> Open to work
+          </span>
+        </p>
+      </div>
 
-        <nav aria-label="Footer">
-          <Label className="mb-3 block">Navigate</Label>
-          <ul className="space-y-1.5">
-            {navPrimary.map((l) => (
-              <li key={l.label}>
-                <Link
-                  href={l.href}
-                  className="text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <Column id="site" label="Site">
+        {footerSite.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="group site-footer-link">
+              <span className={UNDERLINE}>{l.label}</span>
+            </Link>
+          </li>
+        ))}
+      </Column>
 
-        <div>
-          <Label className="mb-3 block">More</Label>
-          <ul className="space-y-1.5">
-            {navSecondary.map((l) => (
-              <li key={l.label}>
-                <Link
-                  href={l.href}
-                  className="text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/vice-hunt"
-                className="text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
-              >
-                Play Vice Hunt
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Named links, not icon buttons. The four 44px squares that used to
-            sit here were a third button style, after the hero's solid CTA and
-            the toolkit's pills, and they made the reader decode three glyphs to
-            find out where they led. */}
-        <div>
-          <Label className="mb-3 block">Connect</Label>
-          <ul className="space-y-1.5">
-            {socialLinks.map(({ name, href }) => {
-              const Icon = SOCIAL_ICONS[name];
-              return (
-                <li key={name}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0 text-subtle transition-colors duration-fast ease-out group-hover:text-foreground"
-                    />
-                    {name}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </Container>
-
-      <Container className="grid grid-cols-2 gap-x-10 gap-y-9 pb-10 pt-9 md:grid-cols-4">
-        <div className="col-span-2 md:col-span-1">
-          <Label className="mb-3 block">Email</Label>
-          <a
-            href={`mailto:${contactEmail}`}
-            className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
-          >
-            <Envelope
-              aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 text-subtle transition-colors duration-fast ease-out group-hover:text-foreground"
-            />
-            {contactEmail}
+      <Column id="elsewhere" label="Elsewhere">
+        {socialLinks.map((s) => (
+          <li key={s.name}>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" className="group site-footer-link">
+              <span className={UNDERLINE}>{s.label}</span>
+              <span className={VALUE}>{s.handle}</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={`mailto:${contactEmail}`} className="group site-footer-link">
+            <span className={UNDERLINE}>Email</span>
+            <span className={VALUE}>{contactEmail}</span>
           </a>
-        </div>
+        </li>
+      </Column>
 
-        <div>
-          <Label className="mb-3 block">Based in</Label>
-          <p className="text-sm text-muted-foreground">{location.name}</p>
-        </div>
+      <Column id="extras" label="Extras">
+        {footerExtras.map((l) => {
+          const inner = (
+            <>
+              <span className={UNDERLINE}>{l.label}</span>
+              {l.value && <span className={VALUE}>{l.value}</span>}
+            </>
+          );
+          // A static file, not a route: a plain anchor, so no client navigation is attempted.
+          return (
+            <li key={l.href}>
+              {l.href.startsWith("/.well-known/") ? (
+                <a href={l.href} className="group site-footer-link">
+                  {inner}
+                </a>
+              ) : (
+                <Link href={l.href} className="group site-footer-link">
+                  {inner}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </Column>
 
-      </Container>
-
-      <Container className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 font-label text-xs uppercase tracking-label text-subtle">
-        <span className="mr-auto">
-          &copy; {new Date().getFullYear()} Shashwat Tripathi
-        </span>
-        <a
-          href="https://github.com/shashwa7-dev/portfolio/blob/master/LICENSE"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="transition-colors duration-fast ease-out hover:text-foreground"
-        >
-          MIT License
+      <div className="site-footer-bar pb-28">
+        <p className="flex flex-wrap items-center gap-x-(--s-2)">
+          <span>&copy; {new Date().getFullYear()} Shashwat Tripathi</span>
+          <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+            MIT License
+          </a>
+        </p>
+        <a href="#top" className="group inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+          Back to top
+          <ArrowUp
+            aria-hidden="true"
+            className="size-3.5 transition-transform duration-base ease-out group-hover:-translate-y-0.5"
+          />
         </a>
-      </Container>
+      </div>
     </footer>
   );
-};
-
-export default Footer;
+}

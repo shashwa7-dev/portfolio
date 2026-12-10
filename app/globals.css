@@ -1145,11 +1145,12 @@ table {
    own height, so growing never moves the wordmark's line or thickens the
    strip. Below 1024px the cells stack in DOM order with no lines. */
 @layer components {
-  /* The gutter, 1.25% of the width, shared by the first screen and the
-     sections below it. Not behind the 1024px query: the strip insets its
-     button by it at every width. */
+  /* The gutter, 1.25% of the width, shared by the first screen, the
+     sections below it and the site footer. Not behind the 1024px query: the
+     strip insets its button by it at every width. */
   .home-hero,
-  .home-section {
+  .home-section,
+  .site-footer {
     --pad: 1.25vw;
   }
   .home-hero {
@@ -1943,6 +1944,79 @@ table {
 }
 @media (min-width: 1280px) {
   .home-badge { display: block; }
+}
+/* ── Site footer ────────────────────────────────────────────────────────────
+   components/Footer.tsx, on every route. From 1024px four cells on the hero's
+   L1, L2 and L4 (HERO.cols, held equal by lib/homepage/grid.test.ts), a --line
+   rule on top and hairlines between the cells, then the bar across the full
+   width with its own rule. Below 1024px: identity across, Site | Elsewhere
+   side by side, Extras across, and only the top rule (the phone pass refines
+   it). The bar's `pb-28` (Footer.tsx) keeps its last line clear of the dock. */
+@layer components {
+  .site-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .site-footer-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
+    min-width: 0;
+    padding: var(--s-3) var(--s-3) var(--s-2);
+  }
+  .site-footer-cell[data-cell="identity"],
+  .site-footer-cell[data-cell="extras"] {
+    grid-column: 1 / -1;
+  }
+  .site-footer-label {
+    @apply mb-1 font-mono text-meta text-subtle;
+  }
+  /* A label with its mono value on the right; the value drops under the
+     label rather than overflow a narrow cell. */
+  .site-footer-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--s-2);
+    max-width: 100%;
+    @apply text-ui text-foreground;
+  }
+  .site-footer-lockup {
+    font-size: 28px;
+    line-height: 1;
+    @apply font-semibold tracking-wordmark text-foreground;
+  }
+  .site-footer-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-2);
+    border-top: 1px solid var(--line);
+    padding: var(--s-2) var(--s-3) 0;
+    @apply font-mono text-meta text-subtle;
+  }
+
+  @media (min-width: 1024px) {
+    .site-footer {
+      grid-template-columns: 30.3% 17.7% 26.5% 25.5%;
+    }
+    .site-footer-cell,
+    .site-footer-cell[data-cell] {
+      grid-column: auto;
+      padding: calc(var(--pad) * 1.5) var(--pad) calc(var(--pad) * 2.5);
+    }
+    .site-footer-cell + .site-footer-cell {
+      border-left: 1px solid var(--line);
+    }
+    .site-footer-bar {
+      padding-inline: var(--pad);
+    }
+  }
 }
 /* A card thrown past the screen edge must never widen the page. */
 .site-footer {

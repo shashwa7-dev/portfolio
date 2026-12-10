@@ -67,8 +67,15 @@ describe("grid maths", () => {
     expect(css).toContain(
       `grid-template-rows: calc(var(--hero-h) * ${HERO.base}) auto minmax(0, 1fr) calc(var(--hero-h) * ${HERO.strip});`,
     );
-    // One gutter, declared once for the first screen and the sections below it.
-    expect(css).toMatch(new RegExp(`\\.home-hero,\\s*\\.home-section \\{\\s*--pad: ${HERO.pad * 100}vw;`));
+    // The site footer's four cells sit on L1, L2 and L4 (Footer.tsx).
+    const footer = [HERO.cols[0], HERO.cols[1], HERO.cols[3], 1];
+    const footerCols = footer.map((e, i) => pct(e - (i ? footer[i - 1] : 0))).join(" ");
+    expect(footerCols).toBe("30.3% 17.7% 26.5% 25.5%");
+    expect(css).toContain(`grid-template-columns: ${footerCols};`);
+    // One gutter, declared once for the first screen, the sections and the footer.
+    expect(css).toMatch(
+      new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: ${HERO.pad * 100}vw;`),
+    );
     expect(css.match(/--pad:/g)).toHaveLength(1);
     // The key, inside the matrix's container: 100% is the stats cell (L1 to the edge).
     expect(css).toContain(`width: calc(100% * ${HERO.cols[0]} / ${(1 - HERO.cols[0]).toFixed(3)} - 2 * var(--pad));`);
