@@ -1,9 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { organizations } from "./workData";
-import { readingNow, homeProjects, latestPosts } from "./home";
-import { books } from "./books";
+import { homeProjects, latestPosts } from "./home";
 import { sideProjects } from "./projectsData";
-import type { Book } from "./books";
 
 describe("org tags", () => {
   it("gives every org a designation, an employment type and a work mode", () => {
@@ -27,18 +25,6 @@ describe("org summaries", () => {
       expect(o.summary!.length, o.slug).toBeLessThanOrEqual(90);
       expect(o.summary, o.slug).not.toContain("\u2014");
     }
-  });
-});
-
-const book = (slug: string, isDone: boolean): Book =>
-  ({ slug, name: slug, link: "", author: "", cover: "", isDone, chapters: [] });
-
-describe("readingNow", () => {
-  it("lists Advanced React and Can't Hurt Me, in that order", () => {
-    expect(readingNow(books).map((b) => b.slug)).toEqual(["advanced-react", "cant-hurt-me"]);
-  });
-  it("is empty when none of the listed books exist, so the row is left out", () => {
-    expect(readingNow([book("a", false)])).toEqual([]);
   });
 });
 

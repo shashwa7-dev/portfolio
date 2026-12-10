@@ -22,8 +22,12 @@ describe("the badge carries the socials", () => {
     expect(read("components", "starter-pack", "useStarterPackSim.ts")).toContain("[data-card-link]");
   });
 
+  // components/home/ now holds the sections below the hero too; Say hi, the
+  // page's last section, lists the profiles as link cards by design (spec
+  // docs/superpowers/specs/2026-12-10-homepage-grid-design.md). Every other
+  // file there must not.
   it("is the only home of the socials in the hero", () => {
-    for (const file of readdirSync(join("components", "home"))) {
+    for (const file of readdirSync(join("components", "home")).filter((f) => f !== "SayHi.tsx")) {
       expect(read("components", "home", file), file).not.toContain("socialLinks");
     }
   });

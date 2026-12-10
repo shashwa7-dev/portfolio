@@ -11,17 +11,10 @@ import { cn } from "@/lib/utils";
  *
  * Everything is derived from `w`, the width of one card, so the fan has one
  * shape at every size rather than a second set of hand-picked offsets per
- * use. The ratios come from the tuned fan in the homepage nudge: cards are
- * 1.3 times as tall as they are wide, the box is twice a card wide, and the
- * three offsets are 0.385, 0.115 and 0.154 of a card's width. Rotations are
- * fixed in degrees, since an angle does not scale.
- *
- * `CardNudge` keeps its own fan rather than calling this one, deliberately.
- * That fan opens on hover with a tuned overshoot, and folding the two
- * together would mean either this static one carrying hover machinery it
- * never uses, or that one losing the movement it exists for. What they do
- * share is `FAN_STOCKS`, exported below: three hex strings are the part that
- * would actually drift, and the part where drift would show.
+ * use. The ratios come from the tuned fan of the old homepage nudge (removed
+ * on 2026-12-10): cards are 1.3 times as tall as they are wide, the box is
+ * twice a card wide, and the three offsets are 0.385, 0.115 and 0.154 of a
+ * card's width. Rotations are fixed in degrees, since an angle does not scale.
  */
 
 /**
@@ -33,7 +26,7 @@ import { cn } from "@/lib/utils";
  * coupling it to the card feature's internals over three hex strings would
  * be the wrong kind of reuse. If `STOCK` changes, update this by eye.
  */
-export const FAN_STOCKS = ["#f4eede", "#eef1ef", "#17161a"];
+const FAN_STOCKS = ["#f4eede", "#eef1ef", "#17161a"];
 
 export default function CardFan({
   w,

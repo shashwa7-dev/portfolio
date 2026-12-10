@@ -486,14 +486,6 @@
   --ease-flip: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fill: 420ms;
   --ease-fill: cubic-bezier(0.3, 1, 0.4, 1);
-
-  /* The homepage banner's card fan fling. The overshoot curve
-     matches CARD_RISE_EASE in lib/motionVariants.ts (cards flicking
-     into place). It is duplicated here rather than imported because
-     that constant is private to that module and CardNudge.tsx is
-     CSS-only (no client boundary). If one changes, the other should. */
-  --duration-fan: 450ms;
-  --ease-fan: cubic-bezier(0.3, 1.1, 0.4, 1);
 }
 
 /* Link hover effect */
@@ -1693,7 +1685,8 @@ table {
 /* ── Tactile button ────────────────────────────────────────────────────────
    Every CTA's look: components/ui/button.tsx gives its `default`,
    `secondary` and `outline` variants the class `btn-tactile`, and the paint
-   lives here. The labelled stack pills (StackIcon, `chip-tactile`) share it.
+   lives here. The labelled stack pills (StackIcon, `chip-tactile`) and Say
+   hi's link cards (`card-tactile`) share it.
 
    The "surface" recipe Shashwat picked on 2026-12-07 (spec
    docs/superpowers/specs/2026-12-07-surface-cta-paint-design.md): one input,
@@ -1712,7 +1705,8 @@ table {
    Reduced motion needs nothing here: the global reduce rule drops the
    transform transition, so the 1px press becomes an instant step. */
 .btn-tactile,
-.chip-tactile {
+.chip-tactile,
+.card-tactile {
   --surface-fill: hsl(var(--secondary));
   --surface-top: color-mix(in oklch, var(--surface-fill) 62%, hsl(var(--background)));
   --surface-bottom: color-mix(in oklch, var(--surface-fill) 94%, hsl(var(--foreground)));
@@ -1722,7 +1716,7 @@ table {
   --surface-shadow-sm: color-mix(in oklch, hsl(var(--foreground)) 10%, transparent);
   --surface-shadow-lg: color-mix(in oklch, hsl(var(--foreground)) 8%, transparent);
 }
-:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile) {
+:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile, .card-tactile) {
   --surface-top: color-mix(in oklch, var(--surface-fill) 92%, hsl(var(--foreground)));
   --surface-bottom: color-mix(in oklch, var(--surface-fill) 86%, hsl(var(--background)));
   --surface-highlight: color-mix(in oklch, hsl(var(--foreground)) 14%, transparent);
@@ -1764,6 +1758,10 @@ table {
   transition:
     filter var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
+}
+/* `xl` (Say hi): a larger face takes a larger radius, as in the mockup. */
+.btn-tactile[data-size="xl"] {
+  border-radius: 11px;
 }
 /* The solid button. The paste only defined the soft surface; this is the
    same recipe on a dark fill, as previewed and picked. */
@@ -1828,6 +1826,9 @@ table {
   box-shadow: 0 0 0 2px hsl(var(--ring));
   pointer-events: none;
 }
+.btn-tactile[data-size="xl"]:focus-visible::after {
+  border-radius: 15px; /* 11px plus the 4px gap */
+}
 
 /* The labelled stack pills (StackIcon): the same surface on the card colour,
    painted on the pill itself (no ::before; it is not a control, so no press
@@ -1844,6 +1845,80 @@ table {
     inset 0 -1px 0 color-mix(in oklch, var(--surface-lip) 50%, transparent),
     0 0 0 1px var(--surface-ring),
     0 1px 2px var(--surface-shadow-sm);
+}
+
+/* Say hi's link cards (components/home/SayHi.tsx): the whole card is a link
+   to a profile, painted with the button's surface (face on ::before, so the
+   hover's brightness never touches the text), pressed 1px like a button.
+   The arrow (`.card-tactile-arrow`) nudges 3px up and right on hover and
+   comes up from muted to full ink. Same
+   reasons as the button for being unlayered: it is an `<a>`. Layout (the
+   grid of icon, arrow, name and handle) is Tailwind on the element. */
+.card-tactile {
+  position: relative;
+  isolation: isolate;
+  min-height: 168px;
+  padding: 18px;
+  border-radius: 14px;
+  color: hsl(var(--foreground));
+  opacity: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.card-tactile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    inset 0 -1px 0 var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 2px var(--surface-shadow-sm),
+    0 3px 8px -2px var(--surface-shadow-lg);
+  transition:
+    filter var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.card-tactile-arrow {
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .card-tactile:hover {
+    opacity: 1;
+  }
+  .card-tactile:hover::before {
+    filter: brightness(0.985);
+  }
+  .card-tactile:hover .card-tactile-arrow {
+    transform: translate(3px, -3px);
+    color: hsl(var(--foreground));
+  }
+}
+.card-tactile:active {
+  transform: translateY(1px);
+}
+.card-tactile:active::before {
+  box-shadow:
+    inset 0 1px 2px var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 1px var(--surface-shadow-sm);
+}
+.card-tactile:focus-visible {
+  outline: 2px solid transparent;
+}
+.card-tactile:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px; /* 14px plus the 4px gap */
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+  pointer-events: none;
 }
 
 /* ---------- Starter pack badge (components/starter-pack) ----------

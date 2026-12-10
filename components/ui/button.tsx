@@ -14,8 +14,15 @@ import { cn } from "@/lib/utils"
  * `ghost`, `link` and `destructive` stay flat shadcn variants. Nothing uses
  * them as a CTA today; the API keeps them.
  *
- * Sizes: `sm` 32px, `default` 36px, `lg` 40px. Every size sets `text-sm`
- * (13px on this scale, which has no 14px step).
+ * Sizes: `sm` 32px, `default` 36px, `lg` 40px, all at `text-sm` (13px on
+ * this scale, which has no 14px step); `xl` 48px at `text-body` (16px) on
+ * desktop, `--h-xl` on phones (44 to 52.8px), with an 11px radius set in the
+ * tactile block (Say hi's two buttons).
+ *
+ * The font size lives on each size, not the base: tailwind-merge does not
+ * know the custom scale (`text-body` reads to it as a colour), so a base
+ * `text-sm` would survive beside `text-body`, and the stylesheet's
+ * alphabetical order (`.text-body` before `.text-sm`) would let it win.
  *
  * Because that CSS block is unlayered, a Tailwind class passed through
  * `className` cannot override what it sets on a tactile button: colour,
@@ -26,7 +33,7 @@ const flat =
   "rounded-md transition-colors duration-fast ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 font-medium whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -41,14 +48,15 @@ const buttonVariants = cva(
         link: cn(flat, "text-foreground underline-offset-4 hover:underline"),
       },
       size: {
-        default: "h-9 px-4",
-        xs: "h-7 gap-1 px-2.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 px-3 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-10 px-5",
-        icon: "size-9",
-        "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-lg": "size-10",
+        default: "h-9 px-4 text-sm",
+        xs: "h-7 gap-1 px-2.5 text-sm [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1.5 px-3 text-sm [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-10 px-5 text-sm",
+        xl: "h-(--h-xl) gap-2.5 px-6 text-body",
+        icon: "size-9 text-sm",
+        "icon-xs": "size-7 text-sm [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-8 text-sm [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-lg": "size-10 text-sm",
       },
     },
     defaultVariants: {

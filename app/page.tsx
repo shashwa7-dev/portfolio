@@ -1,8 +1,8 @@
-import Currently from "@/components/Currently";
-import Faq from "@/components/Faq";
-import Closing from "@/components/Closing";
+import CurrentlySection from "@/components/home/CurrentlySection";
 import Hero from "@/components/home/Hero";
 import ProjectsSection from "@/components/home/ProjectsSection";
+import QuestionsSection from "@/components/home/QuestionsSection";
+import SayHi from "@/components/home/SayHi";
 import WorkSection from "@/components/home/WorkSection";
 import WritingSection from "@/components/home/WritingSection";
 import ChatBotMount from "@/components/ChatBotMount";
@@ -26,14 +26,10 @@ export default function Home() {
       <Hero />
       <WorkSection />
       <WritingSection />
-      <Currently />
+      <CurrentlySection />
       <ProjectsSection />
-      <Faq />
-      {/* The closing line, directly above the footer rendered from
-          `app/layout.tsx`. It carries the visitor-card nudge at its foot:
-          that copy is a parting note for someone who has scrolled the whole
-          page, so it only reads honestly from here. */}
-      <Closing />
+      <QuestionsSection />
+      <SayHi />
       <ChatBotMount />
     </main>
   );

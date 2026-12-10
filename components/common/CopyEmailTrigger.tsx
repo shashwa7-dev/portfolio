@@ -20,11 +20,14 @@ const ANNOUNCE_DELAY_MS = 50;
  * polite status region says what happened. Where the clipboard is missing or
  * refuses (plain http, a denied permission, an old Safari) it announces the
  * address instead and keeps the copy icon, so it never claims a copy that did
- * not happen. The accessible name is fixed and includes the visible label
- * (the address, or "Copy email"); the icons are decoration.
+ * not happen; for sighted visitors the label turns into the address (mono,
+ * as the hero's button already reads) until a later copy works, so they can
+ * read it off the button. The accessible name is fixed and includes the
+ * visible label (the address, or "Copy email"); the icons are decoration.
  */
 export default function CopyEmailTrigger({ children, ...slot }: Omit<ComponentProps<"button">, "onClick" | "type">) {
   const [copied, setCopied] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [message, setMessage] = useState("");
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
   const say = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -55,6 +58,7 @@ export default function CopyEmailTrigger({ children, ...slot }: Omit<ComponentPr
     clearTimeout(say.current);
     say.current = setTimeout(() => setMessage(copyAnnouncement(ok, contactEmail)), ANNOUNCE_DELAY_MS);
     clearTimeout(hold.current);
+    setRefused(!ok);
     setCopied(ok);
     if (ok) hold.current = setTimeout(() => setCopied(false), COPY_HOLD_MS);
   };
@@ -62,7 +66,7 @@ export default function CopyEmailTrigger({ children, ...slot }: Omit<ComponentPr
   return (
     <>
       <button {...slot} type="button" onClick={onCopy} aria-label={`Copy email address ${contactEmail}`}>
-        {children}
+        {refused ? <span className="font-mono text-meta">{contactEmail}</span> : children}
         <IconSwap swapped={copied} from={<Copy aria-hidden />} to={<Check aria-hidden />} />
       </button>
       <span role="status" className="sr-only">

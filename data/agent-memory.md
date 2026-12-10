@@ -124,7 +124,7 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 ## Tech stack
 
 Grouped four ways for answers; the homepage shows the everyday stack under
-Currently, in labelled rows: Frontend, Backend and Testing.
+Currently, in labelled rows: Core, Backend and Testing.
 
 - **Frontend:** JavaScript, TypeScript, React, Next.js, Tailwind, shadcn, Figma, Base UI, Chakra UI, styled-components, SCSS, GSAP, Framer Motion, React Query, Zustand, React Flow, tiptap / ProseMirror, wagmi, Solana, Web3.js
 - **AI:** OpenAI, Google Gemini, Claude (Anthropic), Vercel AI SDK
