@@ -70,13 +70,30 @@ Minor findings parked for the final whole-branch review (full list in the ledger
 
 Gotcha: `@napi-rs/canvas`'s `createConicGradient` ignores its start angle and always starts at 12 o'clock clockwise (probe-verified); `lib/holoSoft.ts` rotates the context by `from` instead.
 
-### Continue with Chunk B
+### Chunk B (Tasks 6 to 10) done, same session, 2026-12-10
+
+| Task | Commits | Review |
+|---|---|---|
+| 6 First-screen grid, identity, wordmark, index, strip, IST clock | `18503e6`, `e1d6f83`, `31f714e` | 2 fix rounds (strip loop gap; then the strip ran 4x fast, duration now scaled by `--strip-repeats`) |
+| 7 Badge in its cell; About, StatsTicker, LocalTime deleted | `7f98f14` | clean (strap drawn straight from `STRAP_TOP` to the anchor, drawing only) |
+| 8 Stats row and dot-matrix timeline (server SVG, CSS spotlights) | `b693099`, `9cc3e8b` | 1 fix round (boot replayed after every spotlight; pattern id unique; `HeroStat` type) |
+| 9 HeroInteractions: cell highlight, spotlight, dot tooltips, boot once | `898071c` | clean |
+| 10 Get in touch: hologram, mail button, copy button | `5af62cb`, `b17c9a6` | 1 fix round (copy button shell kept on the server, `COPY_HOLD_MS` in `lib/motion/copy.ts`: −1.9 KB first load) |
+| Checkpoint B fix wave | `991cc80`, `9bdb205`, `b722691` | re-review clean |
+
+Checkpoint B chunk review (opus) found four Important issues, all fixed in the wave: the first screen overflowed 100dvh on laptops and `overflow: hidden` clipped the strip; the chat bubble covered the strip's pause button; the dark-mode focus ring on the hologram paper was ~2.2:1; the timeline's "now" was frozen at build. **Shashwat's decisions during the wave:** the timeline always spans its full cell (pitch = width / months), and the first screen is at least `max(100dvh, 640px)` and grows when it needs room (1470x830 +29px, 1280x690 +65px, 1440x640 +113px; 1440x900, 1920x1080, 1024x768 stay one screen); the base row and the strip are sized from `max(100dvh, 640px)`, not the grown height; the strip is 30% shorter (7.7%, ×0.7 below 1024px). Also: the pause button moved to the strip's left end, `revalidate = 86400` on `app/page.tsx` (`/` stays static, regenerated daily), the contact cell pins the light `--ring`, hologram `will-change` only on hover devices with motion, ticker labels "Pause the strip" / "Play the strip".
+
+Verified by the controller at `b17c9a6` (before the wave): build OK, both bundle scripts exit 0, `home-first-load.sh` 276324. At `b722691`: `npm test` 591 passed; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `verify-simplification.sh` exit 0. The implementer reported build, bundle scripts and first load 276323 at `b722691`. **First-load JS is +2138 bytes over the 274185 baseline** (hologram ~0.9 KB, Phosphor Copy/Check ~1.1 KB); Task 17 must bring it back (Tasks 11 to 14 delete code).
+
+Parked for Task 17 / the final review (full list in the ledger): no-JS inert pieces (invisible clock gap, dead copy and pause buttons; `.no-script` could hide them); stale code comments naming deleted files (`CardNudge.tsx:17`, `lib/stats.ts:2-4`, `ActiveBadge.tsx:14`, `Book.tsx:58`); the "now" pulse animates `fill-opacity` forever (main thread) even off-screen; dot radius exceeds the spec's 2.7px cap (4.7px at 1920); the spec's "pitch = width / months" is right again but its "100dvh" lines need the growth rule; CLAUDE.md's source-of-truth table and "Hero intro line" still name `About.tsx`; strap SVG box now spans from `STRAP_TOP` (bigger per-frame repaint); tooltip clamp can go negative on tiny viewports; Task 16's audit should add a vertical check (hero `scrollHeight` vs content) at 1280x690, 1440x900, 1470x830.
+
+### Continue with Chunk C
 
 Start the next session with:
 
-> Read docs/HANDOFF.md first, then continue with Task 6 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
+> Read docs/HANDOFF.md first, then continue with Task 11 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
 
-Read first, in order: this file; the plan's Global Constraints, Review Focus and Chunk B; the SDD ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` (git-ignored, local: rulings, parked minors, the reusable `implementer-instructions.md`, `reviewer-instructions.md` and `global-constraints.md` beside it; briefs for later tasks come from the skill's `scripts/task-brief`). Resume with superpowers:subagent-driven-development; its resuming reference says how to pick up a ledger. Carried rulings: Task 13 removes `footerLinks` (kept until then); Task 8 sets `--months` on the matrix wrapper for Task 15.
+Read first, in order: this file; the plan's Global Constraints, Review Focus and Chunk C; the SDD ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` (git-ignored, local: rulings, parked minors, the reusable `implementer-instructions.md`, `reviewer-instructions.md` and `global-constraints.md` beside it, the last already updated for the strip and the growth rule; briefs come from the skill's `scripts/task-brief`). Resume with superpowers:subagent-driven-development. Carried into Chunk C: Task 13 removes `footerLinks`; Task 12 adds the Button's `xl` size (CopyEmailButton's `size` is `Extract<ButtonProps["size"], "sm" | "xl">`, so it widens by itself) and may want a visible cue for a refused copy; Task 14 adds `data-dock-away` to the hero section, which `HeroInteractions` renders (Hero passes props through its spread).
 
 **Code facts:** `.superpowers/research/2026-12-10-homepage-grid-facts.md` (git-ignored, local; about 30k tokens): hand the relevant sections to implementers rather than reading it all in the main session.
 
@@ -109,14 +126,16 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Manual checks for Shashwat
 
+- [ ] Badge strap (Task 7): swing the badge hard at 1440 and look for a kink where the straight piece from the page top meets the simulated strap.
+- [ ] Short screens (Checkpoint B): at 1280x690 and 1440x640 the first screen grows past the fold; check the strip, the timeline's bottom row on the strip, and the key text above it. Also check the pause button at the strip's left end and the chat bubble at bottom right no longer meet.
 - [ ] Copy button with the clipboard refused (Task 10, Review Focus 1): open the homepage over plain `http://` from another device on the network (for example `http://<laptop-ip>:3001/`), press the address button under "Get in touch". It must show no tick, and a screen reader (VoiceOver) must announce "Couldn't copy. The address is contact@shashwa7.in". Over `https://` or `localhost` it shows the tick for 1.6s and announces "Email address copied".
 
 ## Open decisions for Shashwat
 
 - Push `homepage-removal` and open the PR?
 - Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
-- Carried over, still open: the badge toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3); the badge mounts before `<About>`, so its controls come first in tab order; `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
+- Carried over, still open: the badge toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3); `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
 
 ## Uncommitted changes
 
-On `homepage-grid`: this file's "Next step" rewrite (uncommitted; commit it with the phase 2 plan). `homepage-removal` is clean at `bd33f7f`. Nothing is pushed. A dev server may still be running on port 3001 from the phase 1 check.
+On `homepage-grid`: none after the Checkpoint B handoff commit. `homepage-removal` is clean at `bd33f7f`. Nothing is pushed. A dev server may still be running on port 3001 from the phase 1 check.
