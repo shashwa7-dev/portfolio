@@ -8,6 +8,9 @@ import Hero from "@/components/home/Hero";
 import ChatBotMount from "@/components/ChatBotMount";
 import { profilePageLd } from "@/lib/seo";
 
+/* Static, regenerated once a day: the hero's timeline reads "now" at render
+   time, so a new month (or year) shows up without a deploy. */
+export const revalidate = 86400;
 
 export default function Home() {
   return (

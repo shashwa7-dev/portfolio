@@ -7,9 +7,12 @@ import { organizations } from "@/lib/workData";
  * The dot-matrix timeline under the hero's stats: one column a month from
  * January of the first year to December of this one, ROWS rows, the years
  * spelled in dots and every ship and month employed lit over them (data from
- * lib/homepage/timeline.ts). A uniformly scaled SVG, 12 units a cell, so it
- * needs no layout JavaScript; the boot, the "now" pulse and every spotlight
- * are CSS ("Homepage stats and timeline" in app/globals.css). Server-rendered
+ * lib/homepage/timeline.ts). A uniformly scaled SVG, 12 units a cell, drawn
+ * at --mx-pitch a cell (the smaller of what the width and the height allow,
+ * matrixPitch in lib/homepage/grid.ts), so it needs no layout JavaScript;
+ * the boot, the "now" pulse and every spotlight are CSS ("Homepage stats and
+ * timeline" in app/globals.css). Its key and the 1M+ leader sit in the same
+ * container, so they share the pitch. Server-rendered
  * only: the hero's client island reads the `.lit` circles' data attributes
  * for its tooltip and sets `data-focus` on `[data-hero]`.
  */
@@ -111,6 +114,7 @@ export default function Matrix({ timeline: t }: { timeline: Timeline }) {
           ))}
         </svg>
       </div>
+      <MatrixKey />
       <ShippedList t={t} />
     </div>
   );
@@ -123,14 +127,15 @@ const KEY = [
 ] as const;
 
 /**
- * The matrix's key, for the cell left of L1, on the matrix's bottom row.
- * Each item leads with one matrix cell drawn at the matrix's own pitch.
- * Hidden from screen readers with the matrix it explains; the list under the
- * matrix carries the same facts.
+ * The matrix's key. Inside the matrix's container, so each item leads with
+ * one matrix cell at the matrix's own pitch; from 1024px CSS places it in the
+ * empty cell left of L1, on the matrix's bottom row. Hidden from screen
+ * readers with the matrix it explains; the list under the matrix carries the
+ * same facts.
  */
-export function MatrixKey({ months }: { months: number }) {
+function MatrixKey() {
   return (
-    <p aria-hidden className="matrix-key font-mono text-meta" style={{ "--months": months } as CSSProperties}>
+    <p aria-hidden className="matrix-key font-mono text-meta">
       {KEY.map((k) => (
         <span key={k.kind} data-key={k.kind}>
           <svg aria-hidden viewBox={`0 0 ${CELL} ${CELL}`} width={CELL} height={CELL}>

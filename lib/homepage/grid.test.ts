@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HERO, cellAt, fitInk, fitTag, focusAt } from "./grid";
+import { HERO, cellAt, fitInk, fitTag, focusAt, matrixPitch } from "./grid";
+import { ROWS } from "./timeline";
 
 const W = 1440;
 const cols = [0, ...HERO.cols.map((f) => Math.round(f * W)), W]; // [0,436,691,838,1073,1440]
@@ -60,9 +61,30 @@ describe("grid maths", () => {
     const columns = edges.slice(1).map((e, i) => pct(e - edges[i])).join(" ");
     expect(columns).toBe("30.3% 17.7% 10.2% 16.3% 25.5%");
     expect(css).toContain(`grid-template-columns: ${columns};`);
-    expect(css).toContain(`grid-template-rows: ${pct(HERO.base)} auto 1fr ${pct(HERO.strip)};`);
+    expect(css).toContain(`grid-template-rows: ${pct(HERO.base)} auto minmax(0, 1fr) ${pct(HERO.strip)};`);
     expect(css).toContain(`--pad: ${HERO.pad * 100}vw;`);
-    expect(css).toContain(`--mx-w: calc(${pct(1 - HERO.cols[0]).replace("%", "vw")} - 2 * var(--pad));`);
+    // The key, inside the matrix's container: 100% is the stats cell (L1 to the edge).
+    expect(css).toContain(`width: calc(100% * ${HERO.cols[0]} / ${(1 - HERO.cols[0]).toFixed(3)} - 2 * var(--pad));`);
     expect(css).toContain(`min-height: ${HERO.minHeight}px;`);
+  });
+
+  it("fits the matrix to the smaller of its width and its height", () => {
+    // Width-bound: 720 x 200 over 60 months is 12 a cell, under 200 / 8.
+    expect(matrixPitch(720, 200, 60)).toBe(12);
+    // Height-bound: the same width with 80px to spare is 10 a cell.
+    expect(matrixPitch(720, 80, 60)).toBe(10);
+    expect(matrixPitch(720, 0, 60)).toBe(0);
+    // 8 rows tall at that pitch never overflows the room.
+    for (const [w, h] of [[967.7, 107.7], [987.8, 75.2], [860.2, 27.4]]) {
+      expect(ROWS * matrixPitch(w, h, 60)).toBeLessThanOrEqual(h);
+      expect(60 * matrixPitch(w, h, 60)).toBeLessThanOrEqual(w);
+    }
+  });
+
+  it("keeps the first screen to the viewport and the CSS pitch on the same formula", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(`--mx-pitch: min(100cqw / var(--months), 100cqh / ${ROWS});`);
+    // Clipped, never a scroll container: focusing a clipped control must not scroll it.
+    expect(css).toMatch(/\.home-hero \{[^}]*height: 100dvh;[^}]*overflow: clip;/);
   });
 });

@@ -2,7 +2,7 @@ import GetInTouch from "@/components/home/GetInTouch";
 import HeroIndex from "@/components/home/HeroIndex";
 import HeroInteractions from "@/components/home/HeroInteractions";
 import Identity from "@/components/home/Identity";
-import Matrix, { MatrixKey } from "@/components/home/Matrix";
+import Matrix from "@/components/home/Matrix";
 import Stats from "@/components/home/Stats";
 import Strip from "@/components/home/Strip";
 import Wordmark from "@/components/home/Wordmark";
@@ -29,7 +29,8 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * spotlight and the dot tooltips.
  */
 export default function Hero() {
-  // "Now" is the render time; the page is static, so it is the build's month.
+  // "Now" is the render time: the homepage is static and regenerated daily
+  // (`revalidate` in app/page.tsx), so the matrix rolls over within a day.
   const timeline = buildTimeline({
     organizations,
     sideProjects,
@@ -57,9 +58,9 @@ export default function Hero() {
         <HeroIndex />
       </div>
 
-      <div data-cell="key" className="home-cell">
-        <MatrixKey months={timeline.months} />
-      </div>
+      {/* The key's cell: the key itself is drawn by Matrix, in the matrix's
+          container so it shares the dots' pitch, and placed here by CSS. */}
+      <div data-cell="key" aria-hidden className="home-cell" />
       {/* L2, L3 and L4 through the stats row, under the stats cell that spans them. */}
       <div data-rule="2" aria-hidden className="home-cell" />
       <div data-rule="3" aria-hidden className="home-cell" />

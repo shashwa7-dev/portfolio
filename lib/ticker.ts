@@ -4,5 +4,5 @@
  * keyboard users have no hover (WCAG 2.2.2: moving content must be pausable).
  */
 export function tickerControl(paused: boolean): { label: string; icon: "pause" | "play" } {
-  return paused ? { label: "Play highlights", icon: "play" } : { label: "Pause highlights", icon: "pause" };
+  return paused ? { label: "Play the strip", icon: "play" } : { label: "Pause the strip", icon: "pause" };
 }

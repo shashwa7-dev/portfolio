@@ -1,4 +1,4 @@
-import type { Spot } from "./timeline";
+import { ROWS, type Spot } from "./timeline";
 
 /** The hero's grid as fractions of its width and height. */
 export const HERO = {
@@ -9,6 +9,17 @@ export const HERO = {
   minHeight: 640,
   dockRevealAt: 0.85,
 } as const;
+
+/**
+ * The matrix's dot pitch: a month a cell across its width, unless the room
+ * left under the stats is too short for ROWS rows at that pitch; then the
+ * room's height decides. Mirrored in CSS as --mx-pitch on `.matrix-area`
+ * (cqw and cqh are that container's width and height), so the first screen
+ * stays at 100dvh and the matrix's bottom row still touches the strip.
+ */
+export function matrixPitch(width: number, height: number, months: number): number {
+  return Math.min(width / months, height / ROWS);
+}
 
 /** Canvas actualBoundingBoxLeft/Right measured at `ref` px. */
 export type Ink = { left: number; right: number };

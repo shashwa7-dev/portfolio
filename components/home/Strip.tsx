@@ -48,8 +48,9 @@ function Sequence({ copy }: { copy?: boolean }) {
  * address, drifting slowly. The sequence is rendered twice so the -50% loop
  * has no seam; everything but its first run is hidden from assistive tech.
  * Hover pauses it, and the button pauses it for touch and keyboard (WCAG
- * 2.2.2). Under reduced motion it stands still on one run, the repeats and
- * the button go, and phrases that do not fit on the line are dropped whole.
+ * 2.2.2); the button sits at the left end, clear of the chat bubble. Under
+ * reduced motion it stands still on one run, the repeats and the button go,
+ * and phrases that do not fit on the line are dropped whole.
  */
 export default function Strip() {
   const [paused, setPaused] = useState(false);

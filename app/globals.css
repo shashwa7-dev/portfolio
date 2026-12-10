@@ -1143,8 +1143,10 @@ table {
    lines are the cells' own 1px borders in --line: L1, L3 and L4 run from the
    top to the strip, L2 only in rows 1 and 3 (the lede spans it), and the
    bottoms of rows 1 and 2 draw `base` and `r4`. Row 2 is `auto`, so `r4`
-   follows the taller of the lede and the index without measuring. Below
-   1024px the cells stack in DOM order with no lines. */
+   follows the taller of the lede and the index without measuring. Row 3 is
+   `minmax(0, 1fr)`, what is left, never its content: the screen stays at
+   100dvh and the matrix fits the room (--mx-pitch). Below 1024px the cells
+   stack in DOM order with no lines. */
 @layer components {
   .home-hero {
     --pad: 1.25vw;
@@ -1187,14 +1189,12 @@ table {
     .home-hero {
       display: grid;
       grid-template-columns: 30.3% 17.7% 10.2% 16.3% 25.5%;
-      grid-template-rows: 45.5% auto 1fr 11%;
+      grid-template-rows: 45.5% auto minmax(0, 1fr) 11%;
       height: 100dvh;
       min-height: 640px;
-      overflow: hidden;
-      /* The matrix's width: the stats cell (L1 to the edge, 1 - HERO.cols[0]
-         of the width) less a pad each side. In vw, like --pad, so the key
-         cell (outside the matrix) can share its pitch. */
-      --mx-w: calc(69.7vw - 2 * var(--pad));
+      /* Clip, not hidden: never a scroll container, so focusing a control
+         the clip hides cannot scroll the first screen. */
+      overflow: clip;
     }
     .home-hero > .home-cell {
       padding: var(--pad);
@@ -1231,31 +1231,41 @@ table {
     .home-hero > [data-rule="4"] { grid-area: 3 / 4; border-width: 0 1px 0 0; }
     .home-hero > [data-cell="stats"] { grid-area: 3 / 2 / 4 / 6; }
     /* Inside it, on the hero's own columns (subgrid): the stats on top, split
-       on L2 and L4, then the matrix from L1+pad to the edge minus pad, its
-       bottom on the strip. */
+       on L2 and L4, then the matrix from L1+pad, its bottom on the strip, in
+       whatever height the stats leave. */
     .home-hero > [data-cell="stats"] {
       display: grid;
       grid-template-columns: subgrid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
       padding: 0;
     }
     .home-hero [data-stat] { padding: var(--pad) var(--pad) 0; }
     .home-hero [data-stat="reach"] { grid-column: 1; }
     .home-hero [data-stat="ship"] { grid-column: 2 / 4; }
     .home-hero [data-stat="years"] { grid-column: 4; }
+    /* A size container here, so the pitch is the smaller of the width's
+       (a month a cell) and the height's (ROWS cells): matrixPitch in
+       lib/homepage/grid.ts. The matrix keeps to the left gutter and the
+       strip; any spare width stays empty on its right. */
     .home-hero .matrix-area {
       grid-column: 1 / -1;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       padding: 0 var(--pad);
+      container-type: size;
+      --mx-pitch: min(100cqw / var(--months), 100cqh / 8);
     }
-    /* The key sits on the matrix's bottom row: its line is one matrix cell
-       high, flush with the strip. */
-    .home-hero > [data-cell="key"] {
-      display: flex;
-      align-items: flex-end;
-      padding-bottom: 0;
+    /* The key, in the empty key cell left of L1, on the matrix's bottom row
+       and flush with the strip. It lives in the matrix's container so it
+       shares the pitch: 100% is the stats cell (L1 to the edge, 1 -
+       HERO.cols[0] of the width), so this is the key cell less a pad each
+       side, one pad left of L1. */
+    .home-hero .matrix-key {
+      position: absolute;
+      bottom: 0;
+      right: calc(100% + var(--pad));
+      width: calc(100% * 0.303 / 0.697 - 2 * var(--pad));
     }
     /* Row 4. */
     .home-hero > [data-cell="strip"] { grid-area: 4 / 1 / 5 / 6; padding: 0; }
@@ -1276,6 +1286,7 @@ table {
     .home-hero > .home-cell:empty {
       display: none;
     }
+    .home-hero .matrix-key { margin-top: var(--s-2); }
     .home-hero > [data-cell="wordmark"] { width: 63.4%; padding-right: 0; }
     .home-hero > [data-cell="tag"] { width: 36.6%; padding-left: 0; }
     .home-hero > [data-cell="strip"] {
@@ -1289,9 +1300,17 @@ table {
      -50% loop. Each sequence repeats its run of phrases (Strip.tsx REPEATS)
      so that one sequence is always wider than the strip; otherwise the
      track's end would come into view. Hover and the button pause it
-     (WCAG 2.2.2). */
+     (WCAG 2.2.2). The button sits at the left end, one pad in, clear of the
+     chat bubble in the bottom-right corner; the text starts past it and
+     drifts under a fade in the strip's own black, so it is covered, never
+     read through the button. */
   .strip {
+    --strip-toggle: 28px;
+    /* The button and the fade after it, where the drift starts. */
+    --strip-lead: calc(var(--pad) + var(--strip-toggle) + var(--s-3));
     position: relative;
+    /* The fade and the button stack inside the strip only. */
+    isolation: isolate;
     display: flex;
     align-items: center;
     height: 100%;
@@ -1299,9 +1318,20 @@ table {
     background: var(--strip-bg);
     color: var(--strip-fg);
   }
+  .strip::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    width: var(--strip-lead);
+    background: linear-gradient(to right, var(--strip-bg) calc(100% - var(--s-3)), transparent);
+    pointer-events: none;
+  }
   .strip-track {
     display: flex;
     width: max-content;
+    /* A margin, not padding: the -50% loop is of the track's own width. */
+    margin-left: var(--strip-lead);
     /* One run per --duration-strip, however many runs a sequence holds. */
     animation: ticker-drift calc(var(--duration-strip) * var(--strip-repeats, 1)) linear infinite;
   }
@@ -1327,12 +1357,13 @@ table {
   .strip-toggle {
     position: absolute;
     top: 50%;
-    right: var(--pad);
+    left: var(--pad);
+    z-index: 2;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-top: -14px;
+    width: var(--strip-toggle);
+    height: var(--strip-toggle);
+    margin-top: calc(var(--strip-toggle) / -2);
     border-radius: calc(var(--radius) - 4px);
     background: var(--strip-bg);
     color: var(--strip-dim);
@@ -1350,7 +1381,9 @@ table {
       animation: none;
       width: auto;
       min-width: 0;
+      margin-left: 0;
     }
+    .strip::before,
     .strip-track [data-strip-copy],
     .strip-track [data-strip-repeat],
     .strip-toggle {
@@ -1428,15 +1461,18 @@ table {
     [data-hero][data-focus="years"] [data-stat="years"] .stat-evidence { filter: none; }
   }
 
-  /* The matrix: 12 units a cell, scaled to its width, so its pitch is
-     --mx-pitch (100cqw is the matrix area's content box, the matrix's width). */
+  /* The matrix: 12 units a cell, drawn at --mx-pitch a cell. Declared here
+     and read by the SVG, the leader and the key inside, so their cq units
+     resolve against this container: 100cqw is the matrix area's content
+     box. From 1024px the hero's grid caps the pitch by the height too. */
   .matrix-area {
     position: relative;
     container-type: inline-size;
+    --mx-pitch: calc(100cqw / var(--months));
   }
   .matrix-svg {
     display: block;
-    width: 100%;
+    width: calc(var(--months) * var(--mx-pitch));
     height: auto;
   }
   .matrix .matrix-off { fill: var(--dot-off); }
@@ -1497,7 +1533,6 @@ table {
      to 4px above its evidence dot. --leader-x and --leader-bottom are in
      matrix cells, from Matrix.tsx. */
   .matrix-leader {
-    --mx-pitch: calc(100cqw / var(--months));
     position: absolute;
     top: var(--s-1);
     left: calc(var(--pad) + var(--leader-x) * var(--mx-pitch));
@@ -1512,7 +1547,6 @@ table {
 
   /* The key: each item led by one matrix cell at the matrix's pitch. */
   .matrix-key {
-    --mx-pitch: calc(var(--mx-w) / var(--months));
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--s-2);
@@ -1772,7 +1806,6 @@ table {
     height: var(--holo-side);
     max-width: none;
     opacity: 0.82;
-    will-change: translate;
   }
   .home-holo-glint {
     position: absolute;
@@ -1783,13 +1816,25 @@ table {
     opacity: 0.8;
     mix-blend-mode: soft-light;
     background: linear-gradient(100deg, #fff0 22%, #ffffffa0 48%, #fff0 72%);
-    will-change: translate;
+  }
+  /* Only where the tilt runs (a pointer that hovers, motion allowed): a
+     standing layer per hologram elsewhere is memory for nothing. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .home-holo-foil,
+    .home-holo-glint {
+      will-change: translate;
+    }
   }
   .home-holo-tint {
     position: absolute;
     inset: 0;
     opacity: 0.55;
     background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
+  }
+  /* The paper is light in both themes, so its buttons keep the light focus
+     ring (the :root --ring; dark's would be about 2:1 on it). */
+  [data-cell="contact"] {
+    --ring: 35 9% 30%;
   }
 }
 

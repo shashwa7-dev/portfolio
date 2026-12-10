@@ -110,4 +110,14 @@ describe("homepage grid tokens", () => {
     expect(JSON.stringify(ext.colors.signal)).toContain("--signal");
     expect(JSON.stringify(ext.colors.line)).toContain("--line");
   });
+
+  it("pins the light focus ring on the hologram's paper, in both themes", () => {
+    const ring = readVar(/^\[data-cell="contact"\]$/, "--ring");
+    expect(ring).toBe(rootVar("--ring"));
+    const paper = readVar(/^\.home-holo$/, "background");
+    expect(paper).toBe(`hsl(${rootVar("--background")})`);
+    expect(contrast(`hsl(${ring})`, paper)).toBeGreaterThanOrEqual(3);
+    // The darkest stop of the foil, before its tint and opacity lighten it.
+    expect(contrast(`hsl(${ring})`, "#a7b6f4")).toBeGreaterThanOrEqual(3);
+  });
 });
