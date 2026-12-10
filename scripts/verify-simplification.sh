@@ -121,6 +121,15 @@ count C29 "no backdrop references"       0 grep -rEoh "BrandBackdrop|brand-backd
 # (the --dock-edge colour token stays, so a match must not follow a hyphen).
 count C30 "the notch dock is gone"       0 grep -rEoh "dock-layer|(^|[^-])dock-edge" --include=*.tsx --include=*.ts --include=*.css app components lib
 
+# C31: the spinning hero photo is deleted (2026-12-10, homepage rebuild phase 1).
+absent C31 "SpinAvatar gone"            components/common/SpinAvatar.tsx
+absent C31 "spin sound gone"            components/common/spinSound.ts
+absent C31 "Goggles gone"               components/common/Goggles.tsx
+absent C31 "AvatarHover gone"           components/AvatarHover.tsx
+absent C31 "spin clip gone"             public/video/spin-me-round.webm
+absent C31 "scold audio gone"           public/audio/mat-kar-lala.mp3
+count C31 "no spinner references"       0 grep -rEoh "SpinAvatar|spinSound|Goggles|AvatarHover|status-ring|spin-clip|goggles" --include=*.tsx --include=*.ts --include=*.css app components lib
+
 echo ""
 if [ "$FAILED" = 0 ]; then
   printf '\033[32mAll checks pass.\033[0m\n\n'

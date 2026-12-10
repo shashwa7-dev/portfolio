@@ -1,9 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Check, ArrowRight, Coffee } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
-import AvatarHover from "@/components/AvatarHover";
-import SpinAvatar from "@/components/common/SpinAvatar";
 import { GtaModeMount } from "@/components/gta6/lazy";
 import { GTA6_ENABLED } from "@/lib/gta6";
 import LocalTime from "@/components/LocalTime";
@@ -47,8 +46,9 @@ import HeroPhrase from "@/components/common/HeroPhrase";
  * contradicted it), the verified mark, the live local time, and every number.
  *
  * The identity row is now one intro line, "Hi, I am (photo) Shashwat",
- * with the portrait inline in the sentence, chosen over an ID card, a status
- * ring and a polaroid. It replaced the postage-stamp row. Availability moved
+ * with a plain round portrait inline in the sentence, chosen over an ID card,
+ * a status ring and a polaroid. (The fidget spinner and its extras were
+ * deleted on 2026-12-10.) It replaced the postage-stamp row. Availability moved
  * from the stamp's postmark to the mono row under the line.
  */
 export default function About() {
@@ -63,8 +63,8 @@ export default function About() {
               Shashwat". The portrait sits inside the sentence at about the
               letters' height, which replaced the postage stamp row.
 
-              The photo is a button, not a link: a click spins it like a
-              fidget spinner (SpinAvatar), and hovering slides the goggles on.
+              The photo is a plain static image, round, greyscale at rest and
+              colour on hover. No ring, no click, nothing to play with.
 
               The size is a clamp so the whole line fits one line on a 390px
               phone and tops out at the old stamp row's weight on desktop. */}
@@ -73,41 +73,27 @@ export default function About() {
               Hi, I am{" "}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  {/* Click spins the photo like a fidget spinner. See SpinAvatar. */}
-                  <SpinAvatar
-                    photo={<AvatarHover />}
-                    className="group relative mx-1.5 inline-block cursor-pointer touch-manipulation select-none align-[-0.2em] -rotate-4 rounded-full transition-transform duration-fast ease-out hover:rotate-0"
+                  {/* A focusable span, so keyboard users still reach the tooltip. */}
+                  <span
+                    tabIndex={0}
+                    className="group relative mx-1.5 inline-block align-[-0.2em] -rotate-4 rounded-full transition-transform duration-fast ease-out hover:rotate-0 focus-visible:rotate-0"
                   >
-                    {/* The status ring: an accent (ink) dotted circle turning slowly
-                        around the photo (`.status-ring`), plus a live dot.
-                        Both say "open to work" at a glance; under reduced
-                        motion the ring holds still. */}
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 40 40"
-                      className="status-ring pointer-events-none absolute -inset-[0.14em] text-accent"
-                    >
-                      <circle cx={20} cy={20} r={19.25} fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="1.6 3.2" strokeLinecap="round" />
-                    </svg>
+                    <span className="relative block h-[1.38em] w-[1.38em] overflow-hidden rounded-full bg-white">
+                      <Image
+                        src="/images/avatar.png"
+                        alt="Shashwat Tripathi"
+                        width={180}
+                        height={180}
+                        className="block h-full w-full object-cover grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0"
+                      />
+                    </span>
                     <span
                       aria-hidden
                       className="hero-live-dot absolute -bottom-[0.02em] -right-[0.04em] h-[0.28em] w-[0.28em] rounded-full bg-amber-700 ring-2 ring-background dark:bg-amber-300"
                     />
-                  </SpinAvatar>
-                </TooltipTrigger>
-                {/* The spin hint lives here: F only exists on a keyboard, and
-                    keyboard users are the ones who see a hover tooltip. */}
-                <TooltipContent className="flex items-center gap-2">
-                  Open to work
-                  <span aria-hidden className="opacity-40">·</span>
-                  <span className="inline-flex items-center gap-1 opacity-70">
-                    Press
-                    <kbd className="grid h-4 min-w-4 place-items-center rounded border border-current/30 px-1 font-mono text-2xs">
-                      F
-                    </kbd>
-                    to spin
                   </span>
-                </TooltipContent>
+                </TooltipTrigger>
+                <TooltipContent>Open to work</TooltipContent>
               </Tooltip>{" "}
               <span className="hero-name whitespace-nowrap font-semibold text-foreground">
                 Shashwat

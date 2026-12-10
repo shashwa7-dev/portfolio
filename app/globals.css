@@ -320,15 +320,6 @@
   /* Mirror duration.phraseStart / phraseHold (the intro headline's cycle). */
   --duration-phrase-start: 1500ms;
   --duration-phrase-hold: 3500ms;
-  /* Mirror duration.gogglesOn / gogglesOff / gogglesGlint (the hero goggles).
-     On overshoots so they settle onto the face; off accelerates out of frame. */
-  /* One turn of the hero portrait's status ring (About.tsx). Ambient, so far
-     outside the UI budget on purpose: slow enough to read as alive, not busy. */
-  --duration-status-ring: 14s;
-  /* The spin reward clip (SpinAvatar) crossfading over the hero photo. Long
-     and symmetric so it reads as a dissolve, not a cut; the clip's sound fades
-     over the same time (read from the computed transition). */
-  --duration-spin-clip: 700ms;
   /* The GTA 6 mode's hero art fading in and out (components/gta6); the track
      fades over the same time (read from the computed value). */
   --duration-gta-fade: 700ms;
@@ -388,14 +379,8 @@
   --duration-live-pulse: 1800ms;
   --duration-live-ring: 280ms;
   --duration-glyph-step: 90ms;
-  --ease-spin-clip: cubic-bezier(0.45, 0, 0.55, 1);
   /* The footer palm's sways: a soft ease in and out, like a frond in wind. */
   --ease-gta-palm-sway: cubic-bezier(0.45, 0, 0.55, 1);
-  --duration-goggles-on: 420ms;
-  --duration-goggles-off: 240ms;
-  --duration-goggles-glint: 650ms;
-  --ease-goggles-on: cubic-bezier(0.3, 1.4, 0.5, 1);
-  --ease-goggles-off: cubic-bezier(0.5, 0, 0.75, 0);
 }
 
 /* The dice on /card. The dice are made of the card's own paper. These
@@ -644,14 +629,9 @@ table {
 
 }
 
-/* The hero portrait's status ring turns slowly. Reduced motion stops it via
-   the global rule above. */
 @layer components {
-  .status-ring { animation: status-ring-turn var(--duration-status-ring) linear infinite; }
-  .spin-clip { opacity: 0; transition: opacity var(--duration-spin-clip) var(--ease-spin-clip); }
-  .spin-clip[data-on] { opacity: 1; }
-  /* The GTA 6 wanted meter over the spinning photo (SpinAvatar): written as
-     data-stars straight from the spin loop. Shown only while it is filling,
+  /* The GTA 6 wanted meter (its trigger is deleted with the spinning photo;
+     Task 3 of the homepage removal deletes these rules). Shown only while it is filling,
      with the mode still off (no data-mod on the root; the bare attribute keeps
      the mode's own name out of the homepage CSS); the full row then lives in
      the mode's cluster. */
@@ -663,7 +643,6 @@ table {
   .wanted-meter[data-stars="3"] > :nth-child(-n + 3),
   .wanted-meter[data-stars="4"] > :nth-child(-n + 4) { opacity: 1; }
 }
-@keyframes status-ring-turn { to { transform: rotate(1turn); } }
 @keyframes glyph-wave { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
 @keyframes live-pulse { 0%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
 @keyframes glyph-wave-on { 0%, 100% { opacity: 1; } 40% { opacity: 0.3; } }
@@ -1300,59 +1279,6 @@ table {
     0 0 0 1px var(--surface-ring),
     0 1px 2px var(--surface-shadow-sm);
 }
-
-/* ── Hero goggles ───────────────────────────────────────────────────────
-   Slide onto the portrait on hover (AvatarHover + Goggles). Placed in percent
-   of the photo, measured from its glasses: lens centres 32/180 apart at
-   y 74/180, midpoint x 92.5/180. In the 200 x 176 drawing the lens centres
-   are 76 apart at y 134, which gives the width, left and top below. At rest
-   they sit above the frame and the photo's overflow-hidden hides them.
-   `translate`, not `transform`, so nothing stacks with a Tailwind translate.
-   Hover only where hover is real, so a tap on a phone never leaves them stuck. */
-@layer components {
-  .goggles {
-    position: absolute;
-    left: 28%;
-    top: 9.7%;
-    width: 46.8%;
-    aspect-ratio: 200 / 176;
-    pointer-events: none;
-    translate: 0 -130%;
-    transition: translate var(--duration-goggles-off) var(--ease-goggles-off);
-  }
-  .goggles-glint {
-    translate: -90px 0;
-  }
-  @keyframes goggles-glint {
-    to { translate: 230px 0; }
-  }
-  @media (hover: hover) {
-    .group:hover .goggles {
-      translate: 0 0;
-      transition: translate var(--duration-goggles-on) var(--ease-goggles-on);
-    }
-    .group:hover .goggles .goggles-glint {
-      animation: goggles-glint var(--duration-goggles-glint) var(--ease-out) var(--duration-goggles-on) forwards;
-    }
-  }
-  /* Reduced motion: no slide and no glint, the goggles just fade on and off. */
-  @media (prefers-reduced-motion: reduce) {
-    .goggles {
-      translate: none;
-      opacity: 0;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-    .group:hover .goggles {
-      translate: none;
-      opacity: 1;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-    .goggles-glint {
-      display: none;
-    }
-  }
-}
-
 
 /* ---------- Starter pack badge (components/starter-pack) ----------
    Page-level boxes only; the badge styles itself in StarterPack.module.css.

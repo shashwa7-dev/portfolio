@@ -63,14 +63,6 @@ export const duration = {
    */
   phraseStart: 1.5,
   phraseHold: 3.5,
-  /**
-   * The hero goggles (AvatarHover). They slide on with a small overshoot and
-   * off faster, accelerating out of frame. Mirrored as --duration-goggles-*.
-   */
-  gogglesOn: 0.42,
-  gogglesOff: 0.24,
-  /** The one glint across the goggles' lenses after they land. */
-  gogglesGlint: 0.65,
 } as const;
 
 /** Per-item stagger offsets (seconds). Use instead of literal `i * 0.05`. */
