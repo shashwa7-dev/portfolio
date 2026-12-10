@@ -46,7 +46,7 @@ export function PlayPause({ r, className }: { r: RadioState; className?: string 
 /**
  * How many HUD radios are mounted. While the game is open its HUD radio is
  * the one in view, so only it announces track changes: one live region at a
- * time, never the hero pill's (under the overlay) as well.
+ * time, never a second radio under the overlay as well.
  */
 let huds = 0;
 const hudWatchers = new Set<() => void>();

@@ -20,8 +20,8 @@ const ELAPSED_EVERY = 1000; // ms
  * the disc pins that card open until the disc is clicked again or a click
  * lands outside. The card mounts only while shown.
  *
- * It is the live region while it is mounted (`countHud`), so the hero
- * pill under the overlay does not announce as well.
+ * It is the live region while it is mounted (`countHud`), so no other
+ * radio under the overlay announces as well.
  */
 export default function HudRadio() {
   const r = useRadio();

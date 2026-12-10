@@ -372,7 +372,7 @@
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), transparent 40%);
 }
 
-/* Thirteen wallpapers on the hero's cycle (`--duration-gta-wall-cycle`, one
+/* Thirteen wallpapers on the scene's cycle (`--duration-gta-wall-cycle`, one
    `--duration-gta-wall-turn` each, a 1 s crossfade). The delays are shifted
    back by one fade, so the first starts fully up: it is shown alone, still,
    until it has loaded, and the others join then without a flash. */

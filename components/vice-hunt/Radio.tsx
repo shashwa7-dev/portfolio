@@ -31,8 +31,8 @@ function focusOption(ul: HTMLUListElement | null, index: number) {
 
 /**
  * Vice FM. Its state lives in the music session (`useRadio`), so every copy
- * shows the same track and the track carries across. This is the hero
- * pill's popover; the game's HUD has its own disc (`game/HudRadio.tsx`).
+ * shows the same track and the track carries across. The game's
+ * HUD has its own disc (`game/HudRadio.tsx`).
  *
  * `card` (design A): the cover fills the left and fades into the dark card;
  * on the right, the station line ("VICE FM · n / 31", with an equaliser that
@@ -174,7 +174,7 @@ export default function Radio() {
       className={s.root}
       onKeyDown={(e) => {
         // Esc anywhere in the radio closes an open list, and only that: it
-        // is marked handled so the game (or the hero popover) does not also
+        // is marked handled so the game does not also
         // take it.
         if (e.key !== "Escape" || !open) return;
         e.preventDefault();

@@ -56,8 +56,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
 
   // Layout effect: measure the real box and the headline before the first
   // paint, so the card never hangs from the window's width when its box is
-  // narrower. The headline is watched too: a late web font or the cycling
-  // phrase can rewrap it, and the card's bottom follows its bottom.
+  // narrower. The headline is watched too: a late web font can rewrap it, and the card's bottom follows its bottom.
   useLayoutEffect(() => {
     const lineEl = document.querySelector(LINE_SELECTOR);
     const onResize = () => {

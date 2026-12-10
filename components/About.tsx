@@ -151,7 +151,7 @@ export default function About() {
                 and the claim stays in full foreground, set in DM Sans's real
                 italic (loaded in app/layout.tsx). */}
             <span className="text-muted-foreground">I build interfaces that </span>
-            <span className="font-semibold italic">ship and scale</span>
+            <span className="inline-block whitespace-nowrap font-semibold italic">ship and scale</span>
             <span className="text-muted-foreground"> to millions.</span>
           </p>
 
