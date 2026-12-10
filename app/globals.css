@@ -1607,6 +1607,81 @@ table {
   }
 }
 
+/* ── Homepage sections ──────────────────────────────────────────────────────
+   The sections below the first screen (components/home/HomeSection.tsx).
+   From 1024px each is a two-cell row on the hero's L1 (HERO.cols[0], held
+   equal by lib/homepage/grid.test.ts): a --line hairline on top, L1 drawn
+   as the label cell's right border. The label cell holds the meta row on
+   top and the Doto title at its bottom-left; the content cell is a size
+   container, so a margin note places itself by the room it has
+   (MarginNote.tsx). Below 1024px the head stacks over the content, with no
+   vertical line (the phone layout refines this). */
+@layer components {
+  .home-section {
+    --pad: 1.25vw;
+    border-top: 1px solid var(--line);
+  }
+  .home-section-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-3) 0;
+  }
+  .home-section-body {
+    min-width: 0;
+    padding: var(--s-3) var(--s-3) var(--s-5);
+  }
+  /* The section's number: metadata, so mono at the meta size, not the dot face. */
+  .section-no-mono {
+    @apply font-mono text-meta tabular-nums text-subtle;
+  }
+  /* The linked label cell's arrow: transform only, so it stays on the compositor. */
+  .home-section-arrow {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .home-section-link:hover .home-section-arrow { transform: translate(3px, -3px); }
+  }
+
+  @media (min-width: 1024px) {
+    .home-section {
+      display: grid;
+      grid-template-columns: 30.3% minmax(0, 1fr);
+    }
+    .home-section-label {
+      min-height: 220px;
+      gap: var(--s-5);
+      padding: var(--s-4) var(--pad) var(--s-6);
+      border-right: 1px solid var(--line);
+    }
+    .home-section-body {
+      padding: var(--s-4) var(--s-6) var(--s-6);
+    }
+  }
+}
+
+/* The linked label cell (Writing, Projects) is a link, and the global
+   unlayered `a { transition }` and `a:hover { opacity }` rules would beat a
+   layered rule: they would drop the tint's fade and dim the whole cell. So
+   these few rules are unlayered too, like the dock and the tactile button. */
+.home-section-link {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.home-section-link:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-section-link:hover {
+    opacity: 1;
+    background: var(--cell-hover);
+  }
+}
+
 /* ── Tactile button ────────────────────────────────────────────────────────
    Every CTA's look: components/ui/button.tsx gives its `default`,
    `secondary` and `outline` variants the class `btn-tactile`, and the paint

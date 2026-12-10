@@ -1,10 +1,10 @@
-import ExperienceWork from "@/components/ExperienceWork";
-import Projects from "@/components/Projects";
-import Writing from "@/components/Writing";
 import Currently from "@/components/Currently";
 import Faq from "@/components/Faq";
 import Closing from "@/components/Closing";
 import Hero from "@/components/home/Hero";
+import ProjectsSection from "@/components/home/ProjectsSection";
+import WorkSection from "@/components/home/WorkSection";
+import WritingSection from "@/components/home/WritingSection";
 import ChatBotMount from "@/components/ChatBotMount";
 import { profilePageLd } from "@/lib/seo";
 
@@ -24,10 +24,10 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageLd()) }}
       />
       <Hero />
-      <ExperienceWork />
-      <Writing />
+      <WorkSection />
+      <WritingSection />
       <Currently />
-      <Projects />
+      <ProjectsSection />
       <Faq />
       {/* The closing line, directly above the footer rendered from
           `app/layout.tsx`. It carries the visitor-card nudge at its foot:

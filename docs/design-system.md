@@ -179,7 +179,7 @@ Both variants use `mx-auto w-full px-6`.
 ```tsx
 import Section from "@/components/layout/Section";
 
-<Section label="Work" title="Where I've worked" action={<ViewAllLink href="/projects" label="All projects" />}>
+<Section label="Shelf" title="What I'm reading" action={<Link href="/shelf">All books</Link>}>
   {/* content */}
 </Section>
 ```

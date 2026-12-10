@@ -60,6 +60,8 @@ describe("grid maths", () => {
     const columns = edges.slice(1).map((e, i) => pct(e - edges[i])).join(" ");
     expect(columns).toBe("30.3% 17.7% 10.2% 16.3% 25.5%");
     expect(css).toContain(`grid-template-columns: ${columns};`);
+    // The sections below draw L1 on the same fraction (HomeSection.tsx).
+    expect(css).toContain(`grid-template-columns: ${pct(HERO.cols[0])} minmax(0, 1fr);`);
     // Base and the strip from the viewport (with its floor), never from a grown hero.
     expect(css).toContain(`--hero-h: max(100dvh, ${HERO.minHeight}px);`);
     expect(css).toContain(
