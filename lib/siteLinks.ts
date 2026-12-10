@@ -16,6 +16,8 @@ export type NavLink = {
    * tracking, and marking both active on `/` is worse than marking neither.
    */
   match?: string;
+  /** A mono side value shown beside the label, such as "llms.txt". */
+  value?: string;
 };
 
 export const navLinks: NavLink[] = [
@@ -54,18 +56,44 @@ export const footerLinks: NavLink[] = [
   { label: "Souvenir card", href: "/card", match: "/card" },
 ];
 
+/** The new footer's site column. */
+export const footerSite: NavLink[] = [
+  { label: "Work", href: "/#experience" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Writing", href: "/blogs", match: "/blogs" },
+  { label: "Shelf", href: "/shelf", match: "/shelf" },
+  { label: "CV", href: "/cv", match: "/cv" },
+  { label: "Coffee", href: "/coffee", match: "/coffee" },
+];
+
+/** The new footer's extras column: the toys and the agent entry point. */
+export const footerExtras: NavLink[] = [
+  { label: "Souvenir card", href: "/card", match: "/card" },
+  { label: "Play Vice Hunt", href: "/vice-hunt", match: "/vice-hunt" },
+  { label: "For agents", href: "/.well-known/llms.txt", value: "llms.txt" },
+];
+
+export const LICENSE_URL = "https://github.com/shashwa7-dev/portfolio/blob/master/LICENSE";
+
 /** Named rather than keyed by icon, so the icon stays a rendering concern. */
-export type SocialLink = { name: "GitHub" | "LinkedIn" | "Twitter"; href: string };
+export type SocialLink = {
+  name: "GitHub" | "LinkedIn" | "Twitter";
+  /** What a visitor reads: "X", where `name` stays "Twitter" for the icon map. */
+  label: "GitHub" | "LinkedIn" | "X";
+  /** The account as written on the profile page. */
+  handle: string;
+  href: string;
+};
 
 export const socialLinks: SocialLink[] = [
-  { name: "GitHub", href: "https://github.com/shashwa7-dev" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/shashwa7/" },
+  { name: "GitHub", label: "GitHub", handle: "shashwa7-dev", href: "https://github.com/shashwa7-dev" },
+  { name: "LinkedIn", label: "LinkedIn", handle: "in/shashwa7", href: "https://www.linkedin.com/in/shashwa7/" },
   /* Named "Twitter" on purpose, against both the mark and the URL. The icon
      is Phosphor's `XLogo` and the link goes to x.com, but the word people still
      search for and recognise is Twitter, so that is what the label says. It is
      the accessible name on an icon-only link in the footer and the Contact
      section. Deliberate: do not "fix" it to match the logo. */
-  { name: "Twitter", href: "https://x.com/offcod8" },
+  { name: "Twitter", label: "X", handle: "@offcod8", href: "https://x.com/offcod8" },
 ];
 
 export const contactEmail = "contact@shashwa7.in";
