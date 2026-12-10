@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Pause, Play } from "@phosphor-icons/react/ssr";
-import { tickerStats } from "@/lib/stats";
+import { heroStats } from "@/lib/stats";
 import { tickerControl } from "@/lib/ticker";
 
 function Items({ copy }: { copy?: boolean }) {
@@ -13,11 +13,10 @@ function Items({ copy }: { copy?: boolean }) {
       data-ticker-copy={copy ? "" : undefined}
       className="flex shrink-0 items-center gap-x-8 gap-y-2 pr-8"
     >
-      {tickerStats.map((s) => (
+      {heroStats.map((s) => (
         <li key={s.n} className="flex items-center gap-8 whitespace-nowrap text-base text-muted-foreground">
           <span>
             <strong className="text-lg font-semibold tracking-tight text-foreground">{s.n}</strong> {s.c}
-            {s.context && <span className="text-subtle"> · {s.context}</span>}
           </span>
           <span aria-hidden className="text-border-strong">✦</span>
         </li>

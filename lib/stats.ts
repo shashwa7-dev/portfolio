@@ -11,8 +11,11 @@
 export type Stat = {
   n: string;
   c: string;
-  /** Short muted aside after the caption, used by the intro ticker. */
-  context?: string;
+  /** What backs the number, resolved against the data by `lib/homepage/evidence.ts`. */
+  evidence?:
+    | { kind: "project"; org: string; slug: string }
+    | { kind: "ships" }
+    | { kind: "span" };
   /** Brand logos anchoring the number — small overlapping avatars below the stat. */
   orgs?: { name: string; img: string }[];
 };
@@ -49,12 +52,14 @@ export const stats: Stat[] = [
 ];
 
 /**
- * The intro ticker's items, in order. Leaves out the Spacelab model count (the
- * OG card still quotes it): without the canvas on the page to explain it, the
- * number read as noise in a scrolling line.
+ * The hero's stats, in order. Leaves out the Spacelab model count (the OG card
+ * still quotes it). Each carries the evidence the homepage spotlights.
  */
-export const tickerStats: Stat[] = [
-  { ...stats[0], c: "users reached", context: "Coinbase × Polygon" },
-  stats[1],
-  stats[3],
+export const heroStats: Stat[] = [
+  {
+    ...stats[0],
+    evidence: { kind: "project", org: "dehidden", slug: "coinbase-polygon-nft" },
+  },
+  { ...stats[1], evidence: { kind: "ships" } },
+  { ...stats[3], evidence: { kind: "span" } },
 ];
