@@ -4,21 +4,35 @@ import { ROWS, type Spot } from "./timeline";
 export const HERO = {
   cols: [0.303, 0.48, 0.582, 0.745],
   base: 0.455,
-  strip: 0.11,
+  strip: 0.077,
   pad: 0.0125,
   minHeight: 640,
   dockRevealAt: 0.85,
 } as const;
 
+/** The least dot pitch, px: below it the matrix stops reading as dots. */
+export const MATRIX_MIN_PITCH = 9;
+
 /**
- * The matrix's dot pitch: a month a cell across its width, unless the room
- * left under the stats is too short for ROWS rows at that pitch; then the
- * room's height decides. Mirrored in CSS as --mx-pitch on `.matrix-area`
- * (cqw and cqh are that container's width and height), so the first screen
- * stays at 100dvh and the matrix's bottom row still touches the strip.
+ * The matrix's dot pitch: what the room under the stats allows (its height
+ * over ROWS), never under MATRIX_MIN_PITCH, and never wider than its cell
+ * (a month a cell across `width`), which wins even under the floor. Mirrored
+ * in CSS as --mx-pitch on `.matrix-area` (cqw and cqh are that container's
+ * width and height). On a tall screen the room is what 100dvh leaves, so the
+ * matrix fills it and its bottom row touches the strip.
  */
 export function matrixPitch(width: number, height: number, months: number): number {
-  return Math.min(width / months, height / ROWS);
+  return Math.min(width / months, Math.max(MATRIX_MIN_PITCH, height / ROWS));
+}
+
+/**
+ * The least room the matrix area keeps: ROWS rows at the floor (or at the
+ * width's pitch, if that is smaller). Mirrored as `.matrix-area`'s
+ * min-height; on a short screen it is what grows the first screen past
+ * 100dvh.
+ */
+export function matrixMinHeight(width: number, months: number): number {
+  return ROWS * Math.min(MATRIX_MIN_PITCH, width / months);
 }
 
 /** Canvas actualBoundingBoxLeft/Right measured at `ref` px. */

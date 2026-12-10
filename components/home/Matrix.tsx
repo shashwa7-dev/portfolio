@@ -8,11 +8,11 @@ import { organizations } from "@/lib/workData";
  * January of the first year to December of this one, ROWS rows, the years
  * spelled in dots and every ship and month employed lit over them (data from
  * lib/homepage/timeline.ts). A uniformly scaled SVG, 12 units a cell, drawn
- * at --mx-pitch a cell (the smaller of what the width and the height allow,
- * matrixPitch in lib/homepage/grid.ts), so it needs no layout JavaScript;
- * the boot, the "now" pulse and every spotlight are CSS ("Homepage stats and
- * timeline" in app/globals.css). Its key and the 1M+ leader sit in the same
- * container, so they share the pitch. Server-rendered
+ * at --mx-pitch a cell (what the height allows, floored at 9px and capped by
+ * the width: matrixPitch in lib/homepage/grid.ts), so it needs no layout
+ * JavaScript; the boot, the "now" pulse and every spotlight are CSS
+ * ("Homepage stats and timeline" in app/globals.css). Its key and the 1M+
+ * leader sit in the same container, so they share the pitch. Server-rendered
  * only: the hero's client island reads the `.lit` circles' data attributes
  * for its tooltip and sets `data-focus` on `[data-hero]`.
  */

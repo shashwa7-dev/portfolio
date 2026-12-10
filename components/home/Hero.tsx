@@ -18,8 +18,9 @@ import { organizations } from "@/lib/workData";
 const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.evidence.slug] : []))[0];
 
 /**
- * The homepage's first screen: a hairline grid over 100dvh, its columns and
- * rows on the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
+ * The homepage's first screen: a hairline grid over 100dvh (taller only on a
+ * short screen, where the matrix needs the room), its columns and rows on
+ * the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
  * app/globals.css). The lines are the cells' own borders, so no line ever
  * runs through a block of text. The contact cell holds the hologram and the
  * mail and copy buttons (GetInTouch). The badge cell stays empty paper: the

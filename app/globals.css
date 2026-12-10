@@ -1144,9 +1144,13 @@ table {
    top to the strip, L2 only in rows 1 and 3 (the lede spans it), and the
    bottoms of rows 1 and 2 draw `base` and `r4`. Row 2 is `auto`, so `r4`
    follows the taller of the lede and the index without measuring. Row 3 is
-   `minmax(0, 1fr)`, what is left, never its content: the screen stays at
-   100dvh and the matrix fits the room (--mx-pitch). Below 1024px the cells
-   stack in DOM order with no lines. */
+   `minmax(0, 1fr)`: on a tall screen the hero is exactly --hero-h and row 3
+   is what is left, which the matrix fills (--mx-pitch). On a short one the
+   matrix area's min-height (8 rows at the 9px floor) is more than is left,
+   so the hero grows past the fold by the difference. Base and the strip are
+   fractions of --hero-h (the viewport, floored at 640px), not of the hero's
+   own height, so growing never moves the wordmark's line or thickens the
+   strip. Below 1024px the cells stack in DOM order with no lines. */
 @layer components {
   .home-hero {
     --pad: 1.25vw;
@@ -1189,11 +1193,13 @@ table {
     .home-hero {
       display: grid;
       grid-template-columns: 30.3% 17.7% 10.2% 16.3% 25.5%;
-      grid-template-rows: 45.5% auto minmax(0, 1fr) 11%;
-      height: 100dvh;
-      min-height: 640px;
+      --hero-h: max(100dvh, 640px);
+      grid-template-rows: calc(var(--hero-h) * 0.455) auto minmax(0, 1fr) calc(var(--hero-h) * 0.077);
+      /* At least one screen; taller only when the matrix needs it. */
+      min-height: var(--hero-h);
       /* Clip, not hidden: never a scroll container, so focusing a control
-         the clip hides cannot scroll the first screen. */
+         the clip hides cannot scroll the first screen. (Nothing is clipped
+         when it grows: the rows then hold their content.) */
       overflow: clip;
     }
     .home-hero > .home-cell {
@@ -1243,10 +1249,13 @@ table {
     .home-hero [data-stat="reach"] { grid-column: 1; }
     .home-hero [data-stat="ship"] { grid-column: 2 / 4; }
     .home-hero [data-stat="years"] { grid-column: 4; }
-    /* A size container here, so the pitch is the smaller of the width's
-       (a month a cell) and the height's (ROWS cells): matrixPitch in
-       lib/homepage/grid.ts. The matrix keeps to the left gutter and the
-       strip; any spare width stays empty on its right. */
+    /* A size container here, so the pitch is the height's (ROWS cells),
+       floored at 9px and capped by the width's (a month a cell):
+       matrixPitch in lib/homepage/grid.ts. Its min-height (matrixMinHeight)
+       is 8 rows at the floor, the width's pitch read in vw because the area
+       cannot query itself; vw is never under the hero's width, so it only
+       errs towards room to spare. The matrix keeps to the left gutter and
+       the strip; any spare width stays empty on its right. */
     .home-hero .matrix-area {
       grid-column: 1 / -1;
       display: flex;
@@ -1254,7 +1263,8 @@ table {
       justify-content: flex-end;
       padding: 0 var(--pad);
       container-type: size;
-      --mx-pitch: min(100cqw / var(--months), 100cqh / 8);
+      min-height: calc(8 * min(9px, (69.7vw - 2 * var(--pad)) / var(--months)));
+      --mx-pitch: min(100cqw / var(--months), max(9px, 100cqh / 8));
     }
     /* The key, in the empty key cell left of L1, on the matrix's bottom row
        and flush with the strip. It lives in the matrix's container so it
@@ -1290,7 +1300,8 @@ table {
     .home-hero > [data-cell="wordmark"] { width: 63.4%; padding-right: 0; }
     .home-hero > [data-cell="tag"] { width: 36.6%; padding-left: 0; }
     .home-hero > [data-cell="strip"] {
-      height: var(--h-xl);
+      /* 30% under --h-xl, like the desktop strip's cut from 11% to 7.7%. */
+      height: calc(var(--h-xl) * 0.7);
       margin-top: var(--s-4);
       padding: 0;
     }
@@ -1372,9 +1383,11 @@ table {
   .strip-toggle:hover {
     color: var(--strip-fg);
   }
+  /* Inset, inside the button's own box: the strip below 1024px is barely
+     taller than the button, and the strip clips what overflows it. */
   .strip-toggle:focus-visible {
     outline: 2px solid var(--strip-fg);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
   @media (prefers-reduced-motion: reduce) {
     .strip-track {
@@ -1464,7 +1477,8 @@ table {
   /* The matrix: 12 units a cell, drawn at --mx-pitch a cell. Declared here
      and read by the SVG, the leader and the key inside, so their cq units
      resolve against this container: 100cqw is the matrix area's content
-     box. From 1024px the hero's grid caps the pitch by the height too. */
+     box. From 1024px the pitch follows the room's height instead, floored
+     and capped by the width (the "Homepage grid" block). */
   .matrix-area {
     position: relative;
     container-type: inline-size;
@@ -1552,11 +1566,14 @@ table {
     column-gap: var(--s-2);
     row-gap: var(--s-1);
   }
+  /* Bottom-aligned, so the dot sits on the matrix's bottom row and the text's
+     line ends on the strip, never under it, even when it is taller than a
+     cell. */
   .matrix-key [data-key] {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 2px;
-    height: var(--mx-pitch);
+    min-height: var(--mx-pitch);
     white-space: nowrap;
     color: hsl(var(--muted-foreground));
     transition: color var(--duration-swap) var(--ease-out);
