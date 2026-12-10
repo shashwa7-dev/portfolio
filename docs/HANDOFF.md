@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-12-10 (second session).
+Updated 2026-12-11 (fourth session: Chunk C).
 
 ## Where things stand
 
@@ -87,13 +87,34 @@ Verified by the controller at `b17c9a6` (before the wave): build OK, both bundle
 
 Parked for Task 17 / the final review (full list in the ledger): no-JS inert pieces (invisible clock gap, dead copy and pause buttons; `.no-script` could hide them); stale code comments naming deleted files (`CardNudge.tsx:17`, `lib/stats.ts:2-4`, `ActiveBadge.tsx:14`, `Book.tsx:58`); the "now" pulse animates `fill-opacity` forever (main thread) even off-screen; dot radius exceeds the spec's 2.7px cap (4.7px at 1920); the spec's "pitch = width / months" is right again but its "100dvh" lines need the growth rule; CLAUDE.md's source-of-truth table and "Hero intro line" still name `About.tsx`; strap SVG box now spans from `STRAP_TOP` (bigger per-frame repaint); tooltip clamp can go negative on tiny viewports; Task 16's audit should add a vertical check (hero `scrollHeight` vs content) at 1280x690, 1440x900, 1470x830.
 
-### Continue with Chunk C
+### Chunk C (Tasks 11 to 14, plus 13a) done, fourth session, 2026-12-10/11
+
+| Task | Commits | Review |
+|---|---|---|
+| 11 Section cell (`HomeSection`, `RowLink`, `SectionGlyph`), Work, Writing, Projects | `5428e5a`, `89026e0` | 1 fix round (content cell inset was 64px, spec 48px: the plan's token list was wrong and is corrected; one `--pad`; one hover gate; `href`/`linkLabel` union). `ViewAllLink` deleted (no users left) |
+| 12 Currently, Questions, Say hi; Button `xl`; `lib/faqs.ts` | `912acc7` | clean. `text-sm` moved from the Button base onto each size (tailwind-merge reads `text-body` as a colour); a refused copy now shows the address in the label; the Radix accordion left the homepage (first load −5.4 KB) |
+| 13 Footer on the grid | `7d254a5` | clean. `footerSite = [...navLinks, Coffee]`, `footerLinks` deleted |
+| **13a** Badge in the contact cell (Shashwat's request, mid-session) | `072d574` | clean. See below |
+| 14 Dock hides on the first screen (`DockAway.tsx`) | `11c2981`, `3053889`, `ee9d78b` | 2 fix rounds (a 1px sentinel missed instant jumps, now a region over the hero's top 85%; the dock held for keyboard focus only, `:focus-visible`) |
+| Checkpoint C fix wave | `feab29b` | re-review clean |
+
+**Task 13a (Shashwat, 2026-12-10):** "move the lanyard card to the contact me section in the intro", then "there is no point preserving that card space, remove it". His answers to the follow-up question: remove the hologram where the badge hangs, and (before the second request) leave the old cell empty. As built: from 1280px the badge hangs in the contact cell beside the "Get in touch" and copy buttons, never over them (`BadgeCell.clear`, measured from `[data-badge-clear]`; the card is centred when there is room and is 118px at 1280x640, 1280x800, 1440x900 and 1920x1080); the hologram is hidden there from 1280px (CSS and its listeners keyed on `VARIANT_QUERY.hang`); the empty L3 to L4 cell is gone and the contact cell spans L3 to the edge at every desktop width (`cellAt` merges row 1's last two columns). **Controller's ruling, not his explicit call:** the hologram stays below 1280px (1024 to 1279 and phones), because there is no badge there and Task 15 builds the phone "Get in touch" link on it. Flip it if he wants the hologram gone everywhere.
+
+**Checkpoint C review** (opus, whole chunk) found two Important cross-task issues, both fixed in `feab29b`: the footer's lines sat 1px right of the grid's (border-left vs border-right), and rows and footer links used an animated drawn-in underline against CLAUDE.md's link style and its rejected "nav link underline slides". One shared link class now (`.home-link`, `.home-link-label`, unlayered): `decoration-border-strong`, offset 4, on hover and keyboard focus, a 2px ink focus outline. Also folded in: Projects' title row fits at 1024 (gap `--s-1`), the footer's "/ creatives" is weight 300 (the global rule for 28px and up, over Task 13's brief), the footer columns are named groups instead of a second "Site" nav landmark, the amber pin left `tailwind.config.ts`, and CLAUDE.md, the design-system skill and the spec were brought in line.
+
+Verified by the controller at `ee9d78b`: `npm test` 595 passed; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `verify-simplification.sh` exit 0; `npm run build` OK; `check-vice-hunt-bundle.sh` and `check-starter-pack-bundle.sh` exit 0; **`home-first-load.sh` 270976, 3209 bytes under the 274185 baseline** (Task 17's "must not grow" is met so far). At `feab29b` (controller): 595 tests, tsc clean, lint 0/16, verify exit 0; the implementer reports build OK and first load 270976.
+
+### Continue with Chunk D
 
 Start the next session with:
 
-> Read docs/HANDOFF.md first, then continue with Task 11 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
+> Read docs/HANDOFF.md first, then continue with Task 15 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
 
-Read first, in order: this file; the plan's Global Constraints, Review Focus and Chunk C; the SDD ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` (git-ignored, local: rulings, parked minors, the reusable `implementer-instructions.md`, `reviewer-instructions.md` and `global-constraints.md` beside it, the last already updated for the strip and the growth rule; briefs come from the skill's `scripts/task-brief`). Resume with superpowers:subagent-driven-development. Carried into Chunk C: Task 13 removes `footerLinks`; Task 12 adds the Button's `xl` size (CopyEmailButton's `size` is `Extract<ButtonProps["size"], "sm" | "xl">`, so it widens by itself) and may want a visible cue for a refused copy; Task 14 adds `data-dock-away` to the hero section, which `HeroInteractions` renders (Hero passes props through its spread).
+Read first, in order: this file; the plan's Global Constraints, Review Focus and Chunk D (Tasks 15 to 17); the SDD ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` (git-ignored, local: rulings, every parked minor, the reusable `implementer-instructions.md`, `reviewer-instructions.md`, `global-constraints.md`; briefs from the skill's `scripts/task-brief`). Resume with superpowers:subagent-driven-development.
+
+Carried into Chunk D (details in the ledger):
+- **Task 15/16 (phones):** the dock stays away through 85% of the hero's height, and a stacked phone hero is several screens tall (decide, e.g. `min(85%, 85svh)` below 1024px, in `DockAway.tsx`); `lib/homepage/grid.test.ts` asserts `--pad:` is declared once, so a phone override must use `--m` / `--s-*` or change the test on purpose; fixed `gap-3` / `gap-4` / `gap-1.5` in `HomeSection`, Say hi and the footer bar do not scale with `k`; the spec's "30·k side padding" vs `--s-3` / `--m`; Say hi's cards switch on a viewport query (`min-[900px]:`), the container is the better key; the chat bubble covers "Back to top" around 431 to 767px; the stack chips' text is 11px (mockup 14px; tailwind-merge reads custom `text-*` sizes as colours, `extendTailwindMerge` in `lib/utils.ts` fixes it).
+- **Task 17:** write C35 as an import match (`from "@/components/home/`), since `StarterPack.tsx` names `components/home/…` in comments; `data/agent-memory.md:152` ("BLR beside an Indian flag") and `:121` (the ticker); `public/.well-known/llms.txt:35` ("books, clients"); the footer's `IstClock` adds a client island to every route (two clocks tick on `/`), unmeasured since the first-load check is `/` only; `DockAway` could fold into `HeroInteractions`; `emerald-400` may be unused; the design-system skill still shows `text-[11px]` / `tracking-[0.16em]` examples.
 
 **Code facts:** `.superpowers/research/2026-12-10-homepage-grid-facts.md` (git-ignored, local; about 30k tokens): hand the relevant sections to implementers rather than reading it all in the main session.
 
@@ -130,12 +151,18 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 - [ ] Short screens (Checkpoint B): at 1280x690 and 1440x640 the first screen grows past the fold; check the strip, the timeline's bottom row on the strip, and the key text above it. Also check the pause button at the strip's left end and the chat bubble at bottom right no longer meet.
 - [ ] Copy button with the clipboard refused (Task 10, Review Focus 1): open the homepage over plain `http://` from another device on the network (for example `http://<laptop-ip>:3001/`), press the address button under "Get in touch". It must show no tick, and a screen reader (VoiceOver) must announce "Couldn't copy. The address is contact@shashwa7.in". Over `https://` or `localhost` it shows the tick for 1.6s and announces "Email address copied".
 
+- [ ] Badge in the contact cell (Task 13a): at 1280x640, 1280x800, 1440x900 and 1920x1080, in light and dark, the badge hangs right of the two buttons and its strap never crosses them; let the breeze run at 1280x640 and watch the card near the copy button; refuse a copy (plain http) and check the badge moves right as the button widens; from 1024 to 1279 the wider contact cell shows the hologram behind the buttons.
+- [ ] Dock on `/` (Task 14, Review Focus 5): from the top, Tab never lands on a hidden dock button; past 85% of the first screen it slides up and can be reached; the index links ("Work", "Projects"), End and the footer's "Back to top" leave it in the right state; Home pressed from the keyboard on another route keeps it up until you Tab away, a mouse click on Home does not; with JavaScript off it shows; under reduced motion it fades.
+- [ ] Lines and links (Checkpoint C): L1, L2 and L4 run straight from Say hi into the footer with no 1px jog; row, footer and index links underline on hover and keyboard focus with no slide; "Projects" fits its label cell at 1024.
+- [ ] Margin notes at 1440: in the right margin, not inline.
+
 ## Open decisions for Shashwat
 
 - Push `homepage-removal` and open the PR?
+- Keep the hologram below 1280px (controller's ruling in Task 13a), or remove it everywhere (Task 15's phone link would need another surface)?
 - Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
 - Carried over, still open: the badge toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3); `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
 
 ## Uncommitted changes
 
-On `homepage-grid`: none after the Checkpoint B handoff commit. `homepage-removal` is clean at `bd33f7f`. Nothing is pushed. A dev server may still be running on port 3001 from the phase 1 check.
+On `homepage-grid`: none after the Checkpoint C handoff commit. `homepage-removal` is clean at `bd33f7f`. Nothing is pushed. A dev server was started on port 3001 in the fourth session (`npm run dev -- -p 3001`).
