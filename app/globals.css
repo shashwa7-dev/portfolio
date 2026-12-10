@@ -1366,8 +1366,8 @@ table {
     from { opacity: 0; transform: scale(0.6); }
   }
   @keyframes now-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
+    0%, 100% { fill-opacity: 1; }
+    50% { fill-opacity: 0.35; }
   }
 
   /* The stats. The caption and its evidence share one grid cell. */
@@ -1418,7 +1418,7 @@ table {
     width: 100%;
     height: auto;
   }
-  #matrix-off circle { fill: var(--dot-off); }
+  .matrix .matrix-off { fill: var(--dot-off); }
   .matrix .yr {
     fill: var(--dot-year);
     transition: fill var(--duration-swap) var(--ease-out);
@@ -1442,7 +1442,9 @@ table {
     animation: dot-boot var(--duration-dot-boot) var(--ease-out) backwards;
     animation-delay: calc(var(--col) * var(--dot-boot-step));
   }
-  /* "Now" pulses from the end of its own boot. */
+  /* "Now" pulses on fill-opacity, not opacity: the boot and the spotlights
+     own opacity, so the pulse neither fights them nor needs clearing when a
+     spotlight dims the dot (it multiplies). */
   .matrix .lit[data-kind="now"] {
     animation:
       now-pulse var(--duration-live-pulse) ease-in-out infinite,
@@ -1457,8 +1459,10 @@ table {
   }
 
   /* Spotlights: a stat lights its evidence, a key item its kind ("now" is
-     the last month of where I was). A dimmed dot stops animating, or the
-     pulse would hold it lit. */
+     the last month of where I was). Never touch `animation` here: changing
+     it and back restarts the boot, which would blank and re-boot the matrix
+     every time the pointer leaves. The boot's backwards fill holds nothing
+     once it ends, and the pulse is on fill-opacity, so opacity is free. */
   [data-hero][data-focus="reach"] .matrix .lit:not([data-spot~="reach"]),
   [data-hero][data-focus="ship"] .matrix .lit:not([data-spot~="ship"]),
   [data-hero][data-focus="years"] .matrix .lit:not([data-spot~="years"]),
@@ -1466,7 +1470,6 @@ table {
   [data-hero][data-focus="side"] .matrix .lit:not([data-kind="side"]),
   [data-hero][data-focus="span"] .matrix .lit:not([data-kind="span"], [data-kind="now"]) {
     opacity: 0.14;
-    animation: none;
   }
 
   /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the captions

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { compareMonths, formatMonth, type Month } from "@/lib/homepage/months";
 import { ROWS, type Timeline } from "@/lib/homepage/timeline";
 import { organizations } from "@/lib/workData";
@@ -65,6 +65,8 @@ function ShippedList({ t }: { t: Timeline }) {
 
 export default function Matrix({ timeline: t }: { timeline: Timeline }) {
   const reach = t.dots.find((d) => d.spot.includes("reach"));
+  // Unique per matrix (useId works in server components), kept to URL-safe characters.
+  const offId = `matrix-off${useId().replace(/[^\w-]/g, "")}`;
   return (
     <div className="matrix-area" style={{ "--months": t.months } as CSSProperties}>
       {/* The 1M+ leader: from under the captions to just above its evidence
@@ -84,12 +86,12 @@ export default function Matrix({ timeline: t }: { timeline: Timeline }) {
       <div className="matrix">
         <svg aria-hidden viewBox={`0 0 ${CELL * t.months} ${CELL * ROWS}`} className="matrix-svg">
           <defs>
-            <pattern id="matrix-off" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
-              <circle cx={at(0)} cy={at(0)} r={R_OFF} />
+            <pattern id={offId} width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+              <circle className="matrix-off" cx={at(0)} cy={at(0)} r={R_OFF} />
             </pattern>
           </defs>
           {/* An unlit dot in every cell, as one tiled rect. */}
-          <rect width={CELL * t.months} height={CELL * ROWS} fill="url(#matrix-off)" />
+          <rect width={CELL * t.months} height={CELL * ROWS} fill={`url(#${offId})`} />
           {t.glyphs.map((g) => (
             <circle key={`${g.col}:${g.row}`} className="yr" cx={at(g.col)} cy={at(g.row)} r={R_GLYPH} />
           ))}

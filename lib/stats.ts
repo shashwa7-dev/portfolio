@@ -55,7 +55,9 @@ export const stats: Stat[] = [
  * The hero's stats, in order. Leaves out the Spacelab model count (the OG card
  * still quotes it). Each carries the evidence the homepage spotlights.
  */
-export const heroStats: Stat[] = [
+export type HeroStat = Stat & { evidence: NonNullable<Stat["evidence"]> };
+
+export const heroStats: HeroStat[] = [
   {
     ...stats[0],
     evidence: { kind: "project", org: "dehidden", slug: "coinbase-polygon-nft" },

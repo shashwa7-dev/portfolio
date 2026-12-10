@@ -13,7 +13,7 @@ import { heroStats } from "@/lib/stats";
 import { organizations } from "@/lib/workData";
 
 /** The project the 1M+ stat points at, lit as its evidence on the matrix. */
-const reachSlug = heroStats.flatMap((s) => (s.evidence?.kind === "project" ? [s.evidence.slug] : []))[0];
+const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.evidence.slug] : []))[0];
 
 /**
  * The homepage's first screen: a hairline grid over 100dvh, its columns and
