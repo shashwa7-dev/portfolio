@@ -1,0 +1,142 @@
+import type { CSSProperties } from "react";
+import { compareMonths, formatMonth, type Month } from "@/lib/homepage/months";
+import { ROWS, type Timeline } from "@/lib/homepage/timeline";
+import { organizations } from "@/lib/workData";
+
+/**
+ * The dot-matrix timeline under the hero's stats: one column a month from
+ * January of the first year to December of this one, ROWS rows, the years
+ * spelled in dots and every ship and month employed lit over them (data from
+ * lib/homepage/timeline.ts). A uniformly scaled SVG, 12 units a cell, so it
+ * needs no layout JavaScript; the boot, the "now" pulse and every spotlight
+ * are CSS ("Homepage stats and timeline" in app/globals.css). Server-rendered
+ * only: the hero's client island reads the `.lit` circles' data attributes
+ * for its tooltip and sets `data-focus` on `[data-hero]`.
+ */
+
+/** Units per cell; a circle sits at the centre of its cell. */
+const CELL = 12;
+const R_LIT = 2.64;
+const R_SPAN = 2.11;
+const R_GLYPH = 2.06;
+const R_OFF = 1.32;
+
+const at = (n: number) => CELL * n + CELL / 2;
+const radius = (kind: string) => (kind === "span" ? R_SPAN : R_LIT);
+const monthAt = (t: Timeline, col: number): Month => ({
+  year: t.startYear + Math.floor(col / 12),
+  month: (col % 12) + 1,
+});
+
+const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+/** "Sloosh, Spacelab and the ShopOS app": a product named like its org is that org's app. */
+function productNames(org: string): string {
+  const products = organizations.find((o) => o.name === org)?.products ?? [];
+  return list.format(products.map((p) => (p.name === org ? `the ${p.name} app` : p.name)));
+}
+
+/** Every dated ship, work and side project, in month order, then the undated ones. */
+function ShippedList({ t }: { t: Timeline }) {
+  const dated = [
+    ...t.ships.map((s) => ({ month: s.month, text: `${s.title} (${s.where})` })),
+    ...t.dots
+      .filter((d) => d.kind === "side")
+      .map((d) => ({ month: monthAt(t, d.col), text: `${d.title} (side project)` })),
+  ].sort((a, b) => compareMonths(a.month, b.month));
+  return (
+    <div className="sr-only">
+      <h2>Shipped, {formatMonth({ year: t.startYear, month: 1 })} to now</h2>
+      <ul>
+        {dated.map((s, i) => (
+          <li key={i}>
+            {formatMonth(s.month)}: {s.text}
+          </li>
+        ))}
+        {t.undatedShips.map((u) => (
+          <li key={u.org}>
+            {u.year} at {u.org}: {productNames(u.org)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function Matrix({ timeline: t }: { timeline: Timeline }) {
+  const reach = t.dots.find((d) => d.spot.includes("reach"));
+  return (
+    <div className="matrix-area" style={{ "--months": t.months } as CSSProperties}>
+      {/* The 1M+ leader: from under the captions to just above its evidence
+          dot, placed in cells of the matrix's own pitch. */}
+      {reach && (
+        <span
+          aria-hidden
+          className="matrix-leader"
+          style={
+            {
+              "--leader-x": reach.col + 0.5,
+              "--leader-bottom": ROWS - reach.row - 0.5 + R_LIT / CELL,
+            } as CSSProperties
+          }
+        />
+      )}
+      <div className="matrix">
+        <svg aria-hidden viewBox={`0 0 ${CELL * t.months} ${CELL * ROWS}`} className="matrix-svg">
+          <defs>
+            <pattern id="matrix-off" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+              <circle cx={at(0)} cy={at(0)} r={R_OFF} />
+            </pattern>
+          </defs>
+          {/* An unlit dot in every cell, as one tiled rect. */}
+          <rect width={CELL * t.months} height={CELL * ROWS} fill="url(#matrix-off)" />
+          {t.glyphs.map((g) => (
+            <circle key={`${g.col}:${g.row}`} className="yr" cx={at(g.col)} cy={at(g.row)} r={R_GLYPH} />
+          ))}
+          {t.dots.map((d) => (
+            <circle
+              key={`${d.col}:${d.row}`}
+              className="lit"
+              cx={at(d.col)}
+              cy={at(d.row)}
+              r={radius(d.kind)}
+              data-kind={d.kind}
+              data-spot={d.spot.join(" ")}
+              data-title={d.title}
+              data-detail={d.detail}
+              style={{ "--col": d.col } as CSSProperties}
+            />
+          ))}
+        </svg>
+      </div>
+      <ShippedList t={t} />
+    </div>
+  );
+}
+
+const KEY = [
+  { kind: "work", label: "Work" },
+  { kind: "side", label: "Side project" },
+  { kind: "span", label: "Where I was" },
+] as const;
+
+/**
+ * The matrix's key, for the cell left of L1, on the matrix's bottom row.
+ * Each item leads with one matrix cell drawn at the matrix's own pitch.
+ * Hidden from screen readers with the matrix it explains; the list under the
+ * matrix carries the same facts.
+ */
+export function MatrixKey({ months }: { months: number }) {
+  return (
+    <p aria-hidden className="matrix-key font-mono text-meta" style={{ "--months": months } as CSSProperties}>
+      {KEY.map((k) => (
+        <span key={k.kind} data-key={k.kind}>
+          <svg aria-hidden viewBox={`0 0 ${CELL} ${CELL}`} width={CELL} height={CELL}>
+            <circle cx={at(0)} cy={at(0)} r={radius(k.kind)} />
+          </svg>
+          {k.label}
+        </span>
+      ))}
+    </p>
+  );
+}

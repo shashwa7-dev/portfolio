@@ -696,7 +696,6 @@ table {
 }
 
 @keyframes glyph-wave { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
-@keyframes live-pulse { 0%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
 @keyframes glyph-wave-on { 0%, 100% { opacity: 1; } 40% { opacity: 0.3; } }
 
 /* ── Dock ───────────────────────────────────────────────────────────────────
@@ -1171,6 +1170,10 @@ table {
       height: 100dvh;
       min-height: 640px;
       overflow: hidden;
+      /* The matrix's width: the stats cell (L1 to the edge, 1 - HERO.cols[0]
+         of the width) less a pad each side. In vw, like --pad, so the key
+         cell (outside the matrix) can share its pitch. */
+      --mx-w: calc(69.7vw - 2 * var(--pad));
     }
     .home-hero > .home-cell {
       padding: var(--pad);
@@ -1206,6 +1209,33 @@ table {
     .home-hero > [data-rule="3"] { grid-area: 3 / 3; border-width: 0 1px 0 0; }
     .home-hero > [data-rule="4"] { grid-area: 3 / 4; border-width: 0 1px 0 0; }
     .home-hero > [data-cell="stats"] { grid-area: 3 / 2 / 4 / 6; }
+    /* Inside it, on the hero's own columns (subgrid): the stats on top, split
+       on L2 and L4, then the matrix from L1+pad to the edge minus pad, its
+       bottom on the strip. */
+    .home-hero > [data-cell="stats"] {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-template-rows: auto 1fr;
+      padding: 0;
+    }
+    .home-hero [data-stat] { padding: var(--pad) var(--pad) 0; }
+    .home-hero [data-stat="reach"] { grid-column: 1; }
+    .home-hero [data-stat="ship"] { grid-column: 2 / 4; }
+    .home-hero [data-stat="years"] { grid-column: 4; }
+    .home-hero .matrix-area {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 var(--pad);
+    }
+    /* The key sits on the matrix's bottom row: its line is one matrix cell
+       high, flush with the strip. */
+    .home-hero > [data-cell="key"] {
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 0;
+    }
     /* Row 4. */
     .home-hero > [data-cell="strip"] { grid-area: 4 / 1 / 5 / 6; padding: 0; }
   }
@@ -1321,6 +1351,170 @@ table {
       overflow: hidden;
       padding-inline: var(--pad);
     }
+  }
+}
+
+/* ── Homepage stats and timeline ─────────────────────────────────────────────
+   components/home/Stats.tsx and Matrix.tsx, all static: the hero's client
+   island only sets `data-focus` on [data-hero] (reach, ship and years from
+   the stat under the pointer; work, side and span from the key) and
+   `data-boot="off"` when the boot has already played. A spotlight dims every
+   lit dot but its evidence, and swaps the focused stat's caption for its
+   evidence (a 2px blur crossfade, opacity only under reduced motion). */
+@layer components {
+  @keyframes dot-boot {
+    from { opacity: 0; transform: scale(0.6); }
+  }
+  @keyframes now-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* The stats. The caption and its evidence share one grid cell. */
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .stat-caption-slot {
+    display: grid;
+    margin-top: var(--s-1);
+  }
+  .stat-caption,
+  .stat-evidence {
+    grid-area: 1 / 1;
+    transition: opacity var(--duration-swap) var(--ease-out);
+  }
+  .stat-evidence { opacity: 0; }
+  [data-hero][data-focus="reach"] [data-stat="reach"] .stat-caption,
+  [data-hero][data-focus="ship"] [data-stat="ship"] .stat-caption,
+  [data-hero][data-focus="years"] [data-stat="years"] .stat-caption { opacity: 0; }
+  [data-hero][data-focus="reach"] [data-stat="reach"] .stat-evidence,
+  [data-hero][data-focus="ship"] [data-stat="ship"] .stat-evidence,
+  [data-hero][data-focus="years"] [data-stat="years"] .stat-evidence { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .stat-caption,
+    .stat-evidence {
+      transition: opacity var(--duration-swap) var(--ease-out), filter var(--duration-swap) var(--ease-out);
+    }
+    .stat-evidence { filter: blur(2px); }
+    [data-hero][data-focus="reach"] [data-stat="reach"] .stat-caption,
+    [data-hero][data-focus="ship"] [data-stat="ship"] .stat-caption,
+    [data-hero][data-focus="years"] [data-stat="years"] .stat-caption { filter: blur(2px); }
+    [data-hero][data-focus="reach"] [data-stat="reach"] .stat-evidence,
+    [data-hero][data-focus="ship"] [data-stat="ship"] .stat-evidence,
+    [data-hero][data-focus="years"] [data-stat="years"] .stat-evidence { filter: none; }
+  }
+
+  /* The matrix: 12 units a cell, scaled to its width, so its pitch is
+     --mx-pitch (100cqw is the matrix area's content box, the matrix's width). */
+  .matrix-area {
+    position: relative;
+    container-type: inline-size;
+  }
+  .matrix-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #matrix-off circle { fill: var(--dot-off); }
+  .matrix .yr {
+    fill: var(--dot-year);
+    transition: fill var(--duration-swap) var(--ease-out);
+  }
+  [data-hero][data-focus="years"] .matrix .yr { fill: var(--dot-year-strong); }
+  .matrix .lit[data-kind="work"],
+  .matrix-key [data-key="work"] circle { fill: hsl(var(--foreground)); }
+  .matrix .lit[data-kind="side"],
+  .matrix .lit[data-kind="now"],
+  .matrix-key [data-key="side"] circle { fill: var(--signal); }
+  .matrix .lit[data-kind="span"],
+  .matrix-key [data-key="span"] circle { fill: var(--dot-span); }
+
+  /* The boot: the lit dots fade and grow in column by column, once a load.
+     `backwards`, not `both`: once done the dots fall back to their own
+     opacity, so the spotlights' dimming is never held by a finished fill. */
+  .matrix .lit {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity var(--duration-swap) var(--ease-out);
+    animation: dot-boot var(--duration-dot-boot) var(--ease-out) backwards;
+    animation-delay: calc(var(--col) * var(--dot-boot-step));
+  }
+  /* "Now" pulses from the end of its own boot. */
+  .matrix .lit[data-kind="now"] {
+    animation:
+      now-pulse var(--duration-live-pulse) ease-in-out infinite,
+      dot-boot var(--duration-dot-boot) var(--ease-out) backwards;
+    animation-delay:
+      calc(var(--col) * var(--dot-boot-step) + var(--duration-dot-boot)),
+      calc(var(--col) * var(--dot-boot-step));
+  }
+  [data-boot="off"] .matrix .lit { animation: none; }
+  [data-boot="off"] .matrix .lit[data-kind="now"] {
+    animation: now-pulse var(--duration-live-pulse) ease-in-out infinite;
+  }
+
+  /* Spotlights: a stat lights its evidence, a key item its kind ("now" is
+     the last month of where I was). A dimmed dot stops animating, or the
+     pulse would hold it lit. */
+  [data-hero][data-focus="reach"] .matrix .lit:not([data-spot~="reach"]),
+  [data-hero][data-focus="ship"] .matrix .lit:not([data-spot~="ship"]),
+  [data-hero][data-focus="years"] .matrix .lit:not([data-spot~="years"]),
+  [data-hero][data-focus="work"] .matrix .lit:not([data-kind="work"]),
+  [data-hero][data-focus="side"] .matrix .lit:not([data-kind="side"]),
+  [data-hero][data-focus="span"] .matrix .lit:not([data-kind="span"], [data-kind="now"]) {
+    opacity: 0.14;
+    animation: none;
+  }
+
+  /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the captions
+     to 4px above its evidence dot. --leader-x and --leader-bottom are in
+     matrix cells, from Matrix.tsx. */
+  .matrix-leader {
+    --mx-pitch: calc(100cqw / var(--months));
+    position: absolute;
+    top: var(--s-1);
+    left: calc(var(--pad) + var(--leader-x) * var(--mx-pitch));
+    bottom: calc(var(--leader-bottom) * var(--mx-pitch) + 4px);
+    width: 1px;
+    background: linear-gradient(var(--signal) 1px, transparent 1px) 0 0 / 1px 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-swap) var(--ease-out);
+  }
+  [data-hero][data-focus="reach"] .matrix-leader { opacity: 1; }
+
+  /* The key: each item led by one matrix cell at the matrix's pitch. */
+  .matrix-key {
+    --mx-pitch: calc(var(--mx-w) / var(--months));
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-2);
+    row-gap: var(--s-1);
+  }
+  .matrix-key [data-key] {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--mx-pitch);
+    white-space: nowrap;
+    color: hsl(var(--muted-foreground));
+    transition: color var(--duration-swap) var(--ease-out);
+  }
+  .matrix-key svg {
+    width: var(--mx-pitch);
+    height: var(--mx-pitch);
+  }
+  [data-hero][data-focus="work"] [data-key="work"],
+  [data-hero][data-focus="side"] [data-key="side"],
+  [data-hero][data-focus="span"] [data-key="span"] { color: hsl(var(--foreground)); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .matrix .lit,
+    .matrix .lit[data-kind="now"],
+    [data-boot="off"] .matrix .lit[data-kind="now"] { animation: none; }
   }
 }
 

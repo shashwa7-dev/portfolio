@@ -62,6 +62,7 @@ describe("grid maths", () => {
     expect(css).toContain(`grid-template-columns: ${columns};`);
     expect(css).toContain(`grid-template-rows: ${pct(HERO.base)} auto 1fr ${pct(HERO.strip)};`);
     expect(css).toContain(`--pad: ${HERO.pad * 100}vw;`);
+    expect(css).toContain(`--mx-w: calc(${pct(1 - HERO.cols[0]).replace("%", "vw")} - 2 * var(--pad));`);
     expect(css).toContain(`min-height: ${HERO.minHeight}px;`);
   });
 });

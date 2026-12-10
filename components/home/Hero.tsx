@@ -1,20 +1,38 @@
 import HeroIndex from "@/components/home/HeroIndex";
 import Identity from "@/components/home/Identity";
+import Matrix, { MatrixKey } from "@/components/home/Matrix";
+import Stats from "@/components/home/Stats";
 import Strip from "@/components/home/Strip";
 import Wordmark from "@/components/home/Wordmark";
 import StarterPackMount from "@/components/starter-pack/StarterPackMount";
 import { LEDE } from "@/lib/homepage/content";
+import { buildTimeline } from "@/lib/homepage/timeline";
+import { sideProjects } from "@/lib/projectsData";
+import { location } from "@/lib/siteLinks";
+import { heroStats } from "@/lib/stats";
+import { organizations } from "@/lib/workData";
+
+/** The project the 1M+ stat points at, lit as its evidence on the matrix. */
+const reachSlug = heroStats.flatMap((s) => (s.evidence?.kind === "project" ? [s.evidence.slug] : []))[0];
 
 /**
  * The homepage's first screen: a hairline grid over 100dvh, its columns and
  * rows on the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
  * app/globals.css). The lines are the cells' own borders, so no line ever
- * runs through a block of text. Cells left empty here are filled later: the
- * contact card, the stats with their timeline, and its key. The badge cell
- * stays empty paper: the starter pack badge hangs in it from a layer over
- * the whole hero, so its swing is clipped only by the first screen.
+ * runs through a block of text. The contact cell is left empty here and
+ * filled later. The badge cell stays empty paper: the starter pack badge
+ * hangs in it from a layer over the whole hero, so its swing is clipped only
+ * by the first screen.
  */
 export default function Hero() {
+  // "Now" is the render time; the page is static, so it is the build's month.
+  const timeline = buildTimeline({
+    organizations,
+    sideProjects,
+    now: new Date(),
+    timeZone: location.timeZone,
+    reachSlug,
+  });
   return (
     <section data-hero aria-label="Introduction" className="home-hero">
       <div data-cell="identity" className="home-cell">
@@ -33,12 +51,17 @@ export default function Hero() {
         <HeroIndex />
       </div>
 
-      <div data-cell="key" className="home-cell" />
+      <div data-cell="key" className="home-cell">
+        <MatrixKey months={timeline.months} />
+      </div>
       {/* L2, L3 and L4 through the stats row, under the stats cell that spans them. */}
       <div data-rule="2" aria-hidden className="home-cell" />
       <div data-rule="3" aria-hidden className="home-cell" />
       <div data-rule="4" aria-hidden className="home-cell" />
-      <div data-cell="stats" className="home-cell" />
+      <div data-cell="stats" className="home-cell">
+        <Stats timeline={timeline} />
+        <Matrix timeline={timeline} />
+      </div>
 
       <div data-cell="strip" className="home-cell">
         <Strip />
