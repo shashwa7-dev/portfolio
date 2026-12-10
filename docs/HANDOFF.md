@@ -50,17 +50,35 @@ How it was verified (all at `abe50e1` unless noted, run by the controller, not o
 
 ## Next step
 
-**Stacked, not merged (Shashwat's call, 2026-12-10):** `homepage-removal` stays unmerged and unpushed; it gets stack-merged later. Phase 2 is on branch **`homepage-grid`**, cut from `homepage-removal` at `bd33f7f`. **The phase 2 plan is written:** `docs/superpowers/plans/2026-12-10-homepage-grid.md` (17 tasks in four session-sized chunks: A foundations 1 to 5, B desktop first screen 6 to 10, C sections, footer and dock 11 to 14, D phones and gates 15 to 17). No phase 2 code exists yet.
+**Stacked, not merged (Shashwat's call, 2026-12-10):** `homepage-removal` stays unmerged and unpushed; it gets stack-merged later. Phase 2 is on branch **`homepage-grid`** (cut from `homepage-removal` at `bd33f7f`), built from the plan `docs/superpowers/plans/2026-12-10-homepage-grid.md` with subagent-driven development (Shashwat's choice): a fresh implementer and a task reviewer per task, a scoped re-review after each fix round.
 
-Decisions Shashwat made while the plan was written (2026-12-10): drop `LaunchNudge` and `CardNudge`; keep the MIT License link in the new footer bar; build Doto section titles and the grainy hologram as the design says. The plan also decides: the Reading row goes (design), "X" is shown via a new `label` on `socialLinks` (its `name` stays "Twitter"), the phone overflow check is a console snippet Shashwat runs (`scripts/overflow-audit.js`), and the matrix is a static SVG whose dot radius follows the pitch (above the mockup's 2.7px cap at 1440; flagged for Shashwat in Task 8).
+### Chunk A (Tasks 1 to 5) done, third session, 2026-12-10
 
-**Code facts for phase 2 are already gathered:** `.superpowers/research/2026-12-10-homepage-grid-facts.md` (git-ignored, local only, 244 long lines: the mockups' `layoutHero()` math, the `DIG` glyphs, matrix constants, hologram/grain CSS, phone `k` scale, every homepage component, data shapes and dated items, tokens, fonts, type scale, dock, badge, Button, gates). Read it in parts (it is about 30k tokens), or hand it to the plan's subagents rather than reading it all in the main session.
+| Task | Commits | Review |
+|---|---|---|
+| 1 Tokens and first-load baseline | `a1460a3` | clean |
+| 2 Months and year glyphs | `7affdb8` | clean |
+| 3 Timeline and stat evidence (`tickerStats` renamed `heroStats`) | `d179b17` | clean |
+| 4 Grid maths, copy, clock, social handles | `926f827`, `468aa1f` | 1 fix round (boundary tests) |
+| 5 Shared hologram and baked soft foil | `04ad69b`, `536ac69` | 1 fix round (mangled grain SVG attributes; baked conic orientation; freshness test tightened to 0.5) |
 
-Start a new session with:
+Verified by the controller at `536ac69`: `npm test` 586 passed + 1 todo (the grid CSS test, turned on in Task 6); `npx tsc --noEmit` clean; `npm run lint` 0 errors, 18 warnings (baseline); `bash scripts/verify-simplification.sh` "All checks pass." The baked `public/home/holo-soft.webp` was looked at (soft pastel conic). Nothing visible on the homepage changed yet except that the old stats ticker lost its "Coinbase × Polygon" aside (the ticker is deleted in Task 7).
 
-> Read docs/HANDOFF.md first, then continue with Task 1 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
+Timeline colour separation (CIEDE2000, own script, not the dataviz skill; ink vs signal / signal vs span): plain light 32.3 / 33.8, dark 28.9 / 34.7; deuteranopia light 23.3 / 26.8, dark 16.9 / 20.2; protanopia light 25.5 / 21.0, dark 14.0 / 24.2; tritanopia light 35.1 / 36.0, dark 29.0 / 38.7. Ruled acceptable (the spec quoted 14.6 for dark ink vs spearmint).
 
-Read first, in order: this file; the design doc in full; the facts file sections 1.8, 2, 3, 4 (then the rest as each task needs it); `CLAUDE.md` bullets "Vice Hunt", "Hero intro line", "Starter pack badge", "No rails, no bands", the dock bullet. Split the plan into session-sized chunks with a handoff checkpoint between them (it will be about 15 tasks).
+Minor findings parked for the final whole-branch review (full list in the ledger): `home-first-load.sh` skips missing chunks silently; a few `buildTimeline` rules lack assertions and empty input gives NaN; `fitInk` has no zero-width guard; `footerSite` duplicates `navLinks` (dedupe in Task 13); the 0.5 freshness threshold may trip on another libwebp/canvas version.
+
+Gotcha: `@napi-rs/canvas`'s `createConicGradient` ignores its start angle and always starts at 12 o'clock clockwise (probe-verified); `lib/holoSoft.ts` rotates the context by `from` instead.
+
+### Continue with Chunk B
+
+Start the next session with:
+
+> Read docs/HANDOFF.md first, then continue with Task 6 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
+
+Read first, in order: this file; the plan's Global Constraints, Review Focus and Chunk B; the SDD ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` (git-ignored, local: rulings, parked minors, the reusable `implementer-instructions.md`, `reviewer-instructions.md` and `global-constraints.md` beside it; briefs for later tasks come from the skill's `scripts/task-brief`). Resume with superpowers:subagent-driven-development; its resuming reference says how to pick up a ledger. Carried rulings: Task 13 removes `footerLinks` (kept until then); Task 8 sets `--months` on the matrix wrapper for Task 15.
+
+**Code facts:** `.superpowers/research/2026-12-10-homepage-grid-facts.md` (git-ignored, local; about 30k tokens): hand the relevant sections to implementers rather than reading it all in the main session.
 
 ### Phase 2 traps the facts file found (put them in the plan)
 
