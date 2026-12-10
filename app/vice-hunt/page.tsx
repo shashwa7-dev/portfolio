@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { baseUrl } from "@/app/sitemap";
-import ViceHuntRoute from "@/components/gta6/ViceHuntRoute";
+import ViceHuntRoute from "@/components/vice-hunt/ViceHuntRoute";
 
 export const metadata: Metadata = {
   title: "Vice Hunt",
@@ -27,9 +27,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Vice Hunt on its own URL. The same full-screen game mode the revolver in
- * GTA mode opens (entry, play, results), loaded straight away; Back to site
- * goes to the homepage.
+ * Vice Hunt on its own URL: the full-screen game (entry, play, results),
+ * loaded straight away; Back to site goes to the homepage.
  */
 export default function ViceHuntPage() {
   return <ViceHuntRoute />;

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 /**
  * Dev only: preview, reorder, edit, remove and add the songs on Vice FM, the
- * GTA 6 mode's radio. Saving rewrites `components/gta6/track.ts` on disk
+ * radio in Vice Hunt. Saving rewrites `components/vice-hunt/track.ts` on disk
  * (through `app/api/dev/playlist`), so the change is an ordinary diff to
  * commit. Any build other than `npm run dev` is a 404 here.
  */

@@ -42,7 +42,7 @@ Modules: `render.ts` (canvas: animals, finishing entries, poofs), `gun.ts` (firs
 - `createWorld(width, height, rng)`, `step(world, dt, rng)`, `shoot(world, x, y, rng)` (returns `{ hit, finished }`), `resize(world, width, height)`, `emptyKills()`
 - The world pushes typed events (`GameEvent` in `src/events.ts`: hits, kills, penalties, damage, rares, the merman's escape, callouts, WASTED) onto `world.events`; the host takes them each frame with `drain(world)`.
 - `damage(world, hearts, source, x, y)` takes hearts (from 3, clamped at 0); at 0 the world is `wasted`, and `step` and `shoot` do nothing.
-- Hit rules: each animal counts `hits` against its rolled total `hp`. Cow and tiger hits give penalties and break the streak; a hostile creature's first hit provokes it (Bigfoot starts throwing and shouts "ANGRY!"; the candy gator answers every hit with a candy spray, `threats/candyGun.ts`, at most 1.5 hearts per gator). The roller ostrich skates faster with every hit (`SKATE_SPEED` in `modules/ostrich.ts`). Only a `boss` (Bigfoot) shares the screen with another rare and hides its hit total. Rares roll a per-second chance while their kind is not alive (one rare on screen at a time, Bigfoot aside, never Bigfoot in the first 30 s). The merman lives on the sea lane at `world.sea`, the host's water line (the `seaLine(width, height)` option, asked again on every resize; the app passes `beachSeaLine` from `lib/gta6/sea.ts`, which follows BeachScene's cover-scaled art; default `SEA_LINE` of the height). He surfaces in place (`src/surface.ts`), is clipped at the water line, and only his part above it is hittable.
+- Hit rules: each animal counts `hits` against its rolled total `hp`. Cow and tiger hits give penalties and break the streak; a hostile creature's first hit provokes it (Bigfoot starts throwing and shouts "ANGRY!"; the candy gator answers every hit with a candy spray, `threats/candyGun.ts`, at most 1.5 hearts per gator). The roller ostrich skates faster with every hit (`SKATE_SPEED` in `modules/ostrich.ts`). Only a `boss` (Bigfoot) shares the screen with another rare and hides its hit total. Rares roll a per-second chance while their kind is not alive (one rare on screen at a time, Bigfoot aside, never Bigfoot in the first 30 s). The merman lives on the sea lane at `world.sea`, the host's water line (the `seaLine(width, height)` option, asked again on every resize; the app passes `beachSeaLine` from `lib/vice-hunt/sea.ts`, which follows BeachScene's cover-scaled art; default `SEA_LINE` of the height). He surfaces in place (`src/surface.ts`), is clipped at the water line, and only his part above it is hittable.
 - `world.streak` is the current kill streak (`STREAK_WINDOW` in `config.ts`).
 - `spawn(world, rng, kind?)` is exported for tests; production spawning calls it without `kind`.
 - Every creature (lane, speed, hits, size, spawn, points) is one record in `src/creatures.ts`; timings live in `src/config.ts`.
@@ -50,7 +50,7 @@ Modules: `render.ts` (canvas: animals, finishing entries, poofs), `gun.ts` (firs
 
 ## Flags
 
-The on/off flags (`GTA6_ENABLED`, `VICE_HUNT_ENABLED`) live in the host app, in `lib/gta6.ts`, not in this package.
+The game has no on/off flag: the host app serves it at `/vice-hunt` (`app/vice-hunt/page.tsx`, rendering `components/vice-hunt/ViceHuntRoute.tsx`) and the homepage links to it.
 
 ## Dev page
 

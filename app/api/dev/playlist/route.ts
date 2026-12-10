@@ -1,10 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { parsePlaylist, renderPlaylist, validTracks, youTubeId } from "@/lib/gta6/playlistFile";
+import { parsePlaylist, renderPlaylist, validTracks, youTubeId } from "@/lib/vice-hunt/playlistFile";
 
 /**
  * The dev-only playlist editor's API (`/dev/radio`). Under `npm run dev` it
- * reads and rewrites `components/gta6/track.ts` on disk; in any other build
+ * reads and rewrites `components/vice-hunt/track.ts` on disk; in any other build
  * it is a 404, so nothing here can run on the live site.
  *
  * GET              the list as written in track.ts
@@ -13,7 +13,7 @@ import { parsePlaylist, renderPlaylist, validTracks, youTubeId } from "@/lib/gta
  */
 export const dynamic = "force-dynamic";
 
-const FILE = path.join(process.cwd(), "components/gta6/track.ts");
+const FILE = path.join(process.cwd(), "components/vice-hunt/track.ts");
 const dev = process.env.NODE_ENV === "development";
 const notFound = () => new Response("Not found", { status: 404 });
 

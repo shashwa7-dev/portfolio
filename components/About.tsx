@@ -3,8 +3,6 @@ import Link from "next/link";
 import { Check, ArrowRight, Coffee } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
-import { GtaModeMount } from "@/components/gta6/lazy";
-import { GTA6_ENABLED } from "@/lib/gta6";
 import LocalTime from "@/components/LocalTime";
 import Label from "@/components/layout/Label";
 import {
@@ -53,10 +51,7 @@ import HeroPhrase from "@/components/common/HeroPhrase";
  */
 export default function About() {
   return (
-    // `relative isolate` holds the GTA 6 mode's backdrop (z -10) inside the
-    // header, behind the content, without letting it sink under the page.
-    <header className="relative isolate pt-10 md:pt-14">
-      {GTA6_ENABLED && <GtaModeMount />}
+    <header className="relative pt-10 md:pt-14">
       <Container width="reading">
         <div className="relative space-y-6 sm:space-y-7">
           {/* The intro line, and the page's h1: "Hi, I am (photo)

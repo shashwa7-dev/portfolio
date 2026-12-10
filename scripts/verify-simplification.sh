@@ -96,8 +96,13 @@ absent C22 "Diwali components gone"     components/diwali
 absent C22 "Diwali lib gone"            lib/diwali
 absent C22 "Diwali flag gone"           lib/diwali.ts
 count C22 "no Diwali references"        0 grep -rEoh "DIWALI_ENABLED|diwali" --include=*.tsx --include=*.ts --include=*.css app components lib
-count C23 "GTA6 flag defined once"        1 grep -rEoh "export const GTA6_ENABLED = (true|false);" lib/gta6.ts
-count C24 "Vice Hunt flag defined once"   1 grep -rEoh "export const VICE_HUNT_ENABLED = (true|false);" lib/gta6.ts
+# C23: GTA 6 mode is deleted (2026-12-10); Vice Hunt lives on at /vice-hunt.
+absent C23 "GTA6 components gone"       components/gta6
+absent C23 "GTA6 lib gone"              lib/gta6
+absent C23 "GTA6 flag gone"             lib/gta6.ts
+count C23 "no GTA6 mode references"     0 grep -rEoh "GTA6_ENABLED|VICE_HUNT_ENABLED|GtaMode|FooterPalm|data-mod|wanted-meter|components/gta6|lib/gta6" --include=*.tsx --include=*.ts --include=*.css app components lib games
+# C24: Vice Hunt survives the GTA 6 removal.
+count C24 "Vice Hunt route kept"        1 grep -l "ViceHuntRoute" app/vice-hunt/page.tsx
 echo ""
 echo "Button"
 # C26: the CTA look lives in components/ui/button.tsx and the .btn-tactile
