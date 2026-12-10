@@ -50,12 +50,29 @@ How it was verified (all at `abe50e1` unless noted, run by the controller, not o
 
 ## Next step
 
-1. Shashwat approves pushing `homepage-removal` and opening the PR (title "Homepage rebuild, phase 1: remove GTA 6 mode, Diwali, the spinner and the phrase cycle").
-2. After it merges, start a new session with:
+**Stacked, not merged (Shashwat's call, 2026-12-10):** `homepage-removal` stays unmerged and unpushed; it gets stack-merged later. Phase 2 is on branch **`homepage-grid`**, cut from `homepage-removal` at `bd33f7f`. **The phase 2 plan is written:** `docs/superpowers/plans/2026-12-10-homepage-grid.md` (17 tasks in four session-sized chunks: A foundations 1 to 5, B desktop first screen 6 to 10, C sections, footer and dock 11 to 14, D phones and gates 15 to 17). No phase 2 code exists yet.
 
-> Read docs/HANDOFF.md first, then write the phase 2 plan from docs/superpowers/specs/2026-12-10-homepage-grid-design.md with superpowers:writing-plans.
+Decisions Shashwat made while the plan was written (2026-12-10): drop `LaunchNudge` and `CardNudge`; keep the MIT License link in the new footer bar; build Doto section titles and the grainy hologram as the design says. The plan also decides: the Reading row goes (design), "X" is shown via a new `label` on `socialLinks` (its `name` stays "Twitter"), the phone overflow check is a console snippet Shashwat runs (`scripts/overflow-audit.js`), and the matrix is a static SVG whose dot radius follows the pitch (above the mockup's 2.7px cap at 1440; flagged for Shashwat in Task 8).
 
-Read first, in order: this file; the design doc in full; `CLAUDE.md` bullets "Vice Hunt", "Hero intro line", "Starter pack badge", "No rails, no bands", the dock bullet.
+**Code facts for phase 2 are already gathered:** `.superpowers/research/2026-12-10-homepage-grid-facts.md` (git-ignored, local only, 244 long lines: the mockups' `layoutHero()` math, the `DIG` glyphs, matrix constants, hologram/grain CSS, phone `k` scale, every homepage component, data shapes and dated items, tokens, fonts, type scale, dock, badge, Button, gates). Read it in parts (it is about 30k tokens), or hand it to the plan's subagents rather than reading it all in the main session.
+
+Start a new session with:
+
+> Read docs/HANDOFF.md first, then continue with Task 1 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
+
+Read first, in order: this file; the design doc in full; the facts file sections 1.8, 2, 3, 4 (then the rest as each task needs it); `CLAUDE.md` bullets "Vice Hunt", "Hero intro line", "Starter pack badge", "No rails, no bands", the dock bullet. Split the plan into session-sized chunks with a handoff checkpoint between them (it will be about 15 tasks).
+
+### Phase 2 traps the facts file found (put them in the plan)
+
+- **Type scale:** Tailwind has no 12/14/16/18px steps (`sm` 13, `base` 15, `lg` 17) and `text-[Npx]` is forbidden (C01). The three-face rule needs new `fontSize` tokens. Mono 12 must not go through `font-label` (it bumps `text-xs` and pins Doto `"wght" 900, "ROND" 100`; the mockup's Doto is not rounded: check the look). The wordmark's `-0.045em` needs a tracking token (C02 forbids `tracking-[Nem]`).
+- **Shared components:** `Section` and `SectionLabel` are also used by `/swoopy`, `/shelf` and `/cv`. The homepage cell needs its own component (or a variant) that reuses `SectionLabel`'s pieces; the mockup's glyph hash differs from the repo's FNV-1a: keep the repo's.
+- **Tests that break on deletion:** `lib/starter-pack/layout.test.ts` reads `components/About.tsx` for `data-badge-line`; check C27's `CTA_FILES` lists `About.tsx` and `Closing.tsx` (a `grep -L` on a deleted file errors). Update both in the task that deletes them.
+- **Test harness:** vitest is node-only (`lib/**`, `games/**`); no jsdom, testing-library or Playwright. Matrix layout, glyphs, month mapping and counts must be pure `lib/` modules. The phone overflow check has no harness: manual by Shashwat, or a small script with `@napi-rs/canvas` is not enough; decide.
+- **Data:** ship dates are `"Mon YYYY"` strings and periods `"MM.YYYY"`; a parser goes in `lib/`, not the component. `DIG` has digits 2 to 6 only: add 0, 1, 7, 8, 9 for a range that outlives 2026. ShopOS has an end date (`10.2026`), so `isCurrent` finds no org: the markdown route's "Currently building" is silently empty today, and the "where I was" row and "now" need a rule. PlayAI Hub is dated Jan 2026 but Dehidden ends `12.2025`. Mehfil and the ShopOS products are undated (not dotted). Stats live in `lib/stats.ts` (`stats`, `tickerStats`, pinned by `lib/stats.test.ts`); the 1M+ evidence line must come from the `coinbase-polygon-nft` record. `app/markdown/route.ts` hard-codes its stats instead of reading `lib/stats.ts`.
+- **Clock:** `LocalTime` prints `h:mm AM IST` (en-US 12h, flag, "BLR ·"); the design shows `10:42 IST` (en-GB 24h). It needs a variant or a change.
+- **Dock:** `.dock-wrap` must never take `opacity`, `filter` or `mask`; a `transform` on it may also re-root the fixed `.dock-blur` (untested). The global reduced-motion rule strips transform transitions, so the reduced fade needs an explicit opacity transition.
+- **Hologram:** the foil is a CSS `conic-gradient`, which sharp and SVG cannot render, so baking its blur needs canvas (`@napi-rs/canvas` is already a devDependency; `sharp` is only transitive). `lib/starter-pack/holo.ts` uses a different glint ratio than the mockup, so the shared maths takes parameters.
+- **Not in the design doc, decide:** `LaunchNudge` (the Mehfil nudge mounted in `app/page.tsx`), `CardNudge` (in `Closing.tsx`), the Reading row in `Currently` (the design drops it and relabels "Frontend" to "Core"), the footer's MIT License link, and the "Twitter" label in `socialLinks` versus the design's "X".
 
 ## Gotchas learned
 
@@ -71,9 +88,9 @@ Read first, in order: this file; the design doc in full; `CLAUDE.md` bullets "Vi
 ## Open decisions for Shashwat
 
 - Push `homepage-removal` and open the PR?
-- Approve the design doc in full; confirm Doto section titles and the grainy hologram.
+- Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
 - Carried over, still open: the badge toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3); the badge mounts before `<About>`, so its controls come first in tab order; `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
 
 ## Uncommitted changes
 
-None after the docs commit on `homepage-removal`. Nothing is pushed.
+On `homepage-grid`: this file's "Next step" rewrite (uncommitted; commit it with the phase 2 plan). `homepage-removal` is clean at `bd33f7f`. Nothing is pushed. A dev server may still be running on port 3001 from the phase 1 check.
