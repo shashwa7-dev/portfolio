@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { VARIANT_QUERY } from "@/components/starter-pack/StarterPackMount";
 import { easeToward, foilOffset, pointerTilt, tiltAngle } from "@/lib/holo";
 
 /** The tilt stops easing, and the frame loop with it, once it is this close to the pointer. */
@@ -8,6 +9,8 @@ const SETTLED = 0.001;
 /** The longest step one frame may take, in seconds, so a stalled tab does not jump. */
 const MAX_DT = 0.05;
 const REDUCE = "(prefers-reduced-motion: reduce)";
+/** Where the starter pack badge hangs in this cell instead: the hologram is hidden there (app/globals.css). */
+const BADGE = VARIANT_QUERY.hang;
 
 /**
  * The Get in touch cell's grainy hologram: the badge's foil recipe, baked soft
@@ -21,6 +24,8 @@ const REDUCE = "(prefers-reduced-motion: reduce)";
  * and the glint slide by `translate`, eased with lib/holo.ts. The frame loop
  * runs only while the tilt settles and writes only changed values. Under
  * reduced motion there are no listeners and no frames: it stays at rest.
+ * From 1280px (the badge's query) it is hidden, the starter pack badge hangs
+ * in the cell instead, and it has no listeners and no frames either.
  */
 export default function Hologram() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -35,6 +40,7 @@ export default function Hologram() {
     if (!root || !foil || !glint || !hero) return;
 
     const reduce = matchMedia(REDUCE);
+    const badge = matchMedia(BADGE);
     let w = 0;
     let h = 0;
     let tx = 0;
@@ -104,8 +110,9 @@ export default function Hologram() {
 
     let on = false;
     const sync = () => {
-      if (on === !reduce.matches) return;
-      on = !reduce.matches;
+      const live = !reduce.matches && !badge.matches;
+      if (on === live) return;
+      on = live;
       if (on) {
         hero.addEventListener("pointermove", onMove, { passive: true });
         hero.addEventListener("pointerleave", onLeave, { passive: true });
@@ -127,8 +134,10 @@ export default function Hologram() {
 
     sync();
     reduce.addEventListener("change", sync);
+    badge.addEventListener("change", sync);
     return () => {
       reduce.removeEventListener("change", sync);
+      badge.removeEventListener("change", sync);
       hero.removeEventListener("pointermove", onMove);
       hero.removeEventListener("pointerleave", onLeave);
       sizes.disconnect();

@@ -35,6 +35,16 @@ describe("grid maths", () => {
     expect(cellAt(500, 600, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 560, y1: 801 });
   });
 
+  it("merges the contact cell, L3 to the edge, in the first row only", () => {
+    const contact = { x0: 838, x1: 1440, y0: 0, y1: 410 };
+    expect(cellAt(900, 100, cols, rows)).toEqual(contact); // the old badge column
+    expect(cellAt(1200, 100, cols, rows)).toEqual(contact); // the old contact column
+    expect(cellAt(cols[3], 100, cols, rows)).toEqual(contact);
+    // Row 2 keeps gap-mid and the index apart.
+    expect(cellAt(900, 450, cols, rows)).toEqual({ x0: 838, x1: 1073, y0: 410, y1: 560 });
+    expect(cellAt(1200, 450, cols, rows)).toEqual({ x0: 1073, x1: 1440, y0: 410, y1: 560 });
+  });
+
   it("treats edges as belonging to the cell they start", () => {
     expect(cellAt(500, rows[3], cols, rows)).toBeNull();
     expect(cellAt(cols[1], 100, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 0, y1: 410 });

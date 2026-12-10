@@ -1132,8 +1132,9 @@ table {
    The first screen (components/home/Hero.tsx): five columns on HERO.cols and
    four rows (down to `base`, the lede and index, the stats, the strip) from
    lib/homepage/grid.ts, whose test keeps the fractions here equal to it. The
-   lines are the cells' own 1px borders in --line: L1, L3 and L4 run from the
-   top to the strip, L2 only in rows 1 and 3 (the lede spans it), and the
+   lines are the cells' own 1px borders in --line: L1 and L3 run from the
+   top to the strip, L2 only in rows 1 and 3 (the lede spans it), L4 only in
+   rows 2 and 3 (the contact cell spans it, L3 to the edge), and the
    bottoms of rows 1 and 2 draw `base` and `r4`. Row 2 is `auto`, so `r4`
    follows the taller of the lede and the index without measuring. Row 3 is
    `minmax(0, 1fr)`: on a tall screen the hero is exactly --hero-h and row 3
@@ -1210,8 +1211,7 @@ table {
     .home-hero > [data-cell="identity"] { grid-area: 1 / 1; border-width: 0 1px 1px 0; }
     .home-hero > [data-cell="wordmark"] { grid-area: 1 / 2; border-width: 0 1px 1px 0; }
     .home-hero > [data-cell="tag"] { grid-area: 1 / 3; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="badge"] { grid-area: 1 / 4; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="contact"] { grid-area: 1 / 5; border-width: 0 0 1px 0; }
+    .home-hero > [data-cell="contact"] { grid-area: 1 / 4 / 2 / 6; border-width: 0 0 1px 0; }
     /* Sitting on `base`: the baseline is drawn inside the SVG. */
     .home-hero > [data-cell="wordmark"] .home-mark,
     .home-hero > [data-cell="tag"] .home-mark {
@@ -1925,10 +1925,11 @@ table {
 /* ---------- Starter pack badge (components/starter-pack) ----------
    Page-level box only; the badge styles itself in StarterPack.module.css.
    Desktop only (from 1280px, keep in step with VARIANT_QUERY): a layer over
-   the whole hero (components/home/Hero.tsx), so the badge hangs in the badge
-   cell from the page's top edge, takes no layout space, is clipped only by
-   the first screen (the hero's overflow), and only the badge takes the
-   pointer. Between 1024 and 1279px the cell is empty paper. Tablets and
+   the whole hero (components/home/Hero.tsx), so the badge hangs in the
+   contact cell (`data-badge-cell`) from the page's top edge, beside its
+   buttons, takes no layout space, is clipped only by the first screen (the
+   hero's overflow), and only the badge takes the pointer. Between 1024 and
+   1279px the contact cell keeps its hologram. Tablets and
    phones get no badge: it is decoration, and their GPUs pay too much for its
    3D layers. */
 .home-badge {
@@ -2028,7 +2029,10 @@ table {
    baked foil (3 x the cell's longer side, centred), the glint (3 x its width,
    from -1 width; wide stops instead of a live blur), the tint, then the two
    grain layers below. Its own paper and isolation keep the pastels the same
-   in dark mode. The script moves the foil and the glint by `translate`. */
+   in dark mode. The script moves the foil and the glint by `translate`.
+   From 1280px (keep in step with VARIANT_QUERY.hang, which Hologram.tsx also
+   reads) it is not shown: the starter pack badge hangs in the cell instead,
+   beside the buttons on the page's own paper. */
 @layer components {
   .home-holo {
     position: absolute;
@@ -2060,9 +2064,13 @@ table {
     mix-blend-mode: soft-light;
     background: linear-gradient(100deg, #fff0 22%, #ffffffa0 48%, #fff0 72%);
   }
-  /* Only where the tilt runs (a pointer that hovers, motion allowed): a
-     standing layer per hologram elsewhere is memory for nothing. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 1280px) {
+    .home-holo { display: none; }
+  }
+  /* Only where the tilt runs (a pointer that hovers, motion allowed, below
+     the badge's 1280px): a standing layer per hologram elsewhere is memory
+     for nothing. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (max-width: 1279px) {
     .home-holo-foil,
     .home-holo-glint {
       will-change: translate;
@@ -2075,9 +2083,13 @@ table {
     background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
   }
   /* The paper is light in both themes, so its buttons keep the light focus
-     ring (the :root --ring; dark's would be about 2:1 on it). */
-  [data-cell="contact"] {
-    --ring: 35 9% 30%;
+     ring (the :root --ring; dark's would be about 2:1 on it). Only where the
+     hologram shows: from 1280px the cell is the page's own paper, so the
+     theme's ring is the right one. */
+  @media (max-width: 1279px) {
+    [data-cell="contact"] {
+      --ring: 35 9% 30%;
+    }
   }
 }
 

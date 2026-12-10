@@ -14,8 +14,10 @@ export type { Variant } from "@/lib/starter-pack/layout";
 /** The strap's length at rest, card units. */
 const ROPE = LANYARD.segments * LANYARD.segLen;
 
-/** The first screen's badge cell, which the card hangs in (components/home/Hero.tsx). */
+/** The first screen's cell the card hangs in, the contact cell (components/home/Hero.tsx). */
 const CELL_SELECTOR = "[data-badge-cell]";
+/** The buttons at that cell's top left, which the card keeps clear of (components/home/GetInTouch.tsx). */
+const CLEAR_SELECTOR = "[data-badge-clear]";
 
 type Box = { w: number; h: number };
 
@@ -55,12 +57,14 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     setShipped,
   } = useStarterPackSim(scale, anchor, bounds, ready);
 
-  // Layout effect: measure the root (the hero's box) and the badge cell
-  // before the first paint, so the card never hangs from a guessed size. Both
-  // are watched too: the first screen's height follows the viewport, and the
-  // cell's edges follow the grid's columns.
+  // Layout effect: measure the root (the hero's box), the cell and its
+  // buttons before the first paint, so the card never hangs from a guessed
+  // size. All three are watched too: the first screen's height follows the
+  // viewport, the cell's edges follow the grid's columns, and the copy
+  // button's label can change its width.
   useLayoutEffect(() => {
     const cellEl = document.querySelector(CELL_SELECTOR);
+    const clearEl = document.querySelector(CLEAR_SELECTOR);
     const onResize = () => {
       const root = rootRef.current;
       const nextBox = root ? { w: root.clientWidth, h: root.clientHeight } : { w: window.innerWidth, h: window.innerHeight };
@@ -68,13 +72,16 @@ export default function StarterPack({ variant }: { variant: Variant }) {
       if (!root || !cellEl) return;
       const r = cellEl.getBoundingClientRect();
       const o = root.getBoundingClientRect();
-      const next = { left: r.left - o.left, right: r.right - o.left, base: r.bottom - o.top };
+      // No buttons found: nothing to keep clear of but the cell's left edge.
+      const clear = (clearEl ? clearEl.getBoundingClientRect().right : r.left) - o.left;
+      const next = { left: r.left - o.left, right: r.right - o.left, base: r.bottom - o.top, clear };
       setCell((prev) => (same(prev, next) ? prev : next));
     };
     onResize();
     window.addEventListener("resize", onResize);
     const observer = new ResizeObserver(onResize);
     if (cellEl) observer.observe(cellEl);
+    if (clearEl) observer.observe(clearEl);
     if (rootRef.current) observer.observe(rootRef.current);
     return () => {
       window.removeEventListener("resize", onResize);

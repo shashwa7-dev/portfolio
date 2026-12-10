@@ -10,7 +10,7 @@ import { cellAt, focusAt, type Rect } from "@/lib/homepage/grid";
  * here ("Homepage grid" and "Homepage stats and timeline" in app/globals.css):
  *
  * - the cell highlight (from 1024px): one box moved onto the cell under the
- *   pointer (`cellAt`, the merged lede cell as one), hidden over the strip;
+ *   pointer (`cellAt`, the merged lede and contact cells as one), hidden over the strip;
  * - the spotlight (from 1024px): `data-focus` on the hero from the stat
  *   column under the pointer (`focusAt`) or the hovered key item;
  * - the tooltip: a lit dot's `data-title` and `data-detail`, beside the

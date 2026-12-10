@@ -1,16 +1,18 @@
 /**
  * The badge's geometry and where it hangs, per screen. Pure: the component
- * passes the badge cell (measured from `[data-badge-cell]`), the strap's
- * length and its own box, the hero's.
+ * passes the badge cell (measured from `[data-badge-cell]`, with the buttons'
+ * right edge from `[data-badge-clear]`), the strap's length and its own box,
+ * the hero's.
  *
  * The badge is a paper ID card in card units (256 x 368, twice the spec's
  * design units): a 60-unit side strip on the left, the window with the figure
  * on the right, and a slot centred at the top for the clip.
  *
- * - `hang`: desktop, the first screen's badge cell (L3 to L4, from the top to
- *   `base`; spec docs/superpowers/specs/2026-12-10-homepage-grid-design.md).
- *   The card hangs from the page's top edge, centred in the cell, and at rest
- *   its bottom is 36px above the baseline.
+ * - `hang`: desktop, the first screen's contact cell (L3 to the right edge,
+ *   from the top to `base`; spec
+ *   docs/superpowers/specs/2026-12-10-homepage-grid-design.md). The card hangs
+ *   from the page's top edge beside the "Get in touch" and copy buttons,
+ *   never over them, and at rest its bottom is 36px above the baseline.
  * Tablets and phones get no badge: their GPUs pay too much for its 3D layers.
  */
 export type Variant = "hang";
@@ -40,18 +42,34 @@ export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 
 /**
  * The badge cell's placement, CSS px. The card is 60% of the cell's width, at
- * most `maxWidth`, and rests `rise` above the baseline.
+ * most `maxWidth`, and rests `rise` above the baseline. It keeps `gap` clear
+ * of the buttons and `inset` clear of the cell's right edge, shrinking to fit
+ * between them when it must, but never below `minWidth`.
  */
-export const CELL_FIT = { share: 0.6, maxWidth: 118, rise: 36 } as const;
+export const CELL_FIT = { share: 0.6, maxWidth: 118, rise: 36, gap: 16, inset: 16, minWidth: 64 } as const;
 
 /** Before the cell is measured: the base size, the strap starting above the screen (card units). */
 export const FALLBACK = { scale: 0.5, anchorY: -40 } as const;
 
 /**
  * The badge cell, CSS px from the badge root's top left (the root covers the
- * hero): its left and right edges (L3 and L4) and its bottom edge, `base`.
+ * hero): its left and right edges (L3 and the right edge), its bottom edge,
+ * `base`, and `clear`, the right edge of the buttons at its top left.
  */
-export type BadgeCell = { left: number; right: number; base: number };
+export type BadgeCell = { left: number; right: number; base: number; clear: number };
+
+/**
+ * The card's width and centre in the cell, CSS px: centred, pushed right past
+ * the buttons, and held off the right edge, which wins when both cannot hold.
+ */
+function fit(cell: BadgeCell) {
+  const from = cell.clear + CELL_FIT.gap;
+  const to = cell.right - CELL_FIT.inset;
+  const full = Math.round(Math.min(CELL_FIT.maxWidth, CELL_FIT.share * (cell.right - cell.left)));
+  const width = Math.min(full, Math.max(CELL_FIT.minWidth, Math.floor(to - from)));
+  const centre = Math.min(Math.max((cell.left + cell.right) / 2, from + width / 2), to - width / 2);
+  return { width, centre };
+}
 
 /**
  * Desktop placement; `Variant` is kept so a future screen size can add its own
@@ -60,12 +78,11 @@ export type BadgeCell = { left: number; right: number; base: number };
  * `cell` yet, the card hangs at the base size from above the screen.
  */
 export function layout(_variant: Variant, cell: BadgeCell | null, rope: number, box: { w: number; h: number }) {
-  const scale = cell
-    ? Math.round(Math.min(CELL_FIT.maxWidth, CELL_FIT.share * (cell.right - cell.left))) / CARD.w
-    : FALLBACK.scale;
+  const card = cell ? fit(cell) : null;
+  const scale = card ? card.width / CARD.w : FALLBACK.scale;
   // At rest the card's top hangs `rope - HOLE.y` below the anchor; the strap
   // is drawn on up to the page's top edge from there (useStarterPackSim).
   const anchorY = cell ? (cell.base - CELL_FIT.rise) / scale - CARD.h - (rope - HOLE.y) : FALLBACK.anchorY;
-  const anchorX = (cell ? (cell.left + cell.right) / 2 : box.w / 2) / scale;
+  const anchorX = (card ? card.centre : box.w / 2) / scale;
   return { scale, w: box.w / scale, h: box.h / scale, anchorX, anchorY };
 }

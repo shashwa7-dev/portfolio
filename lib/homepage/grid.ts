@@ -48,16 +48,21 @@ const slot = (edges: number[], v: number) => {
   return -1;
 };
 
-/** The cell under the point: cols are 6 edges, rows 5. The strip (below rows[3]) is none. */
+/**
+ * The cell under the point: cols are 6 edges, rows 5. The strip (below
+ * rows[3]) is none. Two cells span columns: the contact cell (row 1, L3 to
+ * the edge) and the lede (row 2, L1 to L3).
+ */
 export function cellAt(x: number, y: number, cols: number[], rows: number[]): Rect | null {
   if (y >= rows[3]) return null;
   const ci = slot(cols, x);
   const ri = slot(rows, y);
   if (ci < 0 || ri < 0) return null;
-  const merged = ri === 1 && (ci === 1 || ci === 2);
+  const lede = ri === 1 && (ci === 1 || ci === 2);
+  const contact = ri === 0 && (ci === 3 || ci === 4);
   return {
-    x0: cols[merged ? 1 : ci],
-    x1: cols[merged ? 3 : ci + 1],
+    x0: cols[lede ? 1 : contact ? 3 : ci],
+    x1: cols[lede ? 3 : contact ? 5 : ci + 1],
     y0: rows[ri],
     y1: rows[ri + 1],
   };

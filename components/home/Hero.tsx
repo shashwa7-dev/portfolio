@@ -22,10 +22,11 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * short screen, where the matrix needs the room), its columns and rows on
  * the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
  * app/globals.css). The lines are the cells' own borders, so no line ever
- * runs through a block of text. The contact cell holds the hologram and the
- * mail and copy buttons (GetInTouch). The badge cell stays empty paper: the
- * starter pack badge hangs in it from a layer over the whole hero, so its
- * swing is clipped only by the first screen. The section itself is
+ * runs through a block of text. The contact cell spans L3 to the edge and
+ * holds the mail and copy buttons (GetInTouch); from 1280px the starter pack
+ * badge hangs in it beside them, from a layer over the whole hero, so its
+ * swing is clipped only by the first screen, and its hologram is not shown
+ * there. Below 1280px the hologram fills it. The section itself is
  * HeroInteractions, the client island for the cell highlight, the stat
  * spotlight and the dot tooltips.
  */
@@ -45,8 +46,7 @@ export default function Hero() {
         <Identity />
       </div>
       <Wordmark />
-      <div data-cell="badge" data-badge-cell className="home-cell" />
-      <div data-cell="contact" className="home-cell">
+      <div data-cell="contact" data-badge-cell className="home-cell">
         <GetInTouch />
       </div>
 
@@ -75,10 +75,10 @@ export default function Hero() {
         <Strip />
       </div>
 
-      {/* The starter pack badge (desktop only), measured against the badge
-          cell. Last, so its links and toggle follow the hero's own in tab
-          order. Takes no layout space; only the card takes the pointer.
-          Contents: lib/starter-pack/config.ts. */}
+      {/* The starter pack badge (desktop only), measured against the contact
+          cell and its buttons. Last, so its links and toggle follow the
+          hero's own in tab order. Takes no layout space; only the card takes
+          the pointer. Contents: lib/starter-pack/config.ts. */}
       <div className="home-badge">
         <StarterPackMount variant="hang" />
       </div>
