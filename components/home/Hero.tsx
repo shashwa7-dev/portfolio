@@ -1,0 +1,45 @@
+import HeroIndex from "@/components/home/HeroIndex";
+import Identity from "@/components/home/Identity";
+import Strip from "@/components/home/Strip";
+import Wordmark from "@/components/home/Wordmark";
+import { LEDE } from "@/lib/homepage/content";
+
+/**
+ * The homepage's first screen: a hairline grid over 100dvh, its columns and
+ * rows on the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
+ * app/globals.css). The lines are the cells' own borders, so no line ever
+ * runs through a block of text. Cells left empty here are filled later: the
+ * badge, the contact card, the stats with their timeline, and its key.
+ */
+export default function Hero() {
+  return (
+    <section data-hero aria-label="Introduction" className="home-hero">
+      <div data-cell="identity" className="home-cell">
+        <Identity />
+      </div>
+      <Wordmark />
+      <div data-cell="badge" className="home-cell" />
+      <div data-cell="contact" className="home-cell" />
+
+      <div data-cell="gap-left" aria-hidden className="home-cell" />
+      <div data-cell="lede" className="home-cell">
+        <p className="max-w-[34ch] text-row leading-normal text-pretty">{LEDE}</p>
+      </div>
+      <div data-cell="gap-mid" aria-hidden className="home-cell" />
+      <div data-cell="index" className="home-cell">
+        <HeroIndex />
+      </div>
+
+      <div data-cell="key" className="home-cell" />
+      {/* L2, L3 and L4 through the stats row, under the stats cell that spans them. */}
+      <div data-rule="2" aria-hidden className="home-cell" />
+      <div data-rule="3" aria-hidden className="home-cell" />
+      <div data-rule="4" aria-hidden className="home-cell" />
+      <div data-cell="stats" className="home-cell" />
+
+      <div data-cell="strip" className="home-cell">
+        <Strip />
+      </div>
+    </section>
+  );
+}

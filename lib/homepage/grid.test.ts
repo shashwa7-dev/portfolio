@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HERO, cellAt, fitInk, fitTag, focusAt } from "./grid";
 
@@ -52,6 +53,15 @@ describe("grid maths", () => {
     expect(focusAt(cols[1], 600, g)).toBe("reach");
   });
 
-  // Task 6 writes the grid CSS and turns this on.
-  it.todo("keeps the CSS grid on the same fractions");
+  it("keeps the CSS grid on the same fractions", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    const edges = [0, ...HERO.cols, 1];
+    const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
+    const columns = edges.slice(1).map((e, i) => pct(e - edges[i])).join(" ");
+    expect(columns).toBe("30.3% 17.7% 10.2% 16.3% 25.5%");
+    expect(css).toContain(`grid-template-columns: ${columns};`);
+    expect(css).toContain(`grid-template-rows: ${pct(HERO.base)} auto 1fr ${pct(HERO.strip)};`);
+    expect(css).toContain(`--pad: ${HERO.pad * 100}vw;`);
+    expect(css).toContain(`min-height: ${HERO.minHeight}px;`);
+  });
 });
