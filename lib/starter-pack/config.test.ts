@@ -73,10 +73,13 @@ describe("starter pack config", () => {
 
   it("paints the foil, the panel and the button in literals, never site tokens", () => {
     const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8").toLowerCase();
+    // The foil's hues now live in the shared --holo-foil (app/globals.css).
+    const globals = readFileSync(join("app", "globals.css"), "utf8").toLowerCase();
     const hues = [
       "#a7b6f4", "#c4a9f3", "#f2a7e3", "#f6eea4", "#bdf1ac", "#92ecd9", "#9ccaf5",
     ];
-    for (const h of hues) expect(mod, h).toContain(h);
+    for (const h of hues) expect(globals, h).toContain(h);
+    expect(mod).toMatch(/background:\s*var\(--holo-foil\)/);
     // Every rule whose selector list names the class, grouped ones included
     // (a plain `\.glint\s*\{` stopped at the grouped `.tint, .foil, .glint`).
     const rules = [...mod.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel, body]) => ({
@@ -87,7 +90,7 @@ describe("starter pack config", () => {
       const bodies = rules.filter((r) => r.sels.includes(`.${rule}`)).map((r) => r.body);
       expect(bodies.length, rule).toBeGreaterThan(0);
       // Colours come only from the badge's own literal-backed variables (set on .root); motion tokens are fine.
-      for (const body of bodies) expect(body, rule).not.toMatch(/var\(--(?!paper|ink|window|amber|duration-|ease-)/);
+      for (const body of bodies) expect(body, rule).not.toMatch(/var\(--(?!paper|ink|window|amber|holo-|duration-|ease-)/);
     }
   });
 

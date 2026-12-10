@@ -258,16 +258,13 @@
   inset: 0;
   background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
 }
-/* The reference foil: periwinkle base, a pink bloom at the heart, yellow-green
+/* The reference foil (`--holo-foil`, app/globals.css, shared with the homepage's hologram): periwinkle base, a pink bloom at the heart, yellow-green
    and aqua bands crossing in an X. Oversized (FOIL_LAYER in holo.ts) so it can
    slide without showing an edge. */
 .foil {
   opacity: 0.82;
   will-change: transform;
-  background:
-    radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
-    radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
-    conic-gradient(from 210deg at 50% 50%, #a7b6f4 0deg, #c4a9f3 35deg, #f2a7e3 70deg, #f6eea4 105deg, #bdf1ac 135deg, #92ecd9 165deg, #9ccaf5 200deg, #a7b6f4 230deg, #c4a9f3 265deg, #f2a7e3 290deg, #f6eea4 315deg, #92ecd9 340deg, #a7b6f4 360deg);
+  background: var(--holo-foil);
 }
 .glint {
   top: 0;
