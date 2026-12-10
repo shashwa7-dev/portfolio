@@ -155,10 +155,9 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
-        /* The only default-palette colours in use, pinned to their Tailwind 3
-           values. v4 redrew its palette in oklch, which moved the margin
-           notes' amber and the availability dot's green a few points. */
-        amber: { 300: "#fcd34d", 700: "#b45309" },
+        /* The only default-palette colour in use, pinned to its Tailwind 3
+           values. v4 redrew its palette in oklch, which moved the
+           availability dot's green a few points. */
         emerald: { 400: "#34d399", 500: "#10b981" },
         signal: "var(--signal)",
         line: { DEFAULT: "var(--line)", soft: "var(--line-soft)" },

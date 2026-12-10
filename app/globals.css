@@ -1736,6 +1736,39 @@ table {
   }
 }
 
+/* The text link on the homepage and in the site footer: RowLink titles, the
+   hero index (HeroIndex.tsx) and the footer's links (Footer.tsx). `.home-link`
+   goes on the anchor, `.home-link-label` on the words that take the line, so
+   counts, dates and handles beside them stay plain. The line is CLAUDE.md's
+   link style (`underline decoration-border-strong underline-offset-4`), shown
+   on hover and on keyboard focus, and it appears at once: no slide, no
+   draw-in, no fade (underline slides are rejected motion). Focus is the
+   linked label cell's 2px ink outline, outside the link by 2px: every cell
+   these links sit in pads them by a gutter or more, so a clipping cell (the
+   hero's) never cuts it. Unlayered, like `.home-section-link`, because the
+   global unlayered `a:hover { opacity }` rule would otherwise dim them;
+   `(hover: hover)` covers its `(pointer: fine)` case. */
+.home-link-label {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+.home-link:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.home-link:focus-visible .home-link-label {
+  text-decoration-color: hsl(var(--border-strong));
+}
+@media (hover: hover) {
+  .home-link:hover {
+    opacity: 1;
+  }
+  .home-link:hover .home-link-label {
+    text-decoration-color: hsl(var(--border-strong));
+  }
+}
+
 /* ── Tactile button ────────────────────────────────────────────────────────
    Every CTA's look: components/ui/button.tsx gives its `default`,
    `secondary` and `outline` variants the class `btn-tactile`, and the paint
@@ -2002,7 +2035,8 @@ table {
 /* ── Site footer ────────────────────────────────────────────────────────────
    components/Footer.tsx, on every route. From 1024px four cells on the hero's
    L1, L2 and L4 (HERO.cols, held equal by lib/homepage/grid.test.ts), a --line
-   rule on top and hairlines between the cells, then the bar across the full
+   rule on top and hairlines between the cells (each cell's right border, but
+   the last's), then the bar across the full
    width with its own rule. Below 1024px: identity across, Site | Elsewhere
    side by side, Extras across, and only the top rule (the phone pass refines
    it). The bar's `pb-28` (Footer.tsx) keeps its last line clear of the dock. */
@@ -2064,8 +2098,10 @@ table {
       grid-column: auto;
       padding: calc(var(--pad) * 1.5) var(--pad) calc(var(--pad) * 2.5);
     }
-    .site-footer-cell + .site-footer-cell {
-      border-left: 1px solid var(--line);
+    /* Each line is the right border of the cell before it, as in the hero
+       and the sections, so L1, L2 and L4 run on from them without a jog. */
+    .site-footer-cell:not([data-cell="extras"]) {
+      border-right: 1px solid var(--line);
     }
     .site-footer-bar {
       padding-inline: var(--pad);

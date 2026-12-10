@@ -54,7 +54,10 @@ export default function HomeSection({ id, title, count, href, linkLabel, childre
         <span aria-hidden className="section-leader min-w-6 flex-1" />
         <span className="shrink-0 font-mono text-meta tabular-nums text-subtle">{count}</span>
       </div>
-      <div className="flex items-end justify-between gap-4">
+      {/* An 8px gap: at 1024px with a classic scrollbar the label cell has
+          about 279px inside, and "Projects" (Doto, 4.8em at 47.7px) plus the
+          40px arrow needs 277px with it (285px with a 16px gap). */}
+      <div className="flex items-end justify-between gap-(--s-1)">
         <h2 className="font-dot text-title tracking-normal text-foreground">{title}</h2>
         {href && <Arrow />}
       </div>

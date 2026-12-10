@@ -82,6 +82,10 @@ describe("grid maths", () => {
     const footerCols = footer.map((e, i) => pct(e - (i ? footer[i - 1] : 0))).join(" ");
     expect(footerCols).toBe("30.3% 17.7% 26.5% 25.5%");
     expect(css).toContain(`grid-template-columns: ${footerCols};`);
+    // Its lines are each cell's right border, as in the hero and the sections, so
+    // they continue them with no 1px jog (a next cell's left border would not).
+    expect(css).toMatch(/\.site-footer-cell:not\(\[data-cell="extras"\]\) \{\s*border-right: 1px solid var\(--line\);/);
+    expect(css).not.toMatch(/\.site-footer-cell \+ \.site-footer-cell/);
     // One gutter, declared once for the first screen, the sections and the footer.
     expect(css).toMatch(
       new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: ${HERO.pad * 100}vw;`),

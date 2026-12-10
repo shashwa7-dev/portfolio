@@ -16,10 +16,8 @@ export default function HeroIndex() {
       <ul>
         {items.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="group flex h-7 items-center justify-between gap-4 text-body">
-              <span className="underline decoration-transparent underline-offset-4 transition-colors duration-fast ease-out group-hover:decoration-border-strong">
-                {item.label}
-              </span>
+            <Link href={item.href} className="home-link flex h-7 items-center justify-between gap-4 text-body">
+              <span className="home-link-label">{item.label}</span>
               <span
                 aria-hidden={/\d/.test(item.count) ? undefined : true}
                 className="font-mono text-meta tabular-nums text-subtle"
