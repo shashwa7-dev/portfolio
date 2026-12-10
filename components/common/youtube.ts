@@ -9,7 +9,7 @@
  *
  * `primeYouTube(timeoutMs)` rejects instead if the API has not arrived by
  * then (a blocker, say), so a caller never waits forever. Without a timeout
- * it waits as long as it takes (the Diwali show). A late arrival still
+ * it waits as long as it takes (a slow load, say). A late arrival still
  * completes the shared load for the next call.
  */
 

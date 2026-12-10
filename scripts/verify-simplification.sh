@@ -91,7 +91,11 @@ count C20 "no band gutters or tick"      0 grep -rEoh "band-gutters|band-tick|--
 absent C21 "PageBand gone"               components/layout/PageBand.tsx
 absent C21 "Band gone"                   components/layout/Band.tsx
 absent C21 "BandLabel gone"              components/layout/BandLabel.tsx
-count C22 "Diwali flag defined once"      1 grep -rEoh "export const DIWALI_ENABLED = (true|false);" lib/diwali.ts
+# C22: the Diwali avatar is deleted (2026-12-10, homepage rebuild phase 1).
+absent C22 "Diwali components gone"     components/diwali
+absent C22 "Diwali lib gone"            lib/diwali
+absent C22 "Diwali flag gone"           lib/diwali.ts
+count C22 "no Diwali references"        0 grep -rEoh "DIWALI_ENABLED|diwali" --include=*.tsx --include=*.ts --include=*.css app components lib
 count C23 "GTA6 flag defined once"        1 grep -rEoh "export const GTA6_ENABLED = (true|false);" lib/gta6.ts
 count C24 "Vice Hunt flag defined once"   1 grep -rEoh "export const VICE_HUNT_ENABLED = (true|false);" lib/gta6.ts
 echo ""
@@ -116,13 +120,6 @@ count C29 "no backdrop references"       0 grep -rEoh "BrandBackdrop|brand-backd
 # C30: the site nav is a pill; the notch's side layers and slanted edge fills stay out
 # (the --dock-edge colour token stays, so a match must not follow a hyphen).
 count C30 "the notch dock is gone"       0 grep -rEoh "dock-layer|(^|[^-])dock-edge" --include=*.tsx --include=*.ts --include=*.css app components lib
-
-if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
-  FAILED=1
-  printf '  \033[31mFAIL\033[0m  C25  Diwali and GTA6 not both on\n'
-else
-  printf '  \033[32mPASS\033[0m  C25  Diwali and GTA6 not both on\n'
-fi
 
 echo ""
 if [ "$FAILED" = 0 ]; then
