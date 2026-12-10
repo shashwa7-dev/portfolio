@@ -1279,7 +1279,10 @@ table {
   }
 
   /* The strip: a slow drift of the sequence, rendered twice for a seamless
-     -50% loop. Hover and the button pause it (WCAG 2.2.2). */
+     -50% loop. Each sequence repeats its run of phrases (Strip.tsx REPEATS)
+     so that one sequence is always wider than the strip; otherwise the
+     track's end would come into view. Hover and the button pause it
+     (WCAG 2.2.2). */
   .strip {
     position: relative;
     display: flex;
@@ -1298,11 +1301,16 @@ table {
   .strip[data-paused] .strip-track {
     animation-play-state: paused;
   }
-  .strip-seq {
+  .strip-seq,
+  .strip-set {
     display: flex;
     flex-shrink: 0;
+  }
+  .strip-set {
     align-items: baseline;
     white-space: nowrap;
+    font-size: var(--fs-ui);
+    line-height: 1.4;
   }
   .strip-sep {
     color: var(--strip-dim);
@@ -1333,13 +1341,24 @@ table {
     .strip-track {
       animation: none;
       width: auto;
+      min-width: 0;
     }
     .strip-track [data-strip-copy],
+    .strip-track [data-strip-repeat],
     .strip-toggle {
       display: none;
     }
-    .strip-seq {
+    /* One line, never more: a phrase that does not fit wraps onto a second
+       line, which the set's own height clips, so it drops out whole. */
+    .strip-seq,
+    .strip-set {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+    .strip-set {
       flex-wrap: wrap;
+      height: 1.4em;
+      overflow: hidden;
       padding-inline: var(--pad);
     }
   }
