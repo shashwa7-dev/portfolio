@@ -56,13 +56,6 @@ export const duration = {
    * hover and does not run under reduced motion.
    */
   ticker: 40,
-  /**
-   * The intro headline's phrase cycle, in seconds: the wait after the intro
-   * comes into view before the first swap, and how long each phrase holds.
-   * Ambient like the ticker, not a response to input, so outside the budget.
-   */
-  phraseStart: 1.5,
-  phraseHold: 3.5,
 } as const;
 
 /** Per-item stagger offsets (seconds). Use instead of literal `i * 0.05`. */
@@ -173,24 +166,6 @@ export const blurSwapVariants: Variants = {
     transition: { duration: duration.fast, ease: ease.out },
   },
 };
-
-/**
- * The intro headline's phrase swap, word by word. The container only
- * orchestrates: each word runs `blurSwapVariants`, `stagger.base` apart, out
- * and in. The two phrases overlap (HeroPhrase uses AnimatePresence's
- * `popLayout`), and the incoming words wait one stagger step so the first old
- * word is already blurring before the first new one appears. That reads as one
- * phrase morphing into the next. It used to run out, then width, then in, and
- * the slot stood empty for about a third of a second in the middle.
- */
-export const phraseSwapVariants: Variants = {
-  hidden: {},
-  visible: { transition: { delayChildren: stagger.base, staggerChildren: stagger.base } },
-  exit: { transition: { staggerChildren: stagger.base } },
-};
-
-/** One word of the intro phrase. See `phraseSwapVariants`. */
-export const phraseWordVariants: Variants = blurSwapVariants;
 
 // ──────────────────────────────────────────────────────────────────────
 // Dice cube (CubeDice) — a real `preserve-3d` cube rather than a flat

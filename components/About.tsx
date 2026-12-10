@@ -11,7 +11,6 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import StatsTicker from "@/components/common/StatsTicker";
-import HeroPhrase from "@/components/common/HeroPhrase";
 
 /**
  * The hero.
@@ -152,7 +151,7 @@ export default function About() {
                 and the claim stays in full foreground, set in DM Sans's real
                 italic (loaded in app/layout.tsx). */}
             <span className="text-muted-foreground">I build interfaces that </span>
-            <HeroPhrase className="font-semibold italic" />
+            <span className="font-semibold italic">ship and scale</span>
             <span className="text-muted-foreground"> to millions.</span>
           </p>
 

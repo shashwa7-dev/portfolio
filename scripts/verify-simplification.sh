@@ -135,6 +135,11 @@ absent C31 "spin clip gone"             public/video/spin-me-round.webm
 absent C31 "scold audio gone"           public/audio/mat-kar-lala.mp3
 count C31 "no spinner references"       0 grep -rEoh "SpinAvatar|spinSound|Goggles|AvatarHover|status-ring|spin-clip|goggles" --include=*.tsx --include=*.ts --include=*.css app components lib
 
+# C32: the hero phrase cycle is deleted (2026-12-10, homepage rebuild phase 1).
+absent C32 "HeroPhrase gone"            components/common/HeroPhrase.tsx
+absent C32 "hero phrases gone"          lib/heroPhrases.ts
+count C32 "no phrase cycle references"  0 grep -rEoh "HeroPhrase|HERO_PHRASES|phraseSwapVariants|phraseWordVariants|phraseStart|phraseHold|duration-phrase" --include=*.tsx --include=*.ts --include=*.css app components lib
+
 echo ""
 if [ "$FAILED" = 0 ]; then
   printf '\033[32mAll checks pass.\033[0m\n\n'
