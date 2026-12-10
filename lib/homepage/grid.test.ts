@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HERO, MATRIX_MIN_PITCH, cellAt, fitInk, fitTag, focusAt, matrixMinHeight, matrixPitch } from "./grid";
-import { ROWS } from "./timeline";
+import { HERO, cellAt, fitInk, fitTag, focusAt, matrixPitch } from "./grid";
 
 const W = 1440;
 const cols = [0, ...HERO.cols.map((f) => Math.round(f * W)), W]; // [0,436,691,838,1073,1440]
@@ -71,45 +70,22 @@ describe("grid maths", () => {
     expect(css).toContain(`width: calc(100% * ${HERO.cols[0]} / ${(1 - HERO.cols[0]).toFixed(3)} - 2 * var(--pad));`);
   });
 
-  it("fits the matrix to the room, never under the floor unless the width is", () => {
-    expect(MATRIX_MIN_PITCH).toBe(9);
-    // Tall: width-bound, 720 / 60.
-    expect(matrixPitch(720, 200, 60)).toBe(12);
-    // Height-bound above the floor: 80 / 8.
-    expect(matrixPitch(720, 80, 60)).toBe(10);
-    // Short: the floor, and the screen grows to fit it.
-    expect(matrixPitch(720, 0, 60)).toBe(9);
-    // Wide but short with a narrow matrix: the width's pitch, under the floor.
-    expect(matrixPitch(480, 0, 60)).toBe(8);
-    expect(matrixPitch(480, 200, 60)).toBe(8);
-  });
-
-  it("gives 1280x690 a 9px pitch, within its cell", () => {
-    const W = 1280;
-    const width = (1 - HERO.cols[0] - 2 * HERO.pad) * W; // 860.16: L1+pad to the edge less pad
-    const room = 27.4; // what the stats leave at 100dvh (see the checkpoint B report)
-    const pitch = matrixPitch(width, room, 60);
-    expect(pitch).toBe(9);
-    expect(60 * pitch).toBeLessThanOrEqual(width);
-    // The area reserves 8 rows at the floor, so the hero grows to hold them.
-    expect(matrixMinHeight(width, 60)).toBe(72);
-    expect(ROWS * matrixPitch(width, matrixMinHeight(width, 60), 60)).toBeLessThanOrEqual(matrixMinHeight(width, 60));
-  });
-
-  it("never draws the matrix taller than its room or wider than its cell", () => {
-    for (const [w, h] of [[967.7, 107.7], [987.8, 75.2], [860.2, 27.4], [1290.2, 153], [688.1, 78.9], [480, 0]]) {
-      const room = Math.max(h, matrixMinHeight(w, 60));
-      expect(ROWS * matrixPitch(w, room, 60)).toBeLessThanOrEqual(room + 1e-9);
-      expect(60 * matrixPitch(w, room, 60)).toBeLessThanOrEqual(w + 1e-9);
+  it("spans the matrix across its cell's whole inner width", () => {
+    for (const W of [1440, 1280]) {
+      const inner = (1 - HERO.cols[0] - 2 * HERO.pad) * W; // L1+pad to the edge less pad
+      expect(60 * matrixPitch(inner, 60)).toBeCloseTo(inner, 9);
     }
+    expect(matrixPitch((1 - HERO.cols[0] - 2 * HERO.pad) * 1440, 60)).toBeCloseTo(16.128, 9);
+    // A new year adds columns and the pitch shrinks to keep the width.
+    expect(72 * matrixPitch(860.16, 72)).toBeCloseTo(860.16, 9);
   });
 
-  it("keeps the CSS pitch and the room on the same formulas, and clips without scrolling", () => {
+  it("keeps the CSS pitch on the same formula, and grows rather than clips", () => {
     const css = readFileSync("app/globals.css", "utf8");
-    expect(css).toContain(`--mx-pitch: min(100cqw / var(--months), max(${MATRIX_MIN_PITCH}px, 100cqh / ${ROWS}));`);
-    const mxW = `${Math.round((1 - HERO.cols[0]) * 1000) / 10}vw - 2 * var(--pad)`;
-    expect(css).toContain(`min-height: calc(${ROWS} * min(${MATRIX_MIN_PITCH}px, (${mxW}) / var(--months)));`);
-    // Grows past the fold when it must; clipped, never a scroll container.
+    expect(css).toContain("--mx-pitch: calc(100cqw / var(--months));");
+    expect(css).not.toMatch(/--mx-pitch: min\(/);
+    expect(css).not.toMatch(/\.matrix-area \{[^}]*container-type: size;/);
+    // At least one screen, taller when the matrix needs it; clipped, never a scroll container.
     expect(css).toMatch(/\.home-hero \{[^}]*min-height: var\(--hero-h\);[^}]*overflow: clip;/);
     expect(css).not.toMatch(/\.home-hero \{[^}]*\bheight: 100dvh;/);
   });

@@ -1145,9 +1145,10 @@ table {
    bottoms of rows 1 and 2 draw `base` and `r4`. Row 2 is `auto`, so `r4`
    follows the taller of the lede and the index without measuring. Row 3 is
    `minmax(0, 1fr)`: on a tall screen the hero is exactly --hero-h and row 3
-   is what is left, which the matrix fills (--mx-pitch). On a short one the
-   matrix area's min-height (8 rows at the 9px floor) is more than is left,
-   so the hero grows past the fold by the difference. Base and the strip are
+   is what is left, the matrix (full width, --mx-pitch) on its foot. On a
+   short one the stats and the matrix need more than is left, so the hero's
+   height, which is content-driven above its min-height, grows past the fold
+   by the difference. Base and the strip are
    fractions of --hero-h (the viewport, floored at 640px), not of the hero's
    own height, so growing never moves the wordmark's line or thickens the
    strip. Below 1024px the cells stack in DOM order with no lines. */
@@ -1249,22 +1250,15 @@ table {
     .home-hero [data-stat="reach"] { grid-column: 1; }
     .home-hero [data-stat="ship"] { grid-column: 2 / 4; }
     .home-hero [data-stat="years"] { grid-column: 4; }
-    /* A size container here, so the pitch is the height's (ROWS cells),
-       floored at 9px and capped by the width's (a month a cell):
-       matrixPitch in lib/homepage/grid.ts. Its min-height (matrixMinHeight)
-       is 8 rows at the floor, the width's pitch read in vw because the area
-       cannot query itself; vw is never under the hero's width, so it only
-       errs towards room to spare. The matrix keeps to the left gutter and
-       the strip; any spare width stays empty on its right. */
+    /* The matrix spans the area's width (matrixPitch in
+       lib/homepage/grid.ts) and sits on its foot, so its bottom row touches
+       the strip however much room the stats leave above it. */
     .home-hero .matrix-area {
       grid-column: 1 / -1;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       padding: 0 var(--pad);
-      container-type: size;
-      min-height: calc(8 * min(9px, (69.7vw - 2 * var(--pad)) / var(--months)));
-      --mx-pitch: min(100cqw / var(--months), max(9px, 100cqh / 8));
     }
     /* The key, in the empty key cell left of L1, on the matrix's bottom row
        and flush with the strip. It lives in the matrix's container so it
@@ -1477,8 +1471,8 @@ table {
   /* The matrix: 12 units a cell, drawn at --mx-pitch a cell. Declared here
      and read by the SVG, the leader and the key inside, so their cq units
      resolve against this container: 100cqw is the matrix area's content
-     box. From 1024px the pitch follows the room's height instead, floored
-     and capped by the width (the "Homepage grid" block). */
+     box, so the matrix always spans it (matrixPitch in
+     lib/homepage/grid.ts). */
   .matrix-area {
     position: relative;
     container-type: inline-size;
