@@ -1161,6 +1161,27 @@ table {
     height: auto;
     overflow: visible;
   }
+  /* The cell highlight (HeroInteractions.tsx), shown only from 1024px on
+     hover devices. It slides between cells only while shown: hidden, it has
+     no transform or size transition, so it fades in where the pointer is.
+     Under reduced motion the global rule leaves only the fade. */
+  .hero-cell-hl {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--cell-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .hero-cell-hl[data-live] {
+    opacity: 1;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      width var(--duration-fast) var(--ease-out),
+      height var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
 
   @media (min-width: 1024px) {
     .home-hero {
@@ -1356,7 +1377,7 @@ table {
 
 /* ── Homepage stats and timeline ─────────────────────────────────────────────
    components/home/Stats.tsx and Matrix.tsx, all static: the hero's client
-   island only sets `data-focus` on [data-hero] (reach, ship and years from
+   island (HeroInteractions.tsx) only sets `data-focus` on [data-hero] (reach, ship and years from
    the stat under the pointer; work, side and span from the key) and
    `data-boot="off"` when the boot has already played. A spotlight dims every
    lit dot but its evidence, and swaps the focused stat's caption for its
@@ -1513,6 +1534,26 @@ table {
   [data-hero][data-focus="work"] [data-key="work"],
   [data-hero][data-focus="side"] [data-key="side"],
   [data-hero][data-focus="span"] [data-key="span"] { color: hsl(var(--foreground)); }
+
+  /* A lit dot's tooltip (HeroInteractions.tsx): fixed, outside the hero, at
+     the pointer + 14px. Above the dock (39, 40), below the chat and modals (50). */
+  .hero-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    max-width: 320px;
+    padding: var(--s-1) var(--s-2);
+    border-radius: calc(var(--radius) - 4px);
+    background: var(--tip-bg);
+    color: var(--tip-fg);
+    box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .hero-tip[data-show] { opacity: 1; }
+  .hero-tip-detail { color: var(--tip-dim); }
 
   @media (prefers-reduced-motion: reduce) {
     .matrix .lit,

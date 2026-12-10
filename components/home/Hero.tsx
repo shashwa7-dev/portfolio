@@ -1,4 +1,5 @@
 import HeroIndex from "@/components/home/HeroIndex";
+import HeroInteractions from "@/components/home/HeroInteractions";
 import Identity from "@/components/home/Identity";
 import Matrix, { MatrixKey } from "@/components/home/Matrix";
 import Stats from "@/components/home/Stats";
@@ -22,7 +23,8 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * runs through a block of text. The contact cell is left empty here and
  * filled later. The badge cell stays empty paper: the starter pack badge
  * hangs in it from a layer over the whole hero, so its swing is clipped only
- * by the first screen.
+ * by the first screen. The section itself is HeroInteractions, the client
+ * island for the cell highlight, the stat spotlight and the dot tooltips.
  */
 export default function Hero() {
   // "Now" is the render time; the page is static, so it is the build's month.
@@ -34,7 +36,7 @@ export default function Hero() {
     reachSlug,
   });
   return (
-    <section data-hero aria-label="Introduction" className="home-hero">
+    <HeroInteractions data-hero aria-label="Introduction" className="home-hero">
       <div data-cell="identity" className="home-cell">
         <Identity />
       </div>
@@ -74,6 +76,6 @@ export default function Hero() {
       <div className="home-badge">
         <StarterPackMount variant="hang" />
       </div>
-    </section>
+    </HeroInteractions>
   );
 }
