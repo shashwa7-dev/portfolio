@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -23,7 +23,9 @@ describe("the badge carries the socials", () => {
   });
 
   it("is the only home of the socials in the hero", () => {
-    expect(read("components", "About.tsx")).not.toContain("socialLinks");
+    for (const file of readdirSync(join("components", "home"))) {
+      expect(read("components", "home", file), file).not.toContain("socialLinks");
+    }
   });
 
   it("shows them as bare icons in the badge's top-right corner", () => {

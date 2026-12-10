@@ -41,7 +41,7 @@ type Pop = { id: number; at: { x: number; y: number } | null; text: string; sub?
 /** While the overlay is open the page under it is inert, but a few fixed
  *  pieces of it would still show at its edges or catch the eye on the way
  *  in and out: the dock, the chat bubble and the starter pack badge. */
-const PAGE_CSS = `html[data-vice-hunt-playing] :is(.dock-wrap, .dock-scrim, .starter-pack-hang, [data-chat-bubble]) { display: none !important; }`;
+const PAGE_CSS = `html[data-vice-hunt-playing] :is(.dock-wrap, .dock-scrim, .home-badge, [data-chat-bubble]) { display: none !important; }`;
 
 /** The keys the game (Esc, R) and the overlay's own buttons (Tab, Enter,
  *  Space) use, plus the radio's track list (arrows, Home, End) while focus

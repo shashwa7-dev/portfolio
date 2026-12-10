@@ -90,7 +90,7 @@ describe("starter pack config", () => {
       const bodies = rules.filter((r) => r.sels.includes(`.${rule}`)).map((r) => r.body);
       expect(bodies.length, rule).toBeGreaterThan(0);
       // Colours come only from the badge's own literal-backed variables (set on .root); motion tokens are fine.
-      for (const body of bodies) expect(body, rule).not.toMatch(/var\(--(?!paper|ink|window|amber|holo-|duration-|ease-)/);
+      for (const body of bodies) expect(body, rule).not.toMatch(/var\(--(?!paper|ink|window|signal|holo-|duration-|ease-)/);
     }
   });
 

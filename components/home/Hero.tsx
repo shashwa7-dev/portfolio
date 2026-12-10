@@ -2,6 +2,7 @@ import HeroIndex from "@/components/home/HeroIndex";
 import Identity from "@/components/home/Identity";
 import Strip from "@/components/home/Strip";
 import Wordmark from "@/components/home/Wordmark";
+import StarterPackMount from "@/components/starter-pack/StarterPackMount";
 import { LEDE } from "@/lib/homepage/content";
 
 /**
@@ -9,7 +10,9 @@ import { LEDE } from "@/lib/homepage/content";
  * rows on the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
  * app/globals.css). The lines are the cells' own borders, so no line ever
  * runs through a block of text. Cells left empty here are filled later: the
- * badge, the contact card, the stats with their timeline, and its key.
+ * contact card, the stats with their timeline, and its key. The badge cell
+ * stays empty paper: the starter pack badge hangs in it from a layer over
+ * the whole hero, so its swing is clipped only by the first screen.
  */
 export default function Hero() {
   return (
@@ -18,7 +21,7 @@ export default function Hero() {
         <Identity />
       </div>
       <Wordmark />
-      <div data-cell="badge" className="home-cell" />
+      <div data-cell="badge" data-badge-cell className="home-cell" />
       <div data-cell="contact" className="home-cell" />
 
       <div data-cell="gap-left" aria-hidden className="home-cell" />
@@ -39,6 +42,14 @@ export default function Hero() {
 
       <div data-cell="strip" className="home-cell">
         <Strip />
+      </div>
+
+      {/* The starter pack badge (desktop only), measured against the badge
+          cell. Last, so its links and toggle follow the hero's own in tab
+          order. Takes no layout space; only the card takes the pointer.
+          Contents: lib/starter-pack/config.ts. */}
+      <div className="home-badge">
+        <StarterPackMount variant="hang" />
       </div>
     </section>
   );

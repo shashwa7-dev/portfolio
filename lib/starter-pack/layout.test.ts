@@ -1,56 +1,61 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LANYARD } from "./lanyard";
-import { CARD, FIGURE, HANG, HOLE, PANEL, WINDOW, layout } from "./layout";
-
-const MEASURE = 760;
+import { cardPose, createLanyard, LANYARD, stepLanyard } from "./lanyard";
+import { CARD, FALLBACK, FIGURE, HOLE, PANEL, WINDOW, layout } from "./layout";
+import { STEP } from "./loop";
 
 describe("desktop card placement", () => {
-  /** The big headline's box in a 1440-wide hero, CSS px from the hang box's top. */
-  const LINE = { top: 185, bottom: 262 };
   const ROPE = LANYARD.segments * LANYARD.segLen;
-  /** The card's edges at rest, in CSS px, for a layout result. */
-  const edges = ({ scale, anchorX, anchorY }: ReturnType<typeof layout>) => {
-    const top = (anchorY + ROPE - HOLE.y) * scale;
-    return { top, bottom: top + CARD.h * scale, left: (anchorX - CARD.w / 2) * scale, right: (anchorX + CARD.w / 2) * scale };
+  /** The badge cell (L3 to L4, top to `base`) of a 1440x900 first screen, CSS px from the hero's top left. */
+  const CELL = { left: 838, right: 1073, base: 410 };
+  const BOX = { w: 1440, h: 900 };
+  /** The card's edges in CSS px once it hangs still from the layout's anchor. */
+  const rest = ({ scale, anchorX, anchorY }: ReturnType<typeof layout>) => {
+    const s = createLanyard({ x: anchorX, y: anchorY }, 0);
+    for (let i = 0; i < 2400; i++) stepLanyard(s, STEP, null);
+    const { clip } = cardPose(s);
+    const top = (clip.y - HOLE.y) * scale;
+    return { top, bottom: top + CARD.h * scale, centre: clip.x * scale };
   };
 
-  it("hangs in the hero column's top-right corner, on its content edge", () => {
-    for (let width = 1280; width <= 2560; width += 16) {
-      const columnRight = (width + MEASURE) / 2 - HANG.padding;
-      expect(edges(layout("hang", width, MEASURE, LINE, ROPE)).right, `width ${width}`).toBeCloseTo(columnRight, 3);
-    }
+  it("centres the card in the badge cell", () => {
+    expect(Math.abs(rest(layout("hang", CELL, ROPE, BOX)).centre - 955.5)).toBeLessThan(1);
   });
 
-  it("rests the card's bottom on the bottom of the big headline", () => {
-    for (const line of [LINE, { top: 160, bottom: 240 }, { top: 210, bottom: 300 }]) {
-      expect(edges(layout("hang", 1440, MEASURE, line, ROPE)).bottom).toBeCloseTo(line.bottom, 3);
-    }
+  it("sizes the card to 60% of the cell, at most 118px", () => {
+    expect(CARD.w * layout("hang", CELL, ROPE, BOX).scale).toBeCloseTo(118, 6);
+    expect(CARD.w * layout("hang", { left: 700, right: 850, base: 410 }, ROPE, BOX).scale).toBeCloseTo(90, 6);
   });
 
-  it("sizes the card to fit above the headline's top, then 10% bigger, at most 0.5 before that", () => {
-    const { scale } = layout("hang", 1440, MEASURE, LINE, ROPE);
-    expect(scale).toBeCloseTo(((LINE.top - HANG.clearGap - HANG.topGap) / CARD.h) * HANG.grow, 6);
-    expect(CARD.w * scale).toBeGreaterThan(115);
-    expect(CARD.w * scale).toBeLessThan(128);
-    expect(layout("hang", 1440, MEASURE, { top: 900, bottom: 980 }, ROPE).scale).toBeCloseTo(HANG.maxScale * HANG.grow, 6);
+  it("rests the card's bottom 36px above the baseline", () => {
+    expect(Math.abs(rest(layout("hang", CELL, ROPE, BOX)).bottom - 374)).toBeLessThan(1);
   });
 
-  it("keeps the card's top below the screen's top edge", () => {
-    expect(edges(layout("hang", 1440, MEASURE, LINE, ROPE)).top).toBeGreaterThan(0);
+  it("keeps the card's top below the screen's top edge at the smallest first screen", () => {
+    // 1280x640: L3 and L4 at 0.582 and 0.745 of the width, `base` at 45.5% of the height.
+    const cell = { left: Math.round(0.582 * 1280), right: Math.round(0.745 * 1280), base: Math.round(640 * 0.455) };
+    expect(cell.base).toBe(291);
+    expect(rest(layout("hang", cell, ROPE, { w: 1280, h: 640 })).top).toBeGreaterThanOrEqual(0);
   });
 
-  it("finds its headline: About.tsx marks it, StarterPack.tsx reads that mark", () => {
+  it("finds its cell: Hero marks it, StarterPack reads that mark", () => {
     const read = (...p: string[]) => readFileSync(join(...p), "utf8");
-    expect(read("components", "About.tsx").match(/data-badge-line/g)).toHaveLength(1);
-    expect(read("components", "starter-pack", "StarterPack.tsx")).toContain('"[data-badge-line]"');
+    expect(read("components", "home", "Hero.tsx").match(/data-badge-cell/g)).toHaveLength(1);
+    expect(read("components", "starter-pack", "StarterPack.tsx")).toContain('"[data-badge-cell]"');
   });
 
-  it("hangs from above the screen at the base size until the headline is measured", () => {
-    const fallback = layout("hang", 1440, MEASURE, null, ROPE);
-    expect(fallback.scale).toBe(HANG.maxScale);
-    expect(fallback.anchorY).toBe(HANG.anchorY);
+  it("hangs from above at the base size until the cell is measured", () => {
+    const fallback = layout("hang", null, ROPE, BOX);
+    expect(fallback.scale).toBe(FALLBACK.scale);
+    expect(fallback.anchorY).toBe(FALLBACK.anchorY);
+    expect(fallback.anchorY).toBeLessThan(0);
+  });
+
+  it("sizes its world to the hero's box, so a drag stays on the first screen", () => {
+    const { scale, w, h } = layout("hang", CELL, ROPE, BOX);
+    expect(w * scale).toBeCloseTo(BOX.w, 6);
+    expect(h * scale).toBeCloseTo(BOX.h, 6);
   });
 
   it("lands the bubbles on the bottom panel, not the badge's edge", () => {

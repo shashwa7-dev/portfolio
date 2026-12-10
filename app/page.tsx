@@ -6,7 +6,6 @@ import Faq from "@/components/Faq";
 import Closing from "@/components/Closing";
 import Hero from "@/components/home/Hero";
 import ChatBotMount from "@/components/ChatBotMount";
-import StarterPackMount from "@/components/starter-pack/StarterPackMount";
 import { profilePageLd } from "@/lib/seo";
 
 
@@ -21,12 +20,6 @@ export default function Home() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageLd()) }}
       />
-      {/* The starter pack badge on its lanyard, hanging into the right margin on
-          wide screens. Takes no layout space; only the badge itself takes the
-          pointer. Contents: lib/starter-pack/config.ts. */}
-      <div className="starter-pack-hang">
-        <StarterPackMount variant="hang" />
-      </div>
       <Hero />
       <ExperienceWork />
       <Writing />

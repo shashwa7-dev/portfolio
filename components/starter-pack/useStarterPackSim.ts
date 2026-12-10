@@ -167,10 +167,14 @@ export function useStarterPackSim(
     const svgEl = edgeEl.ownerSVGElement;
     const PAD = 80;
     const MARGIN = 36;
+    // The strap hangs from the page's top edge: above the pinned anchor it is
+    // drawn straight up to here (card units, above the hero, which clips it),
+    // so the round cap never shows. Drawing only; the physics is unchanged.
+    const STRAP_TOP = -40;
     let box = { x: 0, y: 0, w: 0, h: 0 };
     const fitRope = (c: Vec) => {
       if (!svgEl) return;
-      let x0 = c.x, y0 = c.y, x1 = c.x, y1 = c.y;
+      let x0 = c.x, y0 = Math.min(c.y, STRAP_TOP), x1 = c.x, y1 = c.y;
       for (const q of lanyard.points) {
         if (q.x < x0) x0 = q.x;
         if (q.y < y0) y0 = q.y;
@@ -206,7 +210,7 @@ export function useStarterPackSim(
         lastFoil.glint = shift.glint;
       }
       const p = lanyard.points;
-      let d = `M${p[0].x} ${p[0].y}`;
+      let d = `M${p[0].x} ${Math.min(p[0].y, STRAP_TOP)} L${p[0].x} ${p[0].y}`;
       for (let i = 1; i < p.length - 1; i++) {
         d += ` Q${p[i].x} ${p[i].y} ${(p[i].x + p[i + 1].x) / 2} ${(p[i].y + p[i + 1].y) / 2}`;
       }

@@ -276,10 +276,6 @@
   body { counter-reset: section; }
   .section-no { counter-increment: section; }
   .section-no::before { content: counter(section, decimal-leading-zero); }
-  /* "Open to work" (About.tsx): the centre dot holds, the edges then the
-     corners pulse after it, so the glyph reads as a live signal. */
-  .live-glyph > span { opacity: 0.25; animation: live-pulse var(--duration-live-pulse) ease-in-out infinite; animation-delay: calc(var(--ring) * var(--duration-live-ring)); }
-  .live-glyph > span[data-centre] { opacity: 1; animation: none; }
   .label-section {
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -450,7 +446,6 @@
   --duration-gta-chip-glow: 1s;
   --duration-glyph-wave: 1100ms;
   --duration-live-pulse: 1800ms;
-  --duration-live-ring: 280ms;
   --duration-glyph-step: 90ms;
 }
 
@@ -1133,51 +1128,12 @@ table {
   }
 }
 
-/* The intro stats ticker (components/common/StatsTicker.tsx). Clipped to the
-   reading column and faded at both edges; the track holds the list twice and
-   drifts by half its width, so the loop has no seam. */
+/* The drift the strip (components/home/Strip.tsx) loops on: its track holds
+   the sequence twice and moves by half its width, so the loop has no seam. */
 @layer components {
-  .ticker-mask {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .ticker-track {
-    display: flex;
-    width: max-content;
-    animation: ticker-drift var(--duration-ticker) linear infinite;
-  }
-  .ticker-mask:hover .ticker-track,
-  .ticker-mask[data-paused] .ticker-track {
-    animation-play-state: paused;
-  }
   @keyframes ticker-drift {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ticker-mask {
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-    .ticker-track {
-      animation: none;
-      width: auto;
-      flex-wrap: wrap;
-    }
-    .ticker-track [data-ticker-copy] {
-      display: none;
-    }
-    .ticker-toggle {
-      display: none;
-    }
-    /* The list itself wraps too: otherwise it stays one long line and the
-       mask-free overflow would still cut the later stats off. */
-    .ticker-track > ul {
-      flex-wrap: wrap;
-      flex-shrink: 1;
-      width: 100%;
-    }
   }
 }
 
@@ -1525,33 +1481,27 @@ table {
 }
 
 /* ---------- Starter pack badge (components/starter-pack) ----------
-   Page-level boxes only; the badge styles itself in StarterPack.module.css.
-   Desktop only (from 1280px, keep in step with VARIANT_QUERY): a full-width
-   box at the top of the page, so the badge hangs in the header's top-right
-   corner, takes no layout space, and only the badge takes the pointer.
-   Tablets and phones get no badge: it is decoration, and their GPUs pay too
-   much for its 3D layers. */
-.starter-pack-hang {
+   Page-level box only; the badge styles itself in StarterPack.module.css.
+   Desktop only (from 1280px, keep in step with VARIANT_QUERY): a layer over
+   the whole hero (components/home/Hero.tsx), so the badge hangs in the badge
+   cell from the page's top edge, takes no layout space, is clipped only by
+   the first screen (the hero's overflow), and only the badge takes the
+   pointer. Between 1024 and 1279px the cell is empty paper. Tablets and
+   phones get no badge: it is decoration, and their GPUs pay too much for its
+   3D layers. */
+.home-badge {
+  display: none;
+  position: absolute;
+  inset: 0;
+  /* Above the hero's cells; below the dock and its scrim (39, 40), the chat
+     bubble and modals (50) and the command palette (60). */
+  z-index: 38;
+  pointer-events: none;
   -webkit-user-select: none;
   user-select: none;
 }
-.starter-pack-hang {
-  display: none;
-  position: absolute;
-  top: 0;
-  /* Full width, so the swinging card is only ever clipped by the screen
-     edge, never by a narrow box around it. */
-  left: 0;
-  right: 0;
-  height: 900px;
-  /* Above everything in the header; below the dock and its scrim (39, 40),
-     the chat bubble and modals (50) and the command palette (60). */
-  z-index: 38;
-  pointer-events: none;
-  overflow-x: clip;
-}
 @media (min-width: 1280px) {
-  .starter-pack-hang { display: block; }
+  .home-badge { display: block; }
 }
 /* A card thrown past the screen edge must never widen the page. */
 .site-footer {
