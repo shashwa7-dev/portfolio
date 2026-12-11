@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { breeze, cardPose, createLanyard, LANYARD, stepLanyard } from "./lanyard";
 import { HERO } from "@/lib/homepage/grid";
-import { CARD, CELL_FIT, FALLBACK, FIGURE, HOLE, PANEL, STRAP, WINDOW, layout } from "./layout";
+import { CARD, CELL_FIT, FALLBACK, FIGURE, HOLE, STRAP, WINDOW, layout } from "./layout";
 import { STEP } from "./loop";
 import { starterPack } from "./config";
 
@@ -159,10 +159,8 @@ describe("desktop card placement", () => {
     expect(h * scale).toBeCloseTo(BOX.h, 6);
   });
 
-  it("lands the bubbles on the bottom panel, not the badge's edge", () => {
-    expect(PANEL.h).toBe(98);
-    expect(WINDOW.h).toBe(CARD.h - PANEL.h);
-    expect(WINDOW.x).toBe(CARD.strip);
+  it("keeps the window as the rest of the card, right of the strip", () => {
+    expect(WINDOW).toEqual({ x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h });
   });
 
   it("keeps the strap's constants equal to the lanyard's", () => {
@@ -179,14 +177,14 @@ describe("desktop card placement", () => {
     expect(FIGURE.x).toBe(0);
   });
 
-  it("puts his face in the window right of the strip, above the panel, at the kitchen photo's crop", () => {
+  it("puts his face in the window right of the strip, at the kitchen photo's crop", () => {
     // His face is at about 0.27 across and 0.395 down the photo (1173 x 1341).
     const face = { x: FIGURE.x + 0.27 * FIGURE.w, y: 0.395 * FIGURE.h };
     expect(face.x).toBeGreaterThanOrEqual(90);
     expect(face.x).toBeLessThanOrEqual(120);
     expect(face.x - 25).toBeGreaterThan(CARD.strip);
     expect(face.y).toBeLessThan(200);
-    expect(face.y).toBeLessThan(WINDOW.h);
+    expect(face.y).toBeLessThan(WINDOW.h / 2);
     // The flame (about 0.69 to 0.9 across) shows from where the card's edge cuts it.
     expect((CARD.w - FIGURE.x) / FIGURE.w).toBeGreaterThan(0.72);
   });

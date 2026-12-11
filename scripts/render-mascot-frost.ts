@@ -1,6 +1,6 @@
 /**
- * Writes the figure's pre-blurred copies (lib/starter-pack/frost.ts): the
- * strip's frost and the progressive blur's light and heavy levels.
+ * Writes the figure's pre-blurred copy (lib/starter-pack/frost.ts): the
+ * strip's frost.
  * Re-run with `npm run badge:frost` whenever public/starter-pack/mascot.webp
  * changes; lib/starter-pack/frost.test.ts fails until you do.
  */
@@ -8,9 +8,7 @@ import { BLUR_SIGMA, renderBlur, type BlurLevel } from "../lib/starter-pack/fros
 
 const SRC = "public/starter-pack/mascot.webp";
 const OUT: Record<BlurLevel, string> = {
-  light: "public/starter-pack/mascot-blur-light.webp",
   frost: "public/starter-pack/mascot-frost.webp",
-  heavy: "public/starter-pack/mascot-blur-heavy.webp",
 };
 
 for (const level of Object.keys(OUT) as BlurLevel[]) {

@@ -96,16 +96,19 @@ describe("natural dangling", () => {
     let lastVy = 0;
     for (let i = 0; i < 120 * 3; i++) {
       t += STEP;
-      if (t <= ENTRANCE.seconds + STEP) carryLanyard(s, 0, entranceY(t, restY) - s.anchor.y, STEP);
+      const armY = s.arm.y;
+      if (t <= ENTRANCE.seconds + STEP) carryLanyard(s, 0, entranceY(t, restY) - s.anchor.y);
       stepLanyard(s, STEP, null);
+      // The arm's speed, the carry's move included.
+      const vy = (s.arm.y - armY) / STEP;
       let len = 0;
       for (let k = 0; k < s.points.length - 1; k++) {
         len += Math.hypot(s.points[k + 1].x - s.points[k].x, s.points[k + 1].y - s.points[k].y);
       }
       maxStretch = Math.max(maxStretch, Math.abs(len / strap - 1));
       // From the second step: the first only picks up the starting speed.
-      if (i > 0) maxJerk = Math.max(maxJerk, Math.abs(s.vel.y - lastVy));
-      lastVy = s.vel.y;
+      if (i > 0) maxJerk = Math.max(maxJerk, Math.abs(vy - lastVy));
+      lastVy = vy;
     }
     expect(s.anchor.y).toBeCloseTo(restY, 5);
     expect(maxStretch).toBeLessThan(0.01);

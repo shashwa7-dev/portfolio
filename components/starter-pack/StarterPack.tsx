@@ -4,7 +4,6 @@ import { useLayoutEffect, useMemo, useState } from "react";
 import { layout, type BadgeCell, type Variant } from "@/lib/starter-pack/layout";
 import Card from "./Card";
 import Lanyard from "./Lanyard";
-import { primeClack } from "./clackSound";
 import { useStarterPackSim } from "./useStarterPackSim";
 import s from "./StarterPack.module.css";
 
@@ -31,16 +30,12 @@ export default function StarterPack({ variant }: { variant: Variant }) {
   // it knows its real size, so the first frames can't jump to a new anchor.
   const [box, setBox] = useState<Box | null>(null);
   const [cell, setCell] = useState<BadgeCell | null>(null);
-  const [shipped, setShippedState] = useState(false);
   const ready = box !== null;
 
   const { scale, w, h, anchorX, anchorY, segLen, visible } = useMemo(
     () => layout(variant, cell, box ?? { w: 375, h: 640 }),
     [variant, cell, box],
   );
-  // The tray lives in the world and resets when it unmounts, so the toggle
-  // must too: a re-show starts with the bubbles away and the button unpressed.
-  if (!visible && shipped) setShippedState(false);
   const anchor = useMemo(() => ({ x: anchorX, y: anchorY }), [anchorX, anchorY]);
   const bounds = useMemo(() => ({ w, h }), [w, h]);
   const {
@@ -48,10 +43,8 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     world: worldRef,
     hang: hangRef,
     tilt: tiltRef,
-    balls: ballsRef,
     fill: fillRef,
     clip: clipRef,
-    setShipped,
   } = useStarterPackSim(scale, anchor, segLen, bounds, ready && visible);
 
   // Layout effect: measure the root (the hero's box), the cell and its
@@ -86,20 +79,12 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     };
   }, [rootRef]);
 
-  const onToggle = () => {
-    const next = !shipped;
-    setShippedState(next);
-    setShipped(next);
-    // The button's press never reaches the hook's pointerdown, which primes the sound for every other press.
-    primeClack();
-  };
-
   return (
     <div ref={rootRef} className={s.root}>
       {ready && visible && (
         <div ref={worldRef} className={s.world} style={{ width: w, height: h, transform: `scale(${scale})` }}>
           <div ref={hangRef} className={s.hang} style={{ visibility: "hidden" }}>
-            <Card tiltRef={tiltRef} ballsRef={ballsRef} shipped={shipped} onToggle={onToggle} />
+            <Card tiltRef={tiltRef} />
           </div>
           <Lanyard fillRef={fillRef} clipRef={clipRef} />
         </div>

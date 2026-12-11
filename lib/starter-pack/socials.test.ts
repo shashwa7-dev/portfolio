@@ -53,14 +53,14 @@ describe("the badge carries the socials", () => {
 
   // Calming the badge anywhere on it killed every throw: the pointer is still
   // on the card when a drag is released, so CALM took over the very next step.
-  // Calm only while the pointer or keyboard focus is on a link or the toggle.
-  it("steadies only for the links and the toggle, never on entering the badge", () => {
+  // Calm only while the pointer or keyboard focus is on a link.
+  it("steadies only for the links, never on entering the badge", () => {
     const hook = read("components", "starter-pack", "useStarterPackSim.ts");
     expect(hook).not.toMatch(/addEventListener\("pointerenter"/);
     expect(hook).toMatch(/CALM_TARGET/);
     for (const event of ["pointerover", "pointerout", "focusin", "focusout"]) {
       expect(hook).toContain(`addEventListener("${event}"`);
     }
-    expect(read("lib", "starter-pack", "lanyard.ts")).toContain('CALM_TARGET = "[data-card-link], [data-tray-button]"');
+    expect(read("lib", "starter-pack", "lanyard.ts")).toContain('CALM_TARGET = "[data-card-link]"');
   });
 });

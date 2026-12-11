@@ -40,8 +40,8 @@ export const LANYARD: LanyardParams = {
  */
 export const CALM: LanyardParams = { ...LANYARD, damping: 0.94 };
 
-/** What steadies the badge: its social links and the shipped toggle. */
-export const CALM_TARGET = "[data-card-link], [data-tray-button]";
+/** What steadies the badge: its social links. */
+export const CALM_TARGET = "[data-card-link]";
 
 export type LanyardState = {
   anchor: Vec;
@@ -49,17 +49,9 @@ export type LanyardState = {
   points: Particle[];
   /** The card's centre. */
   arm: Particle;
-  /** The arm's smoothed acceleration, px/s². */
-  acc: Vec;
   /** Largest distance any particle moved in the last step. */
   moved: number;
-  vel: Vec;
-  /** Velocity from `carryLanyard` since the last step, px/s: the bubbles feel it, the strap does not. */
-  carry: Vec;
 };
-
-const ACC_LIMIT = 6000;
-const ACC_SMOOTH = 0.15;
 
 function particle(x: number, y: number, invMass: number): Particle {
   return { x, y, px: x, py: y, invMass };
@@ -75,10 +67,7 @@ export function createLanyard(anchor: Vec, swingX = 110, p: LanyardParams = LANY
     anchor: { ...anchor },
     points,
     arm: particle(clip.x + swingX, clip.y + dy, p.armInvMass),
-    acc: { x: 0, y: 0 },
     moved: Infinity,
-    vel: { x: 0, y: 0 },
-    carry: { x: 0, y: 0 },
   };
 }
 
@@ -89,11 +78,9 @@ export function setAnchor(s: LanyardState, anchor: Vec): void {
 
 /**
  * Moves the anchor and the whole rig with it, current and previous positions
- * alike, so the strap neither stretches nor gains speed from the move. The
- * move still counts toward the arm's velocity and acceleration, so the
- * bubbles feel the drop-in land.
+ * alike, so the strap neither stretches nor gains speed from the move.
  */
-export function carryLanyard(s: LanyardState, dx: number, dy: number, dt: number): void {
+export function carryLanyard(s: LanyardState, dx: number, dy: number): void {
   s.anchor.x += dx;
   s.anchor.y += dy;
   for (const q of [...s.points, s.arm]) {
@@ -102,8 +89,6 @@ export function carryLanyard(s: LanyardState, dx: number, dy: number, dt: number
     q.px += dx;
     q.py += dy;
   }
-  s.carry.x += dx / dt;
-  s.carry.y += dy / dt;
 }
 
 function satisfy(a: Particle, b: Particle, len: number): void {
@@ -172,22 +157,6 @@ export function stepLanyard(
     moved = Math.max(moved, Math.hypot(q.x - q.px, q.y - q.py));
   }
   s.moved = moved;
-
-  const vx = (s.arm.x - s.arm.px) / dt + s.carry.x;
-  const vy = (s.arm.y - s.arm.py) / dt + s.carry.y;
-  s.carry.x = 0;
-  s.carry.y = 0;
-  let ax = (vx - s.vel.x) / dt;
-  let ay = (vy - s.vel.y) / dt;
-  s.vel.x = vx;
-  s.vel.y = vy;
-  const m = Math.hypot(ax, ay);
-  if (m > ACC_LIMIT) {
-    ax *= ACC_LIMIT / m;
-    ay *= ACC_LIMIT / m;
-  }
-  s.acc.x = s.acc.x * (1 - ACC_SMOOTH) + ax * ACC_SMOOTH;
-  s.acc.y = s.acc.y * (1 - ACC_SMOOTH) + ay * ACC_SMOOTH;
 }
 
 /** The card's swing angle (CSS clockwise radians) without allocating; see cardPose. */

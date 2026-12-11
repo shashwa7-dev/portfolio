@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { shippedCount, starterPack } from "./config";
-import { WINDOW } from "./layout";
+import { starterPack } from "./config";
 
 /** The value of `name` in the first `:root` block of app/globals.css. */
 function lightToken(css: string, name: string): string {
@@ -15,36 +14,12 @@ function lightToken(css: string, name: string): string {
 
 describe("starter pack config", () => {
   it("points at assets that exist", () => {
-    const srcs = [starterPack.mascot.src, starterPack.mascot.frost, ...starterPack.bubbles.map((b) => b.src)];
+    const srcs = [starterPack.mascot.src, starterPack.mascot.frost];
     for (const src of srcs) expect(existsSync(join("public", src)), src).toBe(true);
-  });
-
-  it("has unique bubble ids", () => {
-    const ids = starterPack.bubbles.map((b) => b.id);
-    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("has no em-dash in any copy", () => {
     expect(JSON.stringify(starterPack)).not.toContain("—");
-  });
-
-  it("counts the shipped bubbles in two digits", () => {
-    expect(shippedCount()).toBe("08");
-  });
-
-  it("keeps Swoopy and Sloosh the biggest and fills 15 to 25% of the window", () => {
-    const area = starterPack.bubbles.reduce((sum, b) => sum + Math.PI * b.r * b.r, 0);
-    const fill = area / (WINDOW.w * WINDOW.h);
-    expect(fill).toBeGreaterThanOrEqual(0.15);
-    expect(fill).toBeLessThanOrEqual(0.25);
-    const big = starterPack.bubbles.filter((b) => b.id === "swoopy" || b.id === "sloosh");
-    const rest = starterPack.bubbles.filter((b) => b.id !== "swoopy" && b.id !== "sloosh");
-    expect(Math.min(...big.map((b) => b.r))).toBeGreaterThan(Math.max(...rest.map((b) => b.r)));
-  });
-
-  it("the bubbles fit across the window", () => {
-    const biggest = Math.max(...starterPack.bubbles.map((b) => b.r * 2));
-    expect(biggest).toBeLessThanOrEqual(WINDOW.w / 2);
   });
 
   it("mirrors the light tokens", () => {
@@ -71,7 +46,7 @@ describe("starter pack config", () => {
     expect(Math.abs(f.width! / f.height! / (m.width! / m.height!) - 1)).toBeLessThan(0.01);
   });
 
-  it("paints the foil, the panel and the button in literals, never site tokens", () => {
+  it("paints the foil and the strip in literals, never site tokens", () => {
     const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8").toLowerCase();
     // The foil's hues now live in the shared --holo-foil (app/globals.css).
     const globals = readFileSync(join("app", "globals.css"), "utf8").toLowerCase();
@@ -86,7 +61,7 @@ describe("starter pack config", () => {
       sels: sel.replace(/\/\*[\s\S]*?\*\//g, "").split(",").map((x) => x.trim()),
       body,
     }));
-    for (const rule of ["foil", "tint", "glint", "panel", "cta"]) {
+    for (const rule of ["foil", "tint", "glint"]) {
       const bodies = rules.filter((r) => r.sels.includes(`.${rule}`)).map((r) => r.body);
       expect(bodies.length, rule).toBeGreaterThan(0);
       // Colours come only from the badge's own literal-backed variables (set on .root); motion tokens are fine.
@@ -94,14 +69,7 @@ describe("starter pack config", () => {
     }
   });
 
-  it("puts the button straight on the blur: no fill behind the panel", () => {
-    const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8");
-    const panel = mod.match(/\.panel\s*\{([^}]*)\}/);
-    expect(panel).not.toBeNull();
-    expect(panel![1]).not.toMatch(/background/);
-  });
-
-  it("shows the photo in grayscale (sharp, blur bands, strip frost), the paper still warm", () => {
+  it("shows the photo in grayscale (sharp, strip frost), the paper still warm", () => {
     const mod = readFileSync(join("components", "starter-pack", "StarterPack.module.css"), "utf8");
     const gray = [...mod.matchAll(/([^{}]+)\{([^}]*)\}/g)]
       .filter(([, , body]) => /filter:\s*grayscale\(1\)/.test(body))

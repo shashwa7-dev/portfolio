@@ -1,5 +1,5 @@
 /**
- * Fixed-timestep accumulator shared by the lanyard and the bubbles.
+ * Fixed-timestep accumulator for the lanyard.
  *
  * Physics steps at 120 Hz whatever the display rate. After a long pause (a
  * hidden tab, a slow frame) at most `MAX_STEPS` steps run, so the card never

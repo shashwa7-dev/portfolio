@@ -21,21 +21,15 @@ export type Variant = "hang";
 
 /** The badge in card units; `strip` is the side strip's width. */
 export const CARD = { w: 256, h: 368, radius: 20, strip: 60 } as const;
-/** The band along the badge's bottom that holds the shipped button, straight on the blur (no fill). */
-export const PANEL = { h: 98 } as const;
-/**
- * The bubbles' box, card units from the badge's top left: the window above the
- * panel. Their host is clipped to this height (`.balls`), so when the floor
- * opens they drop out of sight at the panel's top edge.
- */
-export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h - PANEL.h } as const;
+/** The window right of the strip, card units from the badge's top left: the rest of the card. The social links sit in its top-right corner. */
+export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h } as const;
 /**
  * The photo's box, card units from the badge's top left. The kitchen photo
  * (700 x 800: him at the left third in a cap and hoodie, laughing, a pan
  * flaming up at the stove on the right) covers the whole card at its own
  * aspect, flush left and top, 388 units tall (a little over the card, so it is
  * 339.5 wide). His face (about 0.27 across, 0.395 down) lands at about (92,
- * 153): in the window right of the strip, above the panel. The card's right
+ * 153): in the window right of the strip. The card's right
  * edge cuts the photo at 75% across, so the flame's left side (0.69 to 0.9)
  * shows. A larger photo moves the face right but takes the flame; a smaller
  * one cannot cover the card. The sharp photo and the strip's frosted copy
