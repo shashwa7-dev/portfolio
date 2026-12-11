@@ -1,6 +1,24 @@
 # Handoff
 
-Updated 2026-12-11 (fifth session: Chunk D, the final review, and the intro redesign spec).
+Updated 2026-12-11 (sixth session: the intro plan, and its Chunk A built).
+
+## Now: the intro on one spine, Chunk A of 3 done (sixth session, 2026-12-11)
+
+Plan: **`docs/superpowers/plans/2026-12-11-intro-two-column.md`** (9 tasks, 3 chunks), from the spec `docs/superpowers/specs/2026-12-11-intro-two-column-design.md`. Shashwat approved the plan ("do a quick audit and proceed if all good"), which includes the controller's calls listed under Open decisions below. Executed with subagent-driven development; the ledger (rulings, review outcomes, carried minors) is **`.superpowers/sdd/2026-12-11-intro-two-column/progress.md`** (git-ignored), with each task's brief, report and review diff beside it.
+
+| Task | Commits | Review |
+|---|---|---|
+| 1 One-word stat labels (users, shipped, years), shorter strip copy; agent memory's strip line kept in step (ruling: CLAUDE.md's agent-memory rule over the plan's "no change") | `065276f`, `d8ca8b2`, `7346fda` | clean |
+| 2 Dot clip layouts (`lib/homepage/clips.ts`) and motion tokens (`duration.clipDot`, `clipPulse`, `CLIP_LEAD_MS`, `CLIP_GAP_MS`, mirrored in CSS) | `d28d9fc` | clean |
+| 3 Desktop first screen on one spine: `HERO` / `heroCols` / `cellAt` / `focusAt` / `matrixPitch` (fits its row) / `fitMark` (one wordmark cell); new cells (identity with the buttons, wordmark, lede, index, key, three stats, timeline, strip); no contact, tag, gap or rule cells; the hero exactly `--hero-h` | `7654f18`, `0948973`, `fa7865f` | approved (opus), 1 fix round (wordmark gap held at `--s-4` after rounding, stale comments, guard tests), re-review approved |
+
+Verified by the controller at `fa7865f`: `npx vitest run` 80 files, 627 tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` "All checks pass". The Task 3 implementer reports `npm run build` OK and `home-first-load.sh` **271326** (limit 274185).
+
+Known state between tasks: **phones are knowingly unfinished until Task 7** (the contact cell and the phone hologram link are gone; the hologram files stay until Task 7 deletes them). The badge still measures the first `[data-badge-clear]` (the name block) until Task 4. `7654f18` alone does not build (the plan's two-commit split).
+
+Carried to later tasks (also in the ledger): Task 9's docs sweep should fix `data/agent-memory.md` ~line 119 ("5+ yrs building web apps" describing the first screen, now "5+ years"), the homepage-grid spec's stats-row wording (~line 60), and the CLAUDE.md "Homepage first screen" bullet. Task 7 must keep Task 5's 40px phone clip rule and Task 6's `--phone-strip`.
+
+**Next step: Chunk B, Task 4** of the plan (the badge in the identity cell), then Tasks 5 and 6, then hand off again. Read first, in order: this section; the ledger `.superpowers/sdd/2026-12-11-intro-two-column/progress.md`; the plan's header, Global Constraints, Review Focus and Task 4. Resume with superpowers:subagent-driven-development (it finds the ledger through `scripts/sdd-workspace` and its `references/resuming.md`).
 
 ## Where things stand
 
@@ -127,7 +145,7 @@ The spec ends with an **Audit** section (12 risks the plan must cover with a tes
 
 Start the next session with:
 
-> Read docs/HANDOFF.md first, then write the plan for docs/superpowers/specs/2026-12-11-intro-two-column-design.md with superpowers:writing-plans, and build it on `homepage-grid` with superpowers:subagent-driven-development.
+> (Done in the sixth session; see "Now" at the top.)
 
 Read first, in order: this file; the new spec and its two mockups (open them in a browser from the repo: they load `public/` images by relative path); CLAUDE.md's homepage bullets; the ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` for rulings and deferred minors. The new plan gets its own SDD workspace (the skill's `sdd-workspace` script makes it).
 
@@ -170,9 +188,15 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 - [ ] Margin notes at 1440: in the right margin, not inline.
 - [ ] Overflow audit (Task 16, Review Focus 4): in DevTools device mode at 320x568, 375x667, 375x812, 390x844, 430x932 and 1024x768, paste `scripts/overflow-audit.js` into the Console on `/`; the count must be 0. Then call `openAllDetails()`, paste it again, and expect 0 (its header says how).
 
+## Manual checks for Shashwat (intro, after Chunk A)
+
+- [ ] Desktop first screen at 1024x640, 1280x690, 1440x900 and 1920x1080: one spine, the strip in view, nothing below it pushed off. At 1024x640 the stats row has under 1px to spare for a numeral plus a two-line evidence line (hover a stat); recheck after Task 5 adds the clips.
+- [ ] Wordmark on load away from 1440x900: it settles once on hydration (up to about 30px at 2560x1080, about 8px at 1440x640).
+- [ ] At 1024 a wrapped evidence line leaves an empty line between the numeral and the caption.
+
 ## Open decisions for Shashwat
 
-- Confirm the controller's calls in the intro spec (its "Builder check answers" section and the audit's row sizes) before the plan is written.
+- Intro plan calls, approved with the plan but worth a look on screen: phone intro without margin lines (full-width hairlines, as `phone.html`); badge hung against L1, hidden under 64px of room; the spotlight over the stats row only; above 1600px the strip's band bleeds but its letters stay in the sheet; evidence lines capped at 52 characters; plus the spec's own "Builder check answers".
 - Push `homepage-removal` and open the PR?
 - Keep the hologram below 1280px (controller's ruling in Task 13a), or remove it everywhere (Task 15's phone link would need another surface)?
 - Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
@@ -180,4 +204,4 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Uncommitted changes
 
-On `homepage-grid` after `3427a04`: this file, the new spec `docs/superpowers/specs/2026-12-11-intro-two-column-design.md` and its mockups folder (to be committed together once Shashwat says so). Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2) are both unpushed and stacked. A dev server runs on port 3001 (`npm run dev -- -p 3001`) and the brainstorm companion on a random port; stop both when done.
+None: everything through `fa7865f` is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
