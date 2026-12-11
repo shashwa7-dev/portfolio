@@ -19,7 +19,12 @@ Plan: **`docs/superpowers/plans/2026-12-11-intro-two-column.md`** (9 tasks, 3 ch
 | 4b Strap pinned at the page's top edge (`anchorY` 0), its `segLen` derived from the cell so the card rests `rise` above the baseline (min 22) | `17d9f00` | reviewed (opus): its one Important, the sway (+/-42px instead of +/-19px), fixed by 4c |
 | 4c Poster portrait on the card (`mascot.webp` from his orange OFFCOD8 poster, full-bleed `FIGURE`, grayscale by the existing filter, blur copies remade); strap of two thin threads (`lib/starter-pack/strands.ts`); `CELL_FIT.maxWidth` 140; breeze scaled by `min(1, 22 / segLen)`; `fit()` keeps the card's sway (`SWAY` 41.6 card units, measured) clear of `gap` and `inset` | `e4c5aa4`, `8684780`, `9652ca0` | clean |
 
-Verified by the controller at `9652ca0`: `npx vitest run` 81 files, **643** tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` exit 0. Implementers report `npm run build` OK, `check-starter-pack-bundle.sh` exit 0 and `home-first-load.sh` **271694** (limit 274185) at `9652ca0`.
+| Wordmark: no shrink on load (measured DM Sans 600 ink pinned, no late re-fit) | `94892b3` | controller, tested |
+| Wordmark in CSS: a server component, its size from container units (`--mark`, `PERPX` 4.6448), both edges box-anchored, CSS held equal to `fitMark` by test; first load -1.6 KB | `a13e401` | clean (4 minors in the ledger) |
+| 4d Kitchen photo on the card (replaces the poster); larger card: breeze eased on long straps (`breezeScale`), `REACH` (corner reach incl. tilt, by segLen) replaces `SWAY`, `maxWidth` 180, gap/inset **16 to 8** | `4ef465e`, `24c96f2` | clean (4 minors in the ledger) |
+| Backdrop trial: the kitchen photo, grayscale and masked, in the key cell (desktop; transparent behind the timeline key's band; opacity 0.9 light / 0.45 dark) | `516c35b` | not reviewed yet: Shashwat is judging it on screen first |
+
+Verified by the controller at `516c35b`: `npx vitest run` **663** tests pass; `npm run build` OK; `home-first-load.sh` **270459** (limit 274185). Earlier, at `9652ca0`: `npx vitest run` 81 files, **643** tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` exit 0. Implementers report `npm run build` OK, `check-starter-pack-bundle.sh` exit 0 and `home-first-load.sh` **271694** (limit 274185) at `9652ca0`.
 
 Known state: **phones are knowingly unfinished until Task 7** (no contact cell; the hologram files stay until Task 7 deletes them).
 
@@ -210,6 +215,8 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Open decisions for Shashwat
 
+- Backdrop trial (`516c35b`): keep, tune or revert. If kept: add its sentence to CLAUDE.md "Homepage first screen" and give it a task review (not done yet).
+- Badge margins: gap/inset are 8px (the brief said 16) so the card reaches ~135px at 1280 and ~161px at 1440 (estimates); 16px gives ~123 / ~156. The 8px is the worst case of a 120 s breeze, not the rest position.
 - Intro plan calls, approved with the plan but worth a look on screen: phone intro without margin lines (full-width hairlines, as `phone.html`); badge hung against L1, hidden under 64px of room; the spotlight over the stats row only; above 1600px the strip's band bleeds but its letters stay in the sheet; evidence lines capped at 52 characters; plus the spec's own "Builder check answers".
 - Push `homepage-removal` and open the PR?
 - Keep the hologram below 1280px (controller's ruling in Task 13a), or remove it everywhere (Task 15's phone link would need another surface)?
@@ -218,4 +225,4 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Uncommitted changes
 
-None: everything through `9652ca0` (and this handoff) is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
+None: everything through `516c35b` (and this handoff) is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
