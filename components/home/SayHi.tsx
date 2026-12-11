@@ -51,7 +51,7 @@ export default function SayHi() {
                     <span className="block text-body font-medium @min-[30rem]:col-span-full @min-[30rem]:row-start-3 @min-[30rem]:text-row">
                       {label}
                     </span>
-                    <span className="mt-0.5 block font-mono text-meta text-muted-foreground @min-[30rem]:col-span-full @min-[30rem]:row-start-4 @min-[30rem]:mt-1">
+                    <span className="mt-(--phone-tight) block font-mono text-meta text-muted-foreground @min-[30rem]:col-span-full @min-[30rem]:row-start-4 @min-[30rem]:mt-1">
                       {handle}
                     </span>
                   </span>

@@ -22,11 +22,12 @@
  * walks everything inside `main` and `footer`, and skips what is meant to
  * overflow or is not laid out: the strip (`.strip`, it drifts), the hologram
  * (`.home-holo`, its foil is three times its cell and clipped), SVGs, the
- * timeline's tooltip (`.hero-tip`), the inside of a closed <details>, and
- * anything with no width (hidden).
+ * timeline's tooltip (`.hero-tip`), visually hidden text (`.sr-only`, such
+ * as the timeline's list of ships: 1px wide, so its text always "spills"),
+ * the inside of a closed <details>, and anything with no width (hidden).
  */
 (() => {
-  const SKIP = ".strip, .home-holo, svg, .hero-tip";
+  const SKIP = ".strip, .home-holo, svg, .hero-tip, .sr-only";
   const viewW = document.documentElement.clientWidth;
   const offenders = [];
   for (const root of document.querySelectorAll("main, footer")) {

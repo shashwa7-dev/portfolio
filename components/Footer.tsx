@@ -124,8 +124,10 @@ export default function Footer() {
 
       {/* Under 768px the homepage's chat bubble (ChatBot.tsx: 56px, its
           ring 4px, 4.5rem up) sits over the bar's right end, so there the
-          bar clears it as well: 8.75rem, an 8px gap above the ring. */}
-      <div className="site-footer-bar pb-28 max-md:[body:has([data-chat-bubble])_&]:pb-35">
+          bar clears it as well: 8.75rem, an 8px gap above the ring. Keyed
+          on the page's server-rendered marker (app/page.tsx), not the
+          bubble, which mounts after load. */}
+      <div className="site-footer-bar pb-28 max-md:[body:has([data-chat-home])_&]:pb-35">
         <p className="flex flex-wrap items-center gap-x-(--s-2)">
           <span>&copy; {new Date().getFullYear()} Shashwat Tripathi</span>
           <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer" className="home-link hover:text-foreground">

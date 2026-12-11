@@ -14,7 +14,10 @@ export const revalidate = 86400;
 
 export default function Home() {
   return (
-    <main>
+    // data-chat-home: the chat bubble lives on this page (ChatBotMount
+    // below). Server-rendered, so the footer's bar can clear the bubble
+    // from the first paint (Footer.tsx) instead of after it mounts.
+    <main data-chat-home>
       {/* The homepage is the entity page for this portfolio. `mainEntity`
           references the Person node emitted from the root layout by @id, so both
           resolve to one entity rather than two. */}

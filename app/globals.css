@@ -348,6 +348,8 @@
   --phone-arrow: calc(28 * var(--kpx));
   /* A row of Say hi's grouped link card. */
   --phone-link-row: max(52px, calc(58 * var(--kpx)));
+  /* The tight gap under a title: a row's date, a link's handle. */
+  --phone-tight: calc(4 * var(--kpx));
 }
 @media (min-width: 1024px) {
   :root {
@@ -2140,7 +2142,9 @@ table {
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--duration-fast) var(--ease-out);
 }
-.card-tactile::before {
+/* The card's face, and the grouped link card's below (one recipe). */
+.card-tactile::before,
+.say-hi-links::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2197,7 +2201,8 @@ table {
 
 /* Say hi's links in a narrow content cell (the phone column, below the
    30rem the cards need; SayHi.tsx): one grouped card instead of three. The
-   list carries the surface (the same recipe, its face on ::before), each
+   list carries the surface (its face is the card's ::before rule above,
+   shown only here: a wide cell has no grouped card), each
    link is a plain row on it, at least --phone-link-row tall (52px or more),
    with a --line-soft rule between rows. Rows keep the 1px press and the
    arrow's nudge, and draw their focus ring inside the card. Unlayered, like
@@ -2207,20 +2212,6 @@ table {
     position: relative;
     isolation: isolate;
     border-radius: 12px;
-  }
-  .say-hi-links::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
-    box-shadow:
-      inset 0 1px 0 var(--surface-highlight),
-      inset 0 -1px 0 var(--surface-lip),
-      0 0 0 1px var(--surface-ring),
-      0 1px 2px var(--surface-shadow-sm),
-      0 3px 8px -2px var(--surface-shadow-lg);
   }
   .say-hi-links .card-tactile {
     min-height: var(--phone-link-row);
@@ -2236,6 +2227,11 @@ table {
   .say-hi-links .card-tactile:focus-visible::after {
     inset: 2px;
     border-radius: 8px;
+  }
+}
+@container (width >= 30rem) {
+  .say-hi-links::before {
+    content: none;
   }
 }
 
@@ -2326,6 +2322,12 @@ table {
     }
     .site-footer-cell:is([data-cell="identity"], [data-cell="extras"]) {
       grid-column: 1 / -1;
+    }
+    /* Every right edge stops at --phone-side, as on the left; Site's right
+       side is the middle of the footer, so it only keeps --s-1 from it.
+       Elsewhere's longest line, the address in mono, fits at 320px (about
+       108px of 111px). */
+    .site-footer-cell:is([data-cell="identity"], [data-cell="elsewhere"], [data-cell="extras"]) {
       padding-right: var(--phone-side);
     }
     .site-footer-cell[data-cell="extras"] {

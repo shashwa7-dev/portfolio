@@ -35,7 +35,7 @@ export default function RowLink({ href, title, meta, description, media, noteId,
         <Link href={href} className="home-link flex items-start gap-(--s-2)">
           {media}
           <span className="min-w-0 flex-1">
-            <span className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-(--s-2)">
+            <span className="flex flex-col gap-(--phone-tight) lg:flex-row lg:items-baseline lg:justify-between lg:gap-(--s-2)">
               <span className="home-link-label text-row font-medium text-foreground">{title}</span>
               {meta && <span className="shrink-0 font-mono text-meta tabular-nums text-subtle">{meta}</span>}
             </span>
