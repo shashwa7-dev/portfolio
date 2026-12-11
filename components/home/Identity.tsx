@@ -10,7 +10,7 @@ import { ROLE } from "@/lib/homepage/content";
  * page's only h1; the photo beside it is decoration (the name says who it
  * is), so its alt is empty. The name block is `w-fit` and marked
  * `data-badge-clear`, so the badge hanging in this cell keeps clear of its
- * right edge. Below 1024px the clock and "Open to work" take a line each.
+ * right edge. The clock, a dot and "Open to work" share one line at every width.
  */
 export default function Identity() {
   return (
@@ -29,8 +29,8 @@ export default function Identity() {
         </h1>
         <p>{ROLE}</p>
         <p className="mt-1.5 font-mono text-meta">
-          <IstClock /> <span aria-hidden className="max-lg:hidden">·</span>{" "}
-          <span className="text-signal max-lg:block">
+          <IstClock /> <span aria-hidden>·</span>{" "}
+          <span className="text-signal">
             <span aria-hidden>●</span> Open to work
           </span>
         </p>

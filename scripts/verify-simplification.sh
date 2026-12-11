@@ -172,9 +172,9 @@ c35() {
 count C35 "grid stays on the homepage"  0 c35
 
 # C36: the homepage hologram and its baked foil are deleted (2026-12-12, intro
-# plan Task 7). lib/starter-pack/holo.ts, the badge's foil, stays: the pattern
-# is not named by the pattern. The tests that assert the removal, and this file,
-# are left out of the grep, since they have to spell the names.
+# plan Task 7). lib/starter-pack/holo.ts, the badge's foil, stays: none of the
+# pattern's names matches it. Two tests and this file spell the removed names
+# (to assert them gone), so only they are left out of the grep.
 absent C36 "Hologram gone"              components/home/Hologram.tsx
 absent C36 "lib/holo gone"              lib/holo.ts
 absent C36 "lib/holo test gone"         lib/holo.test.ts
@@ -182,10 +182,10 @@ absent C36 "lib/holoSoft gone"          lib/holoSoft.ts
 absent C36 "lib/holoSoft test gone"     lib/holoSoft.test.ts
 absent C36 "holo render script gone"    scripts/render-holo-soft.ts
 absent C36 "baked foil gone"            public/home/holo-soft.webp
-count C36 "no hologram references"      0 grep -rnE --exclude="*.test.ts" --exclude=verify-simplification.sh "Hologram|holoSoft|holo-soft|home-holo|home-contact-link|holo-drift|holoDrift|ease\.drift|--ease-drift|render-holo-soft" app components lib scripts package.json
+count C36 "no hologram references"      0 grep -rnE --exclude=tokens.test.ts --exclude=grid.test.ts --exclude=verify-simplification.sh "Hologram|holoSoft|holo-soft|home-holo|home-contact-link|holo-drift|holoDrift|ease\.drift|--ease-drift|render-holo-soft" app components lib scripts package.json
 
 # C37: the first screen's old cells and rule cells stay gone (the intro plan).
-count C37 "no old cells or rule cells"  0 grep -rnE --exclude="*.test.ts" "data-rule|data-cell=\"(contact|tag|gap-left|gap-mid|stats)\"" app components lib
+count C37 "no old cells or rule cells"  0 grep -rnE --exclude=grid.test.ts "data-rule|data-cell=\"(contact|tag|gap-left|gap-mid|stats)\"" app components lib
 
 echo ""
 if [ "$FAILED" = 0 ]; then

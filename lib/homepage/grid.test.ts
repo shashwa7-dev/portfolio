@@ -286,7 +286,9 @@ describe("grid maths", () => {
         expect(pair).toContain("display: flex;");
         expect(pair).toContain("flex-wrap: wrap;");
         const kids = phone(".hero-ctas > *");
-        expect(kids).toContain("flex: 1 1 0;");
+        expect(kids).toContain("flex-grow: 1;");
+        expect(kids).toContain("flex-basis: 0;");
+        expect(kids).not.toMatch(/flex:|flex-shrink/);
         // No min-width: 0, so a refused copy's address keeps its own width and wraps the pair to two rows.
         expect(kids).not.toMatch(/min-width/);
         // From 1024px the pair stacks again.
@@ -294,6 +296,21 @@ describe("grid maths", () => {
         const tsx = readFileSync("components/home/GetInTouch.tsx", "utf8");
         expect(tsx).toContain("hero-ctas");
         expect(tsx).toContain("data-badge-clear");
+      });
+
+      it("gives both buttons the same size, at every width", () => {
+        const tsx = readFileSync("components/home/GetInTouch.tsx", "utf8");
+        expect(tsx).toMatch(/<CopyEmailButton size="default"/);
+        // The mail Button takes the Button's default size: no size prop on it.
+        expect(tsx).toMatch(/<Button asChild>/);
+        expect(readFileSync("components/ui/button.tsx", "utf8")).toMatch(/size: "default",/);
+      });
+
+      it("keeps the clock and Open to work on one line below 1024px", () => {
+        const tsx = readFileSync("components/home/Identity.tsx", "utf8");
+        expect(tsx).not.toMatch(/max-lg:|lg:block|lg:hidden/);
+        expect(tsx).toContain("<IstClock />");
+        expect(tsx).toContain("Open to work");
       });
 
       it("lays the index as a 2 x 2 of cells at least 52px tall, hairlines between", () => {

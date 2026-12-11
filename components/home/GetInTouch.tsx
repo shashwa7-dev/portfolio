@@ -5,7 +5,7 @@ import { contactEmail } from "@/lib/siteLinks";
 
 /**
  * The two ways to reach him, at the foot of the identity cell: the mail link
- * and the copy button. Below 1024px they share one row, half each, directly
+ * and the copy button, both Button size `default` (36px) at every width. Below 1024px they share one row, half each, directly
  * under his name (a refused copy turns its label into the address, which
  * wraps the pair onto two rows); from 1024px they stack, and from 1280px the
  * starter pack badge hangs in the same cell, kept clear of their right edge
@@ -21,7 +21,7 @@ export default function GetInTouch() {
           <ArrowUpRight aria-hidden />
         </a>
       </Button>
-      <CopyEmailButton size="sm" showAddress />
+      <CopyEmailButton size="default" addressFromDesktop />
     </div>
   );
 }

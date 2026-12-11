@@ -1484,15 +1484,18 @@ table {
       align-items: center;
       gap: var(--s-1);
     }
-    /* Half a row each. No min-width, so a refused copy's address (its label
-       turns into it) keeps its width and the pair wraps onto two rows rather
-       than overflowing. */
+    /* Half a row each: grow from a zero basis. (The Button's own `shrink-0`
+       in the utilities layer wins over a `flex` shorthand's shrink, which is
+       why grow and basis are written alone.) No min-width, so a refused
+       copy's address (its label turns into it) keeps its width and the pair
+       wraps onto two rows rather than overflowing. */
     .hero-ctas > * {
-      flex: 1 1 0;
+      flex-grow: 1;
+      flex-basis: 0;
     }
-    /* The wordmark and the tag sit on the row line, fitted by the row's own
-       CSS between the cell's content edges (its container is the cell's
-       inline size; the height follows the text, so no height cap). */
+    /* The wordmark row, fitted by its own CSS (.home-mark-row) between the
+       cell's content edges: the cell's container is its inline size, the
+       height follows the text, so there is no height cap. */
     .home-hero > [data-cell="wordmark"] {
       padding-top: calc(36 * var(--kpx));
       border-width: 1px 0;
