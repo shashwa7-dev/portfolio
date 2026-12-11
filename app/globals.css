@@ -80,6 +80,8 @@
   --dot-year: hsl(35 10% 68%);
   --dot-year-strong: hsl(35 9% 56%);
   --dot-span: #a8a29e;
+  /* The site's cap: every page and the footer sit on a sheet this wide. */
+  --sheet-max: 1600px;
   --strip-bg: hsl(35 9% 11%);
   --strip-fg: hsl(40 10% 86%);
   --strip-dim: hsl(40 8% 46%);
@@ -1223,13 +1225,14 @@ table {
    separators. No other line: space groups the rest. Below 1024px the phone
    arrangement, further down, takes over. */
 @layer components {
-  /* The gutter, 1.25% of the width, shared by the first screen, the
+  /* The gutter, 1.25% of the width up to the 1600px sheet (20px there, so it
+     never drifts past the cap), shared by the first screen, the
      sections below it and the site footer. Not behind the 1024px query: the
      strip insets its button by it at every width. */
   .home-hero,
   .home-section,
   .site-footer {
-    --pad: 1.25vw;
+    --pad: min(1.25vw, 20px);
   }
   .home-hero {
     position: relative;
@@ -1303,12 +1306,17 @@ table {
       display: grid;
       grid-template-columns: 30.3% repeat(3, minmax(0, 1fr));
       --hero-h: max(100dvh, 640px);
+      /* L1 in px, from the sheet the hero sits on (HERO.spine of its width,
+         never past the 1600px cap; vw counts the scrollbar, as the gutter does). */
+      --l1: calc(min(100vw, var(--sheet-max)) * 0.303);
       grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) max(calc(var(--hero-h) * 0.14), 120px) minmax(0, 1fr) calc(var(--hero-h) * 0.105);
       /* Exactly one screen: the rows share it and nothing grows it. */
       height: var(--hero-h);
       /* Clip, not hidden: never a scroll container, so focusing a control
          the clip hides cannot scroll the first screen. Vertical only: the
-         strip's bleed past the sheet must not be clipped. */
+         strip's bleed past the sheet must not be clipped (overflow-x stays
+         visible; #top clips the page sideways). */
+      overflow-x: visible;
       overflow-y: clip;
       /* Its own stacking context, so the backdrop (z-index -1) stays under
          the cells yet over the page. */
@@ -1339,7 +1347,7 @@ table {
        hairline and the badge layer, and above nothing of the page's.
        Grayscale, static, no blur. Three masks intersect: an ellipse strong
        around him that melts away up and to the right, a sideways fade that
-       eases it to 30% once past the spine (L1, 30.3vw: the stats and the
+       eases it to 30% once past the spine (L1, the --l1 variable: the stats and the
        lede sit there over the photo's dark cabinets), and a clear foot
        (the key and the timeline sit there), so no hard edge but the
        strip's. Opacity 0.9 in both themes keeps every text over it at its
@@ -1358,12 +1366,12 @@ table {
       pointer-events: none;
       -webkit-mask-image:
         radial-gradient(ellipse 70% 90% at 20% 100%, #000 0, rgb(0 0 0 / 0.95) 35%, transparent 100%),
-        linear-gradient(to right, #000 calc(30.3vw * 0.7), rgb(0 0 0 / 0.3) 30.3vw),
+        linear-gradient(to right, #000 calc(var(--l1) * 0.7), rgb(0 0 0 / 0.3) var(--l1)),
         linear-gradient(to top, transparent 14%, #000 30%);
       -webkit-mask-composite: source-in, source-in;
       mask-image:
         radial-gradient(ellipse 70% 90% at 20% 100%, #000 0, rgb(0 0 0 / 0.95) 35%, transparent 100%),
-        linear-gradient(to right, #000 calc(30.3vw * 0.7), rgb(0 0 0 / 0.3) 30.3vw),
+        linear-gradient(to right, #000 calc(var(--l1) * 0.7), rgb(0 0 0 / 0.3) var(--l1)),
         linear-gradient(to top, transparent 14%, #000 30%);
       mask-composite: intersect;
     }
@@ -1428,7 +1436,30 @@ table {
       width: calc(100% * 0.303 / 0.697 - 2 * var(--pad));
     }
     /* Row 5. */
-    .home-hero > [data-cell="strip"] { grid-area: 5 / 1 / 6 / 5; padding: 0; }
+    .home-hero > [data-cell="strip"] {
+      grid-area: 5 / 1 / 6 / 5;
+      padding: 0;
+      position: relative;
+      isolation: isolate;
+      /* The strip is the one thing that bleeds past the sheet: its face
+         continues to both edges of the page, over the sheet's side
+         hairlines (no line through the black). Clipped to the cell's own
+         height only; #top clips the page sideways, so it never scrolls. */
+      clip-path: inset(0 -100vmax);
+    }
+    .home-hero > [data-cell="strip"]::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline: calc(-1 * 100vmax);
+      z-index: -1;
+      background-color: var(--strip-bg);
+      /* The same unlit LED grid as .strip, its origin kept on the cell's left edge. */
+      background-image: radial-gradient(circle, var(--strip-led-off) 1.6px, transparent 1.8px);
+      background-size: 7px 7px;
+      background-position: 100vmax 0;
+      pointer-events: none;
+    }
   }
 
   /* The mail and copy buttons (GetInTouch.tsx), one pair. From 1024px they
@@ -2608,7 +2639,7 @@ table {
 
   @media (width >= 1024px) {
     .site-footer {
-      grid-template-columns: 30.3% 17.7% 26.5% 25.5%;
+      grid-template-columns: 30.3% repeat(3, minmax(0, 1fr));
     }
     .site-footer-cell {
       padding: calc(var(--pad) * 1.5) var(--pad) calc(var(--pad) * 2.5);
@@ -2624,8 +2655,25 @@ table {
     }
   }
 }
-/* A card thrown past the screen edge must never widen the page. */
+/* A card thrown past the screen edge, or the strip's bleed past the sheet,
+   must never widen the page. */
+#top {
+  overflow-x: clip;
+}
 .site-footer {
   overflow-x: clip;
+}
+
+/* The 1600px sheet (app/layout.tsx): the page and the footer each sit on
+   one, stacked with no gap so the side hairlines run on. Above the cap the
+   paper continues and each side gets a hairline; the dock is outside both. */
+.sheet {
+  max-width: var(--sheet-max);
+  margin-inline: auto;
+}
+@media (width > 1600px) {
+  .sheet {
+    border-inline: 1px solid var(--line);
+  }
 }
 

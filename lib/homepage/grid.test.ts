@@ -343,17 +343,77 @@ describe("grid maths", () => {
     });
 
     it("keeps the footer's cells and the one gutter", () => {
-      // The site footer's four cells (Footer.tsx); the intro plan's Task 8 moves them onto the spine.
-      expect(css).toContain("grid-template-columns: 30.3% 17.7% 26.5% 25.5%;");
+      // The site footer's four cells (Footer.tsx): the spine, then three equal columns, as the hero.
+      // Elsewhere's longest line ("Email" + the address, about 188px) fits a third at 1024px (207px inside the padding).
+      expect(css).toContain(`grid-template-columns: ${pct(HERO.spine)} repeat(3, minmax(0, 1fr));`);
+      expect(css).not.toContain("30.3% 17.7% 26.5% 25.5%");
       // Its lines are each cell's right border, as in the hero and the sections, so
       // they continue them with no 1px jog (a next cell's left border would not).
       expect(css).toMatch(/\.site-footer-cell:not\(\[data-cell="extras"\]\) \{\s*border-right: 1px solid var\(--line\);/);
       expect(css).not.toMatch(/\.site-footer-cell \+ \.site-footer-cell/);
       // One gutter, declared once for the first screen, the sections and the footer.
       expect(css).toMatch(
-        new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: ${HERO.pad * 100}vw;`),
+        new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: min\\(${HERO.pad * 100}vw, ${HERO.padMax}px\\);`),
       );
       expect(css.match(/--pad:/g)).toHaveLength(1);
     });
+  });
+});
+
+describe("the 1600px sheet (spec 2026-12-11-intro-two-column, Max width)", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  const layout = readFileSync("app/layout.tsx", "utf8");
+  /** The body of the first rule whose selector is exactly `selector` (no nested braces). */
+  const body = (selector: string, from = 0) => {
+    const at = css.indexOf(`${selector} {`, from);
+    expect(at, `${selector} is in globals.css`).toBeGreaterThan(-1);
+    return css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at));
+  };
+
+  it("has one token, one gutter capped at 20px", () => {
+    expect(css).toMatch(/--sheet-max: 1600px;/);
+    expect(css).toContain("--pad: min(1.25vw, 20px);");
+    expect(css.match(/--pad:/g)).toHaveLength(1);
+    expect(HERO.pad * 1600).toBe(HERO.padMax);
+  });
+
+  it("centres .sheet at the cap, with side hairlines only above it", () => {
+    const sheet = body(".sheet");
+    expect(sheet).toContain("max-width: var(--sheet-max);");
+    expect(sheet).toContain("margin-inline: auto;");
+    expect(sheet).not.toContain("border-inline");
+    const above = css.indexOf("@media (width > 1600px)");
+    expect(above).toBeGreaterThan(-1);
+    expect(body(".sheet", above)).toContain("border-inline: 1px solid var(--line);");
+  });
+
+  it("wraps the page and the footer in a sheet each, the dock in neither", () => {
+    expect(layout).toContain('<div className="sheet">{children}</div>');
+    expect(layout).toMatch(/<div className="sheet">\s*<Footer \/>\s*<\/div>/);
+    const sheets = [...layout.matchAll(/<div className="sheet">[\s\S]*?<\/div>/g)].map((m) => m[0]);
+    expect(sheets).toHaveLength(2);
+    for (const s of sheets) expect(s).not.toContain("<Navbar");
+  });
+
+  it("clips the page sideways at #top, so the strip's bleed never scrolls it", () => {
+    expect(body("#top")).toContain("overflow-x: clip;");
+  });
+
+  it("bleeds the strip past the sheet with a pseudo-element and a clip-path, never 100vw", () => {
+    const cell = body('.home-hero > [data-cell="strip"]');
+    expect(cell).toContain("clip-path: inset(0 -100vmax);");
+    const bleed = body('.home-hero > [data-cell="strip"]::before');
+    expect(bleed).toContain("inset-inline: calc(-1 * 100vmax);");
+    expect(bleed).toContain("var(--strip-bg)");
+    expect(bleed).toContain("var(--strip-led-off)");
+    const stripRules = [...css.matchAll(/[^{}]*\.strip[^{}]*\{[^}]*\}/g)].map((m) => m[0]).join("\n");
+    expect(stripRules).not.toMatch(/100vw/);
+    expect(cell).not.toMatch(/100vw/);
+  });
+
+  it("lets the hero overflow sideways (the bleed) and clips it vertically", () => {
+    const hero = css.match(/\.home-hero \{[^}]*--hero-h:[^}]*\}/)?.[0] ?? "";
+    expect(hero).toContain("overflow-y: clip;");
+    expect(hero).not.toMatch(/overflow-x: (?!visible)/);
   });
 });

@@ -139,13 +139,15 @@ export default function RootLayout({
             <div className="relative z-10">
               <TooltipProvider delayDuration={150} skipDelayDuration={0}>
                 <Navbar />
-                {children}
+                <div className="sheet">{children}</div>
                 <GlobalOverlays />
               </TooltipProvider>
               <Analytics />
               <UmamiAnalytics />
             </div>
-            <Footer />
+            <div className="sheet">
+              <Footer />
+            </div>
           </div>
         </MotionConfig>
       </body>

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { HERO } from "./grid";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync("app/globals.css", "utf8");
@@ -39,11 +40,20 @@ describe("the first screen's kitchen backdrop", () => {
     expect(r).toMatch(/width:\s*auto/);
   });
 
+  it("reads L1 from the sheet, not the viewport, on the spine's fraction", () => {
+    const at = css.indexOf("--l1:");
+    expect(at, "--l1 is declared").toBeGreaterThan(-1);
+    const decl = css.slice(at, css.indexOf(";", at));
+    expect(decl).toBe(`--l1: calc(min(100vw, var(--sheet-max)) * ${HERO.spine})`);
+    expect(css.match(/--l1:/g)).toHaveLength(1);
+    expect(rule(sel)).not.toMatch(/30\.3vw/);
+  });
+
   it("is masked by an ellipse, a fade past the spine and a clear foot, all intersected", () => {
     const r = rule(sel);
     expect(r).toMatch(/mask-image:\s*radial-gradient\(ellipse 70% 90% at 20% 100%/);
     expect(r).toMatch(/transparent 100%\)/);
-    expect(r).toContain("linear-gradient(to right, #000 calc(30.3vw * 0.7), rgb(0 0 0 / 0.3) 30.3vw)");
+    expect(r).toContain("linear-gradient(to right, #000 calc(var(--l1) * 0.7), rgb(0 0 0 / 0.3) var(--l1))");
     expect(r).toContain("linear-gradient(to top, transparent 14%, #000 30%)");
     expect(r).toContain("mask-composite: intersect");
   });
