@@ -410,7 +410,7 @@
   /* Homepage grid. Mirror duration.swap / strip / holoDrift / dotBoot and
      DOT_BOOT_STEP_MS in lib/motionVariants.ts. */
   --duration-swap: 160ms;
-  --duration-strip: 60s;
+  --duration-strip: 150s;
   --duration-holo-drift: 14s;
   /* Mirrors ease.drift: the phone hologram's foil, eased at both turns. */
   --ease-drift: cubic-bezier(0.37, 0, 0.63, 1);

@@ -64,7 +64,7 @@ export const duration = {
   /** Homepage grid: the caption/strip text swap. */
   swap: 0.16,
   /** The strip's loop, in seconds. A drift, far outside the UI budget on purpose. */
-  strip: 60,
+  strip: 150,
   /** The hologram's idle drift loop, in seconds. */
   holoDrift: 14,
   /** One dot of the matrix boot: its fade-in. */

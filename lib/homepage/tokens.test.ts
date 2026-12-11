@@ -83,8 +83,8 @@ describe("homepage grid tokens", () => {
   it("mirrors the new motion tokens in CSS", () => {
     expect(duration.swap).toBe(0.16);
     expect(rootVar("--duration-swap")).toBe("160ms");
-    expect(duration.strip).toBe(60);
-    expect(rootVar("--duration-strip")).toBe("60s");
+    expect(duration.strip).toBe(150);
+    expect(rootVar("--duration-strip")).toBe("150s");
     expect(duration.holoDrift).toBe(14);
     expect(rootVar("--duration-holo-drift")).toBe("14s");
     expect(duration.dotBoot).toBe(0.24);

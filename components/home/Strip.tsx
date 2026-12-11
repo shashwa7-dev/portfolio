@@ -16,7 +16,10 @@ import { tickerControl } from "@/lib/ticker";
  * 72px words, a 3400px run): two runs, 6800px, cover it, and phones (27px
  * words, 1280px run, under 500px wide) are covered by one. The track hands
  * the count to CSS, which stretches the loop by it, so `--duration-strip`
- * stays the time for one run.
+ * stays the time for one run. Speed check: the old run (845px) took 60s, about
+ * 14px/s; the new run (about 2100px at 1440 x 900) takes 150s, so the drift
+ * stays about 14px/s there. Both scale with the words, so the speed is the
+ * same on any desktop screen.
  */
 const REPEATS = 2;
 
