@@ -11,6 +11,8 @@ const MAX_DT = 0.05;
 const REDUCE = "(prefers-reduced-motion: reduce)";
 /** Where the starter pack badge hangs in this cell instead: the hologram is hidden there (app/globals.css). */
 const BADGE = VARIANT_QUERY.hang;
+/** Below the desktop grid the foil drifts on its own (CSS) instead of following a pointer. */
+const PHONE = "(max-width: 1023px)";
 
 /**
  * The Get in touch cell's grainy hologram: the badge's foil recipe, baked soft
@@ -25,7 +27,9 @@ const BADGE = VARIANT_QUERY.hang;
  * runs only while the tilt settles and writes only changed values. Under
  * reduced motion there are no listeners and no frames: it stays at rest.
  * From 1280px (the badge's query) it is hidden, the starter pack badge hangs
- * in the cell instead, and it has no listeners and no frames either.
+ * in the cell instead, and it has no listeners and no frames either. Below
+ * 1024px it has none as well: the foil drifts by itself there (CSS), and
+ * the cell above it is the phone's Get in touch link (GetInTouch.tsx).
  */
 export default function Hologram() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -41,6 +45,7 @@ export default function Hologram() {
 
     const reduce = matchMedia(REDUCE);
     const badge = matchMedia(BADGE);
+    const phone = matchMedia(PHONE);
     let w = 0;
     let h = 0;
     let tx = 0;
@@ -110,7 +115,7 @@ export default function Hologram() {
 
     let on = false;
     const sync = () => {
-      const live = !reduce.matches && !badge.matches;
+      const live = !reduce.matches && !badge.matches && !phone.matches;
       if (on === live) return;
       on = live;
       if (on) {
@@ -135,9 +140,11 @@ export default function Hologram() {
     sync();
     reduce.addEventListener("change", sync);
     badge.addEventListener("change", sync);
+    phone.addEventListener("change", sync);
     return () => {
       reduce.removeEventListener("change", sync);
       badge.removeEventListener("change", sync);
+      phone.removeEventListener("change", sync);
       hero.removeEventListener("pointermove", onMove);
       hero.removeEventListener("pointerleave", onLeave);
       sizes.disconnect();

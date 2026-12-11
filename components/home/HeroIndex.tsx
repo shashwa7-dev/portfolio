@@ -4,7 +4,11 @@ import { heroIndex } from "@/lib/homepage/content";
 import { sideProjects } from "@/lib/projectsData";
 import { organizations } from "@/lib/workData";
 
-/** The first screen's index: where to go next, each with a count from the data. */
+/**
+ * The first screen's index: where to go next, each with a count from the
+ * data. Below 1024px its rows are 23px at the phone scale k, in the smaller
+ * sans step.
+ */
 export default function HeroIndex() {
   const items = heroIndex({
     orgs: organizations.length,
@@ -16,7 +20,10 @@ export default function HeroIndex() {
       <ul>
         {items.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="home-link flex h-7 items-center justify-between gap-4 text-body">
+            <Link
+              href={item.href}
+              className="home-link flex h-[clamp(18.9px,5.897vw,25.3px)] items-center justify-between gap-(--s-2) text-ui lg:h-7 lg:text-body"
+            >
               <span className="home-link-label">{item.label}</span>
               <span
                 aria-hidden={/\d/.test(item.count) ? undefined : true}

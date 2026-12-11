@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { HERO } from "@/lib/homepage/grid";
 
 /**
@@ -9,7 +9,11 @@ import { HERO } from "@/lib/homepage/grid";
  * real height (a percentage, so a first screen taller than 100dvh still
  * counts): while any of it is in the viewport the dock stays away; once it has
  * all scrolled above, the dock comes back, and it goes again when the visitor
- * returns. A region rather than a line, so an instant jump (an anchor link,
+ * returns. Below 1024px the hero stacks into several screens, so there the
+ * sentinel stops at the same share of one screen when that is shorter
+ * (`.dock-away` in app/globals.css), or the dock would stay away through
+ * most of the hero.
+ * A region rather than a line, so an instant jump (an anchor link,
  * End, "Back to top", back/forward) cannot skip it unseen: a 1px line that
  * starts below the viewport goes from below to above with no callback.
  *
@@ -42,8 +46,8 @@ export default function DockAway() {
       ref={ref}
       aria-hidden
       data-dock-away={away ? "" : undefined}
-      className="pointer-events-none absolute left-0 top-0 w-px"
-      style={{ height: `${HERO.dockRevealAt * 100}%` }}
+      className="dock-away pointer-events-none absolute left-0 top-0 w-px"
+      style={{ "--dock-reveal-at": HERO.dockRevealAt } as CSSProperties}
     />
   );
 }

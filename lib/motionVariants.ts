@@ -18,6 +18,11 @@ export const ease = {
    * this file is that no ease-out can describe an arc that comes back down.
    */
   throw: [0.33, 0.02, 0.62, 1] as const,
+  /**
+   * An idle drift that turns back on itself (`alternate`): eases in and out
+   * at both ends so the turn never jolts. The phone hologram's foil only.
+   */
+  drift: [0.37, 0, 0.63, 1] as const,
 } as const;
 
 export const duration = {

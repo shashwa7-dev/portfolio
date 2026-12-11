@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { cellAt, focusAt, type Rect } from "@/lib/homepage/grid";
+import { cellAt, focusAt, scrollEdges, tipOver, type Rect } from "@/lib/homepage/grid";
 
 /**
  * The hero's one client island: it renders the hero's `<section>` (props
@@ -20,6 +20,12 @@ import { cellAt, focusAt, type Rect } from "@/lib/homepage/grid";
  * One passive pointermove and one pointerleave on the hero, folded into one
  * frame; nothing runs while the pointer is outside. The matrix boot plays
  * once a page load: a client-side return to `/` renders `data-boot="off"`.
+ *
+ * Below 1024px the matrix (`.matrix`) is the timeline's sideways scroller,
+ * and this island runs it: it opens it at the end (now), makes it a named,
+ * focusable region, keeps `.at-start` / `.at-end` on it for the edge fades,
+ * and shows a tapped dot's tooltip above the dot, inside the scroller,
+ * hidden again on any scroll.
  */
 
 /** Set after the first mount; module state, so it lasts until a reload. */
@@ -28,6 +34,10 @@ let booted = false;
 /** Hover devices from 1024px get the highlight and the spotlight; any hover device the tooltip. */
 const WIDE = "(hover: hover) and (min-width: 1024px)";
 const HOVER = "(hover: hover)";
+/** Below the desktop grid, where the matrix scrolls sideways. */
+const PHONE = "(max-width: 1023px)";
+/** How far from a tap a lit dot still counts as tapped, px: the dots are much smaller than a finger. */
+const TAP_REACH = 12;
 /** The tooltip's offset from the pointer and its least margin to the viewport's edge, px. */
 const TIP_OFFSET = 14;
 const TIP_MARGIN = 8;
@@ -77,6 +87,8 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
 
     const wide = matchMedia(WIDE);
     const hover = matchMedia(HOVER);
+    const phone = matchMedia(PHONE);
+    const scroller = hero.querySelector<HTMLElement>(".matrix");
     let geo: Geometry | null = null;
     let last: PointerEvent | null = null;
     let frame = 0;
@@ -112,19 +124,93 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
       }
     };
 
-    const showTip = (lit: Element, x: number, y: number) => {
-      if (lit !== dot) {
-        dot = lit;
-        title.textContent = lit.getAttribute("data-title");
-        detail.textContent = lit.getAttribute("data-detail");
-        tip.dataset.show = "";
-        tipW = tip.offsetWidth;
-        tipH = tip.offsetHeight;
-      }
-      const root = document.documentElement;
-      const left = Math.min(x + TIP_OFFSET, root.clientWidth - tipW - TIP_MARGIN);
-      const top = Math.min(y + TIP_OFFSET, root.clientHeight - tipH - TIP_MARGIN);
+    /** Fills and shows the tooltip for a dot, measuring it only when the dot changes. */
+    const fillTip = (lit: Element) => {
+      if (lit === dot) return;
+      dot = lit;
+      title.textContent = lit.getAttribute("data-title");
+      detail.textContent = lit.getAttribute("data-detail");
+      tip.dataset.show = "";
+      tipW = tip.offsetWidth;
+      tipH = tip.offsetHeight;
+    };
+    const placeTip = (left: number, top: number) => {
       tip.style.transform = `translate(${left}px, ${top}px)`;
+    };
+
+    const showTip = (lit: Element, x: number, y: number) => {
+      fillTip(lit);
+      const root = document.documentElement;
+      const left = Math.max(TIP_MARGIN, Math.min(x + TIP_OFFSET, root.clientWidth - tipW - TIP_MARGIN));
+      const top = Math.max(TIP_MARGIN, Math.min(y + TIP_OFFSET, root.clientHeight - tipH - TIP_MARGIN));
+      placeTip(left, top);
+    };
+
+    // The phone scroller.
+    const edges = () => {
+      if (!scroller) return;
+      const e = scrollEdges(scroller.scrollLeft, scroller.scrollWidth, scroller.clientWidth);
+      scroller.classList.toggle("at-start", e.atStart);
+      scroller.classList.toggle("at-end", e.atEnd);
+    };
+    const onScroll = () => {
+      hideTip();
+      edges();
+    };
+    /** The lit dot nearest the tap, within TAP_REACH. */
+    const litNear = (x: number, y: number): Element | null => {
+      let best: Element | null = null;
+      let reach = TAP_REACH;
+      for (const lit of scroller?.querySelectorAll(".lit") ?? []) {
+        const r = lit.getBoundingClientRect();
+        const d = Math.hypot((r.left + r.right) / 2 - x, (r.top + r.bottom) / 2 - y);
+        if (d <= reach) {
+          reach = d;
+          best = lit;
+        }
+      }
+      return best;
+    };
+    /** A tap on the scroller shows the nearest lit dot's tooltip; a tap anywhere else hides it. */
+    const onTap = (e: MouseEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const lit = scroller && target && scroller.contains(target) ? litNear(e.clientX, e.clientY) : null;
+      if (!scroller || !lit) {
+        hideTip();
+        return;
+      }
+      fillTip(lit);
+      const r = lit.getBoundingClientRect();
+      const box = scroller.getBoundingClientRect();
+      const at = tipOver({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, { w: tipW, h: tipH }, { x0: box.left, x1: box.right });
+      placeTip(at.left, at.top);
+    };
+
+    let phoneOn = false;
+    const syncPhone = () => {
+      if (!scroller || phone.matches === phoneOn) return;
+      phoneOn = phone.matches;
+      if (phoneOn) {
+        scroller.tabIndex = 0;
+        scroller.setAttribute("role", "region");
+        scroller.setAttribute("aria-label", scroller.dataset.scrollLabel ?? "");
+        // Open on now.
+        scroller.scrollLeft = scroller.scrollWidth;
+        edges();
+        scroller.addEventListener("scroll", onScroll, { passive: true });
+        hero.addEventListener("click", onTap);
+        // The tooltip is fixed to the viewport: it would part from its dot.
+        window.addEventListener("scroll", hideTip, { passive: true });
+        return;
+      }
+      scroller.removeAttribute("tabindex");
+      scroller.removeAttribute("role");
+      scroller.removeAttribute("aria-label");
+      scroller.classList.remove("at-start", "at-end");
+      scroller.removeEventListener("scroll", onScroll);
+      hero.removeEventListener("click", onTap);
+      window.removeEventListener("scroll", hideTip);
+      hideTip();
     };
 
     const tick = () => {
@@ -188,20 +274,28 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
       }
     };
 
-    // The tracks only change when the hero or the stats row (under r4) resizes.
+    // The tracks only change when the hero or the stats row (under r4) resizes;
+    // so do the phone scroller's width and so its edges.
     const resize = new ResizeObserver(() => {
       geo = null;
+      if (phoneOn) edges();
     });
     resize.observe(hero);
     const stats = hero.querySelector('[data-cell="stats"]');
     if (stats) resize.observe(stats);
 
     listen();
+    syncPhone();
     hover.addEventListener("change", listen);
     wide.addEventListener("change", onWide);
+    phone.addEventListener("change", syncPhone);
     return () => {
       hover.removeEventListener("change", listen);
       wide.removeEventListener("change", onWide);
+      phone.removeEventListener("change", syncPhone);
+      scroller?.removeEventListener("scroll", onScroll);
+      hero.removeEventListener("click", onTap);
+      window.removeEventListener("scroll", hideTip);
       resize.disconnect();
       hero.removeEventListener("pointermove", onMove);
       hero.removeEventListener("pointerleave", onLeave);

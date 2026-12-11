@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HERO, cellAt, fitInk, fitTag, focusAt, matrixPitch } from "./grid";
+import { HERO, cellAt, fitInk, fitTag, focusAt, matrixPitch, scrollEdges, tipOver } from "./grid";
 
 const W = 1440;
 const cols = [0, ...HERO.cols.map((f) => Math.round(f * W)), W]; // [0,436,691,838,1073,1440]
@@ -61,6 +61,27 @@ describe("grid maths", () => {
     expect(focusAt(500, rows[2], g)).toBe("reach");
     expect(focusAt(500, g.matrixTop, g)).toBe("reach");
     expect(focusAt(cols[1], 600, g)).toBe("reach");
+  });
+
+  it("tells which ends of the phone timeline are reached, within 2px", () => {
+    expect(scrollEdges(0, 600, 300)).toEqual({ atStart: true, atEnd: false });
+    expect(scrollEdges(2, 600, 300)).toEqual({ atStart: true, atEnd: false });
+    expect(scrollEdges(3, 600, 300)).toEqual({ atStart: false, atEnd: false });
+    expect(scrollEdges(298, 600, 300)).toEqual({ atStart: false, atEnd: true });
+    expect(scrollEdges(297, 600, 300)).toEqual({ atStart: false, atEnd: false });
+    expect(scrollEdges(0, 300, 300)).toEqual({ atStart: true, atEnd: true }); // nothing to scroll
+  });
+
+  it("puts a tapped dot's tooltip above it, inside the scroller", () => {
+    const box = { x0: 20, x1: 370 };
+    const tip = { w: 160, h: 50 };
+    const dot = (x: number, y: number) => ({ x0: x - 2, x1: x + 2, y0: y - 2, y1: y + 2 });
+    expect(tipOver(dot(200, 300), tip, box)).toEqual({ left: 120, top: 240 });
+    expect(tipOver(dot(30, 300), tip, box).left).toBe(28); // held off the left edge
+    expect(tipOver(dot(360, 300), tip, box).left).toBe(202); // and the right
+    expect(tipOver(dot(200, 40), tip, box).top).toBe(50); // below when there is no room above
+    // Never off the left edge, even in a scroller narrower than the tooltip.
+    expect(tipOver(dot(60, 300), { w: 400, h: 50 }, box).left).toBe(28);
   });
 
   it("keeps the CSS grid on the same fractions", () => {

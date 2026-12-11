@@ -79,3 +79,37 @@ export function focusAt(
   if (x < g.cols[4]) return "ship";
   return "years";
 }
+
+/**
+ * Which ends of the phone timeline's scroller are reached, `tolerance` px
+ * either side (sub-pixel scroll positions never land exactly on an end).
+ * Both when there is nothing to scroll.
+ */
+export function scrollEdges(
+  left: number,
+  scrollWidth: number,
+  clientWidth: number,
+  tolerance = 2,
+): { atStart: boolean; atEnd: boolean } {
+  return { atStart: left <= tolerance, atEnd: left + clientWidth >= scrollWidth - tolerance };
+}
+
+/** The tooltip's least distance to the scroller's sides, and its gap from the dot, px. */
+const TIP_INSET = 8;
+
+/**
+ * Where a tapped dot's tooltip goes, in viewport px: centred above the dot
+ * and held `TIP_INSET` inside the scroller's sides (the left one wins when
+ * the scroller is narrower than the tooltip), or below the dot when there is
+ * no room above it in the viewport.
+ */
+export function tipOver(
+  dot: Rect,
+  tip: { w: number; h: number },
+  box: { x0: number; x1: number },
+): { left: number; top: number } {
+  const centre = (dot.x0 + dot.x1) / 2;
+  const left = Math.max(box.x0 + TIP_INSET, Math.min(box.x1 - tip.w - TIP_INSET, centre - tip.w / 2));
+  const above = dot.y0 - tip.h - TIP_INSET;
+  return { left, top: above >= TIP_INSET ? above : dot.y1 + TIP_INSET };
+}

@@ -12,9 +12,11 @@ import { organizations } from "@/lib/workData";
  * in lib/homepage/grid.ts), so it needs no layout JavaScript; the boot, the
  * "now" pulse and every spotlight are CSS ("Homepage stats and timeline" in
  * app/globals.css). Its key and the 1M+ leader sit in the same container, so
- * they share the pitch. Server-rendered
- * only: the hero's client island reads the `.lit` circles' data attributes
- * for its tooltip and sets `data-focus` on `[data-hero]`.
+ * they share the pitch. Below 1024px the pitch is fixed instead (9px a month
+ * at the phone scale) and the matrix scrolls sideways in its own box, the
+ * key above it. Server-rendered only: the hero's client island reads the
+ * `.lit` circles' data attributes for its tooltip, sets `data-focus` on
+ * `[data-hero]`, and runs the phone scroller.
  */
 
 /** Units per cell; a circle sits at the centre of its cell. */
@@ -86,7 +88,12 @@ export default function Matrix({ timeline: t }: { timeline: Timeline }) {
           }
         />
       )}
-      <div className="matrix">
+      {/* Below 1024px this is the timeline's own sideways scroller: the
+          hero's island makes it focusable under this name there. */}
+      <div
+        className="matrix"
+        data-scroll-label={`Timeline, ${formatMonth({ year: t.startYear, month: 1 })} to now. Scroll sideways.`}
+      >
         <svg aria-hidden viewBox={`0 0 ${CELL * t.months} ${CELL * ROWS}`} className="matrix-svg">
           <defs>
             <pattern id={offId} width={CELL} height={CELL} patternUnits="userSpaceOnUse">
@@ -129,7 +136,8 @@ const KEY = [
 /**
  * The matrix's key. Inside the matrix's container, so each item leads with
  * one matrix cell at the matrix's own pitch; from 1024px CSS places it in the
- * empty cell left of L1, on the matrix's bottom row. Hidden from screen
+ * empty cell left of L1, on the matrix's bottom row, and below 1024px above
+ * the matrix. Hidden from screen
  * readers with the matrix it explains; the list under the matrix carries the
  * same facts.
  */

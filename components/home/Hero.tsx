@@ -31,6 +31,12 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * HeroInteractions, the client island for the cell highlight, the stat
  * spotlight and the dot tooltips. DockAway keeps the global dock hidden
  * while this screen is in view.
+ *
+ * Below 1024px the same cells stack on the phone grid (app/globals.css):
+ * margin lines at --m, a middle line at 60%, identity beside the hologram
+ * (there the mail link itself), the wordmark beside the tag, the lede beside
+ * the index, the stats 2 + 1, the key, the timeline on its own sideways
+ * scroller, then the strip. The empty spacer and rule cells are not shown.
  */
 export default function Hero() {
   // "Now" is the render time: the homepage is static and regenerated daily

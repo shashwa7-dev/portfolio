@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import config from "../../tailwind.config";
-import { COPY_HOLD_MS, DOT_BOOT_STEP_MS, duration } from "../motionVariants";
+import { COPY_HOLD_MS, DOT_BOOT_STEP_MS, duration, ease } from "../motionVariants";
 
 const css = readFileSync("app/globals.css", "utf8");
 
@@ -93,6 +93,8 @@ describe("homepage grid tokens", () => {
     expect(rootVar("--dot-boot-step")).toBe("11ms");
     expect(COPY_HOLD_MS).toBe(1600);
     expect(duration.ticker).toBe(40);
+    expect(ease.drift).toEqual([0.37, 0, 0.63, 1]);
+    expect(rootVar("--ease-drift")).toBe(`cubic-bezier(${ease.drift.join(", ")})`);
   });
 
   it("adds the three-face type keys and the wordmark tracking", () => {
@@ -119,6 +121,13 @@ describe("homepage grid tokens", () => {
     expect(contrast(`hsl(${ring})`, paper)).toBeGreaterThanOrEqual(3);
     // The darkest stop of the foil, before its tint and opacity lighten it.
     expect(contrast(`hsl(${ring})`, "#a7b6f4")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("inks the phone's Get in touch link in the light foreground, on the hologram's paper in both themes", () => {
+    const ink = readVar(/^\.home-contact-link$/, "color");
+    expect(ink).toBe(`hsl(${rootVar("--foreground")})`);
+    expect(contrast(ink, readVar(/^\.home-holo$/, "background"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(ink, "#a7b6f4")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("hides the hologram from the badge's 1280px, on the page's own paper and ring", () => {
