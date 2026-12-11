@@ -23,6 +23,7 @@ import {
 import { easeToward, foilMoved, foilShift, pointerTilt } from "@/lib/starter-pack/holo";
 import { HOLE, WINDOW } from "@/lib/starter-pack/layout";
 import { createFrameClock, STEP } from "@/lib/starter-pack/loop";
+import { STRANDS, strandsPath } from "@/lib/starter-pack/strands";
 import { closeTray, createTray, openTray, settleTray, stepTray } from "@/lib/starter-pack/tray";
 import { playClack, primeClack } from "./clackSound";
 
@@ -37,9 +38,7 @@ export type SimRefs = {
   hang: RefObject<HTMLDivElement | null>;
   tilt: RefObject<HTMLElement | null>;
   balls: RefObject<HTMLDivElement | null>;
-  edge: RefObject<SVGPathElement | null>;
   fill: RefObject<SVGPathElement | null>;
-  stitch: RefObject<SVGPathElement | null>;
   clip: RefObject<SVGGElement | null>;
 };
 
@@ -68,9 +67,7 @@ export function useStarterPackSim(
   const hang = useRef<HTMLDivElement>(null);
   const tilt = useRef<HTMLElement>(null);
   const balls = useRef<HTMLDivElement>(null);
-  const edge = useRef<SVGPathElement>(null);
   const fill = useRef<SVGPathElement>(null);
-  const stitch = useRef<SVGPathElement>(null);
   const clip = useRef<SVGGElement>(null);
   // Set by the running effect; a no-op before it starts and after it stops.
   const shippedImpl = useRef<(open: boolean) => void>(() => {});
@@ -120,11 +117,9 @@ export function useStarterPackSim(
     const hangEl = hang.current;
     const tiltEl = tilt.current;
     const host = balls.current;
-    const edgeEl = edge.current;
     const fillEl = fill.current;
-    const stitchEl = stitch.current;
     const clipEl = clip.current;
-    if (!ready || !rootEl || !worldEl || !hangEl || !tiltEl || !host || !edgeEl || !fillEl || !stitchEl || !clipEl) return;
+    if (!ready || !rootEl || !worldEl || !hangEl || !tiltEl || !host || !fillEl || !clipEl) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
@@ -179,7 +174,7 @@ export function useStarterPackSim(
     // end, which reaches about 34px out) comes within MARGIN of its edge; a bigger PAD
     // refits less but repaints more area every frame, so keep it tight. It is
     // placed with a transform; only a change of size costs a layout.
-    const svgEl = edgeEl.ownerSVGElement;
+    const svgEl = fillEl.ownerSVGElement;
     const PAD = 80;
     const MARGIN = 36;
     // The strap is pinned at the page's top edge (layout: anchorY 0), so it
@@ -197,6 +192,9 @@ export function useStarterPackSim(
         if (q.x > x1) x1 = q.x;
         if (q.y > y1) y1 = q.y;
       }
+      // Both threads, half the spacing either side of the points.
+      x0 -= STRANDS.spacing / 2;
+      x1 += STRANDS.spacing / 2;
       const inside =
         box.w > 0 && x0 >= box.x + MARGIN && y0 >= box.y + MARGIN && x1 <= box.x + box.w - MARGIN && y1 <= box.y + box.h - MARGIN;
       if (inside) return;
@@ -225,16 +223,8 @@ export function useStarterPackSim(
         lastFoil.y = shift.y;
         lastFoil.glint = shift.glint;
       }
-      const p = lanyard.points;
-      let d = `M${p[0].x} ${Math.min(p[0].y, STRAP_TOP)} L${p[0].x} ${p[0].y}`;
-      for (let i = 1; i < p.length - 1; i++) {
-        d += ` Q${p[i].x} ${p[i].y} ${(p[i].x + p[i + 1].x) / 2} ${(p[i].y + p[i + 1].y) / 2}`;
-      }
-      // The strap ends at the top of the clip's body.
-      d += ` L${c.x} ${c.y - 30}`;
-      edgeEl.setAttribute("d", d);
-      fillEl.setAttribute("d", d);
-      stitchEl.setAttribute("d", d);
+      // The threads end at the top of the clip's body.
+      fillEl.setAttribute("d", strandsPath(lanyard.points, STRAP_TOP, c.x, c.y - 30));
       fitRope(c);
       clipEl.setAttribute("transform", `translate(${c.x} ${c.y}) rotate(${(angle * 180) / Math.PI})`);
       for (const { id, el } of ballEls) {
@@ -474,5 +464,5 @@ export function useStarterPackSim(
     };
   }, [ready]);
 
-  return { root, world, hang, tilt, balls, edge, fill, stitch, clip, setShipped };
+  return { root, world, hang, tilt, balls, fill, clip, setShipped };
 }

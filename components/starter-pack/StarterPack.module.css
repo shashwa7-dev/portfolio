@@ -59,9 +59,6 @@
   /* WebKit otherwise paints the 3D card over the strap and clip. */
   transform: translateZ(0);
 }
-.ropeEdge {
-  stroke: color-mix(in oklch, var(--ink) 70%, black);
-}
 .ropeFill {
   stroke: var(--ink);
 }

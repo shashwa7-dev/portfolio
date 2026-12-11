@@ -49,9 +49,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     hang: hangRef,
     tilt: tiltRef,
     balls: ballsRef,
-    edge: edgeRef,
     fill: fillRef,
-    stitch: stitchRef,
     clip: clipRef,
     setShipped,
   } = useStarterPackSim(scale, anchor, segLen, bounds, ready && visible);
@@ -103,7 +101,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
           <div ref={hangRef} className={s.hang} style={{ visibility: "hidden" }}>
             <Card tiltRef={tiltRef} ballsRef={ballsRef} shipped={shipped} onToggle={onToggle} />
           </div>
-          <Lanyard edgeRef={edgeRef} fillRef={fillRef} stitchRef={stitchRef} clipRef={clipRef} />
+          <Lanyard fillRef={fillRef} clipRef={clipRef} />
         </div>
       )}
     </div>
