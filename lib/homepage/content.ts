@@ -1,11 +1,10 @@
 export const ROLE = "Design engineer, Bengaluru";
 export const LEDE = "I build interfaces that scale to millions and still feel hand-made.";
 
-/** The three phrases on the strip; the address between them is `contactEmail`. */
+/** The two phrases on the strip; `Strip.tsx` runs `contactEmail` after them. */
 export const STRIP_PHRASES = [
   "Open to work",
-  "Design engineering for AI and Web3 teams",
-  "Bengaluru, working worldwide",
+  "Design engineer for AI and Web3 teams",
 ] as const;
 
 const pad2 = (n: number) => String(n).padStart(2, "0");

@@ -7,8 +7,7 @@ describe("homepage copy", () => {
     expect(ROLE).toBe("Design engineer, Bengaluru");
     expect(STRIP_PHRASES).toEqual([
       "Open to work",
-      "Design engineering for AI and Web3 teams",
-      "Bengaluru, working worldwide",
+      "Design engineer for AI and Web3 teams",
     ]);
   });
 

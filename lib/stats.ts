@@ -53,7 +53,8 @@ export const stats: Stat[] = [
 ];
 
 /**
- * The hero's stats, in order. Leaves out the Spacelab model count (the OG card
+ * The hero's stats, in order, each with a one-word label (the long wording
+ * stays in `stats` for the OG card and the markdown route). Leaves out the Spacelab model count (the OG card
  * still quotes it). Each carries the evidence the homepage spotlights.
  */
 export type HeroStat = Stat & { evidence: NonNullable<Stat["evidence"]> };
@@ -61,8 +62,9 @@ export type HeroStat = Stat & { evidence: NonNullable<Stat["evidence"]> };
 export const heroStats: HeroStat[] = [
   {
     ...stats[0],
+    c: "users",
     evidence: { kind: "project", org: "dehidden", slug: "coinbase-polygon-nft" },
   },
-  { ...stats[1], evidence: { kind: "ships" } },
-  { ...stats[3], evidence: { kind: "span" } },
+  { ...stats[1], c: "shipped", evidence: { kind: "ships" } },
+  { ...stats[3], n: "5+", c: "years", evidence: { kind: "span" } },
 ];
