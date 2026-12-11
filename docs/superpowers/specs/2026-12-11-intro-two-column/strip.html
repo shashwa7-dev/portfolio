@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strip variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=IBM+Plex+Mono:wght@400;500&family=Doto:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: hsl(40 33% 98.5%); --ink: hsl(35 9% 11%); --muted: hsl(35 5% 40%); --line: hsl(35 10% 87%);
+    --signal: #087068; --signal-dark: #22c7ad; --night: #15130f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e0; font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); padding: 32px 40px 80px; -webkit-font-smoothing: antialiased; }
+  .intro { max-width: 1100px; margin: 0 auto 28px; }
+  .intro h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .intro p, .intro li { color: #555; font-size: 15px; line-height: 1.55; }
+  .intro ul { padding-left: 20px; margin-top: 6px; }
+  .opt { max-width: 1440px; margin: 0 auto 44px; cursor: pointer; }
+  .opt h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .opt .why { color: #555; font-size: 14px; margin-bottom: 12px; max-width: 92ch; line-height: 1.45; }
+  .opt.selected .ctx { outline: 3px solid var(--signal); outline-offset: 4px; }
+  /* a slice of the first screen: the timeline's last rows, then the strip */
+  .ctx { background: var(--paper); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 30px rgba(0,0,0,.08); overflow: hidden; }
+  .ctx .above { height: 54px; display: grid; grid-template-columns: 30.3% 1fr; border-bottom: 0; }
+  .ctx .above .l { border-right: 1px solid var(--line); padding: 0 18px; display: flex; align-items: flex-end; padding-bottom: 12px; font: 12px "IBM Plex Mono", monospace; color: var(--muted); }
+  .ctx .above .r { background-image: radial-gradient(circle, hsl(35 10% 86%) 1.4px, transparent 1.6px); background-size: 16.7px 16.7px; background-position: 18px 4px; }
+
+  .strip { position: relative; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+  .track { display: flex; align-items: center; flex: none; animation: run var(--dur, 40s) linear infinite; }
+  .strip:hover .track { animation-play-state: paused; }
+  @keyframes run { to { transform: translateX(-50%); } }
+  .pause { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; z-index: 2; }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+
+  /* 1. Tape measure: a black tape, ticks every 1/8, numbers every inch, the words riding on it */
+  .tape { height: 96px; background: var(--night); color: var(--paper); }
+  .tape .track { height: 100%; }
+  .tape .seg { position: relative; height: 100%; display: flex; align-items: flex-end; padding: 0 0 16px 0; }
+  .tape .ticks { position: absolute; inset: 0 0 auto 0; height: 30px;
+    background-image: linear-gradient(90deg, hsl(40 20% 92%) 1.5px, transparent 1.5px), linear-gradient(90deg, hsl(40 20% 80%) 1px, transparent 1px), linear-gradient(90deg, hsl(40 20% 60%) 1px, transparent 1px), linear-gradient(90deg, hsl(40 20% 42%) 1px, transparent 1px);
+    background-size: 96px 30px, 96px 20px, 48px 13px, 24px 8px;
+    background-position: 0 0, 48px 0, 24px 0, 12px 0;
+    background-repeat: repeat-x; }
+  .tape .num { position: absolute; top: 30px; font: 500 11px "IBM Plex Mono", monospace; color: hsl(40 20% 70%); transform: translateX(4px); }
+  .tape .num.sig { color: var(--signal-dark); }
+  .tape .words { display: flex; align-items: baseline; gap: 34px; padding-left: 60px; position: relative; z-index: 1; }
+  .tape .w { font: 600 30px/1 "DM Sans"; letter-spacing: -0.02em; }
+  .tape .w.m { font: 500 15px "IBM Plex Mono", monospace; color: hsl(40 20% 75%); letter-spacing: 0; }
+  .tape .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--signal-dark); transform: translateY(-6px); }
+  .tape .pause { border: 1px solid #3d3933; color: var(--paper); background: var(--night); top: auto; bottom: 14px; transform: none; }
+
+  /* 2. LED board: big Doto letters lit on a dark dot grid */
+  .led { height: 96px; background: #0c0b09;
+    background-image: radial-gradient(circle, #1f1d19 1.6px, transparent 1.8px); background-size: 7px 7px; }
+  .led .item { font: 900 46px/1 "Doto", monospace; letter-spacing: .02em; color: var(--signal-dark); text-shadow: 0 0 12px rgba(34,199,173,.35); padding: 0 28px; }
+  .led .item.w { color: #f2ece1; text-shadow: 0 0 10px rgba(242,236,225,.25); }
+  .led .sep { font: 900 30px "Doto", monospace; color: #3a3630; }
+  .led .pause { border: 1px solid #3d3933; color: #ccc; background: #0c0b09; }
+
+  /* 3. Big type: alternating filled and outlined words, spearmint marks */
+  .big { height: 104px; background: var(--night); }
+  .big .item { font: 600 60px/1 "DM Sans"; letter-spacing: -0.035em; color: var(--paper); padding: 0 26px; }
+  .big .item.o { color: transparent; -webkit-text-stroke: 1.2px hsl(40 20% 85%); }
+  .big .item.m { font: 500 22px "IBM Plex Mono", monospace; letter-spacing: 0; color: hsl(40 20% 72%); }
+  .big .mark { width: 14px; height: 14px; border-radius: 50%; background: var(--signal-dark); flex: none; }
+  .big .pause { border: 1px solid #3d3933; color: #ccc; background: var(--night); }
+
+  /* 4. Split-flap board: no scroll; the tiles flip through four short lines */
+  .flap { height: 96px; background: #121110; justify-content: center; gap: 6px; }
+  .flap .tile { width: 34px; height: 52px; border-radius: 4px; background: linear-gradient(#26231f 50%, #1d1b18 50%); position: relative; display: grid; place-items: center;
+    font: 600 32px/1 "IBM Plex Mono", monospace; color: #f2ece1; box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 2px 4px rgba(0,0,0,.5); transform-origin: 50% 50%; }
+  .flap .tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #0b0a09; }
+  .flap .tile.sp { background: transparent; box-shadow: none; }
+  .flap .tile.sig { color: var(--signal-dark); }
+  .flap .tile.flip { animation: flip 260ms cubic-bezier(0.77, 0, 0.175, 1); }
+  @keyframes flip { 50% { transform: scaleY(0.05); } }
+  .flap .label { position: absolute; left: 64px; top: 50%; transform: translateY(-50%); font: 500 11px "IBM Plex Mono", monospace; color: #6d665c; letter-spacing: .08em; }
+  .flap .pause { border: 1px solid #3d3933; color: #ccc; background: #121110; }
+
+  /* 5. Spearmint band: the brand colour as the base, big words, a fixed Say hi at the end */
+  .mint { height: 96px; background: var(--signal); color: #f4fbf9; }
+  .mint .item { font: 600 44px/1 "DM Sans"; letter-spacing: -0.03em; padding: 0 22px; }
+  .mint .item.m { font: 500 17px "IBM Plex Mono", monospace; letter-spacing: 0; color: #bfe6df; }
+  .mint .star { font: 900 26px "Doto", monospace; color: #0b3f3a; }
+  .mint .end { position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 18px 0 48px; background: linear-gradient(90deg, transparent, var(--signal) 40%); z-index: 2; }
+  .mint .say { height: 44px; padding: 0 18px; border-radius: 11px; background: #f4fbf9; color: #08413b; font: 600 15px "DM Sans"; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 0 #fff inset, 0 2px 6px rgba(0,0,0,.18); }
+  .mint .pause { border: 1px solid #2f8a81; color: #e0f3ef; background: var(--signal); }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Five strips for the foot of the first screen</h1>
+  <p>Shorter copy in all five: <b>Open to work</b>, <b>Design engineer for AI and Web3 teams</b>, <b>contact@shashwa7.in</b>. "Bengaluru, working worldwide" is gone (your role line already says Bengaluru). Each is shown under the timeline's last rows, at its real size on a 1440px screen. All of them pause on hover and keep the pause button at the left end; under reduced motion they stand still. Click the ones you like.</p>
+</div>
+
+<div class="opt" data-choice="tape" onclick="toggleSelect(this)">
+  <h2>1. Tape measure</h2>
+  <p class="why">A black measuring tape: ticks every eighth, a number every inch, the words riding on the tape as it slides past. A nod to "hand-made" and to building to measure. The one-inch mark that lines up with "now" could be spearmint.</p>
+  <div class="ctx"><div class="above"><div class="l">a dot a month</div><div class="r"></div></div>
+    <div class="strip tape" style="--dur:46s"><span class="pause">❚❚</span><div class="track" data-tape></div></div></div>
+</div>
+
+<div class="opt" data-choice="led" onclick="toggleSelect(this)">
+  <h2>2. LED board</h2>
+  <p class="why">Big Doto letters lit on a dark dot grid, like a station sign: spearmint for "Open to work", warm white for the rest. Talks to the dot timeline right above it.</p>
+  <div class="ctx"><div class="above"><div class="l">a dot a month</div><div class="r"></div></div>
+    <div class="strip led" style="--dur:38s"><span class="pause">❚❚</span><div class="track" data-items="led"></div></div></div>
+</div>
+
+<div class="opt" data-choice="big" onclick="toggleSelect(this)">
+  <h2>3. Big type</h2>
+  <p class="why">Oversized words alternating filled and outlined, a spearmint dot between them, the address in mono. The most editorial; pure typography, no new device.</p>
+  <div class="ctx"><div class="above"><div class="l">a dot a month</div><div class="r"></div></div>
+    <div class="strip big" style="--dur:44s"><span class="pause">❚❚</span><div class="track" data-items="big"></div></div></div>
+</div>
+
+<div class="opt" data-choice="flap" onclick="toggleSelect(this)">
+  <h2>4. Split-flap board</h2>
+  <p class="why">No scrolling: a row of flap tiles flips through four short lines every few seconds (OPEN TO WORK, DESIGN ENGINEER, AI + WEB3 TEAMS, SAY HI). Calmer than a moving strip and very tactile; under reduced motion it holds the first line.</p>
+  <div class="ctx"><div class="above"><div class="l">a dot a month</div><div class="r"></div></div>
+    <div class="strip flap"><span class="pause">❚❚</span><span class="label">STATUS</span><div class="tiles" style="display:flex;gap:6px" data-flap></div></div></div>
+</div>
+
+<div class="opt" data-choice="mint" onclick="toggleSelect(this)">
+  <h2>5. Spearmint band</h2>
+  <p class="why">The brand colour as the strip itself, big white words, and a fixed "Say hi" button at the right end, so the strip is also a way to get in touch. Stands out the most; the page's one block of colour.</p>
+  <div class="ctx"><div class="above"><div class="l">a dot a month</div><div class="r"></div></div>
+    <div class="strip mint" style="--dur:42s"><span class="pause">❚❚</span><div class="track" data-items="mint"></div><div class="end"><span class="say">Say hi ↗</span></div></div></div>
+</div>
+
+<script>
+  const twice = (html) => html + html;
+  // 2, 3, 5: repeated items
+  const sets = {
+    led: `<span class="item">OPEN TO WORK</span><span class="sep">✦</span><span class="item w">DESIGN ENGINEER FOR AI + WEB3 TEAMS</span><span class="sep">✦</span><span class="item w">CONTACT@SHASHWA7.IN</span><span class="sep">✦</span>`,
+    big: `<span class="item">Open to work</span><span class="mark"></span><span class="item o">Design engineer</span><span class="mark"></span><span class="item">for AI and Web3 teams</span><span class="mark"></span><span class="item m">contact@shashwa7.in</span><span class="mark"></span>`,
+    mint: `<span class="item">Open to work</span><span class="star">*</span><span class="item">Design engineer for AI and Web3 teams</span><span class="star">*</span><span class="item m">contact@shashwa7.in</span><span class="star">*</span>`,
+  };
+  document.querySelectorAll('[data-items]').forEach(t => t.innerHTML = twice(sets[t.dataset.items].repeat(2)));
+
+  // 1: the tape, 96px an inch, words placed along it
+  (function () {
+    const t = document.querySelector('[data-tape]');
+    const inches = 24, w = inches * 96;
+    let nums = '';
+    for (let i = 0; i < inches; i++) nums += `<span class="num${i === 12 ? ' sig' : ''}" style="left:${i * 96}px">${i + 1}</span>`;
+    const words = `<div class="words"><span class="w">Open to work</span><span class="dot"></span><span class="w">Design engineer for AI and Web3 teams</span><span class="dot"></span><span class="w m">contact@shashwa7.in</span><span class="dot"></span><span class="w">Open to work</span><span class="dot"></span><span class="w">Design engineer for AI and Web3 teams</span></div>`;
+    const seg = `<div class="seg" style="width:${w}px"><div class="ticks"></div>${nums}${words}</div>`;
+    t.innerHTML = seg + seg;
+  })();
+
+  // 4: split-flap, 16 tiles
+  (function () {
+    const lines = ['OPEN TO WORK', 'DESIGN ENGINEER', 'AI + WEB3 TEAMS', 'SAY HI'];
+    const n = 16, box = document.querySelector('[data-flap]');
+    const pad = s => { const l = Math.floor((n - s.length) / 2); return (' '.repeat(l) + s).padEnd(n, ' '); };
+    box.innerHTML = Array.from({ length: n }, () => '<span class="tile"></span>').join('');
+    const tiles = [...box.children];
+    const show = (s, animate) => pad(s).split('').forEach((ch, i) => {
+      const el = tiles[i];
+      const set = () => { el.textContent = ch.trim(); el.classList.toggle('sp', ch === ' '); el.classList.toggle('sig', s === 'OPEN TO WORK' && ch !== ' '); };
+      if (!animate) return set();
+      setTimeout(() => { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); setTimeout(set, 130); }, i * 35);
+    });
+    let k = 0; show(lines[0], false);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      setInterval(() => { k = (k + 1) % lines.length; show(lines[k], true); }, 3200);
+  })();
+</script>
+</body>
+</html>

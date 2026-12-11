@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intro: clips and a grounded figure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=IBM+Plex+Mono:wght@400;500&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: hsl(40 33% 98.5%); --ink: hsl(35 9% 11%); --muted: hsl(35 5% 40%); --subtle: hsl(35 5% 44%);
+    --line: hsl(35 10% 87%); --signal: #087068; --pad: 18px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e0; font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); padding: 32px 40px 80px; -webkit-font-smoothing: antialiased; }
+  .intro { max-width: 1100px; margin: 0 auto 20px; }
+  .intro h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .intro p { color: #555; font-size: 15px; line-height: 1.55; margin-bottom: 8px; }
+  .intro ul { color: #555; font-size: 15px; line-height: 1.55; padding-left: 20px; margin-bottom: 12px; }
+  .controls { max-width: 1440px; margin: 0 auto 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; color: #444; }
+  .controls button { font: inherit; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #cfc9bf; background: #fff; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls .sep { width: 1px; height: 20px; background: #cfc9bf; margin: 0 6px; }
+  .stage { max-width: 1440px; margin: 0 auto; width: 100%; position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 30px rgba(0,0,0,.08); }
+  .vp { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: var(--paper); }
+
+  .f { container-type: inline-size; height: 100%; margin: 0 auto; display: grid; position: relative;
+       grid-template-columns: 30.3% repeat(3, minmax(0, 1fr)); grid-template-rows: 30% 20% 14% 1fr 7.7%; }
+  .c { border: 0 solid var(--line); padding: var(--pad); min-width: 0; min-height: 0; position: relative; }
+  .name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; }
+  .role { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .meta { font: 12px/1.6 "IBM Plex Mono", monospace; color: var(--subtle); }
+  .live { color: var(--signal); }
+  .avatar { width: 18px; height: 18px; border-radius: 50%; background: url(../../../../public/images/avatar.png) center / cover; filter: grayscale(1); display: inline-block; margin-right: 8px; flex: none; }
+  .ctas { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .btn { height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .btn.p { background: linear-gradient(#2b2925, #171512); color: #f6f3ee; box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 1px 2px rgba(0,0,0,.25); }
+  .btn.o { background: linear-gradient(#fff, #f6f3ee); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.06); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+  .wm { font-weight: 600; letter-spacing: -0.045em; line-height: .74; white-space: nowrap; font-size: 12.4cqw; }
+  .wm i { color: var(--signal); font-style: normal; }
+  .tag { font-style: italic; font-weight: 300; color: var(--muted); white-space: nowrap; line-height: 1; font-size: 2.6cqw; padding-bottom: .1cqw; }
+  .lede { font-size: 18px; line-height: 1.45; max-width: 30ch; text-wrap: pretty; }
+  .idx a { display: flex; justify-content: space-between; height: 28px; align-items: center; font-size: 16px; }
+  .idx a span:last-child { font: 12px "IBM Plex Mono", monospace; color: var(--subtle); }
+  .stat { text-align: right; display: flex; flex-direction: column; justify-content: flex-end; }
+  .stat .n { font-family: "Doto", monospace; font-weight: 900; font-size: 64px; line-height: .9; }
+  .stat .cap { font: 12px "IBM Plex Mono", monospace; color: var(--muted); margin-top: 10px; }
+  .key { display: flex; flex-direction: column; gap: 6px; font: 12px "IBM Plex Mono", monospace; color: var(--muted); }
+  .key b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  .key .k-title { color: var(--subtle); margin-bottom: 4px; }
+  .strip { background: #15130f; color: #efe9df; font: 13px "IBM Plex Mono", monospace; display: flex; align-items: center; gap: 28px; padding: 0 var(--pad); white-space: nowrap; overflow: hidden; border: 0; grid-column: 1 / -1; grid-row: 5; }
+  .strip .pause { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #3d3933; display: grid; place-items: center; font-size: 9px; flex: none; }
+  .strip .star { color: #22c7ad; }
+  .tl svg { width: 100%; height: 100%; display: block; }
+
+  .id { grid-area: 1 / 1 / 3 / 2; border-width: 0 1px 1px 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .wmc { grid-area: 1 / 2 / 2 / 5; border-width: 0 0 1px 0; display: flex; align-items: flex-end; justify-content: space-between; }
+  .ld { grid-area: 2 / 2 / 3 / 4; border-width: 0 0 1px 0; }
+  .ix { grid-area: 2 / 4; border-width: 0 0 1px 0; }
+  .ky { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; display: flex; align-items: flex-end; }
+  .s1 { grid-area: 3 / 2; border-width: 0 1px 1px 0; }
+  .s2 { grid-area: 3 / 3; border-width: 0 1px 1px 0; }
+  .s3 { grid-area: 3 / 4; border-width: 0 0 1px 0; }
+  .tl { grid-area: 4 / 2 / 5 / 5; }
+
+  /* ---------- Clips: a small dot drawing in each stat's free top-left corner ---------- */
+  .clip { position: absolute; top: var(--pad); left: var(--pad); width: 56px; height: 56px; }
+  .clip svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .clip .d { fill: hsl(35 12% 88%); }
+  .clip .on { fill: var(--ink); opacity: 0; transform: scale(.6); transform-box: fill-box; transform-origin: center; }
+  .clip .on.sig { fill: var(--signal); }
+  .play .clip .on { animation: dot-in 240ms var(--ease-out) both; animation-delay: var(--t); }
+  @keyframes dot-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+  /* the "now" dot of each clip keeps a slow pulse once it has landed */
+  .play .clip .on.sig.pulse { animation: dot-in 240ms var(--ease-out) both, pulse 2.4s ease-in-out calc(var(--t) + 400ms) infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* ---------- The figure: stands on the line, with a contact shadow ---------- */
+  .fig { position: absolute; right: calc(var(--pad) + 8px); bottom: 0; height: 74%; aspect-ratio: 262 / 829; }
+  .fig .body { position: absolute; inset: 0; transform-origin: 50% 100%; }
+  .fig img, .fig canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
+  .fig[data-look="mono"] img { filter: grayscale(1) contrast(1.05); }
+  /* two layers: a wide soft ambient shadow and a tight dark contact core, both on the hairline */
+  .fig .shadow { position: absolute; left: 50%; bottom: 0; width: 150%; height: 18px; transform: translate(-50%, 50%); pointer-events: none;
+    background: radial-gradient(closest-side, hsl(35 20% 20% / .16), hsl(35 20% 20% / 0)); transform-origin: center; }
+  .fig .shadow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 52%; height: 5px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, hsl(35 25% 12% / .38), hsl(35 25% 12% / 0)); }
+  /* idle: a slow breath, from the feet */
+  .alive .fig .body { animation: breathe 4.8s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scaleY(1.008) scaleX(.997); } }
+  /* hover: a small hop; the shadow tightens and fades as he leaves the ground */
+  @media (hover: hover) and (pointer: fine) {
+    .id:hover .fig .body, .fig.hop .body { animation: hop 620ms var(--ease-in-out); }
+    .id:hover .fig .shadow, .fig.hop .shadow { animation: hop-shadow 620ms var(--ease-in-out); }
+  }
+  @keyframes hop {
+    0% { transform: none; }
+    18% { transform: scaleY(.95) scaleX(1.03); }
+    50% { transform: translateY(-14px) scaleY(1.02) scaleX(.99); }
+    82% { transform: scaleY(.97) scaleX(1.02); }
+    100% { transform: none; }
+  }
+  @keyframes hop-shadow { 50% { transform: translate(-50%, 50%) scale(.7); opacity: .5; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play .clip .on, .play .clip .on.sig.pulse { animation: none; opacity: 1; transform: none; }
+    .alive .fig .body, .id:hover .fig .body, .id:hover .fig .shadow, .fig.hop .body, .fig.hop .shadow { animation: none; }
+  }
+
+  /* ---------- The lanyard badge, hung from the page's top edge in the identity cell, against the spine ---------- */
+  .badge { position: absolute; top: 0; right: calc(var(--pad) + 6px); width: 118px; transform-origin: 50% 0; animation: sway 5.5s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+  .badge .strap { display: block; width: 40px; height: 120px; margin: 0 auto -4px; }
+  .badge .card { position: relative; width: 118px; aspect-ratio: 256 / 368; background: hsl(40 33% 98.5%); border-radius: 9px; padding: 7px;
+    box-shadow: 0 0 0 1px hsl(35 10% 84%), 0 1px 2px hsl(35 20% 20% / .08), 0 10px 24px -6px hsl(35 25% 15% / .22), 0 22px 40px -18px hsl(35 25% 15% / .25); }
+  .badge .hole { width: 22px; height: 5px; border-radius: 3px; background: var(--paper); box-shadow: inset 0 1px 2px hsl(35 20% 20% / .35); margin: 0 auto 6px; }
+  .badge .win { position: relative; height: calc(100% - 34px); border-radius: 5px; overflow: hidden; background: hsl(38 20% 93%); }
+  .badge .win img { position: absolute; left: 22%; bottom: -30%; height: 150%; filter: grayscale(1) contrast(1.05); }
+  .badge .side { position: absolute; left: 0; top: 0; bottom: 0; width: 20px; background: linear-gradient(160deg, hsl(170 60% 92% / .85), hsl(280 50% 93% / .8), hsl(40 70% 92% / .85)); backdrop-filter: blur(3px);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+  .badge .side span { writing-mode: vertical-rl; transform: rotate(180deg); font: 900 10px "Doto", monospace; letter-spacing: .04em; color: var(--ink); }
+  .badge .side i { font-style: normal; color: var(--signal); }
+  .badge .pill { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); height: 18px; padding: 0 9px; border-radius: 9px; background: var(--ink); color: #f6f3ee;
+    font: 900 8px/18px "Doto", monospace; letter-spacing: .06em; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .badge { animation: none; transform: none; } }
+  .still .clip .on { animation: none !important; opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Version 2: badge in your cell, dot clips, stronger years</h1>
+  <ul>
+    <li><b>A clip per stat,</b> in the free top-left corner of each cell, drawn in the timeline's dots: <i>1M+</i> a reach spreading out from one spearmint dot; <i>12+</i> twelve boxes landing, the last in spearmint; <i>5+ yrs</i> a staircase that grows a step a year, its top step in spearmint.</li>
+    <li><b>They play once</b> when the screen loads, a beat apart, then hold still; only each one's spearmint dot keeps a slow pulse, like "now" on the timeline. Hover a stat to replay its clip. The numbers themselves never move.</li>
+    <li><b>The badge hangs in your cell,</b> from the page's top edge, against the spine, beside your name; the buttons sit at the bottom-left of the same cell, so it never hangs over them. Here it only sways; the real one keeps its physics (drag, throw, breeze) and its "Shipped 08" bubbles.</li>
+    <li>Under reduced motion: everything is drawn in its final state, no pulse, and the badge hangs still.</li>
+  </ul>
+</div>
+
+<div class="controls">
+  <button onclick="replay()">Replay the clips</button>
+  <span class="sep"></span>Years in the timeline:
+  <button data-yr="hsl(35 12% 82%)|2.06" aria-pressed="false" onclick="yr(this)">Today (1.5:1)</button>
+  <button data-yr="hsl(35 10% 68%)|2.3" aria-pressed="true" onclick="yr(this)">Medium (2.3:1)</button>
+  <button data-yr="hsl(35 9% 56%)|2.4" aria-pressed="false" onclick="yr(this)">Strong (3.3:1)</button>
+</div>
+
+<div class="stage" data-w="1440" data-h="900"><div class="vp"><div class="f alive"></div></div></div>
+
+<script>
+  const MONTHS = 60, NOW = 59, ROWS = 8;
+  const SHIPS = [[5,5,"Coinbase × Polygon NFT","Jun 2022 · Dehidden"],[7,5,"Dehidden Quest × Web3Conf","Aug 2022 · Dehidden"],[11,5,"NFT Wrapped 2022","Dec 2022 · Dehidden"],[17,5,"Polygon Copilot","Jun 2023 · Dehidden"],[29,5,"PlayAI.network","Jun 2024 · Dehidden"],[32,5,"Node Explorer","Sep 2024 · Dehidden"],[38,5,"Agent Experience","Mar 2025 · Dehidden"],[44,5,"MadRims by PlayAI","Sep 2025 · Dehidden"],[48,5,"PlayAI Hub","Jan 2026 · Dehidden"],[47,4,"Kiryouku","Dec 2025 · Side project"],[48,4,"PaperNoise","Jan 2026 · Side project"],[56,4,"Ganapati","Sep 2026 · Side project"],[57,4,"Swoopy","Oct 2026 · Side project"],[57,3,"Santul","Oct 2026 · Side project"]];
+  const SPANS = [["Dehidden and Cope.Studio",0,2],["Dehidden",3,47],["ShopOS",48,57]];
+  const GLYPHS = [[1,0],[2,0],[3,0],[0,1],[4,1],[4,2],[3,3],[2,4],[1,5],[0,6],[1,6],[2,6],[3,6],[4,6],[7,0],[8,0],[9,0],[6,1],[10,1],[10,2],[9,3],[8,4],[7,5],[6,6],[7,6],[8,6],[9,6],[10,6],[13,0],[14,0],[15,0],[12,1],[16,1],[16,2],[15,3],[14,4],[13,5],[12,6],[13,6],[14,6],[15,6],[16,6],[18,0],[19,0],[20,0],[21,0],[22,0],[21,1],[20,2],[21,3],[22,4],[18,5],[22,5],[19,6],[20,6],[21,6],[25,0],[26,0],[27,0],[24,1],[28,1],[28,2],[27,3],[26,4],[25,5],[24,6],[25,6],[26,6],[27,6],[28,6],[33,0],[32,1],[33,1],[31,2],[33,2],[30,3],[33,3],[30,4],[31,4],[32,4],[33,4],[34,4],[33,5],[33,6],[37,0],[38,0],[39,0],[36,1],[40,1],[40,2],[39,3],[38,4],[37,5],[36,6],[37,6],[38,6],[39,6],[40,6],[42,0],[43,0],[44,0],[45,0],[46,0],[42,1],[42,2],[43,2],[44,2],[45,2],[46,3],[46,4],[42,5],[46,5],[43,6],[44,6],[45,6],[49,0],[50,0],[51,0],[48,1],[52,1],[52,2],[51,3],[50,4],[49,5],[48,6],[49,6],[50,6],[51,6],[52,6],[56,0],[57,0],[55,1],[54,2],[54,3],[55,3],[56,3],[57,3],[54,4],[58,4],[54,5],[58,5],[55,6],[56,6],[57,6]];
+  let GLYPH_R = 2.06;
+  const INK = 'hsl(35 9% 11%)', OFF = 'hsl(35 10% 89%)';
+  let GLYPH = 'hsl(35 12% 82%)'; const SPAN = '#c9b99c', SIG = '#087068';
+  const spanAt = c => SPANS.find(s => c >= s[1] && c <= s[2]);
+  const dot = (x, y, r, f, t) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}">${t ? `<title>${t}</title>` : ''}</circle>`;
+
+  function timeline(el) {
+    const w = el.clientWidth - 36, h = el.clientHeight - 36;
+    const p = Math.min(w / MONTHS, h / ROWS), k = p / 12, top = h - p * ROWS;
+    const g = new Set(GLYPHS.map(([c, r]) => c + ',' + r));
+    let s = `<svg viewBox="0 0 ${w} ${h}">`;
+    for (let c = 0; c < MONTHS; c++) for (let r = 0; r < ROWS; r++) {
+      const x = c * p + p / 2, y = top + r * p + p / 2;
+      const ship = SHIPS.find(d => d[0] === c && d[1] === r);
+      if (ship) s += dot(x, y, 2.64 * k, INK, ship[2] + ' · ' + ship[3]);
+      else if (r === 7 && c === NOW) s += dot(x, y, 2.64 * k, SIG, 'Now');
+      else if (r === 7 && spanAt(c)) s += dot(x, y, 2.11 * k, SPAN, spanAt(c)[0]);
+      else if (g.has(c + ',' + r)) s += dot(x, y, GLYPH_R * k, GLYPH);
+      else s += dot(x, y, 1.32 * k, OFF);
+    }
+    el.innerHTML = s + '</svg>';
+  }
+
+  // Halftone: sample the mascot on a dot grid; size by darkness, colour by hue.
+  function halftone(img, canvas, pitch) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const cols = Math.round(W / pitch), rows = Math.round(H / pitch);
+    const off = document.createElement('canvas'); off.width = cols; off.height = rows;
+    const o = off.getContext('2d'); o.drawImage(img, 0, 0, cols, rows);
+    const px = o.getImageData(0, 0, cols, rows).data;
+    const S = 4, cell = 6; // draw at 4x for crispness, 6 units a cell
+    canvas.width = cols * cell * S; canvas.height = rows * cell * S;
+    const ctx = canvas.getContext('2d'); ctx.scale(S, S);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = (y * cols + x) * 4, a = px[i + 3] / 255;
+      if (a < 0.5) continue;
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), sat = max ? (max - min) / max : 0;
+      const hue = (() => { if (max === min) return 0; let h = max === r ? (g - b) / (max - min) : max === g ? 2 + (b - r) / (max - min) : 4 + (r - g) / (max - min); return (h * 60 + 360) % 360; })();
+      let fill = INK;
+      if (sat > 0.55 && hue > 15 && hue < 45 && lum > 0.35) fill = SIG;          // the cap and the shoes' orange
+      else if (lum > 0.55) fill = SPAN;                                          // skin and shirt
+      const radius = (cell / 2) * Math.min(1, 0.38 + (1 - lum) * 0.75);
+      ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x * cell + cell / 2, y * cell + cell / 2, radius, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+
+
+  // ----- the clips, 7x7 dots, 8 units a cell -----
+  const P = 8, N = 7, at = i => i * P + P / 2;
+  const grid = (lit) => {
+    let s = '';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const k = x + ',' + y, L = lit.get(k);
+      s += `<circle class="d" cx="${at(x)}" cy="${at(y)}" r="1.1"/>`;
+      if (L) s += `<circle class="on${L.sig ? ' sig' : ''}${L.pulse ? ' pulse' : ''}" style="--t:${L.t}ms" cx="${at(x)}" cy="${at(y)}" r="2.4"/>`;
+    }
+    return `<svg viewBox="0 0 ${N * P} ${N * P}" aria-hidden="true">${s}</svg>`;
+  };
+  // 1M+: reach spreading out from one dot, ring by ring, thinner as it goes
+  function reach() {
+    const lit = new Map(), c = 3, keep = [1, 1, .75, .45];
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const d = Math.max(Math.abs(x - c), Math.abs(y - c));
+      if (d === 0) lit.set(x + ',' + y, { t: 0, sig: true, pulse: true });
+      else if (rnd() < keep[d]) lit.set(x + ',' + y, { t: d * 140 + rnd() * 60 });
+    }
+    return grid(lit);
+  }
+  // 12+: twelve boxes (2x2 dots each would be too big; one dot a box, 4 x 3), landing in order
+  function shipped() {
+    const lit = new Map(); let i = 0;
+    for (let y = 1; y <= 5; y += 2) for (let x = 0; x <= 6; x += 2) {
+      if (x === 6 && y === 5) continue;
+      i++;
+      lit.set(x + ',' + y, { t: i * 70, sig: i === 12, pulse: i === 12 });
+    }
+    // the twelfth box sits after the others, off the row: the "+"
+    lit.set('6,5', { t: 12 * 70 + 120, sig: true, pulse: true });
+    return grid(lit);
+  }
+  // 5+ yrs: a staircase, one column a year, 2022 to 2026, the top step is now
+  function years() {
+    const lit = new Map();
+    for (let yr = 0; yr < 5; yr++) {
+      const x = 1 + yr, h = yr + 2;
+      for (let k = 0; k < h; k++) {
+        const top = k === h - 1 && yr === 4;
+        lit.set(x + ',' + (N - 1 - k), { t: yr * 160 + k * 40, sig: top, pulse: top });
+      }
+    }
+    return grid(lit);
+  }
+
+  const cells = () => `
+    <div class="c wmc"><span class="wm">offcod8<i>.</i></span><span class="tag">/ creatives</span></div>
+    <div class="c id">
+      <div><div class="name"><span class="avatar"></span>Shashwat Tripathi</div><div class="role">Design engineer, Bengaluru</div><div class="meta" style="margin-top:8px">18:42 IST<br><span class="live">●</span> Open to work</div></div>
+      <div class="ctas"><span class="btn p">Get in touch ↗</span><span class="btn o">contact@shashwa7.in ⧉</span></div>
+      <div class="badge"><svg class="strap" viewBox="0 0 40 220" preserveAspectRatio="none"><path d="M14 0 L18 214 M26 0 L22 214" stroke="hsl(35 9% 14%)" stroke-width="3" fill="none"/></svg>
+        <div class="card"><div class="hole"></div>
+          <div class="win"><img src="../../../../public/starter-pack/mascot.webp" alt=""><div class="side"><span>offcod8<i>.</i></span></div></div>
+          <div class="pill">SHIPPED 08</div></div></div>
+    </div>
+    <div class="c ld"><p class="lede">I build interfaces that scale to millions and still feel hand-made.</p></div>
+    <div class="c ix"><nav class="idx"><a><span>Work</span><span>03</span></a><a><span>Projects</span><span>08</span></a><a><span>Writing</span><span>06</span></a><a><span>Coffee</span><span>↗</span></a></nav></div>
+    <div class="c s1 stat" data-clip><div class="clip">${reach()}</div><div class="n">1M+</div><div class="cap">users reached</div></div>
+    <div class="c s2 stat" data-clip><div class="clip">${shipped()}</div><div class="n">12+</div><div class="cap">products shipped</div></div>
+    <div class="c s3 stat" data-clip><div class="clip">${years()}</div><div class="n">5+</div><div class="cap">yrs building web apps</div></div>
+    <div class="c ky"><div class="key"><span class="k-title">2022 to now, a dot a month</span><span><b style="background:${INK}"></b>shipped</span><span><b style="background:${SPAN}"></b>where I was</span><span><b style="background:${SIG}"></b>now</span></div></div>
+    <div class="c tl"></div>
+    <div class="c strip"><span class="pause">❚❚</span>Open to work <span class="star">*</span> Design engineering for AI and Web3 teams <span class="star">*</span> Bengaluru, working worldwide <span class="star">*</span> contact@shashwa7.in <span class="star">*</span> Open to work <span class="star">*</span> Design engineering for AI and Web3 teams <span class="star">*</span> Bengaluru, working worldwide <span class="star">*</span> contact@shashwa7.in <span class="star">*</span> Open to work</div>`;
+
+  const F = document.querySelector('.f');
+  F.innerHTML = cells();
+  const src = new Image(); src.src = '../../../../public/starter-pack/mascot.webp';
+
+  // play each stat's clip once, a beat apart; hover replays one
+  const stats = [...F.querySelectorAll('[data-clip]')];
+  const play = (el, delay = 0) => { el.classList.remove('play'); void el.offsetWidth; setTimeout(() => el.classList.add('play'), delay); };
+  function yr(b) { document.querySelectorAll('[data-yr]').forEach(x => x.setAttribute('aria-pressed', x === b)); [GLYPH, GLYPH_R] = b.dataset.yr.split('|'); GLYPH_R = +GLYPH_R; document.querySelectorAll('.tl').forEach(timeline); }
+  function replay() { stats.forEach((el, i) => play(el, 300 + i * 260)); }
+  stats.forEach(el => el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') play(el); }));
+  function hop() { const f = F.querySelector('.fig'); f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); setTimeout(() => f.classList.remove('hop'), 700); }
+  function look(btn) {
+    document.querySelectorAll('[data-look][aria-pressed]').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    const fig = F.querySelector('.fig'), body = fig.querySelector('.body'), v = btn.dataset.look;
+    fig.dataset.look = v;
+    if (v === 'dots') { body.innerHTML = '<canvas></canvas>'; const go = () => halftone(src, body.querySelector('canvas'), 11); src.complete ? go() : src.onload = go; }
+    else body.innerHTML = '<img src="../../../../public/starter-pack/mascot.webp" alt="">';
+  }
+
+  function fit() {
+    document.querySelectorAll('.stage').forEach(s => {
+      const w = +s.dataset.w, h = +s.dataset.h, k = s.clientWidth / w;
+      s.style.height = h * k + 'px';
+      const vp = s.querySelector('.vp');
+      vp.style.width = w + 'px'; vp.style.height = h + 'px'; vp.style.transform = `scale(${k})`;
+    });
+  }
+  function draw() { fit(); requestAnimationFrame(() => document.querySelectorAll('.tl').forEach(timeline)); }
+  window.addEventListener('resize', fit);
+  GLYPH = 'hsl(35 10% 68%)'; GLYPH_R = 2.3;
+  document.fonts.ready.then(() => { draw(); replay(); }); draw();
+</script>
+</body>
+</html>

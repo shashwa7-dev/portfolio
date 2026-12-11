@@ -1,6 +1,6 @@
 # Handoff
 
-Updated 2026-12-11 (fourth session: Chunk C).
+Updated 2026-12-11 (fifth session: Chunk D, the final review, and the intro redesign spec).
 
 ## Where things stand
 
@@ -104,19 +104,32 @@ Parked for Task 17 / the final review (full list in the ledger): no-JS inert pie
 
 Verified by the controller at `ee9d78b`: `npm test` 595 passed; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `verify-simplification.sh` exit 0; `npm run build` OK; `check-vice-hunt-bundle.sh` and `check-starter-pack-bundle.sh` exit 0; **`home-first-load.sh` 270976, 3209 bytes under the 274185 baseline** (Task 17's "must not grow" is met so far). At `feab29b` (controller): 595 tests, tsc clean, lint 0/16, verify exit 0; the implementer reports build OK and first load 270976.
 
-### Continue with Chunk D
+### Chunk D (Tasks 15 to 17) and the final review done, fifth session, 2026-12-11
+
+| Step | Commits | Review |
+|---|---|---|
+| 15 First screen on phones (also: dock-away below 1024px is `min(85% of hero, 85svh)`, tooltip clamp) | `cf5b874` | clean (9 minors; 4 folded into Task 16) |
+| 16 Sections and footer on phones; `scripts/overflow-audit.js`; `--kpx` / `--phone-*` tokens; bubble clearance keyed on `data-chat-home` | `7efb6ec`, `6ec8fe9` | 1 fix round (the audit flagged `.sr-only` text, so it could never reach 0) |
+| 17 Verify C33 to C35, markdown route, agent memory, llms.txt, CLAUDE.md, design-system doc | `4f0103b` | clean (C33, C34, C35 each proven to fail) |
+| Final whole-branch review (opus) and its one fix wave | `3427a04` | re-review clean (8 of 8) |
+
+Final review: 0 Critical, 1 Important (L3 ran through the stats row's text; now drawn only beside the matrix), 8 Minor. The fix wave also: site metadata says "Design Engineer" (work-history titles in `lib/workData.ts` and agent memory keep "Frontend Engineer" on purpose); 1024 and 1280 queries in range syntax (CSS and matchMedia; Safari 16.4+); no Questions hairlines on phones; the strip's pause button hidden without JavaScript; README and `/offcod8` stale names; `cn()` on `extendTailwindMerge` with the custom sizes (tested); C35 catches every import form.
+
+Verified by the controller at `4f0103b`: `npm test` 599 passed; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `verify-simplification.sh` exit 0; `npm run build` OK; both bundle checks exit 0; `home-first-load.sh` **271834**. At `3427a04` (implementer, re-review read the diff): 603 tests, tsc clean, lint 0/16, verify pass, build and bundle checks OK, first load **272037** (+203 B from `extendTailwindMerge`; 2148 under the 274185 baseline).
+
+Deferred minors nobody must fix before merge (full list in the ledger): matrix dot radius past the spec's 2.7px from about 1100px (visual); the row-3 cell highlight still tints at L3 over "12+"; the footer rule is full width while sections cap at 473px on 474 to 1023px; phone section heads keep the dotted leader; the Elsewhere address fits 320px by about 3px (the audit confirms).
+
+### Next: the intro redesign (spec written, no plan yet)
+
+After the review, Shashwat asked for the first screen to be reworked ("very misorganized", "everything around" the timeline). Worked out in the visual companion this session; the spec is **`docs/superpowers/specs/2026-12-11-intro-two-column-design.md`** (mockups beside it in `2026-12-11-intro-two-column/`). In short: the first screen on one spine (L1) like the sections, a label column (identity, buttons, badge from 1280px, timeline key) and a content column (wordmark, lede and index, three right-aligned stats with separators and small dot clips, the unchanged timeline), the strip always in the first view (nothing grows; the matrix pitch fits its row), year glyphs at about 2.3:1, one-word stat labels (users, shipped, years), a 1600px sheet cap, and the phone layout in the same order (buttons under the name with no divider, the index as a 2 x 2 of 52px cells), and the strip as an LED board (big Doto letters on a dark dot grid, shorter copy: "Open to work", "Design engineer for AI and Web3 teams", the address). This supersedes the 2026-12-10 rule "the timeline spans its cell and the first screen grows".
+
+The spec ends with an **Audit** section (12 risks the plan must cover with a test or an audit step: the stats row at 640px tall, spotlight evidence in a narrow stat cell, the 1M+ leader, the key's position, the one-cell wordmark fit, a refused copy on a phone, pulses off screen, the sheet borders under the strip, dark-mode clip dots, a vertical overflow audit, and leftovers to delete), and a **Builder check answers** section of calls the controller made that Shashwat has not explicitly confirmed (badge hidden if it cannot fit; the hologram deleted everywhere; the 1600px sheet as one wrapper with `--pad: min(1.25vw, 20px)`; the footer columns optional; the years clip capped at 7 columns). Also the controller's: the key's first line "{startYear} to now, a dot a month", and the stats row `max(14%, 120px)`.
 
 Start the next session with:
 
-> Read docs/HANDOFF.md first, then continue with Task 15 of docs/superpowers/plans/2026-12-10-homepage-grid.md.
+> Read docs/HANDOFF.md first, then write the plan for docs/superpowers/specs/2026-12-11-intro-two-column-design.md with superpowers:writing-plans, and build it on `homepage-grid` with superpowers:subagent-driven-development.
 
-Read first, in order: this file; the plan's Global Constraints, Review Focus and Chunk D (Tasks 15 to 17); the SDD ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` (git-ignored, local: rulings, every parked minor, the reusable `implementer-instructions.md`, `reviewer-instructions.md`, `global-constraints.md`; briefs from the skill's `scripts/task-brief`). Resume with superpowers:subagent-driven-development.
-
-Carried into Chunk D (details in the ledger):
-- **Task 15/16 (phones):** the dock stays away through 85% of the hero's height, and a stacked phone hero is several screens tall (decide, e.g. `min(85%, 85svh)` below 1024px, in `DockAway.tsx`); `lib/homepage/grid.test.ts` asserts `--pad:` is declared once, so a phone override must use `--m` / `--s-*` or change the test on purpose; fixed `gap-3` / `gap-4` / `gap-1.5` in `HomeSection`, Say hi and the footer bar do not scale with `k`; the spec's "30·k side padding" vs `--s-3` / `--m`; Say hi's cards switch on a viewport query (`min-[900px]:`), the container is the better key; the chat bubble covers "Back to top" around 431 to 767px; the stack chips' text is 11px (mockup 14px; tailwind-merge reads custom `text-*` sizes as colours, `extendTailwindMerge` in `lib/utils.ts` fixes it).
-- **Task 17:** write C35 as an import match (`from "@/components/home/`), since `StarterPack.tsx` names `components/home/…` in comments; `data/agent-memory.md:152` ("BLR beside an Indian flag") and `:121` (the ticker); `public/.well-known/llms.txt:35` ("books, clients"); the footer's `IstClock` adds a client island to every route (two clocks tick on `/`), unmeasured since the first-load check is `/` only; `DockAway` could fold into `HeroInteractions`; `emerald-400` may be unused; the design-system skill still shows `text-[11px]` / `tracking-[0.16em]` examples.
-
-**Code facts:** `.superpowers/research/2026-12-10-homepage-grid-facts.md` (git-ignored, local; about 30k tokens): hand the relevant sections to implementers rather than reading it all in the main session.
+Read first, in order: this file; the new spec and its two mockups (open them in a browser from the repo: they load `public/` images by relative path); CLAUDE.md's homepage bullets; the ledger `.superpowers/sdd/2026-12-10-homepage-grid/progress.md` for rulings and deferred minors. The new plan gets its own SDD workspace (the skill's `sdd-workspace` script makes it).
 
 ### Phase 2 traps the facts file found (put them in the plan)
 
@@ -159,6 +172,7 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Open decisions for Shashwat
 
+- Confirm the controller's calls in the intro spec (its "Builder check answers" section and the audit's row sizes) before the plan is written.
 - Push `homepage-removal` and open the PR?
 - Keep the hologram below 1280px (controller's ruling in Task 13a), or remove it everywhere (Task 15's phone link would need another surface)?
 - Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
@@ -166,4 +180,4 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Uncommitted changes
 
-On `homepage-grid`: none after the Checkpoint C handoff commit. `homepage-removal` is clean at `bd33f7f`. Nothing is pushed. A dev server was started on port 3001 in the fourth session (`npm run dev -- -p 3001`).
+On `homepage-grid` after `3427a04`: this file, the new spec `docs/superpowers/specs/2026-12-11-intro-two-column-design.md` and its mockups folder (to be committed together once Shashwat says so). Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2) are both unpushed and stacked. A dev server runs on port 3001 (`npm run dev -- -p 3001`) and the brainstorm companion on a random port; stop both when done.
