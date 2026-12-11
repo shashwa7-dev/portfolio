@@ -14,9 +14,9 @@ export type { Variant } from "@/lib/starter-pack/layout";
 /** The strap's length at rest, card units. */
 const ROPE = LANYARD.segments * LANYARD.segLen;
 
-/** The first screen's cell the card hangs in, the contact cell (components/home/Hero.tsx). */
+/** The first screen's cell the card hangs in, the identity cell (components/home/Hero.tsx, Identity.tsx). */
 const CELL_SELECTOR = "[data-badge-cell]";
-/** The buttons at that cell's top left, which the card keeps clear of (components/home/GetInTouch.tsx). */
+/** The name block and the buttons in that cell (Identity.tsx, GetInTouch.tsx), which the card keeps clear of. */
 const CLEAR_SELECTOR = "[data-badge-clear]";
 
 type Box = { w: number; h: number };
@@ -38,7 +38,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
   const [shipped, setShippedState] = useState(false);
   const ready = box !== null;
 
-  const { scale, w, h, anchorX, anchorY } = useMemo(
+  const { scale, w, h, anchorX, anchorY, visible } = useMemo(
     () => layout(variant, cell, ROPE, box ?? { w: 375, h: 640 }),
     [variant, cell, box],
   );
@@ -55,16 +55,16 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     stitch: stitchRef,
     clip: clipRef,
     setShipped,
-  } = useStarterPackSim(scale, anchor, bounds, ready);
+  } = useStarterPackSim(scale, anchor, bounds, ready && visible);
 
   // Layout effect: measure the root (the hero's box), the cell and its
-  // buttons before the first paint, so the card never hangs from a guessed
+  // clear blocks before the first paint, so the card never hangs from a guessed
   // size. All three are watched too: the first screen's height follows the
   // viewport, the cell's edges follow the grid's columns, and the copy
   // button's label can change its width.
   useLayoutEffect(() => {
     const cellEl = document.querySelector(CELL_SELECTOR);
-    const clearEl = document.querySelector(CLEAR_SELECTOR);
+    const clearEls = Array.from(document.querySelectorAll(CLEAR_SELECTOR));
     const onResize = () => {
       const root = rootRef.current;
       const nextBox = root ? { w: root.clientWidth, h: root.clientHeight } : { w: window.innerWidth, h: window.innerHeight };
@@ -72,8 +72,8 @@ export default function StarterPack({ variant }: { variant: Variant }) {
       if (!root || !cellEl) return;
       const r = cellEl.getBoundingClientRect();
       const o = root.getBoundingClientRect();
-      // No buttons found: nothing to keep clear of but the cell's left edge.
-      const clear = (clearEl ? clearEl.getBoundingClientRect().right : r.left) - o.left;
+      // No clear blocks found: nothing to keep clear of but the cell's left edge.
+      const clear = Math.max(r.left, ...clearEls.map((el) => el.getBoundingClientRect().right)) - o.left;
       const next = { left: r.left - o.left, right: r.right - o.left, base: r.bottom - o.top, clear };
       setCell((prev) => (same(prev, next) ? prev : next));
     };
@@ -81,7 +81,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     window.addEventListener("resize", onResize);
     const observer = new ResizeObserver(onResize);
     if (cellEl) observer.observe(cellEl);
-    if (clearEl) observer.observe(clearEl);
+    clearEls.forEach((el) => observer.observe(el));
     if (rootRef.current) observer.observe(rootRef.current);
     return () => {
       window.removeEventListener("resize", onResize);
@@ -99,7 +99,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
 
   return (
     <div ref={rootRef} className={s.root}>
-      {ready && (
+      {ready && visible && (
         <div ref={worldRef} className={s.world} style={{ width: w, height: h, transform: `scale(${scale})` }}>
           <div ref={hangRef} className={s.hang} style={{ visibility: "hidden" }}>
             <Card tiltRef={tiltRef} ballsRef={ballsRef} shipped={shipped} onToggle={onToggle} />

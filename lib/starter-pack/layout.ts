@@ -8,11 +8,13 @@
  * design units): a 60-unit side strip on the left, the window with the figure
  * on the right, and a slot centred at the top for the clip.
  *
- * - `hang`: desktop, the first screen's contact cell (L3 to the right edge,
- *   from the top to `base`; spec
- *   docs/superpowers/specs/2026-12-10-homepage-grid-design.md). The card hangs
- *   from the page's top edge beside the "Get in touch" and copy buttons,
- *   never over them, and at rest its bottom is 36px above the baseline.
+ * - `hang`: desktop from 1280px, the first screen's identity cell (rows 1 to
+ *   2, from the left edge to L1, down to `base`; spec
+ *   docs/superpowers/specs/2026-12-11-intro-two-column-design.md). The card
+ *   hangs from the page's top edge with its right edge `inset` inside L1,
+ *   clear of the name block and the buttons, and at rest its bottom is 36px
+ *   above the baseline. When the cell is too narrow to leave `minWidth`, the
+ *   card is hidden (`visible: false`).
  * Tablets and phones get no badge: their GPUs pay too much for its 3D layers.
  */
 export type Variant = "hang";
@@ -43,8 +45,9 @@ export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 /**
  * The badge cell's placement, CSS px. The card is 60% of the cell's width, at
  * most `maxWidth`, and rests `rise` above the baseline. It keeps `gap` clear
- * of the buttons and `inset` clear of the cell's right edge, shrinking to fit
- * between them when it must, but never below `minWidth`.
+ * of the name block and buttons and `inset` clear of the cell's right edge,
+ * shrinking to fit between them, and is hidden when less than `minWidth`
+ * would be left.
  */
 export const CELL_FIT = { share: 0.6, maxWidth: 118, rise: 36, gap: 16, inset: 16, minWidth: 64 } as const;
 
@@ -53,36 +56,40 @@ export const FALLBACK = { scale: 0.5, anchorY: -40 } as const;
 
 /**
  * The badge cell, CSS px from the badge root's top left (the root covers the
- * hero): its left and right edges (L3 and the right edge), its bottom edge,
- * `base`, and `clear`, the right edge of the buttons at its top left.
+ * hero): its left and right edges (the left edge and L1), its bottom edge,
+ * `base`, and `clear`, the largest right edge of the `[data-badge-clear]`
+ * blocks (name, buttons) at its left.
  */
 export type BadgeCell = { left: number; right: number; base: number; clear: number };
 
 /**
- * The card's width and centre in the cell, CSS px: centred, pushed right past
- * the buttons, and held off the right edge, which wins when both cannot hold.
+ * The card's width and right edge in the cell, CSS px: its right edge `inset`
+ * inside the cell's, its left `gap` past the clear blocks. Null when less than
+ * `minWidth` is left between them.
  */
 function fit(cell: BadgeCell) {
   const from = cell.clear + CELL_FIT.gap;
   const to = cell.right - CELL_FIT.inset;
+  if (to - from < CELL_FIT.minWidth) return null;
   const full = Math.round(Math.min(CELL_FIT.maxWidth, CELL_FIT.share * (cell.right - cell.left)));
-  const width = Math.min(full, Math.max(CELL_FIT.minWidth, Math.floor(to - from)));
-  const centre = Math.min(Math.max((cell.left + cell.right) / 2, from + width / 2), to - width / 2);
-  return { width, centre };
+  const width = Math.min(full, Math.floor(to - from));
+  return { width, centre: to - width / 2 };
 }
 
 /**
  * Desktop placement; `Variant` is kept so a future screen size can add its own
  * branch. `rope` is the strap's length at rest, in card units; `box` is the
  * badge root's size in CSS px, which the world (and a drag) spans. With no
- * `cell` yet, the card hangs at the base size from above the screen.
+ * `cell` yet, the card hangs at the base size from above the screen. When the
+ * cell leaves no room, `visible` is false and the size is the base size.
  */
 export function layout(_variant: Variant, cell: BadgeCell | null, rope: number, box: { w: number; h: number }) {
   const card = cell ? fit(cell) : null;
+  const visible = !cell || card !== null;
   const scale = card ? card.width / CARD.w : FALLBACK.scale;
   // At rest the card's top hangs `rope - HOLE.y` below the anchor; the strap
   // is drawn on up to the page's top edge from there (useStarterPackSim).
-  const anchorY = cell ? (cell.base - CELL_FIT.rise) / scale - CARD.h - (rope - HOLE.y) : FALLBACK.anchorY;
+  const anchorY = cell && card ? (cell.base - CELL_FIT.rise) / scale - CARD.h - (rope - HOLE.y) : FALLBACK.anchorY;
   const anchorX = (card ? card.centre : box.w / 2) / scale;
-  return { scale, w: box.w / scale, h: box.h / scale, anchorX, anchorY };
+  return { scale, w: box.w / scale, h: box.h / scale, anchorX, anchorY, visible };
 }

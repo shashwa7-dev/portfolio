@@ -9,22 +9,12 @@ import { STEP } from "./loop";
 describe("desktop card placement", () => {
   const ROPE = LANYARD.segments * LANYARD.segLen;
   /**
-   * A cell beside the buttons, CSS px from the hero's top left: the old
-   * contact cell (L3, 58.2% of the width, to the right edge, top to 45.5% of
-   * --hero-h), kept as plain inputs to `layout` until the badge's maths move
-   * to the identity cell (intro-two-column plan, Task 4). --pad is 1.25% of
-   * the width. `clear` is the buttons' right edge: the wider of the two is
-   * the copy button showing the address, taken as 210px.
+   * The identity cell, CSS px from the hero's top left: from the left edge to
+   * L1, down to `base`. `clear` is the largest right edge of the name block
+   * and the buttons.
    */
-  const BUTTONS = { w: 210, h: 36 + 8 + 32 };
-  const CELL = { left: 0.582, base: 0.455 };
-  const screen = (w: number, h: number) => {
-    const pad = HERO.pad * w;
-    const left = CELL.left * w;
-    const cell = { left, right: w, base: CELL.base * Math.max(h, HERO.minHeight), clear: left + pad + BUTTONS.w };
-    return { cell, box: { w, h }, buttonsBottom: pad + BUTTONS.h };
-  };
-  const BIG = screen(1440, 900);
+  const CELL = { left: 0, right: 388, base: 450, clear: 180 };
+  const BOX = { w: 1440, h: 900 };
   /** The card's edges in CSS px once it hangs still from the layout's anchor. */
   const rest = ({ scale, anchorX, anchorY }: ReturnType<typeof layout>) => {
     const s = createLanyard({ x: anchorX, y: anchorY }, 0);
@@ -35,45 +25,36 @@ describe("desktop card placement", () => {
     return { top, bottom: top + CARD.h * scale, centre: clip.x * scale, left: clip.x * scale - half, right: clip.x * scale + half };
   };
 
-  it.each([
-    [1280, 640],
-    [1280, 800],
-    [1440, 900],
-    [1920, 1080],
-  ])("hangs beside the buttons, never over them, at %ix%i", (w, h) => {
-    const { cell, box, buttonsBottom } = screen(w, h);
-    const card = rest(layout("hang", cell, ROPE, box));
-    const overlaps = card.left < cell.clear && card.right > cell.left && card.top < buttonsBottom && card.bottom > 0;
-    expect(overlaps).toBe(false);
-    expect(card.left).toBeGreaterThanOrEqual(cell.clear + CELL_FIT.gap - 1);
-    expect(card.right).toBeLessThanOrEqual(cell.right - CELL_FIT.inset + 1);
-    expect(card.top).toBeGreaterThanOrEqual(0);
+  it("hangs with its right edge inset from L1, 118px wide when it fits", () => {
+    const l = layout("hang", CELL, ROPE, BOX);
+    expect(l.visible).toBe(true);
+    expect(CARD.w * l.scale).toBeCloseTo(118, 6);
+    expect(Math.abs(rest(l).right - (CELL.right - CELL_FIT.inset))).toBeLessThan(1);
   });
 
-  it("centres the card in the cell when the buttons leave room", () => {
-    const cell = { ...BIG.cell, clear: BIG.cell.left + 20 };
-    expect(Math.abs(rest(layout("hang", cell, ROPE, BIG.box)).centre - (cell.left + cell.right) / 2)).toBeLessThan(1);
+  it("shrinks to fit between the clear blocks and the edge, keeping its right edge", () => {
+    const l = layout("hang", { ...CELL, clear: 250 }, ROPE, BOX);
+    expect(l.visible).toBe(true);
+    expect(CARD.w * l.scale).toBeCloseTo(Math.floor(388 - 16 - 266), 6);
+    expect(CARD.w * l.scale).toBeCloseTo(106, 6);
+    expect(Math.abs(rest(l).right - (CELL.right - CELL_FIT.inset))).toBeLessThan(1);
+    expect(rest(l).left).toBeGreaterThanOrEqual(250 + CELL_FIT.gap - 1);
   });
 
-  it("sizes the card to 60% of the cell, at most 118px, when it fits", () => {
-    const roomy = { ...BIG.cell, clear: BIG.cell.left };
-    expect(CARD.w * layout("hang", roomy, ROPE, BIG.box).scale).toBeCloseTo(118, 6);
-    expect(CARD.w * layout("hang", { left: 700, right: 850, base: 410, clear: 700 }, ROPE, BIG.box).scale).toBeCloseTo(90, 6);
+  it("is hidden when less than the minimum width is left, at the base scale", () => {
+    const l = layout("hang", { ...CELL, clear: 300 }, ROPE, BOX);
+    expect(l.visible).toBe(false);
+    expect(l.scale).toBe(FALLBACK.scale);
+    expect(Number.isFinite(l.anchorX) && Number.isFinite(l.anchorY)).toBe(true);
+    expect(layout("hang", { ...CELL, clear: 300 - 8 }, ROPE, BOX).visible).toBe(true);
   });
 
-  it("shrinks the card to fit between the buttons and the edge, never below its minimum", () => {
-    const tight = { left: 1000, right: 1300, base: 410, clear: 1150 };
-    // 1300 - 16 - (1150 + 16) = 118 leaves exactly the full card; 40px less shrinks it.
-    expect(CARD.w * layout("hang", tight, ROPE, BIG.box).scale).toBeCloseTo(118, 6);
-    expect(CARD.w * layout("hang", { ...tight, clear: 1190 }, ROPE, BIG.box).scale).toBeCloseTo(78, 6);
-    const none = layout("hang", { ...tight, clear: 1290 }, ROPE, BIG.box);
-    expect(CARD.w * none.scale).toBeCloseTo(CELL_FIT.minWidth, 6);
-    // Too tight even for the minimum: the right edge still holds.
-    expect(rest(none).right).toBeLessThanOrEqual(tight.right - CELL_FIT.inset + 1);
+  it("sizes the card to 60% of a narrow cell", () => {
+    expect(CARD.w * layout("hang", { left: 0, right: 150, base: 410, clear: 0 }, ROPE, BOX).scale).toBeCloseTo(90, 6);
   });
 
   it("rests the card's bottom 36px above the baseline", () => {
-    expect(Math.abs(rest(layout("hang", BIG.cell, ROPE, BIG.box)).bottom - (BIG.cell.base - 36))).toBeLessThan(1);
+    expect(Math.abs(rest(layout("hang", CELL, ROPE, BOX)).bottom - (CELL.base - 36))).toBeLessThan(1);
   });
 
   it("finds its cell and the buttons: Hero and GetInTouch mark them, StarterPack reads both", () => {
@@ -82,23 +63,25 @@ describe("desktop card placement", () => {
     expect(hero.match(/data-badge-cell/g)).toHaveLength(1);
     expect(hero).toMatch(/data-cell="identity"[^>]*data-badge-cell/);
     expect(read("components", "home", "GetInTouch.tsx").match(/data-badge-clear/g)).toHaveLength(1);
+    expect(read("components", "home", "Identity.tsx").match(/<\w+ data-badge-clear/g)).toHaveLength(1);
     const pack = read("components", "starter-pack", "StarterPack.tsx");
     expect(pack).toContain('"[data-badge-cell]"');
     expect(pack).toContain('"[data-badge-clear]"');
   });
 
   it("hangs from above at the base size until the cell is measured", () => {
-    const fallback = layout("hang", null, ROPE, BIG.box);
+    const fallback = layout("hang", null, ROPE, BOX);
+    expect(fallback.visible).toBe(true);
     expect(fallback.scale).toBe(FALLBACK.scale);
     expect(fallback.anchorY).toBe(FALLBACK.anchorY);
     expect(fallback.anchorY).toBeLessThan(0);
-    expect(fallback.anchorX * fallback.scale).toBeCloseTo(BIG.box.w / 2, 6);
+    expect(fallback.anchorX * fallback.scale).toBeCloseTo(BOX.w / 2, 6);
   });
 
   it("sizes its world to the hero's box, so a drag stays on the first screen", () => {
-    const { scale, w, h } = layout("hang", BIG.cell, ROPE, BIG.box);
-    expect(w * scale).toBeCloseTo(BIG.box.w, 6);
-    expect(h * scale).toBeCloseTo(BIG.box.h, 6);
+    const { scale, w, h } = layout("hang", CELL, ROPE, BOX);
+    expect(w * scale).toBeCloseTo(BOX.w, 6);
+    expect(h * scale).toBeCloseTo(BOX.h, 6);
   });
 
   it("lands the bubbles on the bottom panel, not the badge's edge", () => {
