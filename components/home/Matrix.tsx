@@ -137,7 +137,7 @@ const KEY = [
 /**
  * The matrix's key: what the matrix spans ("2022 to now, a dot a month", its
  * own line), then each kind of dot, led by one matrix cell at the matrix's
- * own pitch. Inside the matrix's container, so it shares that pitch; from
+ * own pitch (at least 12px). Inside the matrix's container, so it shares that pitch; from
  * 1024px CSS places it in the key cell left of the spine, its bottom on the
  * timeline's bottom, and below 1024px above the matrix. Hidden from screen
  * readers with the matrix it explains; the list under the matrix carries
@@ -145,7 +145,7 @@ const KEY = [
  */
 function MatrixKey({ startYear }: { startYear: number }) {
   return (
-    <p aria-hidden className="matrix-key font-mono text-meta">
+    <p aria-hidden className="matrix-key text-ui">
       <span className="matrix-key-span">{startYear} to now, a dot a month</span>
       {KEY.map((k) => (
         <span key={k.kind} data-key={k.kind}>

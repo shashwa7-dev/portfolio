@@ -1354,18 +1354,19 @@ table {
       height: calc(var(--hero-h) * 0.895);
       width: auto;
       filter: grayscale(1);
-      opacity: 0.6;
+      opacity: 0.9;
       pointer-events: none;
       -webkit-mask-image:
-        radial-gradient(ellipse 62% 85% at 20% 100%, #000 0, rgb(0 0 0 / 0.9) 30%, transparent 100%),
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 0, rgb(0 0 0 / 0.95) 35%, transparent 100%),
+        linear-gradient(to right, #000 calc(30.3vw * 0.7), rgb(0 0 0 / 0.3) 30.3vw),
         linear-gradient(to top, transparent 14%, #000 30%);
-      -webkit-mask-composite: source-in;
+      -webkit-mask-composite: source-in, source-in;
       mask-image:
-        radial-gradient(ellipse 62% 85% at 20% 100%, #000 0, rgb(0 0 0 / 0.9) 30%, transparent 100%),
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 0, rgb(0 0 0 / 0.95) 35%, transparent 100%),
+        linear-gradient(to right, #000 calc(30.3vw * 0.7), rgb(0 0 0 / 0.3) 30.3vw),
         linear-gradient(to top, transparent 14%, #000 30%);
       mask-composite: intersect;
     }
-    .dark .home-hero .home-backdrop { opacity: 0.4; }
     /* Right of it, the work. Row 1: the wordmark across. The cell is a size
        container (its height is the grid row's, which size containment
        cannot change), so the row's cq units are its content box: from one
@@ -2015,32 +2016,33 @@ table {
   [data-hero][data-focus="reach"] .matrix-leader { opacity: 1; }
 
   /* The key: what the matrix spans on its own line, then each item led by
-     one matrix cell at the matrix's pitch. */
+     a dot. DM Sans at text-ui (14px, scaled below 1024px): the labels are
+     words. Items sit --s-3 apart and wrap to a second row when the cell is
+     narrow (about 250px of items against 284px at 1024px). */
   .matrix-key {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--s-2);
+    column-gap: var(--s-3);
     row-gap: var(--s-1);
   }
   .matrix-key-span {
     flex-basis: 100%;
     color: hsl(var(--subtle));
   }
-  /* Bottom-aligned, so the dot sits on the matrix's bottom row and the text's
-     line ends on the strip, never under it, even when it is taller than a
-     cell. */
+  /* Dot and label share a centre line, --s-1 apart. */
   .matrix-key [data-key] {
     display: inline-flex;
-    align-items: flex-end;
-    gap: 2px;
-    min-height: var(--mx-pitch);
+    align-items: center;
+    gap: var(--s-1);
     white-space: nowrap;
     color: hsl(var(--muted-foreground));
     transition: color var(--duration-swap) var(--ease-out);
   }
+  /* One matrix cell at least, and never under 12px, so the dot holds its own
+     beside 14px text where the cell itself is 8 to 11px. */
   .matrix-key svg {
-    width: var(--mx-pitch);
-    height: var(--mx-pitch);
+    width: max(var(--mx-pitch), calc(var(--s-1) * 1.5));
+    height: max(var(--mx-pitch), calc(var(--s-1) * 1.5));
   }
   [data-hero][data-focus="work"] [data-key="work"],
   [data-hero][data-focus="side"] [data-key="side"],
