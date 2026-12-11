@@ -5,6 +5,7 @@ import { cardPose, createLanyard, LANYARD, stepLanyard } from "./lanyard";
 import { HERO } from "@/lib/homepage/grid";
 import { CARD, CELL_FIT, FALLBACK, FIGURE, HOLE, PANEL, STRAP, SWAY, WINDOW, layout } from "./layout";
 import { STEP } from "./loop";
+import { starterPack } from "./config";
 
 describe("desktop card placement", () => {
   /**
@@ -134,9 +135,20 @@ describe("desktop card placement", () => {
   });
 
   it("places the portrait across the card at the photo's aspect", () => {
-    expect(FIGURE.h).toBeCloseTo(CARD.h);
-    expect(FIGURE.w / FIGURE.h).toBeCloseTo(640 / 800);
+    expect(FIGURE.w / FIGURE.h).toBeCloseTo(starterPack.mascot.width / starterPack.mascot.height, 3);
     expect(FIGURE.x).toBe(0);
+  });
+
+  it("puts his face in the window right of the strip, above the panel, at the kitchen photo's crop", () => {
+    // His face is at about 0.27 across and 0.395 down the photo (1173 x 1341).
+    const face = { x: FIGURE.x + 0.27 * FIGURE.w, y: 0.395 * FIGURE.h };
+    expect(face.x).toBeGreaterThanOrEqual(90);
+    expect(face.x).toBeLessThanOrEqual(120);
+    expect(face.x - 25).toBeGreaterThan(CARD.strip);
+    expect(face.y).toBeLessThan(200);
+    expect(face.y).toBeLessThan(WINDOW.h);
+    // The flame (about 0.69 to 0.9 across) shows from where the card's edge cuts it.
+    expect((CARD.w - FIGURE.x) / FIGURE.w).toBeGreaterThan(0.72);
   });
 
   it("covers the whole card, so no edge is left bare", () => {

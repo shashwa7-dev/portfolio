@@ -158,8 +158,7 @@
 /* Progressive blur without a live filter: three pre-blurred copies, each in
    its own band down the card and blurrier than the one above it, under the
    sharp figure, which fades out where they begin. Card height 368: the sharp
-   figure holds to about 258, below the shirt's logo (y 206 to 258 at this
-   crop: keep it sharp), then the light blur, the frost and the heavy blur ramp
+   figure holds to about 258 (his hoodie, below the face at y 153), then the light blur, the frost and the heavy blur ramp
    behind the button. Each band is masked both ways so no
    blurred halo shows around the sharp figure above it. */
 .blurLight,
