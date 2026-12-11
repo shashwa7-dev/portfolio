@@ -22,6 +22,9 @@ import { cellAt, focusAt, scrollEdges, tipOver, type Rect } from "@/lib/homepage
  * One passive pointermove and one pointerleave on the hero, folded into one
  * frame; nothing runs while the pointer is outside. The matrix boot plays
  * once a page load: a client-side return to `/` renders `data-boot="off"`.
+ * The one IntersectionObserver and a visibilitychange listener set
+ * `data-idle` on the hero while it is off screen or the tab is hidden, which
+ * pauses every pulse; a stat's dot clip replays on hover (from 1024px) or tap.
  *
  * Below 1024px the matrix (`.matrix`) is the timeline's sideways scroller,
  * and this island runs it: it opens it at the end (now), makes it a named,
@@ -287,12 +290,56 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
     const timeline = hero.querySelector('[data-cell="timeline"]');
     if (timeline) resize.observe(timeline);
 
+    // Rest: nothing pulses while the hero is off screen or the tab is hidden.
+    // The one observer on the hero; DockAway keeps its own sentinel.
+    let onScreen = true;
+    const syncIdle = () => {
+      if (onScreen && !document.hidden) delete hero.dataset.idle;
+      else hero.dataset.idle = "";
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      syncIdle();
+    });
+    seen.observe(hero);
+    document.addEventListener("visibilitychange", syncIdle);
+
+    // Replay a stat's clip: on hover from 1024px, on a tap below it. Nothing
+    // under reduced motion.
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const replay = (stat: Element) => {
+      if (reduced.matches) return;
+      const clip = stat.querySelector<HTMLElement>(".stat-clip");
+      if (!clip) return;
+      delete clip.dataset.play;
+      void clip.offsetWidth;
+      clip.dataset.play = "replay";
+    };
+    const onStatEnter = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || !wide.matches) return;
+      replay(e.currentTarget as Element);
+    };
+    const onStatTap = (e: Event) => {
+      if (phone.matches) replay(e.currentTarget as Element);
+    };
+    const stats = [...hero.querySelectorAll("[data-stat]")];
+    for (const stat of stats) {
+      stat.addEventListener("pointerenter", onStatEnter as EventListener);
+      stat.addEventListener("click", onStatTap);
+    }
+
     listen();
     syncPhone();
     hover.addEventListener("change", listen);
     wide.addEventListener("change", onWide);
     phone.addEventListener("change", syncPhone);
     return () => {
+      seen.disconnect();
+      document.removeEventListener("visibilitychange", syncIdle);
+      for (const stat of stats) {
+        stat.removeEventListener("pointerenter", onStatEnter as EventListener);
+        stat.removeEventListener("click", onStatTap);
+      }
       hover.removeEventListener("change", listen);
       wide.removeEventListener("change", onWide);
       phone.removeEventListener("change", syncPhone);

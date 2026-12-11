@@ -1820,6 +1820,79 @@ table {
     opacity: 0.14;
   }
 
+  /* The stat clips (StatClip.tsx): a 7 x 7 dot figure in each stat cell's
+     top-left corner, absolute, so the row's height and the numeral never move.
+     Colours are tokens. Entrance: opacity and transform only; the signal dot
+     then pulses on fill-opacity. Motion lives only under no-preference and
+     with scripts on (no HeroInteractions replay without them). */
+  @keyframes clip-dot {
+    from { opacity: 0; transform: scale(0.6); }
+  }
+  @keyframes clip-pulse {
+    0%, 100% { fill-opacity: 1; }
+    50% { fill-opacity: 0.35; }
+  }
+  .stat-clip {
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: 56px;
+    height: 56px;
+    pointer-events: none;
+  }
+  @media (width < 1024px) {
+    .stat-clip { width: 40px; height: 40px; }
+  }
+  .stat-clip svg { display: block; width: 100%; height: 100%; }
+  .clip-on { fill: hsl(var(--foreground)); }
+  .clip-on[data-sig] { fill: var(--signal); }
+  .clip-off { fill: var(--dot-off); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(:has(.no-script)) .stat-clip .clip-on {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    body:not(:has(.no-script)) .stat-clip[data-play="load"] .clip-on {
+      animation: clip-dot var(--duration-clip-dot) var(--ease-out) backwards;
+      animation-delay: calc(var(--clip-start) + var(--t));
+    }
+    body:not(:has(.no-script)) .stat-clip[data-play="load"] .clip-on[data-sig] {
+      animation:
+        clip-dot var(--duration-clip-dot) var(--ease-out) backwards,
+        clip-pulse var(--duration-clip-pulse) ease-in-out infinite;
+      animation-delay:
+        calc(var(--clip-start) + var(--t)),
+        calc(var(--clip-start) + var(--t) + var(--duration-clip-dot));
+    }
+    body:not(:has(.no-script)) .stat-clip[data-play="replay"] .clip-on {
+      animation: clip-dot var(--duration-clip-dot) var(--ease-out) backwards;
+      animation-delay: var(--t);
+    }
+    body:not(:has(.no-script)) .stat-clip[data-play="replay"] .clip-on[data-sig] {
+      animation:
+        clip-dot var(--duration-clip-dot) var(--ease-out) backwards,
+        clip-pulse var(--duration-clip-pulse) ease-in-out infinite;
+      animation-delay:
+        var(--t),
+        calc(var(--t) + var(--duration-clip-dot));
+    }
+    /* A client-side return: no entrance, but the signal dot still pulses. */
+    body:not(:has(.no-script)) [data-boot="off"] .stat-clip[data-play="load"] .clip-on {
+      animation: none;
+    }
+    body:not(:has(.no-script)) [data-boot="off"] .stat-clip[data-play="load"] .clip-on[data-sig] {
+      animation: clip-pulse var(--duration-clip-pulse) ease-in-out infinite;
+      animation-delay: 0s;
+    }
+  }
+
+  /* Rest: off screen or in a hidden tab (data-idle, from HeroInteractions)
+     nothing pulses. `!important` because the clips' rules above set
+     `animation` as a shorthand at higher specificity, which resets this. */
+  [data-hero][data-idle] .matrix .lit,
+  [data-hero][data-idle] .stat-clip .clip-on { animation-play-state: paused !important; }
+
   /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the top of
      the timeline cell, so it never enters a stat cell, to 4px above its
      evidence dot. --leader-x and --leader-bottom are in matrix cells, from

@@ -137,4 +137,55 @@ describe("homepage grid tokens", () => {
       "(hover: hover) and (prefers-reduced-motion: no-preference) and (width >= 1024px) and (width < 1280px)",
     ]);
   });
+  it("draws the stat clips from tokens, in motion-safe rules, resting off screen", () => {
+    const fill = (sel: RegExp) => readVar(sel, "fill");
+    expect(fill(/^\.clip-on$/)).toBe("hsl(var(--foreground))");
+    expect(fill(/^\.clip-on\[data-sig\]$/)).toBe("var(--signal)");
+    expect(fill(/^\.clip-off$/)).toBe("var(--dot-off)");
+
+    const frames = (name: string) => css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?\\n  \\})`))?.[1] ?? "";
+    const entrance = frames("clip-dot");
+    expect(entrance).toMatch(/opacity/);
+    expect(entrance).toMatch(/transform/);
+    expect(entrance.replace(/opacity|transform|from|to|[\s{}:;0-9.()a-z%,]/g, "")).toBe("");
+    expect(frames("clip-pulse")).toMatch(/fill-opacity/);
+    expect(frames("clip-pulse")).not.toMatch(/(?<!fill-)opacity:\s|transform/);
+
+    const G = "body:not(:has(.no-script))";
+    const motion = "(prefers-reduced-motion: no-preference)";
+    const exact = (sel: string) => new RegExp(`^${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+    const rule = (sel: string) => {
+      const hit = blocks(exact(sel)).find((b) => b.media === motion);
+      if (!hit) throw new Error(`no motion-safe rule for ${sel}`);
+      return hit.body;
+    };
+    const ENTER = "clip-dot var(--duration-clip-dot) var(--ease-out)";
+    const PULSE = "clip-pulse var(--duration-clip-pulse) ease-in-out infinite";
+    const load = `${G} .stat-clip[data-play="load"] .clip-on`;
+    const replay = `${G} .stat-clip[data-play="replay"] .clip-on`;
+    expect(rule(load)).toContain(ENTER);
+    expect(rule(load)).toContain("animation-delay: calc(var(--clip-start) + var(--t))");
+    expect(rule(replay)).toContain(ENTER);
+    expect(rule(replay)).toContain("animation-delay: var(--t)");
+    // The signal dot enters, then pulses.
+    for (const sel of [`${load}[data-sig]`, `${replay}[data-sig]`]) {
+      expect(rule(sel)).toContain(ENTER);
+      expect(rule(sel)).toContain(PULSE);
+    }
+
+    // The boot-off return drops the entrance, keeps the pulse.
+    const off = `${G} [data-boot="off"] .stat-clip[data-play="load"] .clip-on`;
+    expect(rule(off)).toContain("animation: none");
+    expect(rule(`${off}[data-sig]`)).toContain(PULSE);
+    expect(rule(`${off}[data-sig]`)).not.toContain("clip-dot");
+
+    // Off screen or a hidden tab: the clips and the matrix's "now" pulse rest.
+    const idle = blocks(/^\[data-hero\]\[data-idle\] \.matrix \.lit,\s*\[data-hero\]\[data-idle\] \.stat-clip \.clip-on$/);
+    expect(idle).toHaveLength(1);
+    expect(idle[0].body).toContain("animation-play-state: paused !important");
+    expect(idle[0].media).toBe("");
+
+    expect(readVar(/^\.stat-clip$/, "width", "")).toBe("56px");
+    expect(readVar(/^\.stat-clip$/, "width", "(width < 1024px)")).toBe("40px");
+  });
 });
