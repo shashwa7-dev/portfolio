@@ -85,8 +85,6 @@ describe("homepage grid tokens", () => {
     expect(rootVar("--duration-swap")).toBe("160ms");
     expect(duration.strip).toBe(150);
     expect(rootVar("--duration-strip")).toBe("150s");
-    expect(duration.holoDrift).toBe(14);
-    expect(rootVar("--duration-holo-drift")).toBe("14s");
     expect(duration.dotBoot).toBe(0.24);
     expect(rootVar("--duration-dot-boot")).toBe("240ms");
     expect(DOT_BOOT_STEP_MS).toBe(11);
@@ -100,9 +98,11 @@ describe("homepage grid tokens", () => {
     expect(CLIP_GAP_MS).toBe(260);
     expect(rootVar("--clip-gap")).toBe("260ms");
     expect(COPY_HOLD_MS).toBe(1600);
-    expect(duration.ticker).toBe(40);
-    expect(ease.drift).toEqual([0.37, 0, 0.63, 1]);
-    expect(rootVar("--ease-drift")).toBe(`cubic-bezier(${ease.drift.join(", ")})`);
+    // The phone strip's loop: 60s a run holds its drift near 21px/s (see motionVariants.ts).
+    expect(duration.ticker).toBe(60);
+    expect(rootVar("--duration-ticker")).toBe("60s");
+    expect("drift" in ease).toBe(false);
+    expect("holoDrift" in duration).toBe(false);
   });
 
   it("adds the three-face type keys and the wordmark tracking", () => {
@@ -121,22 +121,6 @@ describe("homepage grid tokens", () => {
     expect(JSON.stringify(ext.colors.line)).toContain("--line");
   });
 
-  it("inks the phone's Get in touch link in the light foreground, on the hologram's paper in both themes", () => {
-    const ink = readVar(/^\.home-contact-link$/, "color");
-    expect(ink).toBe(`hsl(${rootVar("--foreground")})`);
-    expect(contrast(ink, readVar(/^\.home-holo$/, "background"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(ink, "#a7b6f4")).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("hides the hologram from the badge's 1280px", () => {
-    const badge = readFileSync("components/starter-pack/StarterPackMount.tsx", "utf8").match(/hang: "\(([^"]+)\)"/)?.[1];
-    expect(badge).toBe("width >= 1280px");
-    expect(readVar(/^\.home-holo$/, "display", `(${badge})`)).toBe("none");
-    // No standing layer for a hologram that is not shown.
-    expect(blocks(/^\.home-holo-foil,\s*\.home-holo-glint$/).map((b) => b.media)).toEqual([
-      "(hover: hover) and (prefers-reduced-motion: no-preference) and (width >= 1024px) and (width < 1280px)",
-    ]);
-  });
   it("draws the stat clips from tokens, in motion-safe rules, resting off screen", () => {
     const fill = (sel: RegExp) => readVar(sel, "fill");
     expect(fill(/^\.clip-on$/)).toBe("hsl(var(--foreground))");

@@ -5,14 +5,16 @@ import { contactEmail } from "@/lib/siteLinks";
 
 /**
  * The two ways to reach him, at the foot of the identity cell: the mail link
- * over the copy button. From 1280px the starter pack badge hangs in the same
- * cell, kept clear of their right edge (lib/starter-pack/layout.ts). Shown at
- * every width for now; the phone pair is laid in the plan's Task 7.
+ * and the copy button. Below 1024px they share one row, half each, directly
+ * under his name (a refused copy turns its label into the address, which
+ * wraps the pair onto two rows); from 1024px they stack, and from 1280px the
+ * starter pack badge hangs in the same cell, kept clear of their right edge
+ * (lib/starter-pack/layout.ts). `.hero-ctas` in app/globals.css lays both.
  */
 export default function GetInTouch() {
   return (
-    // `w-fit`, so its right edge is the wider button's, which the badge measures.
-    <div data-badge-clear className="flex w-fit flex-col items-start gap-2">
+    // `fit-content` wide from 1024px, so its right edge is the wider button's, which the badge measures.
+    <div data-badge-clear className="hero-ctas">
       <Button asChild>
         <a href={`mailto:${contactEmail}`}>
           Get in touch

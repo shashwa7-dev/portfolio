@@ -18,11 +18,6 @@ export const ease = {
    * this file is that no ease-out can describe an arc that comes back down.
    */
   throw: [0.33, 0.02, 0.62, 1] as const,
-  /**
-   * An idle drift that turns back on itself (`alternate`): eases in and out
-   * at both ends so the turn never jolts. The phone hologram's foil only.
-   */
-  drift: [0.37, 0, 0.63, 1] as const,
 } as const;
 
 export const duration = {
@@ -56,17 +51,20 @@ export const duration = {
    */
   throw: 0.7,
   /**
-   * The intro stats ticker: one full loop, in seconds. A drift, not a
-   * transition, so it is far outside the UI budget on purpose. It pauses on
-   * hover and does not run under reduced motion.
+   * The phone strip's loop, in seconds per run of its phrases (CSS multiplies
+   * by the number of runs a sequence holds). A drift, far outside the UI
+   * budget on purpose. It pauses on hover and does not run under reduced
+   * motion. Derived so the phone drift stays at about 21px/s: its words are
+   * 26.9px (56px x 0.48) and a run is about 47em, 1263px, so a sequence of
+   * two runs is 2526px, and 2526px / (2 x 60s) is 21px/s. At 40s, the old
+   * number, the larger words made it 32px/s. Its only reader is
+   * `--duration-ticker` on phones (the desktop strip uses `strip`).
    */
-  ticker: 40,
+  ticker: 60,
   /** Homepage grid: the caption/strip text swap. */
   swap: 0.16,
   /** The strip's loop, in seconds. A drift, far outside the UI budget on purpose. */
   strip: 150,
-  /** The hologram's idle drift loop, in seconds. */
-  holoDrift: 14,
   /** One dot of the matrix boot: its fade-in. */
   dotBoot: 0.24,
   /** One dot of a stat clip: its fade-in. */

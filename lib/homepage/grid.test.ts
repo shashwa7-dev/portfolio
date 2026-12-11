@@ -241,6 +241,90 @@ describe("grid maths", () => {
       expect(rules(".matrix-leader").join("")).toContain("top: var(--s-1);");
     });
 
+    describe("the phone first screen (below 1024px), in reading order", () => {
+      /** The bodies of every `@media (width < 1024px)` block, joined: the phone rules only. */
+      const phoneCss = (() => {
+        const out: string[] = [];
+        const at = /@media \(width < 1024px\) \{/g;
+        for (let m = at.exec(css); m; m = at.exec(css)) {
+          let depth = 1;
+          let j = m.index + m[0].length;
+          while (j < css.length && depth > 0) {
+            if (css[j] === "{") depth++;
+            else if (css[j] === "}") depth--;
+            j++;
+          }
+          out.push(css.slice(m.index + m[0].length, j - 1));
+        }
+        return out.join("\n");
+      })();
+      const phone = (selector: string) =>
+        [...phoneCss.matchAll(new RegExp(`(?:^|\\n)[ \\t]*${esc(selector)} \\{([^}]*)\\}`, "g"))].map((m) => m[1]).join("\n");
+      const widths = (body: string) => body.match(/border-width: ([^;]+);/)?.[1].split(/\s+/);
+
+      it("is one column in the phone width, three across only for the stats, with no margin lines", () => {
+        const body = phone(".home-hero");
+        expect(body).toContain("max-width: var(--phone-max);");
+        expect(body).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
+        expect(body).not.toMatch(/background/);
+        expect(phoneCss).not.toContain("--line-in");
+        // Every cell but a stat spans the whole column.
+        expect(phone(".home-hero > .home-cell")).toContain("grid-column: 1 / -1;");
+        expect(phone(".home-hero > [data-stat]")).toContain("grid-column: auto;");
+      });
+
+      it("draws a full-width hairline under each cell, none under the identity cell", () => {
+        expect(widths(phone(".home-hero > .home-cell"))).toEqual(["0", "0", "1px", "0"]);
+        // The identity cell and its buttons are one group: no line between them. The line
+        // before the wordmark row is the wordmark cell's own top edge.
+        expect(widths(phone('.home-hero > [data-cell="identity"]'))).toEqual(["0"]);
+        expect(widths(phone('.home-hero > [data-cell="wordmark"]'))).toEqual(["1px", "0"]);
+      });
+
+      it("puts the buttons side by side, each sharing the row, wrapping a long label to two rows", () => {
+        const pair = phone(".hero-ctas");
+        expect(pair).toContain("display: flex;");
+        expect(pair).toContain("flex-wrap: wrap;");
+        const kids = phone(".hero-ctas > *");
+        expect(kids).toContain("flex: 1 1 0;");
+        // No min-width: 0, so a refused copy's address keeps its own width and wraps the pair to two rows.
+        expect(kids).not.toMatch(/min-width/);
+        // From 1024px the pair stacks again.
+        expect(css).toMatch(/@media \(width >= 1024px\) \{[^@]*?\.hero-ctas \{[^}]*flex-direction: column;/);
+        const tsx = readFileSync("components/home/GetInTouch.tsx", "utf8");
+        expect(tsx).toContain("hero-ctas");
+        expect(tsx).toContain("data-badge-clear");
+      });
+
+      it("lays the index as a 2 x 2 of cells at least 52px tall, hairlines between", () => {
+        expect(phone('.home-hero [data-cell="index"] ul')).toContain("grid-template-columns: 1fr 1fr;");
+        expect(phone('.home-hero [data-cell="index"] a')).toContain("min-height: calc(52 * var(--kpx));");
+        expect(phone('.home-hero [data-cell="index"] li:nth-child(odd)')).toContain("border-right-width: 1px;");
+        expect(phone('.home-hero [data-cell="index"] li:nth-child(-n + 2)')).toContain("border-bottom-width: 1px;");
+        expect(css).not.toContain("--phone-index-row");
+        expect(readFileSync("components/home/HeroIndex.tsx", "utf8")).not.toContain("phone-index-row");
+      });
+
+      it("lays the three stats across, a left hairline from the second, the numeral right-aligned", () => {
+        expect(phone(".home-hero > [data-stat] + [data-stat]")).toContain("border-left-width: 1px;");
+        expect(phone(".home-hero > [data-stat]")).toContain("align-items: flex-end;");
+        expect(phone(".home-hero .stat-caption")).toContain("white-space: nowrap;");
+      });
+
+      it("keeps the reading order in the markup", () => {
+        const hero = readFileSync("components/home/Hero.tsx", "utf8");
+        const at = (t: string) => hero.indexOf(t);
+        const order = ['data-cell="identity"', "<Wordmark", 'data-cell="lede"', 'data-cell="index"', "<Stats", 'data-cell="timeline"', 'data-cell="strip"'];
+        for (let i = 1; i < order.length; i++) expect(at(order[i - 1]), order[i]).toBeLessThan(at(order[i]));
+      });
+
+      it("sets the strip's words at 48% of its 56k height", () => {
+        expect(phone(".home-hero .strip-set")).toContain("font-size: calc(56 * var(--kpx) * 0.48);");
+        expect(phone('.home-hero > [data-cell="strip"]')).toContain("height: var(--phone-strip);");
+        expect(css).toContain("--phone-strip: calc(56 * var(--kpx));");
+      });
+    });
+
     it("keeps the footer's cells and the one gutter", () => {
       // The site footer's four cells (Footer.tsx); the intro plan's Task 8 moves them onto the spine.
       expect(css).toContain("grid-template-columns: 30.3% 17.7% 26.5% 25.5%;");

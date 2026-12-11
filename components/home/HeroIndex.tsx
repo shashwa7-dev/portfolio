@@ -6,8 +6,9 @@ import { organizations } from "@/lib/workData";
 
 /**
  * The first screen's index: where to go next, each with a count from the
- * data. Below 1024px its rows are 23px at the phone scale k, in the smaller
- * sans step.
+ * data. Below 1024px it is a 2 x 2 of cells, each at least 52px tall at the
+ * phone scale k, in the smaller sans step (the "Homepage grid" block in
+ * app/globals.css lays it); from 1024px a column of 28px rows.
  */
 export default function HeroIndex() {
   const items = heroIndex({
@@ -16,13 +17,13 @@ export default function HeroIndex() {
     posts: getBlogPosts().length,
   });
   return (
-    <nav aria-label="Index" className="-mt-1">
+    <nav aria-label="Index" className="lg:-mt-1">
       <ul>
         {items.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
-              className="home-link flex h-(--phone-index-row) items-center justify-between gap-(--s-2) text-ui lg:h-7 lg:text-body"
+              className="home-link flex items-center justify-between gap-(--s-2) text-ui lg:h-7 lg:text-body"
             >
               <span className="home-link-label">{item.label}</span>
               <span

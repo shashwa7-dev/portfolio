@@ -1,10 +1,59 @@
 /**
  * The badge's holographic strip: where its layers sit and how far the foil
- * slides as the badge turns. Pure. All lengths are card units in the strip's
+ * slides as the badge turns, with the maths that moves it (the pointer's tilt,
+ * its easing and the view angle). Pure. The foil's colours are `--holo-foil` in
+ * app/globals.css. All lengths are card units in the strip's
  * coordinates (the strip's top left is the card's top left).
  * Spec: docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md
  */
-import { easeToward, foilOffset, pointerTilt, tiltAngle } from "../holo";
+
+const clamp = (v: number, reach: number) => Math.max(-reach, Math.min(reach, v));
+
+/**
+ * The pointer's offsets from the box's own centre, -0.5 to 0.5 each way.
+ * Measured against the box itself, so the foil follows the mouse across it
+ * instead of jumping when it enters.
+ */
+export function pointerTilt(
+  clientX: number,
+  clientY: number,
+  box: { left: number; top: number; width: number; height: number },
+): { x: number; y: number } {
+  return {
+    x: clamp((clientX - box.left) / box.width - 0.5, 0.5),
+    y: clamp((clientY - box.top) / box.height - 0.5, 0.5),
+  };
+}
+
+/** How quickly the foil's tilt catches the pointer: 12% of the way per 60 Hz frame, as previewed. */
+const TILT_EASE_S = -1 / (60 * Math.log(1 - 0.12));
+
+/** One step of the tilt's easing toward `target` over `dt` seconds, independent of frame rate. */
+export function easeToward(value: number, target: number, dt: number): number {
+  return value + (target - value) * (1 - Math.exp(-dt / TILT_EASE_S));
+}
+
+/** The view angle: the swing (radians) and the pointer's tilt folded into one number. */
+function tiltAngle(swing: number, tiltX: number, tiltY: number): number {
+  return swing * 2.2 + tiltX * 1.6 + tiltY * 0.6;
+}
+
+/**
+ * The foil's and the glint's offsets for a view angle `a`, in the layer's own
+ * units. `reach` is how far the foil may slide each way; the glint moves at
+ * `glintGain` per unit of angle, up to `glintReach`.
+ */
+function foilOffset(
+  a: number,
+  tiltY: number,
+  p: { reach: number; glintGain: number; glintReach: number },
+): { x: number; y: number; glint: number } {
+  return {
+    x: clamp(a * (p.reach * 0.8), p.reach),
+    y: clamp(a * (p.reach * 0.4) + tiltY * ((p.reach * 0.8) / 3), p.reach),
+    glint: clamp(a * p.glintGain, p.glintReach),
+  };
+}
 
 /** The oversized foil, centred on the strip's centre (30, 184), so it can slide without showing an edge. */
 export const FOIL_LAYER = { x: -300, y: -300, w: 660, h: 968 } as const;
@@ -13,8 +62,6 @@ export const FOIL_REACH = 300;
 /** The glint: three strips wide, starting one strip to the left. */
 export const GLINT_LAYER = { x: -60, w: 180 } as const;
 export const GLINT_REACH = 60;
-
-export { easeToward, pointerTilt };
 
 export type FoilShift = { x: number; y: number; glint: number };
 

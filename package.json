@@ -13,8 +13,7 @@
     "test": "vitest run",
     "og:issues": "tsx scripts/render-issue-og.ts",
     "cv:pdf": "tsx scripts/render-cv-pdf.ts",
-    "badge:frost": "tsx scripts/render-mascot-frost.ts",
-    "holo:soft": "tsx scripts/render-holo-soft.ts"
+    "badge:frost": "tsx scripts/render-mascot-frost.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",

@@ -342,8 +342,6 @@
   --phone-max: 473px;
   /* Sections' and the footer's side padding. */
   --phone-side: calc(30 * var(--kpx));
-  /* The hero index's rows (HeroIndex.tsx). */
-  --phone-index-row: calc(23 * var(--kpx));
   /* The timeline's pitch, a month. */
   --phone-pitch: calc(9 * var(--kpx));
   /* The strip's height. */
@@ -405,15 +403,12 @@
      timer that ends it have to be one number or the curtain is torn away
      mid-transition. See that file for why three seconds is allowed. */
   --duration-curtain: 1200ms;
-  /* Mirrors duration.ticker in lib/motionVariants.ts. */
-  --duration-ticker: 40s;
-  /* Homepage grid. Mirror duration.swap / strip / holoDrift / dotBoot and
+  /* Mirrors duration.ticker in lib/motionVariants.ts (the phone strip's loop). */
+  --duration-ticker: 60s;
+  /* Homepage grid. Mirror duration.swap / strip / dotBoot and
      DOT_BOOT_STEP_MS in lib/motionVariants.ts. */
   --duration-swap: 160ms;
   --duration-strip: 150s;
-  --duration-holo-drift: 14s;
-  /* Mirrors ease.drift: the phone hologram's foil, eased at both turns. */
-  --ease-drift: cubic-bezier(0.37, 0, 0.63, 1);
   --duration-dot-boot: 240ms;
   --dot-boot-step: 11ms;
   /* Stat clips. Mirror duration.clipDot / clipPulse, CLIP_LEAD_MS and
@@ -422,9 +417,7 @@
   --duration-clip-pulse: 2.4s;
   --clip-lead: 300ms;
   --clip-gap: 260ms;
-  /* The holographic foil, shared by the badge's strip and the homepage's
-     hologram. Same recipe as HOLO_FOIL in lib/holo.ts (lib/holo.test.ts keeps
-     them equal; lib/holoSoft.ts bakes it). */
+  /* The holographic foil of the badge's strip (StarterPack.module.css). */
   --holo-foil:
     radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
     radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
@@ -1436,89 +1429,111 @@ table {
     .home-hero > [data-cell="strip"] { grid-area: 5 / 1 / 6 / 5; padding: 0; }
   }
 
-  /* Phones and tablets, 320 to 1023px (spec "Phones"): one arrangement,
-     scaled by k through the phone tokens (--fs-*, --s-*, --m), which stop
-     growing past 430px; past --phone-max (473px) the hero stays centred at
-     that width with plain paper either side. Four columns: the left margin
-     (--m), to the middle line at 60%, to the right margin line, the right
-     margin. Cells span their margin, so every row line (a cell's bottom
-     border) runs the hero's full width. The two margin lines are the hero's
-     own background, top to bottom; the strip, opaque, covers them at the
-     foot. The middle line is the left cells' right border, only in the rows
-     where two cells sit side by side. Inside the lines every block keeps
-     --s-1. Rows: identity (with the buttons), the wordmark, lede | index,
-     the stats (2 + 1), the key and the timeline (in the timeline cell),
-     the strip. The hero is as tall as they are. A stopgap between the
-     intro plan's Tasks 3 and 7, which lays the phone first screen anew. */
+  /* The mail and copy buttons (GetInTouch.tsx), one pair. From 1024px they
+     stack at the identity cell's foot, `fit-content` wide so the badge can
+     measure the wider one's right edge. Below it they sit side by side. */
+  @media (width >= 1024px) {
+    .hero-ctas {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-1);
+      width: fit-content;
+    }
+  }
+
+  /* Phones and tablets, 320 to 1023px (spec "Phones"): the desktop's cells
+     in reading order, one column, centred and capped at --phone-max (473px)
+     with plain paper either side, scaled by k through the phone tokens
+     (--fs-*, --s-*, --m), which stop growing past 430px. Three tracks only
+     so the stats can sit side by side; every other cell spans all three.
+     Every cell's bottom border is a full-width hairline, so no line runs
+     through text; the identity cell has none, since the buttons at its foot
+     are one group with the name, and the hairline before the wordmark is the
+     wordmark cell's own top edge. Inside the hairlines every block is inset
+     --m. */
   @media (width < 1024px) {
     .home-hero {
-      --line-in: calc(var(--m) + 1px + var(--s-1));
       display: grid;
-      grid-template-columns: var(--m) calc(60% - var(--m)) minmax(0, 1fr) var(--m);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       max-width: var(--phone-max);
       margin-inline: auto;
-      background:
-        linear-gradient(var(--line), var(--line)) left var(--m) top 0 / 1px 100% no-repeat,
-        linear-gradient(var(--line), var(--line)) right var(--m) top 0 / 1px 100% no-repeat;
     }
     .home-hero > .home-cell {
+      grid-column: 1 / -1;
+      padding: var(--m);
       border: 0 solid var(--line);
+      border-width: 0 0 1px 0;
     }
     .home-hero > [data-cell="key"] {
       display: none;
     }
-    /* Across, between the margin lines. */
-    .home-hero > :is([data-cell="identity"], [data-cell="wordmark"]) {
-      grid-column: 1 / 5;
-      padding: var(--s-2) var(--line-in);
-      border-width: 0 0 1px 0;
-    }
+    /* The name, its role and clock, the buttons under them, no line between. */
     .home-hero > [data-cell="identity"] {
-      grid-row: 1;
       display: flex;
       flex-direction: column;
       gap: var(--s-2);
+      padding-top: calc(28 * var(--kpx));
+      border-width: 0;
     }
-    /* Left of the middle line, and right of it. */
-    .home-hero > [data-cell="lede"] {
-      grid-area: 3 / 1 / 4 / 3;
-      padding: var(--s-2) var(--s-1) var(--s-2) var(--line-in);
-      border-width: 0 1px 1px 0;
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-1);
     }
-    .home-hero > [data-cell="index"] {
-      grid-area: 3 / 3 / 4 / 5;
-      padding: var(--s-2) var(--line-in) var(--s-2) var(--s-1);
-      border-width: 0 0 1px 0;
+    /* Half a row each. No min-width, so a refused copy's address (its label
+       turns into it) keeps its width and the pair wraps onto two rows rather
+       than overflowing. */
+    .hero-ctas > * {
+      flex: 1 1 0;
     }
     /* The wordmark and the tag sit on the row line, fitted by the row's own
        CSS between the cell's content edges (its container is the cell's
        inline size; the height follows the text, so no height cap). */
     .home-hero > [data-cell="wordmark"] {
-      grid-row: 2;
-      padding-top: var(--s-3);
-      padding-bottom: 0;
+      padding-top: calc(36 * var(--kpx));
+      border-width: 1px 0;
       container-type: inline-size;
     }
-
-    /* The stats on the hero's columns: 1M+ | 12+ split on the middle line,
-       then 5+ across. */
-    .home-hero [data-stat] {
-      padding: var(--s-2) var(--s-1);
+    .home-hero > [data-cell="index"] {
+      padding: 0;
+    }
+    /* The index: a 2 x 2 of cells, a hairline right of the left ones and
+       under the top two, every link at least 52px (at k) tall. */
+    .home-hero [data-cell="index"] ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .home-hero [data-cell="index"] li {
       border: 0 solid var(--line);
     }
-    .home-hero [data-stat="reach"] {
-      grid-area: 4 / 1 / 5 / 3;
-      padding-left: var(--line-in);
-      border-width: 0 1px 1px 0;
+    .home-hero [data-cell="index"] li:nth-child(odd) {
+      border-right-width: 1px;
     }
-    .home-hero [data-stat="ship"] {
-      grid-area: 4 / 3 / 5 / 5;
-      padding-right: var(--line-in);
-      border-width: 0 0 1px 0;
+    .home-hero [data-cell="index"] li:nth-child(-n + 2) {
+      border-bottom-width: 1px;
     }
-    .home-hero [data-stat="years"] {
-      grid-area: 5 / 1 / 6 / 5;
-      padding: var(--s-2) var(--line-in) 0;
+    .home-hero [data-cell="index"] a {
+      min-height: calc(52 * var(--kpx));
+      padding-inline: var(--m);
+    }
+
+    /* The stats, three across, a hairline between: the clip on top, the
+       numeral and its one-line caption at the foot, right-aligned. */
+    .home-hero > [data-stat] {
+      grid-column: auto;
+      align-items: flex-end;
+      text-align: right;
+      min-height: calc(150 * var(--kpx));
+      padding: calc(14 * var(--kpx)) calc(12 * var(--kpx)) var(--s-2);
+    }
+    .home-hero > [data-stat] + [data-stat] {
+      border-left-width: 1px;
+    }
+    .home-hero .stat-clip {
+      top: calc(14 * var(--kpx));
+      left: calc(12 * var(--kpx));
     }
     .home-hero .stat-caption { white-space: nowrap; }
     /* The spotlight is desktop-only: the evidence stays for screen readers
@@ -1531,23 +1546,23 @@ table {
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    /* The key above the timeline (wrapping if it must), the timeline
-       between the margin lines on its own scroller, its bottom on the
-       strip. 9px a month at k (the pitch is fixed here, not fitted). */
+    /* The key above the timeline (wrapping if it must), the timeline across
+       on its own scroller, its bottom on the strip. 9px a month at k (the
+       pitch is fixed here, not fitted). */
     .home-hero > [data-cell="timeline"] {
-      grid-area: 6 / 1 / 7 / 5;
       padding: 0;
+      border-width: 0;
     }
     .home-hero .matrix-area {
       display: flex;
       flex-direction: column;
-      padding: var(--s-3) calc(var(--m) + 1px) 0;
+      padding: var(--m) 0 0;
       --mx-pitch: var(--phone-pitch);
     }
     .home-hero .matrix-key {
       order: -1;
-      margin-bottom: var(--s-2);
-      padding-inline: var(--s-1);
+      margin-bottom: var(--s-1);
+      padding-inline: var(--m);
     }
     .home-hero .matrix-leader { display: none; }
     /* Only the timeline scrolls sideways, never the page. HeroInteractions
@@ -1556,7 +1571,7 @@ table {
        to see. Keyboard focus drops the fade, which would fade the ring. */
     .home-hero .matrix {
       display: flex;
-      padding-inline: 10px;
+      padding-inline: var(--m);
       overflow-x: auto;
       overflow-y: hidden;
       overscroll-behavior-x: contain;
@@ -1585,9 +1600,10 @@ table {
 
     /* The strip: 56px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
-      grid-area: 7 / 1 / 8 / 5;
       height: var(--phone-strip);
       height: round(var(--phone-strip), 1px);
+      padding: 0;
+      border-width: 0;
     }
     .home-hero .strip {
       --strip-lead: calc(var(--m) + var(--strip-toggle) + var(--s-3));
@@ -2607,127 +2623,3 @@ table {
   overflow-x: clip;
 }
 
-/* Homepage hologram (components/home/Hologram.tsx): fills its cell's padding
-   box, so the cell's borders (the grid lines) stay on top. Back to front: the
-   baked foil (3 x the cell's longer side, centred), the glint (3 x its width,
-   from -1 width; wide stops instead of a live blur), the tint, then the two
-   grain layers below. Its own paper and isolation keep the pastels the same
-   in dark mode. The script moves the foil and the glint by `translate`.
-   From 1280px (keep in step with VARIANT_QUERY.hang, which Hologram.tsx also
-   reads) it is not shown: the starter pack badge hangs in the cell instead,
-   beside the buttons on the page's own paper. */
-@layer components {
-  .home-holo {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    isolation: isolate;
-    container-type: size;
-    /* The light --background, held literal so dark mode keeps the pastels. */
-    background: hsl(40 33% 98.5%);
-  }
-  .home-holo-foil {
-    position: absolute;
-    --holo-side: calc(3 * max(100cqw, 100cqh));
-    left: calc(50cqw - var(--holo-side) / 2);
-    top: calc(50cqh - var(--holo-side) / 2);
-    width: var(--holo-side);
-    height: var(--holo-side);
-    max-width: none;
-    opacity: 0.82;
-  }
-  .home-holo-glint {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -100%;
-    width: 300%;
-    opacity: 0.8;
-    mix-blend-mode: soft-light;
-    background: linear-gradient(100deg, #fff0 22%, #ffffffa0 48%, #fff0 72%);
-  }
-  @media (width >= 1280px) {
-    .home-holo { display: none; }
-  }
-  /* Only where the tilt runs (a pointer that hovers, motion allowed, on the
-     desktop grid below the badge's 1280px): a standing layer per hologram
-     elsewhere is memory for nothing. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (width >= 1024px) and (width < 1280px) {
-    .home-holo-foil,
-    .home-holo-glint {
-      will-change: translate;
-    }
-  }
-  /* Phones have no pointer to tilt it: the foil drifts on its own, slowly
-     there and back, with no glint and no fine grain. It stops at the right
-     margin line (the cell runs on under the margin for the row line). Still
-     under reduced motion. */
-  @keyframes holo-drift {
-    to { transform: translate(18%, 10%); }
-  }
-  @media (width < 1024px) {
-    .home-holo { right: calc(var(--m) + 1px); }
-    .home-holo-foil {
-      animation: holo-drift var(--duration-holo-drift) var(--ease-drift) infinite alternate;
-    }
-    .home-holo-glint,
-    .home-holo .holo-grain-fine {
-      display: none;
-    }
-  }
-  @media (width < 1024px) and (prefers-reduced-motion: reduce) {
-    .home-holo-foil { animation: none; }
-  }
-  /* The phone's Get in touch (GetInTouch.tsx): the hologram's whole area is
-     the link, its words and arrow at the bottom left. The hologram's paper
-     is light in both themes, so it keeps the light --foreground as a literal
-     (lib/homepage/tokens.test.ts holds them equal). */
-  .home-contact-link {
-    position: absolute;
-    inset: 0 calc(var(--m) + 1px) 0 0;
-    display: flex;
-    align-items: flex-end;
-    gap: var(--s-1);
-    padding: var(--s-1);
-    font-size: var(--fs-body);
-    font-weight: 500;
-    line-height: 1.2;
-    color: hsl(35 9% 11%);
-  }
-  .home-contact-link svg {
-    flex: none;
-    width: 1.2em;
-    height: 1.2em;
-  }
-  .home-contact-link:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -2px;
-  }
-  .home-holo-tint {
-    position: absolute;
-    inset: 0;
-    opacity: 0.55;
-    background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
-  }
-}
-
-/* Film grain over the homepage's hologram: still SVG noise, no live filter. */
-@layer utilities {
-  .holo-grain,
-  .holo-grain-fine {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .holo-grain {
-    opacity: 0.5;
-    mix-blend-mode: overlay;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .holo-grain-fine {
-    opacity: 0.22;
-    mix-blend-mode: multiply;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}

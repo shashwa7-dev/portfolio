@@ -34,8 +34,11 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * tooltips. DockAway keeps the global dock hidden while this screen is in
  * view.
  *
- * Below 1024px the cells stack on the phone grid (app/globals.css); its
- * layout follows in the plan's Task 7.
+ * Below 1024px the same cells stack in this source order, which is the
+ * reading order (identity and its buttons, the wordmark, the lede, the
+ * index as a 2 x 2, the stats side by side, the timeline, the strip); the
+ * phone block of app/globals.css lays them, and the matrix's key sits above
+ * its scroller.
  */
 export default function Hero() {
   // "Now" is the render time: the homepage is static and regenerated daily

@@ -8,7 +8,7 @@ type CopySize = Extract<NonNullable<ComponentProps<typeof Button>["size"]>, "sm"
 
 /**
  * Copies the contact address: a secondary tactile Button whose label is the
- * address (mono) or "Copy email", with a copy icon that turns to a tick, and
+ * address (mono) or "Copy email" (`showAddress`: the address from 1024px, "Copy email" below), with a copy icon that turns to a tick, and
  * a polite status region (CopyEmailTrigger has the behaviour). A server
  * component: the Button shell renders here and Slot hands its class and data
  * attributes to the client trigger, so the Button's variants never ship to
@@ -27,7 +27,15 @@ export default function CopyEmailButton({
   return (
     <Button asChild variant="secondary" size={size} className={className}>
       <CopyEmailTrigger>
-        {showAddress ? <span className="font-mono text-meta">{contactEmail}</span> : "Copy email"}
+        {showAddress ? (
+          // Both labels are rendered and CSS shows one, so no client JS decides: the address from 1024px, "Copy email" below it.
+          <>
+            <span className="font-mono text-meta max-lg:hidden">{contactEmail}</span>
+            <span className="lg:hidden">Copy email</span>
+          </>
+        ) : (
+          "Copy email"
+        )}
       </CopyEmailTrigger>
     </Button>
   );
