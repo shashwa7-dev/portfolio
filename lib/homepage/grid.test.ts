@@ -76,12 +76,28 @@ describe("grid maths", () => {
     const box = { x0: 20, x1: 370 };
     const tip = { w: 160, h: 50 };
     const dot = (x: number, y: number) => ({ x0: x - 2, x1: x + 2, y0: y - 2, y1: y + 2 });
-    expect(tipOver(dot(200, 300), tip, box)).toEqual({ left: 120, top: 240 });
-    expect(tipOver(dot(30, 300), tip, box).left).toBe(28); // held off the left edge
-    expect(tipOver(dot(360, 300), tip, box).left).toBe(202); // and the right
-    expect(tipOver(dot(200, 40), tip, box).top).toBe(50); // below when there is no room above
+    expect(tipOver(dot(200, 300), tip, box, 1000)).toEqual({ left: 120, top: 240 });
+    expect(tipOver(dot(30, 300), tip, box, 1000).left).toBe(28); // held off the left edge
+    expect(tipOver(dot(360, 300), tip, box, 1000).left).toBe(202); // and the right
+    expect(tipOver(dot(200, 40), tip, box, 1000).top).toBe(50); // below when there is no room above
     // Never off the left edge, even in a scroller narrower than the tooltip.
-    expect(tipOver(dot(60, 300), { w: 400, h: 50 }, box).left).toBe(28);
+    expect(tipOver(dot(60, 300), { w: 400, h: 50 }, box, 1000).left).toBe(28);
+  });
+
+  it("keeps a tapped dot's tooltip inside the viewport on both edges", () => {
+    // A 320px phone: the scroller runs between the margin lines (17 to 303)
+    // and the tooltip can be 100vw - 16px wide.
+    const box = { x0: 17, x1: 303 };
+    const tip = { w: 304, h: 50 };
+    const dot = (x: number) => ({ x0: x - 2, x1: x + 2, y0: 298, y1: 302 });
+    for (const x of [20, 160, 300]) {
+      const { left } = tipOver(dot(x), tip, box, 320);
+      expect(left).toBeGreaterThanOrEqual(8);
+      expect(left + tip.w).toBeLessThanOrEqual(312);
+    }
+    // A narrower tooltip still keeps to the scroller first.
+    expect(tipOver(dot(20), { w: 160, h: 50 }, box, 320).left).toBe(25);
+    expect(tipOver(dot(300), { w: 160, h: 50 }, box, 320).left).toBe(135);
   });
 
   it("keeps the CSS grid on the same fractions", () => {

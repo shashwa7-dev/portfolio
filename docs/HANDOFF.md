@@ -155,6 +155,7 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 - [ ] Dock on `/` (Task 14, Review Focus 5): from the top, Tab never lands on a hidden dock button; past 85% of the first screen it slides up and can be reached; the index links ("Work", "Projects"), End and the footer's "Back to top" leave it in the right state; Home pressed from the keyboard on another route keeps it up until you Tab away, a mouse click on Home does not; with JavaScript off it shows; under reduced motion it fades.
 - [ ] Lines and links (Checkpoint C): L1, L2 and L4 run straight from Say hi into the footer with no 1px jog; row, footer and index links underline on hover and keyboard focus with no slide; "Projects" fits its label cell at 1024.
 - [ ] Margin notes at 1440: in the right margin, not inline.
+- [ ] Overflow audit (Task 16, Review Focus 4): in DevTools device mode at 320x568, 375x667, 375x812, 390x844, 430x932 and 1024x768, paste `scripts/overflow-audit.js` into the Console on `/`; the count must be 0. Then call `openAllDetails()`, paste it again, and expect 0 (its header says how).
 
 ## Open decisions for Shashwat
 

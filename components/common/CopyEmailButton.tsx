@@ -14,9 +14,18 @@ type CopySize = Extract<NonNullable<ComponentProps<typeof Button>["size"]>, "sm"
  * attributes to the client trigger, so the Button's variants never ship to
  * the browser.
  */
-export default function CopyEmailButton({ size, showAddress = false }: { size: CopySize; showAddress?: boolean }) {
+export default function CopyEmailButton({
+  size,
+  showAddress = false,
+  className,
+}: {
+  size: CopySize;
+  showAddress?: boolean;
+  /** Layout only, such as `w-full`; never a height (CLAUDE.md, verify C26 and C27). */
+  className?: string;
+}) {
   return (
-    <Button asChild variant="secondary" size={size}>
+    <Button asChild variant="secondary" size={size} className={className}>
       <CopyEmailTrigger>
         {showAddress ? <span className="font-mono text-meta">{contactEmail}</span> : "Copy email"}
       </CopyEmailTrigger>

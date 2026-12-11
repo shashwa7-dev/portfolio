@@ -138,7 +138,7 @@ describe("homepage grid tokens", () => {
     expect(blocks(/^\[data-cell="contact"\]$/).map((b) => b.media)).toEqual(["(max-width: 1279px)"]);
     // No standing layer for a hologram that is not shown.
     expect(blocks(/^\.home-holo-foil,\s*\.home-holo-glint$/).map((b) => b.media)).toEqual([
-      "(hover: hover) and (prefers-reduced-motion: no-preference) and (max-width: 1279px)",
+      "(hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (max-width: 1279px)",
     ]);
   });
 });

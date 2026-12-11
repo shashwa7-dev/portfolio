@@ -23,7 +23,7 @@ import { cellAt, focusAt, scrollEdges, tipOver, type Rect } from "@/lib/homepage
  *
  * Below 1024px the matrix (`.matrix`) is the timeline's sideways scroller,
  * and this island runs it: it opens it at the end (now), makes it a named,
- * focusable region, keeps `.at-start` / `.at-end` on it for the edge fades,
+ * focusable group, keeps `.at-start` / `.at-end` on it for the edge fades,
  * and shows a tapped dot's tooltip above the dot, inside the scroller,
  * hidden again on any scroll.
  */
@@ -182,7 +182,12 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
       fillTip(lit);
       const r = lit.getBoundingClientRect();
       const box = scroller.getBoundingClientRect();
-      const at = tipOver({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, { w: tipW, h: tipH }, { x0: box.left, x1: box.right });
+      const at = tipOver(
+        { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom },
+        { w: tipW, h: tipH },
+        { x0: box.left, x1: box.right },
+        document.documentElement.clientWidth,
+      );
       placeTip(at.left, at.top);
     };
 
@@ -192,7 +197,7 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
       phoneOn = phone.matches;
       if (phoneOn) {
         scroller.tabIndex = 0;
-        scroller.setAttribute("role", "region");
+        scroller.setAttribute("role", "group");
         scroller.setAttribute("aria-label", scroller.dataset.scrollLabel ?? "");
         // Open on now.
         scroller.scrollLeft = scroller.scrollWidth;

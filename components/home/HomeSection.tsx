@@ -48,7 +48,7 @@ function Arrow() {
 export default function HomeSection({ id, title, count, href, linkLabel, children }: Props) {
   const head = (
     <>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-(--s-1) lg:gap-3">
         <SectionGlyph label={title} />
         <span aria-hidden className="section-no section-no-mono" />
         <span aria-hidden className="section-leader min-w-6 flex-1" />

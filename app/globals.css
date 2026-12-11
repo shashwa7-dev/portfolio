@@ -313,22 +313,41 @@
 
 /* Homepage grid scale. Phones scale with the screen (k = clamp(0.82, width/390,
    1.1)); from 1024px everything is fixed. Read through the Tailwind keys meta,
-   ui, body, row, title and numeral. */
+   ui, body, row, title and numeral. `--kpx` is k as a length (1px at k: 1/390
+   of the width, 0.82px to 1.1px); every phone size that is a plain multiple
+   of k derives from it here, so no component or rule repeats the clamp. The
+   type sizes keep their own floors. The --phone-* sizes are read only below
+   1024px. */
 :root {
+  --kpx: clamp(0.82px, 0.25641vw, 1.1px);
   --fs-meta: clamp(9.5px, 2.821vw, 12.1px);
   --fs-ui: clamp(11.5px, 3.333vw, 14.3px);
   --fs-body: clamp(13px, 3.846vw, 16.5px);
   --fs-row: clamp(15px, 4.359vw, 18.7px);
   --fs-title: clamp(30px, 9.744vw, 41.8px);
   --fs-numeral: clamp(32.8px, 10.256vw, 44px);
-  --s-1: clamp(6.56px, 2.051vw, 8.8px);
-  --s-2: clamp(13.12px, 4.103vw, 17.6px);
-  --s-3: clamp(19.68px, 6.154vw, 26.4px);
-  --s-4: clamp(26.24px, 8.205vw, 35.2px);
-  --s-5: clamp(39.36px, 12.308vw, 52.8px);
-  --s-6: clamp(52.48px, 16.41vw, 70.4px);
-  --m: clamp(16.4px, 5.128vw, 22px);
-  --h-xl: clamp(44px, 12.308vw, 52.8px);
+  --s-1: calc(8 * var(--kpx));
+  --s-2: calc(16 * var(--kpx));
+  --s-3: calc(24 * var(--kpx));
+  --s-4: calc(32 * var(--kpx));
+  --s-5: calc(48 * var(--kpx));
+  --s-6: calc(64 * var(--kpx));
+  --m: calc(20 * var(--kpx));
+  --h-xl: max(44px, calc(48 * var(--kpx)));
+  /* The phone column: 430px at k = 1.1. Past it the homepage stays centred. */
+  --phone-max: 473px;
+  /* Sections' and the footer's side padding. */
+  --phone-side: calc(30 * var(--kpx));
+  /* The hero index's rows (HeroIndex.tsx). */
+  --phone-index-row: calc(23 * var(--kpx));
+  /* The timeline's pitch, a month. */
+  --phone-pitch: calc(9 * var(--kpx));
+  /* The strip's height. */
+  --phone-strip: calc(48 * var(--kpx));
+  /* A linked section head's arrow. */
+  --phone-arrow: calc(28 * var(--kpx));
+  /* A row of Say hi's grouped link card. */
+  --phone-link-row: max(52px, calc(58 * var(--kpx)));
 }
 @media (min-width: 1024px) {
   :root {
@@ -1331,7 +1350,7 @@ table {
 
   /* Phones and tablets, 320 to 1023px (spec "Phones"): one arrangement,
      scaled by k through the phone tokens (--fs-*, --s-*, --m), which stop
-     growing past 430px; past 473px (430 x 1.1) the hero stays centred at
+     growing past 430px; past --phone-max (473px) the hero stays centred at
      that width with plain paper either side. Four columns: the left margin
      (--m), to the middle line at 60%, to the right margin line, the right
      margin. Cells span their margin, so every row line (a cell's bottom
@@ -1348,7 +1367,7 @@ table {
       --line-in: calc(var(--m) + 1px + var(--s-1));
       display: grid;
       grid-template-columns: var(--m) calc(60% - var(--m)) minmax(0, 1fr) var(--m);
-      max-width: 473px;
+      max-width: var(--phone-max);
       margin-inline: auto;
       background:
         linear-gradient(var(--line), var(--line)) left var(--m) top 0 / 1px 100% no-repeat,
@@ -1434,7 +1453,7 @@ table {
       display: flex;
       flex-direction: column;
       padding: var(--s-3) calc(var(--m) + 1px) 0;
-      --mx-pitch: clamp(7.38px, 2.308vw, 9.9px);
+      --mx-pitch: var(--phone-pitch);
     }
     .home-hero .matrix-key {
       order: -1;
@@ -1478,8 +1497,8 @@ table {
     /* The strip: 48px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
       grid-area: 5 / 1 / 6 / 5;
-      height: clamp(39.36px, 12.308vw, 52.8px);
-      height: round(clamp(39.36px, 12.308vw, 52.8px), 1px);
+      height: var(--phone-strip);
+      height: round(var(--phone-strip), 1px);
     }
     .home-hero .strip {
       --strip-lead: calc(var(--m) + var(--strip-toggle) + var(--s-3));
@@ -1818,8 +1837,12 @@ table {
    as the label cell's right border. The label cell holds the meta row on
    top and the Doto title at its bottom-left; the content cell is a size
    container, so a margin note places itself by the room it has
-   (MarginNote.tsx). Below 1024px the head stacks over the content, with no
-   vertical line (the phone layout refines this). */
+   (MarginNote.tsx). Below 1024px (spec "Phones", "Sections") the head
+   stacks over the content: the meta row, then the title row, then the
+   content, at --phone-side either side, in the centred phone column, with
+   no vertical line; a linked head's tint still fills the whole head. Rows
+   are spaced, not ruled (RowLink.tsx), and their dates drop under the
+   titles. */
 @layer components {
   .home-section {
     border-top: 1px solid var(--line);
@@ -1828,12 +1851,12 @@ table {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: var(--s-3);
-    padding: var(--s-4) var(--s-3) 0;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--phone-side) 0;
   }
   .home-section-body {
     min-width: 0;
-    padding: var(--s-3) var(--s-3) var(--s-5);
+    padding: var(--s-3) var(--phone-side) var(--s-6);
   }
   /* The section's number: metadata, so mono at the meta size, not the dot face. */
   .section-no-mono {
@@ -1845,6 +1868,17 @@ table {
     height: 40px;
     flex-shrink: 0;
     transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  @media (max-width: 1023px) {
+    .home-section {
+      max-width: var(--phone-max);
+      margin-inline: auto;
+    }
+    .home-section-arrow {
+      width: var(--phone-arrow);
+      height: var(--phone-arrow);
+    }
   }
 
   @media (min-width: 1024px) {
@@ -1945,7 +1979,8 @@ table {
    transform transition, so the 1px press becomes an instant step. */
 .btn-tactile,
 .chip-tactile,
-.card-tactile {
+.card-tactile,
+.say-hi-links {
   --surface-fill: hsl(var(--secondary));
   --surface-top: color-mix(in oklch, var(--surface-fill) 62%, hsl(var(--background)));
   --surface-bottom: color-mix(in oklch, var(--surface-fill) 94%, hsl(var(--foreground)));
@@ -1955,7 +1990,7 @@ table {
   --surface-shadow-sm: color-mix(in oklch, hsl(var(--foreground)) 10%, transparent);
   --surface-shadow-lg: color-mix(in oklch, hsl(var(--foreground)) 8%, transparent);
 }
-:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile, .card-tactile) {
+:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile, .card-tactile, .say-hi-links) {
   --surface-top: color-mix(in oklch, var(--surface-fill) 92%, hsl(var(--foreground)));
   --surface-bottom: color-mix(in oklch, var(--surface-fill) 86%, hsl(var(--background)));
   --surface-highlight: color-mix(in oklch, hsl(var(--foreground)) 14%, transparent);
@@ -2160,6 +2195,50 @@ table {
   pointer-events: none;
 }
 
+/* Say hi's links in a narrow content cell (the phone column, below the
+   30rem the cards need; SayHi.tsx): one grouped card instead of three. The
+   list carries the surface (the same recipe, its face on ::before), each
+   link is a plain row on it, at least --phone-link-row tall (52px or more),
+   with a --line-soft rule between rows. Rows keep the 1px press and the
+   arrow's nudge, and draw their focus ring inside the card. Unlayered, like
+   the card it reshapes. */
+@container (width < 30rem) {
+  .say-hi-links {
+    position: relative;
+    isolation: isolate;
+    border-radius: 12px;
+  }
+  .say-hi-links::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+    box-shadow:
+      inset 0 1px 0 var(--surface-highlight),
+      inset 0 -1px 0 var(--surface-lip),
+      0 0 0 1px var(--surface-ring),
+      0 1px 2px var(--surface-shadow-sm),
+      0 3px 8px -2px var(--surface-shadow-lg);
+  }
+  .say-hi-links .card-tactile {
+    min-height: var(--phone-link-row);
+    padding: 0 var(--s-2);
+    border-radius: 0;
+  }
+  .say-hi-links .card-tactile::before {
+    display: none;
+  }
+  .say-hi-links li + li .card-tactile {
+    border-top: 1px solid var(--line-soft);
+  }
+  .say-hi-links .card-tactile:focus-visible::after {
+    inset: 2px;
+    border-radius: 8px;
+  }
+}
+
 /* ---------- Starter pack badge (components/starter-pack) ----------
    Page-level box only; the badge styles itself in StarterPack.module.css.
    Desktop only (from 1280px, keep in step with VARIANT_QUERY): a layer over
@@ -2188,10 +2267,13 @@ table {
    components/Footer.tsx, on every route. From 1024px four cells on the hero's
    L1, L2 and L4 (HERO.cols, held equal by lib/homepage/grid.test.ts), a --line
    rule on top and hairlines between the cells (each cell's right border, but
-   the last's), then the bar across the full
-   width with its own rule. Below 1024px: identity across, Site | Elsewhere
-   side by side, Extras across, and only the top rule (the phone pass refines
-   it). The bar's `pb-28` (Footer.tsx) keeps its last line clear of the dock. */
+   the last's), then the bar across the full width with its own rule. Below
+   1024px (spec "Phones", "Footer"): the rule on top runs the full width and
+   is the only one; inside it the phone column (--phone-max, centred) holds
+   the identity across, Site | Elsewhere side by side, Extras inline across,
+   then the bar. Every link there is at least 36px tall. The bar's `pb-28`
+   (Footer.tsx) keeps its last line clear of the dock; under 768px, where the
+   homepage's chat bubble sits above the dock, it clears the bubble too. */
 @layer components {
   .site-footer {
     display: grid;
@@ -2204,11 +2286,6 @@ table {
     align-items: flex-start;
     gap: var(--s-1);
     min-width: 0;
-    padding: var(--s-3) var(--s-3) var(--s-2);
-  }
-  .site-footer-cell[data-cell="identity"],
-  .site-footer-cell[data-cell="extras"] {
-    grid-column: 1 / -1;
   }
   .site-footer-label {
     @apply mb-1 font-mono text-meta text-subtle;
@@ -2236,18 +2313,55 @@ table {
     align-items: center;
     justify-content: space-between;
     gap: var(--s-1) var(--s-2);
-    border-top: 1px solid var(--line);
-    padding: var(--s-2) var(--s-3) 0;
+    padding: var(--s-2) var(--phone-side) 0;
     @apply font-mono text-meta text-subtle;
+  }
+
+  @media (max-width: 1023px) {
+    .site-footer {
+      padding-inline: max(0px, (100% - var(--phone-max)) / 2);
+    }
+    .site-footer-cell {
+      padding: var(--s-3) var(--s-1) var(--s-3) var(--phone-side);
+    }
+    .site-footer-cell:is([data-cell="identity"], [data-cell="extras"]) {
+      grid-column: 1 / -1;
+      padding-right: var(--phone-side);
+    }
+    .site-footer-cell[data-cell="extras"] {
+      padding-top: 0;
+    }
+    .site-footer-lockup {
+      font-size: calc(26 * var(--kpx));
+    }
+    /* Centred in its 36px with the value on the label's baseline: the link
+       wraps, so align-content centres its line. */
+    .site-footer-link {
+      min-height: 36px;
+      align-content: center;
+      justify-content: flex-start;
+      column-gap: var(--s-1);
+    }
+    /* Half the width is too narrow to keep a handle beside its name, so
+       every Elsewhere link puts it underneath, the same in every row. */
+    .site-footer-cell[data-cell="elsewhere"] .site-footer-link {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .site-footer-bar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+    }
   }
 
   @media (min-width: 1024px) {
     .site-footer {
       grid-template-columns: 30.3% 17.7% 26.5% 25.5%;
     }
-    .site-footer-cell,
-    .site-footer-cell[data-cell] {
-      grid-column: auto;
+    .site-footer-cell {
       padding: calc(var(--pad) * 1.5) var(--pad) calc(var(--pad) * 2.5);
     }
     /* Each line is the right border of the cell before it, as in the hero
@@ -2256,6 +2370,7 @@ table {
       border-right: 1px solid var(--line);
     }
     .site-footer-bar {
+      border-top: 1px solid var(--line);
       padding-inline: var(--pad);
     }
   }
@@ -2308,10 +2423,10 @@ table {
   @media (min-width: 1280px) {
     .home-holo { display: none; }
   }
-  /* Only where the tilt runs (a pointer that hovers, motion allowed, below
-     the badge's 1280px): a standing layer per hologram elsewhere is memory
-     for nothing. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (max-width: 1279px) {
+  /* Only where the tilt runs (a pointer that hovers, motion allowed, on the
+     desktop grid below the badge's 1280px): a standing layer per hologram
+     elsewhere is memory for nothing. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (max-width: 1279px) {
     .home-holo-foil,
     .home-holo-glint {
       will-change: translate;

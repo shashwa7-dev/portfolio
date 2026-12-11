@@ -100,16 +100,20 @@ const TIP_INSET = 8;
 /**
  * Where a tapped dot's tooltip goes, in viewport px: centred above the dot
  * and held `TIP_INSET` inside the scroller's sides (the left one wins when
- * the scroller is narrower than the tooltip), or below the dot when there is
- * no room above it in the viewport.
+ * the scroller is narrower than the tooltip), then `TIP_INSET` inside the
+ * viewport (`viewW` wide), which wins over the scroller: a tooltip wider
+ * than the scroller (up to 100vw - 16px on a 320px phone) stays on screen.
+ * Below the dot when there is no room above it in the viewport.
  */
 export function tipOver(
   dot: Rect,
   tip: { w: number; h: number },
   box: { x0: number; x1: number },
+  viewW: number,
 ): { left: number; top: number } {
   const centre = (dot.x0 + dot.x1) / 2;
-  const left = Math.max(box.x0 + TIP_INSET, Math.min(box.x1 - tip.w - TIP_INSET, centre - tip.w / 2));
+  const inBox = Math.max(box.x0 + TIP_INSET, Math.min(box.x1 - tip.w - TIP_INSET, centre - tip.w / 2));
+  const left = Math.max(TIP_INSET, Math.min(viewW - tip.w - TIP_INSET, inBox));
   const above = dot.y0 - tip.h - TIP_INSET;
   return { left, top: above >= TIP_INSET ? above : dot.y1 + TIP_INSET };
 }

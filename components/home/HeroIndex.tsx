@@ -22,7 +22,7 @@ export default function HeroIndex() {
           <li key={item.href}>
             <Link
               href={item.href}
-              className="home-link flex h-[clamp(18.9px,5.897vw,25.3px)] items-center justify-between gap-(--s-2) text-ui lg:h-7 lg:text-body"
+              className="home-link flex h-(--phone-index-row) items-center justify-between gap-(--s-2) text-ui lg:h-7 lg:text-body"
             >
               <span className="home-link-label">{item.label}</span>
               <span
