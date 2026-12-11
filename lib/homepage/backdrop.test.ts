@@ -39,10 +39,18 @@ describe("the first screen's kitchen backdrop", () => {
     expect(r).toMatch(/width:\s*auto/);
   });
 
-  it("is masked by a radial gradient that is gone before the box's edges", () => {
+  it("is masked by an ellipse, a fade past the spine and a clear foot, all intersected", () => {
     const r = rule(sel);
-    expect(r).toMatch(/mask-image:\s*radial-gradient\(/);
+    expect(r).toMatch(/mask-image:\s*radial-gradient\(ellipse 70% 90% at 20% 100%/);
     expect(r).toMatch(/transparent 100%\)/);
+    expect(r).toContain("linear-gradient(to right, #000 calc(30.3vw * 0.7), rgb(0 0 0 / 0.3) 30.3vw)");
+    expect(r).toContain("linear-gradient(to top, transparent 14%, #000 30%)");
+    expect(r).toContain("mask-composite: intersect");
+  });
+
+  it("is 0.9 opaque in both themes (the contrast floor held by the task report's measurements), with no dark override", () => {
+    expect(rule(sel)).toMatch(/opacity:\s*0\.9;/);
+    expect(css).not.toMatch(/\.dark \.home-hero \.home-backdrop/);
   });
 
   it("sits below every cell's content, hairlines and the badge: z-index -1 in the hero's own stacking context", () => {

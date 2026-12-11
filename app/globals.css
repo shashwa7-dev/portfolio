@@ -1330,20 +1330,21 @@ table {
       justify-content: space-between;
     }
     .home-hero > [data-cell="key"] { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; }
-    /* The kitchen photo behind the whole first screen (trial): one layer,
+    /* The kitchen photo behind the whole first screen: one layer,
        the hero's first child, anchored to the foot of rows 1 to 4 (the
        strip's top edge) and the left edge, as tall as those rows (the strip
        is 0.105 of --hero-h), its width following the photo. It crosses the
        spine and the cell lines freely. z-index -1 inside the hero's own
        stacking context (isolation) puts it under every cell's content,
        hairline and the badge layer, and above nothing of the page's.
-       Grayscale, static, no blur. The mask is strongest around him and
-       melts away up and to the right before the box's edges, and is clear
-       over the foot (the key and the timeline sit there), so no hard edge
-       but the strip's. The opacities keep every text over it at its
-       contrast (4.5:1, 3:1 for numerals and dots; worst case at 1440 x 900,
-       measured in the task report): lighter in the dark theme, where the
-       photo's bright pixels sit under light text. */
+       Grayscale, static, no blur. Three masks intersect: an ellipse strong
+       around him that melts away up and to the right, a sideways fade that
+       eases it to 30% once past the spine (L1, 30.3vw: the stats and the
+       lede sit there over the photo's dark cabinets), and a clear foot
+       (the key and the timeline sit there), so no hard edge but the
+       strip's. Opacity 0.9 in both themes keeps every text over it at its
+       contrast (4.5:1, 3:1 for numerals and dots; worst case over 1024 x
+       640 to 1920 x 1080, measured in the task report). */
     .home-hero .home-backdrop {
       display: block;
       position: absolute;
