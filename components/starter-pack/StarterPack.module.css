@@ -16,6 +16,8 @@
   --window: hsl(38 20% 95.5%); /* --secondary */
   --edge: hsl(36 14% 81%); /* --border-strong */
   --signal: #087068; /* --signal (light), the name's full stop: paper in both themes */
+  --chip: hsl(35 9% 11% / 0.55); /* the social icons' chip: --foreground, translucent */
+  --chip-hover: hsl(35 9% 11% / 0.8);
   position: relative;
   width: 100%;
   height: 100%;
@@ -238,9 +240,13 @@
   border-radius: 0 20px 20px 0;
 }
 
-/* The social links: bare ink icons in a column down the window's top-right
-   corner (clear of the clip and the cap). Each hit box is 52 card units
-   (about 27 CSS px at the badge's size), much bigger than the 24-unit icon in it. */
+/* The social links: paper-white icons, each on a small translucent ink chip, in
+   a column down the window's top-right corner (clear of the clip and the cap).
+   The photo is dark there, so ink icons vanished; paper reads on it, and the
+   chip (ink at 55%) keeps it at 3:1 or better even on a white photo. Both are
+   literals (the badge is paper in both themes). Each hit box is 52 card units
+   (about 27 CSS px at the badge's size), much bigger than the chip (36) and the
+   24-unit icon in it. */
 .socials {
   position: absolute;
   top: 8px;
@@ -254,21 +260,42 @@
   list-style: none;
 }
 .social {
+  position: relative;
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
-  color: var(--ink);
+  color: var(--paper);
   pointer-events: auto;
   transition: transform var(--duration-fast) var(--ease-out);
+}
+.social::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--chip);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.social svg {
+  position: relative;
+}
+.social:hover::before {
+  background: var(--chip-hover);
 }
 .social:active {
   transform: translateY(1px);
 }
+/* A paper ring against the chip, an ink ring outside it: one of them stands
+   out from the photo whether it is dark or light there. */
 .social:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 1px;
-  border-radius: 6px;
+  outline: none;
+}
+.social:focus-visible::before {
+  background: var(--chip-hover);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
 }
 
 .srOnly {

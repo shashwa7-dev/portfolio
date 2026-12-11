@@ -12,7 +12,7 @@ const FOIL_BOX: CSSProperties = { left: FOIL_LAYER.x, top: FOIL_LAYER.y, width: 
 
 /**
  * The badge face: his figure runs the whole card, sharp. The social links are
- * bare icons in the top-right corner (the hero has no
+ * paper-white icons on small chips in the top-right corner (the hero has no
  * social row: the badge carries them on desktop). Over the figure's left edge,
  * the strip is frosted holographic glass with the name in the dot face; the
  * simulation hook slides its `data-foil` and `data-glint` layers with the

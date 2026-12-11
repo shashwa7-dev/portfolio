@@ -36,6 +36,7 @@ describe("the badge carries the socials", () => {
     const css = read("components", "starter-pack", "StarterPack.module.css");
     const rule = (name: string) => css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))![1];
     expect(rule("social")).not.toMatch(/background|box-shadow/);
+    expect(css).toMatch(/\.social::before\s*\{[^}]*border-radius:\s*50%/);
     expect(rule("socials")).toMatch(/top:/);
     expect(rule("socials")).toMatch(/right:/);
   });
