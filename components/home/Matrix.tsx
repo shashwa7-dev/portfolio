@@ -75,8 +75,8 @@ export default function Matrix({ timeline: t }: { timeline: Timeline }) {
   const offId = `matrix-off${useId().replace(/[^\w-]/g, "")}`;
   return (
     <div className="matrix-area" style={{ "--months": t.months } as CSSProperties}>
-      {/* The 1M+ leader: from under the captions to just above its evidence
-          dot, placed in cells of the matrix's own pitch. */}
+      {/* The 1M+ leader: from just under the timeline cell's top to just
+          above its evidence dot, placed in cells of the matrix's own pitch. */}
       {reach && (
         <span
           aria-hidden

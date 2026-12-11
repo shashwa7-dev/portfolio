@@ -45,6 +45,18 @@ describe("grid maths", () => {
     expect(tag.size).toBe(Math.round(HERO.tagRatio * 120));
   });
 
+  it("never lets the rounded tag eat into the gap", () => {
+    const m = { ink: { left: -12, right: 718 }, tagWidthAt100: 495 };
+    // A size whose tag, 0.21 of it, is just past x.5, so it rounds up and the tag widens.
+    const perPx = (m.ink.left + m.ink.right) / 200 + (m.tagWidthAt100 * HERO.tagRatio) / 100;
+    const box = { from: 0, to: 32 + perPx * (40.51 / HERO.tagRatio), gap: 32, maxSize: 1000 };
+    const { word, tag } = fitMark(m, box);
+    expect(tag.size).toBe(41);
+    expect(tag.x - (word.x + (m.ink.right * word.size) / 200)).toBeGreaterThanOrEqual(box.gap - 1e-9);
+    expect(word.x - (m.ink.left * word.size) / 200).toBeCloseTo(box.from, 6);
+    expect(Math.abs(tag.x + (m.tagWidthAt100 * tag.size) / 100 - box.to)).toBeLessThan(1e-9);
+  });
+
   it("lightens the tag only from 28px", () => {
     const m = { ink: { left: -12, right: 718 }, tagWidthAt100: 495 };
     const box = { from: 0, to: 2000, gap: 32 };
@@ -187,6 +199,10 @@ describe("grid maths", () => {
         expect(css, gone).not.toContain(gone);
       }
       for (const body of rules(".home-hero .matrix")) expect(body).not.toContain("background-position");
+    });
+
+    it("keeps the wordmark cell's column gap, which Wordmark.tsx reads as the least gap", () => {
+      expect(rules('.home-hero > [data-cell="wordmark"]').some((b) => b.includes("column-gap: var(--s-4);"))).toBe(true);
     });
 
     it("separates the stats with the first two cells' right borders", () => {

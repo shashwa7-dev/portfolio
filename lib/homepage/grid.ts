@@ -62,23 +62,25 @@ export const INK_REF = 200;
  * the wordmark's ink, `gap` and the tag (`HERO.tagRatio` of the wordmark,
  * its advance `tagWidthAt100` at 100px) fill `from` to `to`, capped at
  * `maxSize` (the row's height). Space-between: the ink starts at `from` and
- * the tag ends at `to`, so a capped size widens the gap. The tag is DM Sans
- * 300 from 28px, else 400.
+ * the tag ends at `to`, so a capped size widens the gap. The tag's size is
+ * rounded; when that widens it, the wordmark shrinks to keep the gap whole.
+ * The tag is DM Sans 300 from 28px, else 400.
  */
 export function fitMark(
   m: { ink: Ink; tagWidthAt100: number },
   box: { from: number; to: number; gap: number; maxSize: number },
 ): { word: { size: number; x: number }; tag: { size: number; x: number; weight: 300 | 400 } } {
-  const perPx = (m.ink.left + m.ink.right) / INK_REF + (m.tagWidthAt100 * HERO.tagRatio) / 100;
-  const size = Math.min((box.to - box.from - box.gap) / perPx, box.maxSize);
-  const tagSize = Math.round(HERO.tagRatio * size);
+  const inkPerPx = (m.ink.left + m.ink.right) / INK_REF;
+  const perPx = inkPerPx + (m.tagWidthAt100 * HERO.tagRatio) / 100;
+  const fitted = Math.min((box.to - box.from - box.gap) / perPx, box.maxSize);
+  const tagSize = Math.round(HERO.tagRatio * fitted);
+  const tagX = box.to - (m.tagWidthAt100 * tagSize) / 100;
+  // A tag rounded up is wider than the fit assumed: shrink the wordmark so
+  // its ink still ends `gap` before the tag.
+  const size = Math.min(fitted, (tagX - box.gap - box.from) / inkPerPx);
   return {
     word: { size, x: box.from + (m.ink.left * size) / INK_REF },
-    tag: {
-      size: tagSize,
-      x: box.to - (m.tagWidthAt100 * tagSize) / 100,
-      weight: tagSize >= 28 ? 300 : 400,
-    },
+    tag: { size: tagSize, x: tagX, weight: tagSize >= 28 ? 300 : 400 },
   };
 }
 

@@ -1898,7 +1898,7 @@ table {
 
 /* ── Homepage sections ──────────────────────────────────────────────────────
    The sections below the first screen (components/home/HomeSection.tsx).
-   From 1024px each is a two-cell row on the hero's L1 (HERO.cols[0], held
+   From 1024px each is a two-cell row on the hero's L1 (HERO.spine, held
    equal by lib/homepage/grid.test.ts): a --line hairline on top, L1 drawn
    as the label cell's right border. The label cell holds the meta row on
    top and the Doto title at its bottom-left; the content cell is a size
@@ -2324,10 +2324,11 @@ table {
   .home-badge { display: block; }
 }
 /* ── Site footer ────────────────────────────────────────────────────────────
-   components/Footer.tsx, on every route. From 1024px four cells on the hero's
-   L1, L2 and L4 (HERO.cols, held equal by lib/homepage/grid.test.ts), a --line
-   rule on top and hairlines between the cells (each cell's right border, but
-   the last's), then the bar across the full width with its own rule. Below
+   components/Footer.tsx, on every route. From 1024px four cells on its own
+   fractions (30.3%, the hero's L1, then the old grid's L2 and L4, pinned
+   by lib/homepage/grid.test.ts until the intro plan's Task 8 settles them),
+   a --line rule on top and hairlines between the cells (each cell's right
+   border, but the last's), then the bar across the full width with its own rule. Below
    1024px (spec "Phones", "Footer"): the rule on top runs the full width and
    is the only one; inside it the phone column (--phone-max, centred) holds
    the identity across, Site | Elsewhere side by side, Extras inline across,
