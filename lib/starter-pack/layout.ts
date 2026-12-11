@@ -24,19 +24,22 @@ export const CARD = { w: 256, h: 368, radius: 20, strip: 60 } as const;
 /** The window right of the strip, card units from the badge's top left: the rest of the card. The social links sit in its top-right corner. */
 export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h } as const;
 /**
- * The photo's box, card units from the badge's top left. The kitchen photo
- * (700 x 800: him at the left third in a cap and hoodie, laughing, a pan
- * flaming up at the stove on the right) covers the whole card at its own
- * aspect, flush left and top, 388 units tall (a little over the card, so it is
- * 339.5 wide). His face (about 0.27 across, 0.395 down) lands at about (92,
- * 153): in the window right of the strip. The card's right
- * edge cuts the photo at 75% across, so the flame's left side (0.69 to 0.9)
- * shows. A larger photo moves the face right but takes the flame; a smaller
- * one cannot cover the card. The sharp photo and the strip's frosted copy
- * both use this box, so they line up by construction.
+ * The photo's box, card units from the badge's top left. The photo is a man
+ * holding a hand-written "No plan B" sign up to his chest (735 x 1029), with
+ * 100 px of its own left edge mirrored on, so the file is 835 x 1029. It covers
+ * the card's height exactly (368 units, so 298.6 wide), flush left and top,
+ * which puts the original left edge at about 36 units, under the frosted strip
+ * (the mirrored band is all under it). His face (about 0.47 across the
+ * original, 0.20 down) lands at about (159, 74): in the window's upper part.
+ * The sign's lettering (0.136 to 0.784 across the original, 0.491 to 0.878
+ * down) spans about x 71 to 242 and y 181 to 323: wholly in the window with 6
+ * units to spare, and below the social chips (lowest edge at y 160). The sharp
+ * photo and the strip's frosted copy both use this box, so they line up by
+ * construction.
  */
-const FIGURE_H = 388;
-const FIGURE_W = (FIGURE_H * 700) / 800;
+export const FIGURE_EXTENSION = 100;
+const FIGURE_H = 368;
+const FIGURE_W = (FIGURE_H * 835) / 1029;
 export const FIGURE = { x: 0, w: FIGURE_W, h: FIGURE_H } as const;
 /** The centre of the clip's slot, card units from the badge's top left. */
 export const HOLE = { x: CARD.w / 2, y: 17 } as const;

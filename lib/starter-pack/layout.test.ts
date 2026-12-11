@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { breeze, cardPose, createLanyard, LANYARD, stepLanyard } from "./lanyard";
 import { HERO } from "@/lib/homepage/grid";
-import { CARD, CELL_FIT, FALLBACK, FIGURE, HOLE, STRAP, WINDOW, layout } from "./layout";
+import { CARD, CELL_FIT, FALLBACK, FIGURE, FIGURE_EXTENSION, HOLE, STRAP, WINDOW, layout } from "./layout";
 import { STEP } from "./loop";
 import { starterPack } from "./config";
 
@@ -177,16 +177,35 @@ describe("desktop card placement", () => {
     expect(FIGURE.x).toBe(0);
   });
 
-  it("puts his face in the window right of the strip, at the kitchen photo's crop", () => {
-    // His face is at about 0.27 across and 0.395 down the photo (1173 x 1341).
-    const face = { x: FIGURE.x + 0.27 * FIGURE.w, y: 0.395 * FIGURE.h };
-    expect(face.x).toBeGreaterThanOrEqual(90);
-    expect(face.x).toBeLessThanOrEqual(120);
-    expect(face.x - 25).toBeGreaterThan(CARD.strip);
-    expect(face.y).toBeLessThan(200);
-    expect(face.y).toBeLessThan(WINDOW.h / 2);
-    // The flame (about 0.69 to 0.9 across) shows from where the card's edge cuts it.
-    expect((CARD.w - FIGURE.x) / FIGURE.w).toBeGreaterThan(0.72);
+  describe("the No plan B photo (735 x 1029, 100 px mirrored on at the left)", () => {
+    const k = FIGURE.h / 1029; // card units per photo pixel
+    const at = (fx: number, fy: number) => ({ x: FIGURE.x + (FIGURE_EXTENSION + fx * 735) * k, y: fy * 1029 * k });
+
+    it("puts his face in the window's upper part", () => {
+      const face = at(0.47, 0.2);
+      expect(face.x - 25).toBeGreaterThan(CARD.strip);
+      expect(face.x + 25).toBeLessThan(CARD.w);
+      expect(face.y).toBeLessThan(WINDOW.h / 2);
+    });
+
+    it("keeps every letter of the sign inside the window, 6 units from each edge", () => {
+      const left = at(0.136, 0).x;
+      const right = at(0.784, 0).x;
+      expect(left).toBeGreaterThanOrEqual(CARD.strip + 6);
+      expect(right).toBeLessThanOrEqual(CARD.w - 6);
+    });
+
+    it("keeps the lettering below the social chips and above the card's foot", () => {
+      // The chips: top 8, three 52-unit boxes 2 apart, a chip inset 8 in each, so the last ends at 8 + 2 * 54 + 52 - 8.
+      const chipsBottom = 8 + 2 * 54 + 52 - 8;
+      expect(chipsBottom).toBe(160);
+      expect(at(0, 0.491).y).toBeGreaterThan(chipsBottom);
+      expect(at(0, 0.878).y).toBeLessThan(CARD.h);
+    });
+
+    it("hides the mirrored band under the strip", () => {
+      expect(FIGURE.x + FIGURE_EXTENSION * k).toBeLessThan(CARD.strip);
+    });
   });
 
   it("covers the whole card, so no edge is left bare", () => {
