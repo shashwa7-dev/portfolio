@@ -32,10 +32,10 @@ import { cellAt, focusAt, scrollEdges, tipOver, type Rect } from "@/lib/homepage
 let booted = false;
 
 /** Hover devices from 1024px get the highlight and the spotlight; any hover device the tooltip. */
-const WIDE = "(hover: hover) and (min-width: 1024px)";
+const WIDE = "(hover: hover) and (width >= 1024px)";
 const HOVER = "(hover: hover)";
 /** Below the desktop grid, where the matrix scrolls sideways. */
-const PHONE = "(max-width: 1023px)";
+const PHONE = "(width < 1024px)";
 /** How far from a tap a lit dot still counts as tapped, px: the dots are much smaller than a finger. */
 const TAP_REACH = 12;
 /** The tooltip's offset from the pointer and its least margin to the viewport's edge, px. */

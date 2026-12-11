@@ -101,7 +101,7 @@ describe("homepage grid tokens", () => {
     const ext = config.theme!.extend as Record<string, Record<string, unknown>>;
     expect(Object.keys(ext.fontSize)).toEqual(expect.arrayContaining(["meta", "ui", "body", "row", "title", "numeral"]));
     expect(ext.letterSpacing.wordmark).toBe("-0.045em");
-    expect(rootVar("--fs-meta", { media: "(min-width: 1024px)" })).toBe("12px");
+    expect(rootVar("--fs-meta", { media: "(width >= 1024px)" })).toBe("12px");
     expect(rootVar("--fs-meta")).toBe("clamp(9.5px, 2.821vw, 12.1px)");
   });
 
@@ -114,7 +114,7 @@ describe("homepage grid tokens", () => {
   });
 
   it("pins the light focus ring on the hologram's paper, in both themes, where it shows", () => {
-    const ring = readVar(/^\[data-cell="contact"\]$/, "--ring", "(max-width: 1279px)");
+    const ring = readVar(/^\[data-cell="contact"\]$/, "--ring", "(width < 1280px)");
     expect(ring).toBe(rootVar("--ring"));
     const paper = readVar(/^\.home-holo$/, "background");
     expect(paper).toBe(`hsl(${rootVar("--background")})`);
@@ -132,13 +132,13 @@ describe("homepage grid tokens", () => {
 
   it("hides the hologram from the badge's 1280px, on the page's own paper and ring", () => {
     const badge = readFileSync("components/starter-pack/StarterPackMount.tsx", "utf8").match(/hang: "\(([^"]+)\)"/)?.[1];
-    expect(badge).toBe("min-width: 1280px");
+    expect(badge).toBe("width >= 1280px");
     expect(readVar(/^\.home-holo$/, "display", `(${badge})`)).toBe("none");
     // The contact cell's ring is pinned only below it, so the theme's ring applies from 1280px.
-    expect(blocks(/^\[data-cell="contact"\]$/).map((b) => b.media)).toEqual(["(max-width: 1279px)"]);
+    expect(blocks(/^\[data-cell="contact"\]$/).map((b) => b.media)).toEqual(["(width < 1280px)"]);
     // No standing layer for a hologram that is not shown.
     expect(blocks(/^\.home-holo-foil,\s*\.home-holo-glint$/).map((b) => b.media)).toEqual([
-      "(hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (max-width: 1279px)",
+      "(hover: hover) and (prefers-reduced-motion: no-preference) and (width >= 1024px) and (width < 1280px)",
     ]);
   });
 });

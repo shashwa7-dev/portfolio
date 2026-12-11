@@ -22,8 +22,9 @@ const reachSlug = heroStats.flatMap((s) => (s.evidence.kind === "project" ? [s.e
  * The homepage's first screen: a hairline grid over 100dvh (taller only on a
  * short screen, where the matrix needs the room), its columns and rows on
  * the fractions in lib/homepage/grid.ts (the "Homepage grid" block in
- * app/globals.css). The lines are the cells' own borders, so no line ever
- * runs through a block of text. The contact cell spans L3 to the edge and
+ * app/globals.css). The lines are the cells' own borders (L3 beside the
+ * matrix is the matrix box's own background), so no line ever runs through
+ * a block of text: L3 stops at the stats, which the 12+ stat spans. The contact cell spans L3 to the edge and
  * holds the mail and copy buttons (GetInTouch); from 1280px the starter pack
  * badge hangs in it beside them, from a layer over the whole hero, so its
  * swing is clipped only by the first screen, and its hologram is not shown
@@ -70,9 +71,10 @@ export default function Hero() {
       {/* The key's cell: the key itself is drawn by Matrix, in the matrix's
           container so it shares the dots' pitch, and placed here by CSS. */}
       <div data-cell="key" aria-hidden className="home-cell" />
-      {/* L2, L3 and L4 through the stats row, under the stats cell that spans them. */}
+      {/* L2 and L4 through the stats row, under the stats cell that spans
+          them. L3 would cross the 12+ caption and its evidence, so it is
+          drawn only beside the matrix (on `.matrix`, app/globals.css). */}
       <div data-rule="2" aria-hidden className="home-cell" />
-      <div data-rule="3" aria-hidden className="home-cell" />
       <div data-rule="4" aria-hidden className="home-cell" />
       <div data-cell="stats" className="home-cell">
         <Stats timeline={timeline} />

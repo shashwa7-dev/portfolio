@@ -50,7 +50,9 @@ function Sequence({ copy }: { copy?: boolean }) {
  * Hover pauses it, and the button pauses it for touch and keyboard (WCAG
  * 2.2.2); the button sits at the left end, clear of the chat bubble. Under
  * reduced motion it stands still on one run, the repeats and the button go,
- * and phrases that do not fit on the line are dropped whole.
+ * and phrases that do not fit on the line are dropped whole. Without
+ * JavaScript the button cannot work, so the strip takes the same still
+ * (`body:has(.no-script)` in app/globals.css).
  */
 export default function Strip() {
   const [paused, setPaused] = useState(false);

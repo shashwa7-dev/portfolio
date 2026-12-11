@@ -351,7 +351,7 @@
   /* The tight gap under a title: a row's date, a link's handle. */
   --phone-tight: calc(4 * var(--kpx));
 }
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   :root {
     --fs-meta: 12px;
     --fs-ui: 14px;
@@ -905,7 +905,7 @@ table {
     gap: 2px;
     min-width: 0;
   }
-  @media (max-width: 1279px) {
+  @media (width < 1280px) {
     body:has(.chapter-dock):not(:has(.no-script)) .dock-chapter-space {
       /* The button, the bar's 2px gap, and the separator with its margins. */
       width: calc(var(--dock-chapter-width) + 11px);
@@ -925,7 +925,7 @@ table {
   /* The same 1280px as the rule above, in pixels on both sides, rather than
      Tailwind's `xl`: that is in rem, so with a non-default browser font size the
      button and the dock would disagree about which mode they are in. */
-  @media (min-width: 1280px) {
+  @media (width >= 1280px) {
     .chapters-mobile { display: none; }
   }
   body:has(.no-script) .chapters-mobile { display: none; }
@@ -1208,8 +1208,9 @@ table {
    The first screen (components/home/Hero.tsx): five columns on HERO.cols and
    four rows (down to `base`, the lede and index, the stats, the strip) from
    lib/homepage/grid.ts, whose test keeps the fractions here equal to it. The
-   lines are the cells' own 1px borders in --line: L1 and L3 run from the
-   top to the strip, L2 only in rows 1 and 3 (the lede spans it), L4 only in
+   lines are the cells' own 1px borders in --line: L1 runs from the top to
+   the strip, L2 only in rows 1 and 3 (the lede spans it), L3 in rows 1 and
+   2 and then only beside the matrix (the 12+ stat spans it), L4 only in
    rows 2 and 3 (the contact cell spans it, L3 to the edge), and the
    bottoms of rows 1 and 2 draw `base` and `r4`. Row 2 is `auto`, so `r4`
    follows the taller of the lede and the index without measuring. Row 3 is
@@ -1266,7 +1267,7 @@ table {
       opacity var(--duration-fast) var(--ease-out);
   }
 
-  @media (min-width: 1024px) {
+  @media (width >= 1024px) {
     .home-hero {
       display: grid;
       grid-template-columns: 30.3% 17.7% 10.2% 16.3% 25.5%;
@@ -1306,10 +1307,11 @@ table {
       padding-bottom: calc(var(--pad) * 2);
     }
     /* Row 3, `r4` to the strip. The stats cell spans L1 to the edge and lies
-       over three empty cells whose borders draw L2, L3 and L4 through it. */
+       over two empty cells whose borders draw L2 and L4 through it. L3 has
+       no cell here: the 12+ stat spans L2 to L4, so L3 would cross its
+       caption and its evidence. It is drawn only beside the matrix (below). */
     .home-hero > [data-cell="key"] { grid-area: 3 / 1; border-width: 0 1px 0 0; }
     .home-hero > [data-rule="2"] { grid-area: 3 / 2; border-width: 0 1px 0 0; }
-    .home-hero > [data-rule="3"] { grid-area: 3 / 3; border-width: 0 1px 0 0; }
     .home-hero > [data-rule="4"] { grid-area: 3 / 4; border-width: 0 1px 0 0; }
     .home-hero > [data-cell="stats"] { grid-area: 3 / 2 / 4 / 6; }
     /* Inside it, on the hero's own columns (subgrid): the stats on top, split
@@ -1334,6 +1336,17 @@ table {
       flex-direction: column;
       justify-content: flex-end;
       padding: 0 var(--pad);
+    }
+    /* L3 beside the matrix only, from its top row to the strip: a 1px
+       background on the matrix box, so the dots paint over it as they do
+       over L2 and L4. 100cqw is the matrix area's content box (L1 + pad to
+       the edge less pad), so 100cqw + 2 pads is L1 to the edge (1 -
+       HERO.cols[0] of the width), and L3 sits (HERO.cols[2] - HERO.cols[0])
+       of the width right of L1, its last pixel where a cell border would be. */
+    .home-hero .matrix {
+      background: linear-gradient(var(--line), var(--line)) no-repeat;
+      background-size: 1px 100%;
+      background-position: calc((100cqw + 2 * var(--pad)) * 0.279 / 0.697 - var(--pad) - 1px) 0;
     }
     /* The key, in the empty key cell left of L1, on the matrix's bottom row
        and flush with the strip. It lives in the matrix's container so it
@@ -1364,7 +1377,7 @@ table {
      wordmark | tag, lede | index, the stats (2 + 1, then the key and the
      timeline, in the stats cell), the strip. The hero is as tall as they
      are. */
-  @media (max-width: 1023px) {
+  @media (width < 1024px) {
     .home-hero {
       --line-in: calc(var(--m) + 1px + var(--s-1));
       display: grid;
@@ -1510,8 +1523,11 @@ table {
       animation-duration: calc(var(--duration-ticker) * var(--strip-repeats, 1));
     }
   }
-  @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  @media (width < 1024px) and (prefers-reduced-motion: reduce) {
     .home-hero .strip-set { padding-inline: var(--m); }
+  }
+  @media (width < 1024px) {
+    body:has(.no-script) .home-hero .strip-set { padding-inline: var(--m); }
   }
 
   /* The sentinel that keeps the dock away (DockAway.tsx): HERO.dockRevealAt
@@ -1520,7 +1536,7 @@ table {
   .dock-away {
     height: calc(var(--dock-reveal-at) * 100%);
   }
-  @media (max-width: 1023px) {
+  @media (width < 1024px) {
     .dock-away {
       height: min(calc(var(--dock-reveal-at) * 100%), calc(var(--dock-reveal-at) * 100svh));
     }
@@ -1637,6 +1653,31 @@ table {
       overflow: hidden;
       padding-inline: var(--pad);
     }
+  }
+  /* Without JavaScript the button cannot pause it, so the strip takes the
+     reduced-motion still: no drift, one run, no button. `.no-script` lives
+     in a <noscript> (components/NoScript.tsx), so with JavaScript on this
+     never matches and nothing moves. */
+  body:has(.no-script) .strip-track {
+    animation: none;
+    width: auto;
+    min-width: 0;
+    margin-left: 0;
+  }
+  body:has(.no-script) .strip::before,
+  body:has(.no-script) :is(.strip-track [data-strip-copy], .strip-track [data-strip-repeat], .strip-toggle) {
+    display: none;
+  }
+  body:has(.no-script) :is(.strip-seq, .strip-set) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  body:has(.no-script) .strip-set {
+    flex-wrap: wrap;
+    align-items: center;
+    height: calc(var(--fs-ui) * 1.4);
+    overflow: hidden;
+    padding-inline: var(--pad);
   }
 }
 
@@ -1872,7 +1913,7 @@ table {
     transition: transform var(--duration-base) var(--ease-out);
   }
 
-  @media (max-width: 1023px) {
+  @media (width < 1024px) {
     .home-section {
       max-width: var(--phone-max);
       margin-inline: auto;
@@ -1883,7 +1924,7 @@ table {
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (width >= 1024px) {
     .home-section {
       display: grid;
       grid-template-columns: 30.3% minmax(0, 1fr);
@@ -2256,7 +2297,7 @@ table {
   -webkit-user-select: none;
   user-select: none;
 }
-@media (min-width: 1280px) {
+@media (width >= 1280px) {
   .home-badge { display: block; }
 }
 /* ── Site footer ────────────────────────────────────────────────────────────
@@ -2313,7 +2354,7 @@ table {
     @apply font-mono text-meta text-subtle;
   }
 
-  @media (max-width: 1023px) {
+  @media (width < 1024px) {
     .site-footer {
       padding-inline: max(0px, (100% - var(--phone-max)) / 2);
     }
@@ -2359,7 +2400,7 @@ table {
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (width >= 1024px) {
     .site-footer {
       grid-template-columns: 30.3% 17.7% 26.5% 25.5%;
     }
@@ -2422,13 +2463,13 @@ table {
     mix-blend-mode: soft-light;
     background: linear-gradient(100deg, #fff0 22%, #ffffffa0 48%, #fff0 72%);
   }
-  @media (min-width: 1280px) {
+  @media (width >= 1280px) {
     .home-holo { display: none; }
   }
   /* Only where the tilt runs (a pointer that hovers, motion allowed, on the
      desktop grid below the badge's 1280px): a standing layer per hologram
      elsewhere is memory for nothing. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (max-width: 1279px) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (width >= 1024px) and (width < 1280px) {
     .home-holo-foil,
     .home-holo-glint {
       will-change: translate;
@@ -2441,7 +2482,7 @@ table {
   @keyframes holo-drift {
     to { transform: translate(18%, 10%); }
   }
-  @media (max-width: 1023px) {
+  @media (width < 1024px) {
     .home-holo { right: calc(var(--m) + 1px); }
     .home-holo-foil {
       animation: holo-drift var(--duration-holo-drift) var(--ease-drift) infinite alternate;
@@ -2451,7 +2492,7 @@ table {
       display: none;
     }
   }
-  @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  @media (width < 1024px) and (prefers-reduced-motion: reduce) {
     .home-holo-foil { animation: none; }
   }
   /* The phone's Get in touch (GetInTouch.tsx): the hologram's whole area is
@@ -2489,7 +2530,7 @@ table {
      ring (the :root --ring; dark's would be about 2:1 on it). Only where the
      hologram shows: from 1280px the cell is the page's own paper, so the
      theme's ring is the right one. */
-  @media (max-width: 1279px) {
+  @media (width < 1280px) {
     [data-cell="contact"] {
       --ring: 35 9% 30%;
     }

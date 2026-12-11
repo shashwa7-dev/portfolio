@@ -29,7 +29,7 @@ type Boxes = { word: Span; tag: Span };
 
 const ESTIMATE: Metrics = { ink: WORDMARK_INK, tagWidth: TAG_WIDTH_AT_100 };
 /** Where the cells are the desktop grid's; below it they are the phone's (app/globals.css). */
-const DESKTOP = "(min-width: 1024px)";
+const DESKTOP = "(width >= 1024px)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**

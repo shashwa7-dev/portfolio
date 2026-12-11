@@ -19,10 +19,11 @@ import { cn } from "@/lib/utils"
  * desktop, `--h-xl` on phones (44 to 52.8px), with an 11px radius set in the
  * tactile block (Say hi's two buttons).
  *
- * The font size lives on each size, not the base: tailwind-merge does not
- * know the custom scale (`text-body` reads to it as a colour), so a base
- * `text-sm` would survive beside `text-body`, and the stylesheet's
- * alphabetical order (`.text-body` before `.text-sm`) would let it win.
+ * The font size lives on each size, not the base, so each size names exactly
+ * one. `cn` (lib/utils.ts) now registers the custom scale with
+ * tailwind-merge, which once read `text-body` as a colour and let a base
+ * `text-sm` survive beside it (and win, by the stylesheet's alphabetical
+ * order); keeping one size per size does not depend on that.
  *
  * Because that CSS block is unlayered, a Tailwind class passed through
  * `className` cannot override what it sets on a tactile button: colour,

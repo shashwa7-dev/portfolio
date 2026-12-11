@@ -85,7 +85,7 @@ my-portfolio/
 
 ### Update Personal Information
 
-1. Edit `components/About.tsx` for your bio
+1. Edit `lib/homepage/content.ts` for the hero's copy (role, lede, strip); the hero itself is in `components/home/`
 2. Update `lib/workData.ts` for work experience
 3. Modify `lib/projectsData.ts` for your projects
 4. Update `app/layout.tsx` for metadata

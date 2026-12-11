@@ -155,10 +155,21 @@ count C33 "no old hero references"      0 grep -rEoh "data-badge-line|starter-pa
 count C34 "spearmint on the homepage"   0 grep -rEoh "amber-|#b45309|--amber" components/home components/Footer.tsx components/common/MarginNote.tsx components/starter-pack app/page.tsx
 
 # C35: the grid stays on the homepage. Outside components/home/ and
-# app/page.tsx, no .tsx file uses the hero or row classes or imports from
-# components/home/ (the footer reads lib/homepage/content.ts instead). Matched
-# as an import, not a bare path, because comments elsewhere name those files.
-count C35 "grid stays on the homepage"  0 bash -c 'grep -rlE "home-hero|home-row|(from|import\\() *[\"'"'"'][^\"'"'"']*(components/home/|\\.\\.?/home/)" --include=*.tsx app components | grep -vE "^(components/home/|app/page\\.tsx$)"'
+# app/page.tsx, no .tsx or .ts file uses the hero or row classes or names a
+# module in components/home/ (the footer reads lib/homepage/content.ts
+# instead). Matched on the quoted module specifier itself, so it catches
+# `from "..."`, a side-effect `import "..."`, `import("...")`, a specifier on
+# its own line in a multi-line import, and `@/components/home` with or
+# without the slash. A specifier has no spaces, so a comment that names
+# those files (as components/starter-pack/StarterPack.tsx does), even after
+# an apostrophe, does not trip it.
+c35() {
+  grep -rlE --include='*.tsx' --include='*.ts' \
+    -e 'home-hero|home-row' \
+    -e "[\"']([^\"'[:space:]]*components/home|(\\.\\.?/)+home)[/\"']" \
+    app components | grep -vE '^(components/home/|app/page\.tsx$)'
+}
+count C35 "grid stays on the homepage"  0 c35
 
 echo ""
 if [ "$FAILED" = 0 ]; then

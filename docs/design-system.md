@@ -37,7 +37,7 @@ Full colours, not HSL triplets, so they are read as `var(--token)` (Tailwind: `t
 | Token | Tailwind class | Light | Dark | Use for |
 |---|---|---|---|---|
 | `--signal` | `text-signal` / `bg-signal` | `#087068` | `#22c7ad` | Spearmint, the one accent hue: "Open to work", the full stop in "offcod8.", the stats' evidence, side projects in the timeline's key, margin notes. Homepage and footer only (the badge holds the light value as a literal, since it is paper in both themes) |
-| `--line` | `border-line` | `hsl(35 10% 87%)` | `hsl(30 6% 18%)` | The grid's hairlines: each cell's own 1px border, so no line runs through text |
+| `--line` | `border-line` | `hsl(35 10% 87%)` | `hsl(30 6% 18%)` | The grid's hairlines: each cell's own 1px border (L3 beside the matrix is a 1px background on it), so no line runs through text |
 | `--line-soft` | `border-line-soft` | `hsl(35 10% 92%)` | `hsl(30 6% 13%)` | Quieter rules inside a section: between rows (`RowLink`, the questions) and between Say hi's grouped link rows on phones |
 
 The same block holds the timeline's dot colours (`--dot-off`, `--dot-year`) and `--cell-hover`. There is no amber on the homepage or the footer (verify check C34); `--signal` replaced it, margin notes included. `--accent` is not touched by it.

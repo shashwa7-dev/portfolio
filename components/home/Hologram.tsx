@@ -12,7 +12,7 @@ const REDUCE = "(prefers-reduced-motion: reduce)";
 /** Where the starter pack badge hangs in this cell instead: the hologram is hidden there (app/globals.css). */
 const BADGE = VARIANT_QUERY.hang;
 /** Below the desktop grid the foil drifts on its own (CSS) instead of following a pointer. */
-const PHONE = "(max-width: 1023px)";
+const PHONE = "(width < 1024px)";
 
 /**
  * The Get in touch cell's grainy hologram: the badge's foil recipe, baked soft

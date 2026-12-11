@@ -130,6 +130,21 @@ describe("grid maths", () => {
     expect(css.match(/--pad:/g)).toHaveLength(1);
     // The key, inside the matrix's container: 100% is the stats cell (L1 to the edge).
     expect(css).toContain(`width: calc(100% * ${HERO.cols[0]} / ${(1 - HERO.cols[0]).toFixed(3)} - 2 * var(--pad));`);
+    // L3 beside the matrix only: L1 to L3 over L1 to the edge, from the matrix box.
+    expect(css).toContain(
+      `background-position: calc((100cqw + 2 * var(--pad)) * ${(HERO.cols[2] - HERO.cols[0]).toFixed(3)} / ${(1 - HERO.cols[0]).toFixed(3)} - var(--pad) - 1px) 0;`,
+    );
+  });
+
+  it("draws no L3 through the stats row, whose 12+ stat spans it", () => {
+    const hero = readFileSync("components/home/Hero.tsx", "utf8");
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(hero).toMatch(/data-rule="2"/);
+    expect(hero).toMatch(/data-rule="4"/);
+    expect(hero).not.toMatch(/data-rule="3"/);
+    expect(css).not.toMatch(/\[data-rule="3"\]/);
+    // The 12+ stat is the one that spans L3 (subgrid columns 2 to 4: L2 to L4).
+    expect(css).toContain('.home-hero [data-stat="ship"] { grid-column: 2 / 4; }');
   });
 
   it("spans the matrix across its cell's whole inner width", () => {
