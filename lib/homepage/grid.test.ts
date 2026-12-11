@@ -216,6 +216,15 @@ describe("grid maths", () => {
       expect(right("years")).toBe("0");
     });
 
+    it("divides the lede from the index with the lede's right border", () => {
+      const bodies = rules('.home-hero > [data-cell="lede"]').filter((b) => b.includes("border-width"));
+      expect(bodies.length).toBeGreaterThan(0);
+      for (const body of bodies) {
+        const widths = body.match(/border-width: ([^;]+);/)?.[1].split(/\s+/) ?? [];
+        expect(widths[1]).toBe("1px");
+      }
+    });
+
     it("wraps a long evidence line right-aligned inside its stat cell", () => {
       const evidence = rules(".stat-evidence").join("");
       expect(evidence).toContain("text-align: right;");

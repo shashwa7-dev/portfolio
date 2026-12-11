@@ -1328,8 +1328,9 @@ table {
       right: 0;
       bottom: var(--pad);
     }
-    /* Row 2: the lede over two columns, the index in the third. */
-    .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 0 1px 0; }
+    /* Row 2: the lede over two columns, the index in the third, a hairline
+       between them (on the stats' second separator). */
+    .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 1px 1px 0; }
     .home-hero > [data-cell="index"] { grid-area: 2 / 4 / 3 / 5; border-width: 0 0 1px 0; }
     /* Row 3: a stat a column, a hairline between them. */
     .home-hero > [data-stat="reach"] { grid-area: 3 / 2; border-width: 0 1px 1px 0; }
