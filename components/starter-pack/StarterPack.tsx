@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useState } from "react";
-import { LANYARD } from "@/lib/starter-pack/lanyard";
 import { layout, type BadgeCell, type Variant } from "@/lib/starter-pack/layout";
 import Card from "./Card";
 import Lanyard from "./Lanyard";
@@ -10,9 +9,6 @@ import { useStarterPackSim } from "./useStarterPackSim";
 import s from "./StarterPack.module.css";
 
 export type { Variant } from "@/lib/starter-pack/layout";
-
-/** The strap's length at rest, card units. */
-const ROPE = LANYARD.segments * LANYARD.segLen;
 
 /** The first screen's cell the card hangs in, the identity cell (components/home/Hero.tsx, Identity.tsx). */
 const CELL_SELECTOR = "[data-badge-cell]";
@@ -38,8 +34,8 @@ export default function StarterPack({ variant }: { variant: Variant }) {
   const [shipped, setShippedState] = useState(false);
   const ready = box !== null;
 
-  const { scale, w, h, anchorX, anchorY, visible } = useMemo(
-    () => layout(variant, cell, ROPE, box ?? { w: 375, h: 640 }),
+  const { scale, w, h, anchorX, anchorY, segLen, visible } = useMemo(
+    () => layout(variant, cell, box ?? { w: 375, h: 640 }),
     [variant, cell, box],
   );
   // The tray lives in the world and resets when it unmounts, so the toggle
@@ -58,7 +54,7 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     stitch: stitchRef,
     clip: clipRef,
     setShipped,
-  } = useStarterPackSim(scale, anchor, bounds, ready && visible);
+  } = useStarterPackSim(scale, anchor, segLen, bounds, ready && visible);
 
   // Layout effect: measure the root (the hero's box), the cell and its
   // clear blocks before the first paint, so the card never hangs from a guessed

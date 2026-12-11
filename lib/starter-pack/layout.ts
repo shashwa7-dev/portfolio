@@ -51,6 +51,14 @@ export const HOLE = { x: CARD.w / 2, y: 17 } as const;
  */
 export const CELL_FIT = { share: 0.6, maxWidth: 118, rise: 36, gap: 16, inset: 16, minWidth: 64 } as const;
 
+/**
+ * The strap's segment count (held equal to `LANYARD.segments` by a test; this
+ * file cannot import lanyard.ts, which imports it) and the shortest a segment
+ * may be: today's 22, so a short screen gets a strap no stiffer than before
+ * and the card rests a little lower than `rise` instead.
+ */
+export const STRAP = { segments: 11, minSegLen: 22 } as const;
+
 /** Before the cell is measured: the base size, the strap starting above the screen (card units). */
 export const FALLBACK = { scale: 0.5, anchorY: -40 } as const;
 
@@ -78,18 +86,22 @@ function fit(cell: BadgeCell) {
 
 /**
  * Desktop placement; `Variant` is kept so a future screen size can add its own
- * branch. `rope` is the strap's length at rest, in card units; `box` is the
- * badge root's size in CSS px, which the world (and a drag) spans. With no
- * `cell` yet, the card hangs at the base size from above the screen. When the
+ * branch. `box` is the badge root's size in CSS px, which the world (and a drag)
+ * spans. The strap is pinned at the page's top edge (`anchorY` 0) and its
+ * segment length, `segLen`, is derived so the card rests `rise` above the
+ * cell's baseline (never below `STRAP.minSegLen`). With no `cell` yet, the
+ * card hangs at the base size from above the screen on today's strap. When the
  * cell leaves no room, `visible` is false and the size is the base size.
  */
-export function layout(_variant: Variant, cell: BadgeCell | null, rope: number, box: { w: number; h: number }) {
+export function layout(_variant: Variant, cell: BadgeCell | null, box: { w: number; h: number }) {
   const card = cell ? fit(cell) : null;
   const visible = !cell || card !== null;
   const scale = card ? card.width / CARD.w : FALLBACK.scale;
-  // At rest the card's top hangs `rope - HOLE.y` below the anchor; the strap
-  // is drawn on up to the page's top edge from there (useStarterPackSim).
-  const anchorY = cell && card ? (cell.base - CELL_FIT.rise) / scale - CARD.h - (rope - HOLE.y) : FALLBACK.anchorY;
+  // The strap that puts the card's bottom `rise` above the baseline: from the
+  // anchor to the clip, then the card's height less the clip's slot.
+  const rope = cell && card ? (cell.base - CELL_FIT.rise) / scale - CARD.h + HOLE.y : 0;
+  const segLen = cell && card ? Math.max(STRAP.minSegLen, rope / STRAP.segments) : STRAP.minSegLen;
+  const anchorY = cell && card ? 0 : FALLBACK.anchorY;
   const anchorX = (card ? card.centre : box.w / 2) / scale;
-  return { scale, w: box.w / scale, h: box.h / scale, anchorX, anchorY, visible };
+  return { scale, w: box.w / scale, h: box.h / scale, anchorX, anchorY, segLen, visible };
 }

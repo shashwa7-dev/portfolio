@@ -6,6 +6,7 @@ import { starterPack } from "@/lib/starter-pack/config";
 import {
   breeze,
   CALM,
+  LANYARD,
   CALM_TARGET,
   armAngle,
   carryLanyard,
@@ -54,10 +55,11 @@ export type Sim = SimRefs & {
  * on screen and the tab is visible, and stops when it is off screen, in a
  * hidden tab, or under reduced motion. The physics steps allocate nothing.
  */
-/** `bounds` is the world size: a drag can never pull the card outside it. */
+/** `segLen` is the strap's segment length (layout), so its rope reaches the card's rest place. `bounds` is the world size: a drag can never pull the card outside it. */
 export function useStarterPackSim(
   scale: number,
   anchor: Vec,
+  segLen: number,
   bounds: { w: number; h: number },
   ready: boolean,
 ): Sim {
@@ -91,13 +93,26 @@ export function useStarterPackSim(
     wake: () => {},
     entering: false,
   });
+  // The strap's physics for the current segment length, built only when it changes (the frame allocates nothing).
+  const strapRef = useRef({ segLen, run: { ...LANYARD, segLen }, calm: { ...CALM, segLen } });
   useEffect(() => {
     anchorRef.current = { x: ax, y: ay };
-    if (live.current.lanyard) {
-      if (!live.current.entering) setAnchor(live.current.lanyard, { x: ax, y: ay });
+    const lanyard = live.current.lanyard;
+    if (lanyard) {
+      if (strapRef.current.segLen !== segLen) {
+        // A different length cannot be reached by moving the anchor (the strap would stretch or slam):
+        // hang a fresh strap at rest from where the anchor is now (mid-drop, the entrance carries on from there).
+        strapRef.current = { segLen, run: { ...LANYARD, segLen }, calm: { ...CALM, segLen } };
+        const from = live.current.entering ? lanyard.anchor : { x: ax, y: ay };
+        Object.assign(lanyard, createLanyard(from, 0, strapRef.current.run));
+      } else if (!live.current.entering) {
+        setAnchor(lanyard, { x: ax, y: ay });
+      }
       live.current.wake();
+    } else if (strapRef.current.segLen !== segLen) {
+      strapRef.current = { segLen, run: { ...LANYARD, segLen }, calm: { ...CALM, segLen } };
     }
-  }, [ax, ay]);
+  }, [ax, ay, segLen]);
 
   useEffect(() => {
     const rootEl = root.current;
@@ -128,7 +143,7 @@ export function useStarterPackSim(
 
     const start = anchorRef.current;
     // Starts above the page: the anchor drops in on first view and the card follows it down.
-    let lanyard: LanyardState = createLanyard({ x: start.x, y: start.y - ENTRANCE.drop }, OPENING_SWING);
+    let lanyard: LanyardState = createLanyard({ x: start.x, y: start.y - ENTRANCE.drop }, OPENING_SWING, strapRef.current.run);
     let entered = false;
     let entranceT = 0;
     let simT = 0;
@@ -147,7 +162,7 @@ export function useStarterPackSim(
 
     const settleNow = () => {
       // Reduced motion: hang straight, and the bubbles at rest if shown, gone if not.
-      lanyard = createLanyard(anchorRef.current, 0);
+      lanyard = createLanyard(anchorRef.current, 0, strapRef.current.run);
       entered = true;
       live.current.lanyard = lanyard;
       live.current.entering = false;
@@ -167,9 +182,10 @@ export function useStarterPackSim(
     const svgEl = edgeEl.ownerSVGElement;
     const PAD = 80;
     const MARGIN = 36;
-    // The strap hangs from the page's top edge: above the pinned anchor it is
-    // drawn straight up to here (card units, above the hero, which clips it),
-    // so the round cap never shows. Drawing only; the physics is unchanged.
+    // The strap is pinned at the page's top edge (layout: anchorY 0), so it
+    // swings from there. Above the anchor it is drawn straight up to here
+    // (card units, above the hero, which clips it), so the round cap never
+    // shows; nothing straight is drawn below the anchor. Drawing only.
     const STRAP_TOP = -40;
     let box = { x: 0, y: 0, w: 0, h: 0 };
     const fitRope = (c: Vec) => {
@@ -275,7 +291,7 @@ export function useStarterPackSim(
         // link or the toggle steadies it (so they can be clicked); otherwise
         // the breeze keeps it dangling, and a released throw swings freely.
         const calm = (pointerOnControl || focusOnControl) && !drag;
-        stepLanyard(lanyard, STEP, drag, calm ? CALM : undefined, drag || calm ? 0 : breeze(simT));
+        stepLanyard(lanyard, STEP, drag, calm ? strapRef.current.calm : strapRef.current.run, drag || calm ? 0 : breeze(simT));
         const hits = stepTray(tray, STEP, frameGravity(armAngle(lanyard), lanyard.acc));
         for (const v of hits) loudest = Math.max(loudest, v);
       }

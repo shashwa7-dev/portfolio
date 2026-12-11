@@ -129,4 +129,17 @@ describe("natural dangling", () => {
     expect(sway(LANYARD)).toBeGreaterThan(20);
     expect(sway(CALM)).toBeLessThan(8);
   });
+
+  it("settles a longer strap hanging from the page's top edge at its full length", () => {
+    const p = { ...LANYARD, segLen: 40 };
+    const s = createLanyard({ x: 100, y: 0 }, 0, p);
+    for (let i = 0; i < 2400; i++) stepLanyard(s, STEP, null, p);
+    const { clip } = cardPose(s);
+    expect(Math.abs(clip.y - p.segments * p.segLen)).toBeLessThan(1);
+    for (let i = 0; i < p.segments; i++) {
+      const a = s.points[i];
+      const b = s.points[i + 1];
+      expect(Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - p.segLen)).toBeLessThan(1);
+    }
+  });
 });
