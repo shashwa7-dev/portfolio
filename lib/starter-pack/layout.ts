@@ -48,23 +48,54 @@ export const FIGURE = { x: 0, w: FIGURE_W, h: FIGURE_H } as const;
 export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 
 /**
- * How far the card centre swings either side of rest in the breeze, card
- * units: half the peak-to-peak (83.2 units, 41.6 each way) of the default
- * strap (`LANYARD.segLen` 22) under `breeze`, measured by stepping the real
- * physics from a hang at rest, sampling 5 s to 30 s. A longer strap gets a
- * proportionally gentler breeze, so this holds for it too. A lanyard test pins
- * it against that run, so a retune of the breeze or the strap fails there.
+ * How far the card reaches sideways past its rest edges in the breeze, card
+ * units, by the strap's segment length: the measured furthest any corner goes
+ * (the card tilts as it swings, so the corners go further than its centre),
+ * stepping the real physics from a hang at rest and sampling 5 s to 120 s,
+ * rounded up. The sway is lopsided about rest, so this is the worse side.
+ * `reachAt` interpolates it. A lanyard test re-measures every row, so a retune
+ * of the breeze or the strap fails there. A drag or a throw may go further.
  */
-export const SWAY = 41.6;
+export const REACH: readonly (readonly [segLen: number, reach: number])[] = [
+  [22, 75],
+  [24, 61],
+  [26, 50],
+  [28, 40],
+  [30, 31.5],
+  [33, 30],
+  [35, 30],
+  [40, 30],
+  [45, 29.5],
+  [50, 29.5],
+  [55, 28],
+  [60, 26],
+  [70, 21],
+  [80, 17],
+  [100, 13],
+  [120, 11.5],
+];
+
+export function reachAt(segLen: number): number {
+  if (segLen <= REACH[0][0]) return REACH[0][1];
+  for (let i = 1; i < REACH.length; i++) {
+    const [s1, r1] = REACH[i];
+    if (segLen <= s1) {
+      const [s0, r0] = REACH[i - 1];
+      return r0 + ((r1 - r0) * (segLen - s0)) / (s1 - s0);
+    }
+  }
+  return REACH[REACH.length - 1][1];
+}
 
 /**
  * The badge cell's placement, CSS px. The card is 60% of the cell's width, at
- * most `maxWidth`, and rests `rise` above the baseline. Its swing (`SWAY`, at
- * the card's own scale) never crosses `gap` from the name block and buttons
- * or `inset` from the cell's right edge: the card shrinks to fit between
- * them, and is hidden when less than `minWidth` would be left.
+ * most `maxWidth`, and rests `rise` above the baseline. Its swing (`reachAt`
+ * its own strap, at the card's own scale, corners included) never crosses
+ * `gap` from the name block and buttons or `inset` from the cell's right
+ * edge: the card shrinks to fit between them, and is hidden when less than
+ * `minWidth` would be left.
  */
-export const CELL_FIT = { share: 0.6, maxWidth: 140, rise: 36, gap: 16, inset: 16, minWidth: 64 } as const;
+export const CELL_FIT = { share: 0.6, maxWidth: 180, rise: 36, gap: 8, inset: 8, minWidth: 64 } as const;
 
 /**
  * The strap's segment count (held equal to `LANYARD.segments` by a test; this
@@ -86,21 +117,35 @@ export const FALLBACK = { scale: 0.5, anchorY: -40 } as const;
 export type BadgeCell = { left: number; right: number; base: number; clear: number };
 
 /**
+ * The strap's segment length that puts the card's bottom `rise` above the
+ * cell's baseline at `scale`: from the anchor to the clip, then the card's
+ * height less the clip's slot, over the segments (never below `minSegLen`).
+ */
+function strapSegLen(base: number, scale: number): number {
+  const rope = (base - CELL_FIT.rise) / scale - CARD.h + HOLE.y;
+  return Math.max(STRAP.minSegLen, rope / STRAP.segments);
+}
+
+/**
  * The card's width and centre in the cell, CSS px. The span between `gap` past
  * the clear blocks and `inset` inside the cell's right edge holds the card and
- * its swing on both sides, so the width is the largest `w` with
- * `w * (1 + 2 * SWAY / CARD.w)` inside it, up to `full`. It rests with its
- * right edge one swing inside the span's right end (centred in the span when
- * the swing is what limits it). Null when less than `minWidth` fits.
+ * its reach on both sides, so the width is the largest `w` (up to `full`) with
+ * `w + 2 * reach * w / CARD.w` inside it. The reach depends on the strap, and
+ * the strap on the width (a bigger card hangs on a shorter strap), so the
+ * widths are tried from the largest down. The card rests with its right edge
+ * one reach inside the span's right end (centred in the span when the reach is
+ * what limits it). Null when less than `minWidth` fits.
  */
 function fit(cell: BadgeCell) {
   const from = cell.clear + CELL_FIT.gap;
   const to = cell.right - CELL_FIT.inset;
-  const s = SWAY / CARD.w;
-  const full = Math.round(Math.min(CELL_FIT.maxWidth, CELL_FIT.share * (cell.right - cell.left)));
-  const width = Math.min(full, Math.floor((to - from) / (1 + 2 * s)));
-  if (width < CELL_FIT.minWidth) return null;
-  return { width, centre: to - width * s - width / 2 };
+  const full = Math.floor(Math.min(CELL_FIT.maxWidth, CELL_FIT.share * (cell.right - cell.left)));
+  for (let width = full; width >= CELL_FIT.minWidth; width--) {
+    const scale = width / CARD.w;
+    const reach = reachAt(strapSegLen(cell.base, scale)) * scale;
+    if (width + 2 * reach <= to - from) return { width, centre: to - reach - width / 2 };
+  }
+  return null;
 }
 
 /**
@@ -116,10 +161,7 @@ export function layout(_variant: Variant, cell: BadgeCell | null, box: { w: numb
   const card = cell ? fit(cell) : null;
   const visible = !cell || card !== null;
   const scale = card ? card.width / CARD.w : FALLBACK.scale;
-  // The strap that puts the card's bottom `rise` above the baseline: from the
-  // anchor to the clip, then the card's height less the clip's slot.
-  const rope = cell && card ? (cell.base - CELL_FIT.rise) / scale - CARD.h + HOLE.y : 0;
-  const segLen = cell && card ? Math.max(STRAP.minSegLen, rope / STRAP.segments) : STRAP.minSegLen;
+  const segLen = cell && card ? strapSegLen(cell.base, scale) : STRAP.minSegLen;
   const anchorY = cell && card ? 0 : FALLBACK.anchorY;
   const anchorX = (card ? card.centre : box.w / 2) / scale;
   return { scale, w: box.w / scale, h: box.h / scale, anchorX, anchorY, segLen, visible };

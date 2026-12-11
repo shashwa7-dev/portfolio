@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cardPose, createLanyard, LANYARD, stepLanyard } from "./lanyard";
+import { breeze, cardPose, createLanyard, LANYARD, stepLanyard } from "./lanyard";
 import { HERO } from "@/lib/homepage/grid";
-import { CARD, CELL_FIT, FALLBACK, FIGURE, HOLE, PANEL, STRAP, SWAY, WINDOW, layout } from "./layout";
+import { CARD, CELL_FIT, FALLBACK, FIGURE, HOLE, PANEL, STRAP, WINDOW, layout } from "./layout";
 import { STEP } from "./loop";
 import { starterPack } from "./config";
 
@@ -26,45 +26,85 @@ describe("desktop card placement", () => {
     return { top, bottom: top + CARD.h * scale, centre: clip.x * scale, left: clip.x * scale - half, right: clip.x * scale + half };
   };
 
-  const SWAY_PER_WIDTH = SWAY / CARD.w;
+  /**
+   * The furthest the card's corners (tilt included) go either side while the
+   * breeze swings it for two minutes, CSS px: the real physics on the layout's
+   * own strap, anchored where the layout puts it.
+   */
+  const swing = (l: ReturnType<typeof layout>) => {
+    const p = { ...LANYARD, segLen: l.segLen };
+    const s = createLanyard({ x: l.anchorX, y: l.anchorY }, 0, p);
+    let left = Infinity, right = -Infinity;
+    for (let i = 0; i < Math.round(120 / STEP); i++) {
+      stepLanyard(s, STEP, null, p, breeze(i * STEP, l.segLen));
+      if (i * STEP < 5) continue;
+      const { angle } = cardPose(s);
+      for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+        const x = (s.arm.x + (dx * CARD.w) / 2 * Math.cos(angle) - (dy * CARD.h) / 2 * Math.sin(angle)) * l.scale;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+    }
+    return { left, right };
+  };
+  const width = (l: ReturnType<typeof layout>) => CARD.w * l.scale;
 
-  it("fits the card and its swing between the buttons and L1: 132px wide here, and the swing never crosses either margin", () => {
-    const l = layout("hang", CELL, BOX);
-    expect(l.visible).toBe(true);
-    // Span 196 to 372 holds w * (1 + 2 * 41.6 / 256) = w * 1.325, so w is 132.
-    expect(CARD.w * l.scale).toBeCloseTo(132, 6);
-    const r = rest(l);
-    const sway = CARD.w * l.scale * SWAY_PER_WIDTH;
-    expect(r.left - sway).toBeGreaterThanOrEqual(CELL.clear + CELL_FIT.gap - 1);
-    expect(r.right + sway).toBeLessThanOrEqual(CELL.right - CELL_FIT.inset + 1);
-    // The span is what limits it, so the sway room is the same on both sides.
-    expect(Math.abs(r.left - sway - (CELL.clear + CELL_FIT.gap))).toBeLessThan(1.5);
+  /**
+   * The hero's identity cell at the two test screens, estimated from the CSS: L1 is 30.3% of the width, `base` is
+   * half the hero's height (rows 1 and 2: 0.3 + 0.2). `clear` is --pad (1.25vw) plus the widest block: the copy
+   * button, 19 mono characters at 12px (about 7.2px each, 137) + its icon and gap (about 24) + sm padding (24),
+   * about 185; the clock line "10:42 IST · ● Open to work", 26 mono characters, about 187. Both are estimates, which is why 205 and 208 carry a few pixels over.
+   */
+  const SCREEN_1280 = { left: 0, right: 387.84, base: 400, clear: 203 };
+  const SCREEN_1440 = { left: 0, right: 436.32, base: 450, clear: 206 };
+
+  it("is a visibly larger card: about 135px or more at 1280x800 and 160px or more at 1440x900 (estimated cells)", () => {
+    expect(width(layout("hang", SCREEN_1280, { w: 1280, h: 800 }))).toBeGreaterThanOrEqual(135);
+    expect(width(layout("hang", SCREEN_1440, BOX))).toBeGreaterThanOrEqual(160);
   });
 
-  it("shrinks to fit a tighter span, keeping the swing inside both margins", () => {
-    const l = layout("hang", { ...CELL, clear: 250 }, BOX);
-    expect(l.visible).toBe(true);
-    expect(CARD.w * l.scale).toBeCloseTo(80, 6);
-    const r = rest(l);
-    const sway = CARD.w * l.scale * SWAY_PER_WIDTH;
-    expect(r.left - sway).toBeGreaterThanOrEqual(250 + CELL_FIT.gap - 1);
-    expect(r.right + sway).toBeLessThanOrEqual(CELL.right - CELL_FIT.inset + 1);
+  it("keeps the whole swing, corners and tilt included, between the buttons and L1", () => {
+    for (const cell of [SCREEN_1280, SCREEN_1440, { ...CELL, clear: 180 }, { ...CELL, clear: 250 }, { ...CELL, clear: 270 }]) {
+      const l = layout("hang", cell, BOX);
+      expect(l.visible).toBe(true);
+      const { left, right } = swing(l);
+      expect(left).toBeGreaterThanOrEqual(cell.clear + CELL_FIT.gap - 1);
+      expect(right).toBeLessThanOrEqual(cell.right - CELL_FIT.inset + 1);
+    }
   });
 
-  it("is hidden when less than the minimum width is left, at the base scale", () => {
-    const l = layout("hang", { ...CELL, clear: 280 }, BOX);
+  it("uses the room: the swing reaches within 3px of a margin and the next pixel of width would not fit", () => {
+    const cell = SCREEN_1440;
+    const l = layout("hang", cell, BOX);
+    const { left, right } = swing(l);
+    expect(Math.min(left - (cell.clear + CELL_FIT.gap), cell.right - CELL_FIT.inset - right)).toBeLessThan(8);
+    // Room, not the cap, sets the size here.
+    expect(width(l)).toBeLessThan(CELL_FIT.maxWidth);
+  });
+
+  it("shrinks to fit a tighter span", () => {
+    const roomy = width(layout("hang", CELL, BOX));
+    const tight = width(layout("hang", { ...CELL, clear: 250 }, BOX));
+    expect(tight).toBeLessThan(roomy);
+    expect(tight).toBeGreaterThanOrEqual(CELL_FIT.minWidth);
+  });
+
+  it("is hidden when less than the minimum width is left, at the base scale, and just fits at the edge", () => {
+    const l = layout("hang", { ...CELL, clear: 330 }, BOX);
     expect(l.visible).toBe(false);
     expect(l.scale).toBe(FALLBACK.scale);
     expect(Number.isFinite(l.anchorX) && Number.isFinite(l.anchorY)).toBe(true);
-    const edge = layout("hang", { ...CELL, clear: 270 }, BOX);
-    expect(edge.visible).toBe(true);
-    expect(CARD.w * edge.scale).toBeCloseTo(CELL_FIT.minWidth, 6);
+    let clear = 200;
+    while (layout("hang", { ...CELL, clear: clear + 1 }, BOX).visible) clear++;
+    const edge = layout("hang", { ...CELL, clear }, BOX);
+    expect(width(edge)).toBeCloseTo(CELL_FIT.minWidth, 6);
+    expect(layout("hang", { ...CELL, clear: clear + 1 }, BOX).visible).toBe(false);
   });
 
-  it("is at most 140px wide, and 60% of a narrow cell", () => {
-    expect(CELL_FIT.maxWidth).toBe(140);
-    expect(CARD.w * layout("hang", { left: 0, right: 900, base: 410, clear: 0 }, BOX).scale).toBeCloseTo(140, 6);
-    expect(CARD.w * layout("hang", { left: 0, right: 160, base: 410, clear: 0 }, BOX).scale).toBeCloseTo(96, 6);
+  it("is at most 180px wide, and 60% of a narrow cell", () => {
+    expect(CELL_FIT.maxWidth).toBe(180);
+    expect(width(layout("hang", { left: 0, right: 900, base: 410, clear: 0 }, BOX))).toBeCloseTo(180, 6);
+    expect(width(layout("hang", { left: 0, right: 160, base: 410, clear: 0 }, BOX))).toBeCloseTo(96, 6);
   });
 
   it("rests the card's bottom 36px above the baseline", () => {

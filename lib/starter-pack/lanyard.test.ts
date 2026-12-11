@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { breeze, CALM, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
-import { SWAY } from "./layout";
+import { breeze, breezeScale, CALM, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
+import { CARD, reachAt } from "./layout";
 import { STEP } from "./loop";
 
 const run = (s: ReturnType<typeof createLanyard>, n: number, drag: { x: number; y: number } | null = null) => {
@@ -145,12 +145,12 @@ describe("natural dangling", () => {
   });
 
   /** The card centre's peak-to-peak sway in the breeze alone, sampled from 5 s to 30 s, as the 4b review measured it. */
-  const peakToPeak = (segLen: number) => {
+  const peakToPeak = (segLen: number, force: (t: number) => number = (t) => breeze(t, segLen)) => {
     const p = { ...LANYARD, segLen };
     const s = createLanyard({ x: 200, y: 0 }, 0, p);
     let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < Math.round(30 / STEP); i++) {
-      stepLanyard(s, STEP, null, p, breeze(i * STEP, segLen));
+      stepLanyard(s, STEP, null, p, force(i * STEP));
       if (i * STEP >= 5) {
         lo = Math.min(lo, s.arm.x);
         hi = Math.max(hi, s.arm.x);
@@ -159,13 +159,50 @@ describe("natural dangling", () => {
     return hi - lo;
   };
 
-  it("sways a longer strap about as far, in card units, as the default one", () => {
-    const base = peakToPeak(LANYARD.segLen);
-    expect(Math.abs(peakToPeak(50) - base)).toBeLessThan(base * 0.15);
+  /** The card's furthest sideways reach past its rest edges, corners included (tilt), card units, breeze alone, 5 s to 120 s. */
+  const reach = (segLen: number) => {
+    const p = { ...LANYARD, segLen };
+    const s = createLanyard({ x: 200, y: 0 }, 0, p);
+    const left = 200 - CARD.w / 2;
+    const right = 200 + CARD.w / 2;
+    let out = 0;
+    for (let i = 0; i < Math.round(120 / STEP); i++) {
+      stepLanyard(s, STEP, null, p, breeze(i * STEP, segLen));
+      if (i * STEP < 5) continue;
+      const { angle } = cardPose(s);
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const x = s.arm.x + (dx * CARD.w) / 2 * Math.cos(angle) - (dy * CARD.h) / 2 * Math.sin(angle);
+        out = Math.max(out, left - x, x - right);
+      }
+    }
+    return out;
+  };
+
+  it("keeps the default strap's breeze, and halves it on the real, longer straps", () => {
+    expect(breezeScale(LANYARD.segLen)).toBe(1);
     expect(breeze(1.3, LANYARD.segLen)).toBe(breeze(1.3));
+    // The old scale (22 / segLen) swung 71 to 81 units peak to peak here; now about half.
+    for (const segLen of [30, 35, 40, 45, 50, 55]) {
+      const old = peakToPeak(segLen, (t) => breeze(t, LANYARD.segLen) * Math.min(1, LANYARD.segLen / segLen));
+      const now = peakToPeak(segLen);
+      expect(now / old).toBeGreaterThan(0.4);
+      expect(now / old).toBeLessThan(0.6);
+    }
+    // Never stronger as the strap lengthens, and continuous from the default.
+    let last = 1;
+    for (let s = 22; s <= 120; s += 2) {
+      expect(breezeScale(s)).toBeLessThanOrEqual(last + 1e-9);
+      last = breezeScale(s);
+    }
+    expect(breezeScale(22.5)).toBeGreaterThan(0.9);
   });
 
-  it("pins the default strap's sway amplitude at SWAY (half of peak to peak)", () => {
-    expect(Math.abs(peakToPeak(LANYARD.segLen) / 2 - SWAY)).toBeLessThan(SWAY * 0.05);
+  it("REACH covers the measured reach, corners and tilt included, at every strap length and not by a wide margin", () => {
+    for (const segLen of [22, 24, 26, 30, 33, 35, 40, 44, 47, 50, 55, 60, 65, 70, 80, 100, 120]) {
+      const measured = reach(segLen);
+      const used = reachAt(segLen);
+      expect(used).toBeGreaterThanOrEqual(measured);
+      expect(used).toBeLessThan(measured * 1.3 + 2);
+    }
   });
 });

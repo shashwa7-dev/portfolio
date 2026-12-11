@@ -219,17 +219,26 @@ export function toLocal(client: Vec, rect: { left: number; top: number }, scale:
 export const BREEZE = { strength: 88, periods: [3.7, 5.9, 2.3], weights: [1, 0.6, 0.35] } as const;
 
 /**
- * `segLen` scales the force by `min(1, LANYARD.segLen / segLen)`: a longer
- * strap swings further for the same push, so it gets a gentler one and sways
- * about as far, in card units, as the default strap (`SWAY`). The default is
- * unchanged.
+ * How much of the breeze a strap of `segLen` gets. A longer strap swings
+ * further for the same push, so the force falls as `22 / segLen`; on top of
+ * that it eases down to half between the default segment and `BREEZE_EASED_AT`,
+ * below the real hang straps (about 33 to 40 at 1280 to 1440 wide). Measured
+ * peak to peak (breeze alone, 5 s to 30 s) the long straps sway about 41 card
+ * units, half of the 77 to 81 the plain `22 / segLen` gave. The default strap (22) is untouched: 1.
  */
+const BREEZE_EASED_AT = 30;
+
+export function breezeScale(segLen: number): number {
+  const eased = Math.min(1, Math.max(0, (segLen - LANYARD.segLen) / (BREEZE_EASED_AT - LANYARD.segLen)));
+  return Math.min(1, LANYARD.segLen / segLen) * (1 - 0.5 * eased);
+}
+
 export function breeze(t: number, segLen: number = LANYARD.segLen): number {
   let f = 0;
   BREEZE.periods.forEach((period, i) => {
     f += BREEZE.weights[i] * Math.sin((2 * Math.PI * t) / period + i * 1.3);
   });
-  return BREEZE.strength * f * Math.min(1, LANYARD.segLen / segLen);
+  return BREEZE.strength * f * breezeScale(segLen);
 }
 
 /**
