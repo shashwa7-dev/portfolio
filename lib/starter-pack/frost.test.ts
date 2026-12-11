@@ -5,6 +5,8 @@ import { starterPack } from "./config";
 import { BLUR_SIGMA, renderBlur } from "./frost";
 
 const MASCOT = join("public", starterPack.mascot.src);
+/** A copy of the current photo differs by about 1 to 2; a mirrored photo by 8 to 18. */
+const DRIFT = 6;
 const LEVELS = [
   ["light", starterPack.mascot.blurLight],
   ["frost", starterPack.mascot.frost],
@@ -23,13 +25,13 @@ async function difference(a: Sharp, b: Sharp): Promise<number> {
 describe("the figure's pre-blurred copies (the strip's frost and the bottom's progressive blur)", () => {
   for (const [level, src] of LEVELS) {
     it(`${level} is the current mascot, blurred (re-run npm run badge:frost if not)`, async () => {
-      expect(await difference(renderBlur(MASCOT, BLUR_SIGMA[level]), sharp(join("public", src)))).toBeLessThan(15);
+      expect(await difference(renderBlur(MASCOT, BLUR_SIGMA[level]), sharp(join("public", src)))).toBeLessThan(DRIFT);
     });
   }
 
   it("would notice a new figure of the same size", async () => {
     const moved = await sharp(MASCOT).flop().toBuffer();
-    expect(await difference(renderBlur(moved, BLUR_SIGMA.frost), sharp(join("public", starterPack.mascot.frost)))).toBeGreaterThan(15);
+    expect(await difference(renderBlur(moved, BLUR_SIGMA.frost), sharp(join("public", starterPack.mascot.frost)))).toBeGreaterThan(DRIFT);
   });
 
   it("blurs more at each step down the badge", () => {

@@ -120,11 +120,15 @@ describe("desktop card placement", () => {
     expect(LANYARD.armLen).toBe(CARD.h / 2 - HOLE.y);
   });
 
-  it("places the figure across the card, under the strip, at the mascot's aspect", () => {
-    expect(FIGURE.h).toBeCloseTo(CARD.h * 1.75);
-    expect(FIGURE.w / FIGURE.h).toBeCloseTo(262 / 829);
-    expect(FIGURE.x).toBeGreaterThan(0);
-    expect(FIGURE.x).toBeLessThan(CARD.strip);
-    expect(FIGURE.x + FIGURE.w).toBeLessThanOrEqual(CARD.w);
+  it("places the portrait across the card at the photo's aspect", () => {
+    expect(FIGURE.h).toBeCloseTo(CARD.h);
+    expect(FIGURE.w / FIGURE.h).toBeCloseTo(640 / 800);
+    expect(FIGURE.x).toBe(0);
+  });
+
+  it("covers the whole card, so no edge is left bare", () => {
+    expect(FIGURE.x).toBeLessThanOrEqual(0);
+    expect(FIGURE.x + FIGURE.w).toBeGreaterThanOrEqual(CARD.w);
+    expect(FIGURE.h).toBeGreaterThanOrEqual(CARD.h);
   });
 });

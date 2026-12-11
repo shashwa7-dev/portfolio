@@ -30,15 +30,15 @@ export const PANEL = { h: 98 } as const;
  */
 export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h - PANEL.h } as const;
 /**
- * The figure's box, card units from the badge's top left. It runs the whole
- * card under the strip: cropped cap to waist (175% of the card's height), at
- * the mascot's aspect (262 x 829), centred a little right so the face clears
- * the strip. The sharp figure and the strip's frosted copy both use this box,
- * so they line up by construction.
+ * The portrait's box, card units from the badge's top left. The photo is a
+ * full-bleed poster portrait (640 x 800): it covers the whole card at its own
+ * aspect, flush left, so the face (centred in the photo) lands in the window
+ * right of the strip and no edge is left bare under it. The sharp photo and
+ * the strip's frosted copy both use this box, so they line up by construction.
  */
-const FIGURE_H = CARD.h * 1.75;
-const FIGURE_W = (FIGURE_H * 262) / 829;
-export const FIGURE = { x: (CARD.w - FIGURE_W) * 0.58, w: FIGURE_W, h: FIGURE_H } as const;
+const FIGURE_H = CARD.h;
+const FIGURE_W = (FIGURE_H * 640) / 800;
+export const FIGURE = { x: 0, w: FIGURE_W, h: FIGURE_H } as const;
 /** The centre of the clip's slot, card units from the badge's top left. */
 export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 

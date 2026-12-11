@@ -41,9 +41,9 @@ export const starterPack: StarterPackConfig = {
     frost: "/starter-pack/mascot-frost.webp",
     blurLight: "/starter-pack/mascot-blur-light.webp",
     blurHeavy: "/starter-pack/mascot-blur-heavy.webp",
-    width: 262,
-    height: 829,
-    alt: "Shashwat as a toy figure in an orange cap, round glasses, an offcod8 T-shirt and high-top sneakers",
+    width: 640,
+    height: 800,
+    alt: "Shashwat Tripathi smiling in a cap and glasses, in front of offcod8 lettering",
   },
   bubbles: [
     { id: "swoopy", name: "Swoopy", src: logo("swoopy", "svg"), r: 36, bg: "#ffffff", fit: "contain" },
