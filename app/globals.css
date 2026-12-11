@@ -1241,6 +1241,10 @@ table {
   .home-hero {
     position: relative;
   }
+  /* Hidden below 1024px (the desktop block shows it). */
+  .home-backdrop {
+    display: none;
+  }
   .home-cell {
     position: relative;
     min-width: 0;
@@ -1313,6 +1317,9 @@ table {
          the clip hides cannot scroll the first screen. Vertical only: the
          strip's bleed past the sheet must not be clipped. */
       overflow-y: clip;
+      /* Its own stacking context, so the backdrop (z-index -1) stays under
+         the cells yet over the page. */
+      isolation: isolate;
     }
     .home-hero > .home-cell {
       padding: var(--pad);
@@ -1330,32 +1337,41 @@ table {
       justify-content: space-between;
     }
     .home-hero > [data-cell="key"] { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; }
-    /* The kitchen photo behind the key (trial): grayscale, static, no
-       blur. Its mask is clear at the cell's foot and up past the key's band
-       (the key is three lines at most, under 26% of the cell), so the key's
-       text meets the page's own contrast, and clear at the top and toward
-       the spine, so no hard edge touches the identity cell or the line.
-       Dimmed in the dark theme so it does not glare. */
+    /* The kitchen photo behind the whole first screen (trial): one layer,
+       the hero's first child, anchored to the foot of rows 1 to 4 (the
+       strip's top edge) and the left edge, as tall as those rows (the strip
+       is 0.105 of --hero-h), its width following the photo. It crosses the
+       spine and the cell lines freely. z-index -1 inside the hero's own
+       stacking context (isolation) puts it under every cell's content,
+       hairline and the badge layer, and above nothing of the page's.
+       Grayscale, static, no blur. The mask is strongest around him and
+       melts away up and to the right before the box's edges, and is clear
+       over the foot (the key and the timeline sit there), so no hard edge
+       but the strip's. The opacities keep every text over it at its
+       contrast (4.5:1, 3:1 for numerals and dots; worst case at 1440 x 900,
+       measured in the task report): lighter in the dark theme, where the
+       photo's bright pixels sit under light text. */
     .home-hero .home-backdrop {
+      display: block;
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 30% 45%;
+      z-index: -1;
+      left: 0;
+      bottom: calc(var(--hero-h) * 0.105);
+      height: calc(var(--hero-h) * 0.895);
+      width: auto;
       filter: grayscale(1);
-      opacity: 0.9;
+      opacity: 0.6;
       pointer-events: none;
       -webkit-mask-image:
-        linear-gradient(to top, transparent 0, transparent 26%, #000 58%, #000 72%, transparent 100%),
-        linear-gradient(to right, #000 0, #000 35%, transparent 96%);
+        radial-gradient(ellipse 62% 85% at 20% 100%, #000 0, rgb(0 0 0 / 0.9) 30%, transparent 100%),
+        linear-gradient(to top, transparent 14%, #000 30%);
       -webkit-mask-composite: source-in;
       mask-image:
-        linear-gradient(to top, transparent 0, transparent 26%, #000 58%, #000 72%, transparent 100%),
-        linear-gradient(to right, #000 0, #000 35%, transparent 96%);
+        radial-gradient(ellipse 62% 85% at 20% 100%, #000 0, rgb(0 0 0 / 0.9) 30%, transparent 100%),
+        linear-gradient(to top, transparent 14%, #000 30%);
       mask-composite: intersect;
     }
-    .dark .home-hero .home-backdrop { opacity: 0.45; }
+    .dark .home-hero .home-backdrop { opacity: 0.4; }
     /* Right of it, the work. Row 1: the wordmark across. The cell is a size
        container (its height is the grid row's, which size containment
        cannot change), so the row's cq units are its content box: from one

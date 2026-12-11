@@ -17,36 +17,55 @@ function rule(selector: string): string {
   throw new Error("unbalanced");
 }
 
-describe("the key cell's kitchen backdrop", () => {
+describe("the first screen's kitchen backdrop", () => {
+  const sel = ".home-hero .home-backdrop {";
+
   it("is drawn only from 1024px, static and grayscale", () => {
-    const sel = ".home-hero .home-backdrop {";
     const r = rule(sel);
     const media = css.slice(0, css.indexOf(sel)).match(/@media [^{]+/g)!.at(-1);
     expect(media).toBe("@media (width >= 1024px) ");
     expect(r).toContain("grayscale(1)");
     expect(r).toContain("mask-image");
     expect(r).toContain("pointer-events: none");
-    expect(r).toContain("object-fit: cover");
     expect(r).not.toMatch(/blur/);
   });
 
-  it("goes with the key cell, which the phone layout hides", () => {
-    const phone = css.slice(css.indexOf('.home-hero > [data-cell="key"] {\n      display: none;'));
-    expect(phone.length).toBeLessThan(css.length);
+  it("is anchored to the hero's bottom left, on the strip's top edge, sized by the hero's height", () => {
+    const r = rule(sel);
+    expect(r).toContain("position: absolute");
+    expect(r).toMatch(/left:\s*0/);
+    expect(r).toMatch(/bottom:\s*calc\(var\(--hero-h\) \* 0\.105\)/);
+    expect(r).toMatch(/height:\s*calc\(var\(--hero-h\) \* 0\.895\)/);
+    expect(r).toMatch(/width:\s*auto/);
   });
 
-  it("fades out behind the key so its text keeps the page's own contrast", () => {
-    const r = rule(".home-hero .home-backdrop {");
-    // transparent from the cell's foot up past the key's band
-    expect(r).toMatch(/transparent\s+0/);
-    expect(r).toMatch(/transparent\s+2\d%/);
+  it("is masked by a radial gradient that is gone before the box's edges", () => {
+    const r = rule(sel);
+    expect(r).toMatch(/mask-image:\s*radial-gradient\(/);
+    expect(r).toMatch(/transparent 100%\)/);
   });
 
-  it("is a lazy, decorative, non-priority image in the key cell", () => {
+  it("sits below every cell's content, hairlines and the badge: z-index -1 in the hero's own stacking context", () => {
+    expect(rule(sel)).toMatch(/z-index:\s*-1;/);
+    const hero = css.slice(css.indexOf("@media (width >= 1024px) {\n    .home-hero {"));
+    expect(rule(hero.slice(hero.indexOf(".home-hero {")) )).toContain("isolation: isolate");
+  });
+
+  it("is the hero's own first child, not a cell's, and the key cell is empty", () => {
+    expect(hero.indexOf('className="home-backdrop"')).toBeLessThan(hero.indexOf('data-cell="identity"'));
+    expect(hero).toMatch(/<div data-cell="key" aria-hidden className="home-cell" \/>/);
+  });
+
+  it("is a lazy, decorative, non-priority image", () => {
     expect(hero).toContain("/home/backdrop-kitchen.webp");
     expect(hero).toMatch(/alt=""/);
+    expect(hero).toMatch(/aria-hidden/);
     expect(hero).toMatch(/loading="lazy"/);
     expect(hero).toMatch(/decoding="async"/);
     expect(hero).not.toMatch(/priority/);
+  });
+
+  it("is hidden below 1024px", () => {
+    expect(css).toMatch(/\.home-backdrop\s*\{\s*display:\s*none/);
   });
 });
