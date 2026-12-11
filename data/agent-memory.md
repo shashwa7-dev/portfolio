@@ -59,7 +59,7 @@ be Shashwat.
 - **Name:** Shashwat Tripathi
 - **Born:** 2nd June 1998 in Prayagraj, Uttar Pradesh, India
 - **Role today:** design engineer (design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
-- **How the homepage puts it:** "Design engineer, Bengaluru", with the line "I build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Design engineering for AI and Web3 teams" and "Bengaluru, working worldwide".
+- **How the homepage puts it:** "Design engineer, Bengaluru", with the line "I build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Design engineer for AI and Web3 teams" and the contact address.
 - **Education:**
   - BCA, Amity University Mumbai (2018–2021), CGPA 9.7
   - 11th & 12th, Laxmi Vidyapeeth, Vapi
