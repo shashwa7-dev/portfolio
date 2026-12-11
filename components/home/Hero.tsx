@@ -62,7 +62,10 @@ export default function Hero() {
 
       {/* The key's cell: the key itself is drawn by Matrix, in the matrix's
           container so it shares the dots' pitch, and placed here by CSS. */}
-      <div data-cell="key" aria-hidden className="home-cell" />
+      <div data-cell="key" aria-hidden className="home-cell">
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative CSS-masked backdrop, off the LCP path */}
+        <img src="/home/backdrop-kitchen.webp" alt="" width={900} height={1029} loading="lazy" decoding="async" className="home-backdrop" />
+      </div>
       <Stats timeline={timeline} />
       <div data-cell="timeline" className="home-cell">
         <Matrix timeline={timeline} />

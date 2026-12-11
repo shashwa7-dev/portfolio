@@ -1330,6 +1330,32 @@ table {
       justify-content: space-between;
     }
     .home-hero > [data-cell="key"] { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; }
+    /* The kitchen photo behind the key (trial): grayscale, static, no
+       blur. Its mask is clear at the cell's foot and up past the key's band
+       (the key is three lines at most, under 26% of the cell), so the key's
+       text meets the page's own contrast, and clear at the top and toward
+       the spine, so no hard edge touches the identity cell or the line.
+       Dimmed in the dark theme so it does not glare. */
+    .home-hero .home-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 30% 45%;
+      filter: grayscale(1);
+      opacity: 0.9;
+      pointer-events: none;
+      -webkit-mask-image:
+        linear-gradient(to top, transparent 0, transparent 26%, #000 58%, #000 72%, transparent 100%),
+        linear-gradient(to right, #000 0, #000 35%, transparent 96%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to top, transparent 0, transparent 26%, #000 58%, #000 72%, transparent 100%),
+        linear-gradient(to right, #000 0, #000 35%, transparent 96%);
+      mask-composite: intersect;
+    }
+    .dark .home-hero .home-backdrop { opacity: 0.45; }
     /* Right of it, the work. Row 1: the wordmark across. The cell is a size
        container (its height is the grid row's, which size containment
        cannot change), so the row's cq units are its content box: from one
