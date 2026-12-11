@@ -9,16 +9,19 @@ import { STEP } from "./loop";
 describe("desktop card placement", () => {
   const ROPE = LANYARD.segments * LANYARD.segLen;
   /**
-   * The contact cell (L3 to the right edge, top to `base`) of a first screen,
-   * CSS px from the hero's top left, from HERO and --pad (1.25% of the width).
-   * `clear` is the buttons' right edge: the wider of the two is the copy
-   * button showing the address, taken as 210px.
+   * A cell beside the buttons, CSS px from the hero's top left: the old
+   * contact cell (L3, 58.2% of the width, to the right edge, top to 45.5% of
+   * --hero-h), kept as plain inputs to `layout` until the badge's maths move
+   * to the identity cell (intro-two-column plan, Task 4). --pad is 1.25% of
+   * the width. `clear` is the buttons' right edge: the wider of the two is
+   * the copy button showing the address, taken as 210px.
    */
   const BUTTONS = { w: 210, h: 36 + 8 + 32 };
+  const CELL = { left: 0.582, base: 0.455 };
   const screen = (w: number, h: number) => {
     const pad = HERO.pad * w;
-    const left = HERO.cols[2] * w;
-    const cell = { left, right: w, base: HERO.base * Math.max(h, HERO.minHeight), clear: left + pad + BUTTONS.w };
+    const left = CELL.left * w;
+    const cell = { left, right: w, base: CELL.base * Math.max(h, HERO.minHeight), clear: left + pad + BUTTONS.w };
     return { cell, box: { w, h }, buttonsBottom: pad + BUTTONS.h };
   };
   const BIG = screen(1440, 900);

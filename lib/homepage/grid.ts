@@ -1,24 +1,48 @@
-import type { Spot } from "./timeline";
-
-/** The hero's grid as fractions of its width and height. */
-export const HERO = {
-  cols: [0.303, 0.48, 0.582, 0.745],
-  base: 0.455,
-  strip: 0.077,
-  pad: 0.0125,
-  minHeight: 640,
-  dockRevealAt: 0.85,
-} as const;
+import { ROWS, type Spot } from "./timeline";
 
 /**
- * The matrix's dot pitch: a month a cell across the whole width it is given
- * (L1+pad to the right edge less pad), so it always spans its cell. Mirrored
- * in CSS as --mx-pitch on `.matrix-area` (100cqw is that container's width).
- * Its height follows (ROWS cells); when the stats and the matrix need more
- * than 100dvh leaves, the first screen grows instead of shrinking the dots.
+ * The first screen on one spine (spec 2026-12-11-intro-two-column): L1, the
+ * same line as every section below, then three equal content columns. Rows
+ * are fractions of --hero-h (the viewport, floored at `minHeight`), the
+ * timeline taking what is left, so the first screen is exactly --hero-h
+ * tall and never grows: the strip is always in the first view.
  */
-export function matrixPitch(width: number, months: number): number {
-  return width / months;
+export const HERO = {
+  /** L1; the content columns are three equal thirds of the rest. */
+  spine: 0.303,
+  /** Fractions of --hero-h; the timeline row is 1fr. */
+  rows: { mark: 0.3, lede: 0.2, stats: 0.14, strip: 0.105 },
+  /** The stats row's floor, px: at 640px tall 14% is too little for a numeral and its label. */
+  statsMin: 120,
+  /** --pad: min(1.25vw, 20px). The cap is wired with the 1600px sheet. */
+  pad: 0.0125,
+  padMax: 20,
+  minHeight: 640,
+  dockRevealAt: 0.85,
+  /** "/ creatives" against the wordmark's size. */
+  tagRatio: 0.21,
+} as const;
+
+/** The hero's five column edges at a width: 0, L1, two thirds of the rest between, the edge. */
+export function heroCols(width: number): number[] {
+  const l1 = HERO.spine * width;
+  const third = (width - l1) / 3;
+  return [0, l1, l1 + third, l1 + 2 * third, width];
+}
+
+/** The longest a stat's evidence may run: two lines of 12px mono in a 1024px stat cell (about 205px, 28 characters a line, less wrap slack). */
+export const EVIDENCE_MAX_CHARS = 52;
+
+/**
+ * The matrix's dot pitch: a month a cell across the width it is given, but
+ * never more than fits ROWS cells in the timeline row's height, so the
+ * timeline fits its row instead of growing the screen (this reverses the
+ * 2026-12-10 rule, under which the first screen grew). On a wide, short
+ * screen the height wins and the matrix is narrower than its cell. Mirrored
+ * in CSS as --mx-pitch on `.matrix-area` (100cqw and 100cqh are its box).
+ */
+export function matrixPitch(width: number, height: number, months: number, rows: number = ROWS): number {
+  return Math.min(width / months, height / rows);
 }
 
 /** Canvas actualBoundingBoxLeft/Right measured at `ref` px. */
@@ -30,15 +54,32 @@ export function fitInk(ink: Ink, ref: number, from: number, to: number): { size:
   return { size, x: from + (ink.left * size) / ref };
 }
 
-/** The tag is a third of the wordmark at most, and must fit its cell. */
-export function fitTag(
-  wordSize: number,
-  tagWidthAt100: number,
-  from: number,
-  to: number,
-): { size: number; weight: 300 | 400 } {
-  const size = Math.min(Math.round(0.34 * wordSize), Math.floor((100 * (to - from)) / tagWidthAt100));
-  return { size, weight: size >= 28 ? 300 : 400 };
+/** The px size `Ink` is measured at. */
+export const INK_REF = 200;
+
+/**
+ * The wordmark and "/ creatives" in one cell, on one baseline: one size so
+ * the wordmark's ink, `gap` and the tag (`HERO.tagRatio` of the wordmark,
+ * its advance `tagWidthAt100` at 100px) fill `from` to `to`, capped at
+ * `maxSize` (the row's height). Space-between: the ink starts at `from` and
+ * the tag ends at `to`, so a capped size widens the gap. The tag is DM Sans
+ * 300 from 28px, else 400.
+ */
+export function fitMark(
+  m: { ink: Ink; tagWidthAt100: number },
+  box: { from: number; to: number; gap: number; maxSize: number },
+): { word: { size: number; x: number }; tag: { size: number; x: number; weight: 300 | 400 } } {
+  const perPx = (m.ink.left + m.ink.right) / INK_REF + (m.tagWidthAt100 * HERO.tagRatio) / 100;
+  const size = Math.min((box.to - box.from - box.gap) / perPx, box.maxSize);
+  const tagSize = Math.round(HERO.tagRatio * size);
+  return {
+    word: { size, x: box.from + (m.ink.left * size) / INK_REF },
+    tag: {
+      size: tagSize,
+      x: box.to - (m.tagWidthAt100 * tagSize) / 100,
+      weight: tagSize >= 28 ? 300 : 400,
+    },
+  };
 }
 
 export type Rect = { x0: number; x1: number; y0: number; y1: number };
@@ -49,34 +90,35 @@ const slot = (edges: number[], v: number) => {
 };
 
 /**
- * The cell under the point: cols are 6 edges, rows 5. The strip (below
- * rows[3]) is none. Two cells span columns: the contact cell (row 1, L3 to
- * the edge) and the lede (row 2, L1 to L3).
+ * The cell under the point: cols are 5 edges (heroCols), rows 6. Left of
+ * the spine, the identity cell (rows 1 and 2) and the key (rows 3 and 4).
+ * Right of it, the wordmark across row 1, the lede (two columns) and the
+ * index in row 2, a stat per column in row 3, the timeline across row 4.
+ * The strip (from rows[4]) is none.
  */
 export function cellAt(x: number, y: number, cols: number[], rows: number[]): Rect | null {
-  if (y >= rows[3]) return null;
+  if (y >= rows[4]) return null;
   const ci = slot(cols, x);
   const ri = slot(rows, y);
   if (ci < 0 || ri < 0) return null;
-  const lede = ri === 1 && (ci === 1 || ci === 2);
-  const contact = ri === 0 && (ci === 3 || ci === 4);
-  return {
-    x0: cols[lede ? 1 : contact ? 3 : ci],
-    x1: cols[lede ? 3 : contact ? 5 : ci + 1],
-    y0: rows[ri],
-    y1: rows[ri + 1],
-  };
+  const cell = (c0: number, c1: number, r0: number, r1: number): Rect => ({
+    x0: cols[c0],
+    x1: cols[c1],
+    y0: rows[r0],
+    y1: rows[r1],
+  });
+  if (ci === 0) return ri < 2 ? cell(0, 1, 0, 2) : cell(0, 1, 2, 4);
+  if (ri === 0) return cell(1, 4, 0, 1);
+  if (ri === 1) return ci < 3 ? cell(1, 3, 1, 2) : cell(3, 4, 1, 2);
+  if (ri === 2) return cell(ci, ci + 1, 2, 3);
+  return cell(1, 4, 3, 4);
 }
 
-/** Which stat column the point is over, between the stats row and the matrix. */
-export function focusAt(
-  x: number,
-  y: number,
-  g: { cols: number[]; rows: number[]; matrixTop: number },
-): Spot | null {
-  if (y < g.rows[2] || y > g.matrixTop || x < g.cols[1]) return null;
+/** Which stat cell the point is over: the stats row only, a column each. */
+export function focusAt(x: number, y: number, g: { cols: number[]; rows: number[] }): Spot | null {
+  if (y < g.rows[2] || y >= g.rows[3] || x < g.cols[1] || x >= g.cols[4]) return null;
   if (x < g.cols[2]) return "reach";
-  if (x < g.cols[4]) return "ship";
+  if (x < g.cols[3]) return "ship";
   return "years";
 }
 

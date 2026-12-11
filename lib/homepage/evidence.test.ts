@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { organizations } from "@/lib/workData";
 import { sideProjects } from "@/lib/projectsData";
 import { heroStats } from "@/lib/stats";
+import { EVIDENCE_MAX_CHARS } from "./grid";
 import { buildTimeline } from "./timeline";
 import { statEvidence } from "./evidence";
 
@@ -23,6 +24,18 @@ describe("statEvidence", () => {
   it("keeps 12+ backed by data", () => {
     const total = t.datedWorkShips + t.undatedShips.reduce((s, u) => s + u.count, 0);
     expect(total).toBeGreaterThanOrEqual(parseInt(heroStats[1].n));
+  });
+  it("keeps every evidence line to two lines of a 1024px stat cell", () => {
+    const today = buildTimeline({
+      organizations,
+      sideProjects,
+      now: new Date("2026-12-11"),
+      timeZone: "Asia/Kolkata",
+      reachSlug: "coinbase-polygon-nft",
+    });
+    for (const stat of heroStats) {
+      expect(statEvidence(stat, today, organizations).length).toBeLessThanOrEqual(EVIDENCE_MAX_CHARS);
+    }
   });
   it("throws on a missing project", () => {
     expect(() =>

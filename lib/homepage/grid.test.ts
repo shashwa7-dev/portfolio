@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HERO, cellAt, fitInk, fitTag, focusAt, matrixPitch, scrollEdges, tipOver } from "./grid";
+import { HERO, cellAt, fitInk, fitMark, focusAt, heroCols, matrixPitch, scrollEdges, tipOver } from "./grid";
+import { ROWS } from "./timeline";
 
 const W = 1440;
-const cols = [0, ...HERO.cols.map((f) => Math.round(f * W)), W]; // [0,436,691,838,1073,1440]
-const rows = [0, 410, 560, 801, 900];
+const cols = heroCols(W); // [0, 436.32, 770.88, 1105.44, 1440]
+const rows = [0, 270, 450, 576, 805.5, 900];
 
 describe("grid maths", () => {
   it("fits the ink, not the box, between two lines", () => {
@@ -14,53 +14,97 @@ describe("grid maths", () => {
     expect(x + (ink.right * size) / 200).toBeCloseTo(673);
   });
 
-  it("caps the tag at a third of the wordmark and lightens it only from 28px", () => {
-    expect(fitTag(60, 400, 0, 100)).toEqual({ size: 20, weight: 400 });
-    expect(fitTag(100, 300, 0, 300)).toEqual({ size: 34, weight: 300 });
-    expect(fitTag(100, 300, 0, 60).size).toBe(20); // the cell wins when narrow
-    expect(fitTag(100, 300, 0, 82)).toEqual({ size: 27, weight: 400 });
-    expect(fitTag(100, 300, 0, 84)).toEqual({ size: 28, weight: 300 });
+  it("puts the spine at L1 and three equal content columns after it", () => {
+    expect(cols.map((c) => Math.round(c * 100) / 100)).toEqual([0, 436.32, 770.88, 1105.44, 1440]);
+    expect(heroCols(1024)[1]).toBeCloseTo(HERO.spine * 1024, 9);
   });
 
-  it("snaps the highlight to the cell under the pointer, the lede cell as one", () => {
-    expect(cellAt(100, 100, cols, rows)).toEqual({ x0: 0, x1: 436, y0: 0, y1: 410 });
-    expect(cellAt(500, 450, cols, rows)).toEqual({ x0: 436, x1: 838, y0: 410, y1: 560 });
-    expect(cellAt(750, 450, cols, rows)).toEqual({ x0: 436, x1: 838, y0: 410, y1: 560 });
-    expect(cellAt(900, 450, cols, rows)).toEqual({ x0: 838, x1: 1073, y0: 410, y1: 560 });
-    expect(cellAt(500, 850, cols, rows)).toBeNull(); // the strip
+  it("fits the wordmark from the spine's pad and the tag to the right margin", () => {
+    const m = { ink: { left: -12, right: 718 }, tagWidthAt100: 495 };
+    const box = { from: 454, to: 1422, gap: 32, maxSize: 1000 };
+    const { word, tag } = fitMark(m, box);
+    const wordEnd = word.x + (m.ink.right * word.size) / 200;
+    const tagEnd = tag.x + (m.tagWidthAt100 * tag.size) / 100;
+    expect(word.x - (m.ink.left * word.size) / 200).toBeCloseTo(box.from, 6);
+    expect(Math.abs(tagEnd - box.to)).toBeLessThan(1);
+    expect(tag.x - wordEnd).toBeGreaterThanOrEqual(31);
+    expect(tag.x - wordEnd).toBeLessThanOrEqual(33);
+    expect(tag.size).toBe(Math.round(HERO.tagRatio * word.size));
+    expect(tag.weight).toBe(300);
   });
 
-  it("merges the lede cell in its own row only", () => {
-    expect(cellAt(500, 100, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 0, y1: 410 });
-    expect(cellAt(500, 600, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 560, y1: 801 });
+  it("caps the wordmark by the row's height and widens the gap instead", () => {
+    const m = { ink: { left: -12, right: 718 }, tagWidthAt100: 495 };
+    const box = { from: 454, to: 1422, gap: 32, maxSize: 120 };
+    const { word, tag } = fitMark(m, box);
+    expect(word.size).toBe(120);
+    expect(word.x - (m.ink.left * word.size) / 200).toBeCloseTo(box.from, 6);
+    expect(Math.abs(tag.x + (m.tagWidthAt100 * tag.size) / 100 - box.to)).toBeLessThan(1);
+    expect(tag.x - (word.x + (m.ink.right * word.size) / 200)).toBeGreaterThan(32);
+    expect(tag.size).toBe(Math.round(HERO.tagRatio * 120));
   });
 
-  it("merges the contact cell, L3 to the edge, in the first row only", () => {
-    const contact = { x0: 838, x1: 1440, y0: 0, y1: 410 };
-    expect(cellAt(900, 100, cols, rows)).toEqual(contact); // the old badge column
-    expect(cellAt(1200, 100, cols, rows)).toEqual(contact); // the old contact column
-    expect(cellAt(cols[3], 100, cols, rows)).toEqual(contact);
-    // Row 2 keeps gap-mid and the index apart.
-    expect(cellAt(900, 450, cols, rows)).toEqual({ x0: 838, x1: 1073, y0: 410, y1: 560 });
-    expect(cellAt(1200, 450, cols, rows)).toEqual({ x0: 1073, x1: 1440, y0: 410, y1: 560 });
+  it("lightens the tag only from 28px", () => {
+    const m = { ink: { left: -12, right: 718 }, tagWidthAt100: 495 };
+    const box = { from: 0, to: 2000, gap: 32 };
+    // 0.21 * 133 = 27.93 rounds to 28; 0.21 * 130 = 27.3 rounds to 27.
+    expect(fitMark(m, { ...box, maxSize: 133 }).tag).toMatchObject({ size: 28, weight: 300 });
+    expect(fitMark(m, { ...box, maxSize: 130 }).tag).toMatchObject({ size: 27, weight: 400 });
   });
 
-  it("treats edges as belonging to the cell they start", () => {
-    expect(cellAt(500, rows[3], cols, rows)).toBeNull();
-    expect(cellAt(cols[1], 100, cols, rows)).toEqual({ x0: 436, x1: 691, y0: 0, y1: 410 });
+  it("snaps the highlight to the cell under the pointer", () => {
+    const identity = { x0: 0, x1: cols[1], y0: 0, y1: 450 };
+    expect(cellAt(100, 100, cols, rows)).toEqual(identity);
+    expect(cellAt(100, 400, cols, rows)).toEqual(identity);
+    const wordmark = { x0: cols[1], x1: 1440, y0: 0, y1: 270 };
+    expect(cellAt(500, 100, cols, rows)).toEqual(wordmark);
+    expect(cellAt(1300, 100, cols, rows)).toEqual(wordmark);
+    const lede = { x0: cols[1], x1: cols[3], y0: 270, y1: 450 };
+    expect(cellAt(500, 300, cols, rows)).toEqual(lede);
+    expect(cellAt(900, 300, cols, rows)).toEqual(lede);
+    expect(cellAt(1200, 300, cols, rows)).toEqual({ x0: cols[3], x1: 1440, y0: 270, y1: 450 });
+    const key = { x0: 0, x1: cols[1], y0: 450, y1: 805.5 };
+    expect(cellAt(100, 500, cols, rows)).toEqual(key);
+    expect(cellAt(100, 700, cols, rows)).toEqual(key);
   });
 
-  it("picks the stat under the pointer above the matrix", () => {
-    const g = { cols, rows, matrixTop: 700 };
-    expect(focusAt(500, 600, g)).toBe("reach");
-    expect(focusAt(800, 600, g)).toBe("ship");
-    expect(focusAt(1200, 600, g)).toBe("years");
-    expect(focusAt(300, 600, g)).toBeNull();
-    expect(focusAt(500, 500, g)).toBeNull();
-    expect(focusAt(500, 750, g)).toBeNull();
-    expect(focusAt(500, rows[2], g)).toBe("reach");
-    expect(focusAt(500, g.matrixTop, g)).toBe("reach");
-    expect(focusAt(cols[1], 600, g)).toBe("reach");
+  it("keeps each stat cell alone and the timeline as one", () => {
+    expect(cellAt(600, 500, cols, rows)).toEqual({ x0: cols[1], x1: cols[2], y0: 450, y1: 576 });
+    expect(cellAt(900, 500, cols, rows)).toEqual({ x0: cols[2], x1: cols[3], y0: 450, y1: 576 });
+    expect(cellAt(1200, 500, cols, rows)).toEqual({ x0: cols[3], x1: 1440, y0: 450, y1: 576 });
+    const timeline = { x0: cols[1], x1: 1440, y0: 576, y1: 805.5 };
+    expect(cellAt(600, 700, cols, rows)).toEqual(timeline);
+    expect(cellAt(1300, 700, cols, rows)).toEqual(timeline);
+  });
+
+  it("gives the strip no cell, and edges to the cell they start", () => {
+    expect(cellAt(500, 850, cols, rows)).toBeNull();
+    expect(cellAt(500, rows[4], cols, rows)).toBeNull();
+    expect(cellAt(cols[1], 100, cols, rows)).toEqual({ x0: cols[1], x1: 1440, y0: 0, y1: 270 });
+    expect(cellAt(cols[3], 500, cols, rows)).toEqual({ x0: cols[3], x1: 1440, y0: 450, y1: 576 });
+  });
+
+  it("picks the stat under the pointer, in the stats row only", () => {
+    const g = { cols, rows };
+    expect(focusAt(cols[1], 500, g)).toBe("reach");
+    expect(focusAt(cols[2] - 1, 500, g)).toBe("reach");
+    expect(focusAt(cols[2], 500, g)).toBe("ship");
+    expect(focusAt(cols[3] - 1, 500, g)).toBe("ship");
+    expect(focusAt(cols[3], 500, g)).toBe("years");
+    expect(focusAt(W - 1, 500, g)).toBe("years");
+    expect(focusAt(300, 500, g)).toBeNull(); // left of the spine
+    expect(focusAt(600, rows[2], g)).toBe("reach");
+    expect(focusAt(600, rows[2] - 1, g)).toBeNull();
+    expect(focusAt(600, rows[3], g)).toBeNull();
+    expect(focusAt(600, 700, g)).toBeNull();
+  });
+
+  it("fits the matrix to its row: a month a cell, ROWS cells high at most", () => {
+    expect(matrixPitch(1000, 133, 60)).toBeCloseTo(133 / ROWS, 9);
+    expect(matrixPitch(1000, 133, 60)).toBeCloseTo(133 / 8, 9);
+    expect(matrixPitch(600, 400, 60)).toBe(10);
+    expect(matrixPitch(1000, 100, 60, 4)).toBe(1000 / 60);
+    expect(matrixPitch(1000, 40, 60, 4)).toBe(10);
   });
 
   it("tells which ends of the phone timeline are reached, within 2px", () => {
@@ -98,72 +142,5 @@ describe("grid maths", () => {
     // A narrower tooltip still keeps to the scroller first.
     expect(tipOver(dot(20), { w: 160, h: 50 }, box, 320).left).toBe(25);
     expect(tipOver(dot(300), { w: 160, h: 50 }, box, 320).left).toBe(135);
-  });
-
-  it("keeps the CSS grid on the same fractions", () => {
-    const css = readFileSync("app/globals.css", "utf8");
-    const edges = [0, ...HERO.cols, 1];
-    const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
-    const columns = edges.slice(1).map((e, i) => pct(e - edges[i])).join(" ");
-    expect(columns).toBe("30.3% 17.7% 10.2% 16.3% 25.5%");
-    expect(css).toContain(`grid-template-columns: ${columns};`);
-    // The sections below draw L1 on the same fraction (HomeSection.tsx).
-    expect(css).toContain(`grid-template-columns: ${pct(HERO.cols[0])} minmax(0, 1fr);`);
-    // Base and the strip from the viewport (with its floor), never from a grown hero.
-    expect(css).toContain(`--hero-h: max(100dvh, ${HERO.minHeight}px);`);
-    expect(css).toContain(
-      `grid-template-rows: calc(var(--hero-h) * ${HERO.base}) auto minmax(0, 1fr) calc(var(--hero-h) * ${HERO.strip});`,
-    );
-    // The site footer's four cells sit on L1, L2 and L4 (Footer.tsx).
-    const footer = [HERO.cols[0], HERO.cols[1], HERO.cols[3], 1];
-    const footerCols = footer.map((e, i) => pct(e - (i ? footer[i - 1] : 0))).join(" ");
-    expect(footerCols).toBe("30.3% 17.7% 26.5% 25.5%");
-    expect(css).toContain(`grid-template-columns: ${footerCols};`);
-    // Its lines are each cell's right border, as in the hero and the sections, so
-    // they continue them with no 1px jog (a next cell's left border would not).
-    expect(css).toMatch(/\.site-footer-cell:not\(\[data-cell="extras"\]\) \{\s*border-right: 1px solid var\(--line\);/);
-    expect(css).not.toMatch(/\.site-footer-cell \+ \.site-footer-cell/);
-    // One gutter, declared once for the first screen, the sections and the footer.
-    expect(css).toMatch(
-      new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: ${HERO.pad * 100}vw;`),
-    );
-    expect(css.match(/--pad:/g)).toHaveLength(1);
-    // The key, inside the matrix's container: 100% is the stats cell (L1 to the edge).
-    expect(css).toContain(`width: calc(100% * ${HERO.cols[0]} / ${(1 - HERO.cols[0]).toFixed(3)} - 2 * var(--pad));`);
-    // L3 beside the matrix only: L1 to L3 over L1 to the edge, from the matrix box.
-    expect(css).toContain(
-      `background-position: calc((100cqw + 2 * var(--pad)) * ${(HERO.cols[2] - HERO.cols[0]).toFixed(3)} / ${(1 - HERO.cols[0]).toFixed(3)} - var(--pad) - 1px) 0;`,
-    );
-  });
-
-  it("draws no L3 through the stats row, whose 12+ stat spans it", () => {
-    const hero = readFileSync("components/home/Hero.tsx", "utf8");
-    const css = readFileSync("app/globals.css", "utf8");
-    expect(hero).toMatch(/data-rule="2"/);
-    expect(hero).toMatch(/data-rule="4"/);
-    expect(hero).not.toMatch(/data-rule="3"/);
-    expect(css).not.toMatch(/\[data-rule="3"\]/);
-    // The 12+ stat is the one that spans L3 (subgrid columns 2 to 4: L2 to L4).
-    expect(css).toContain('.home-hero [data-stat="ship"] { grid-column: 2 / 4; }');
-  });
-
-  it("spans the matrix across its cell's whole inner width", () => {
-    for (const W of [1440, 1280]) {
-      const inner = (1 - HERO.cols[0] - 2 * HERO.pad) * W; // L1+pad to the edge less pad
-      expect(60 * matrixPitch(inner, 60)).toBeCloseTo(inner, 9);
-    }
-    expect(matrixPitch((1 - HERO.cols[0] - 2 * HERO.pad) * 1440, 60)).toBeCloseTo(16.128, 9);
-    // A new year adds columns and the pitch shrinks to keep the width.
-    expect(72 * matrixPitch(860.16, 72)).toBeCloseTo(860.16, 9);
-  });
-
-  it("keeps the CSS pitch on the same formula, and grows rather than clips", () => {
-    const css = readFileSync("app/globals.css", "utf8");
-    expect(css).toContain("--mx-pitch: calc(100cqw / var(--months));");
-    expect(css).not.toMatch(/--mx-pitch: min\(/);
-    expect(css).not.toMatch(/\.matrix-area \{[^}]*container-type: size;/);
-    // At least one screen, taller when the matrix needs it; clipped, never a scroll container.
-    expect(css).toMatch(/\.home-hero \{[^}]*min-height: var\(--hero-h\);[^}]*overflow: clip;/);
-    expect(css).not.toMatch(/\.home-hero \{[^}]*\bheight: 100dvh;/);
   });
 });
