@@ -215,7 +215,7 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Open decisions for Shashwat
 
-- Backdrop trial (`516c35b`): keep, tune or revert. If kept: add its sentence to CLAUDE.md "Homepage first screen" and give it a task review (not done yet).
+- Backdrop trial (`516c35b`, then hero-wide in `865cae4`: radial mask from the bottom left, cleared behind the timeline and its key, opacity 0.6 light / 0.4 dark, every text region measured at 4.5:1 or better): keep, tune or revert. If kept: add its sentence to CLAUDE.md "Homepage first screen" and give it a task review (not done yet).
 - Badge margins: gap/inset are 8px (the brief said 16) so the card reaches ~135px at 1280 and ~161px at 1440 (estimates); 16px gives ~123 / ~156. The 8px is the worst case of a 120 s breeze, not the rest position.
 - Intro plan calls, approved with the plan but worth a look on screen: phone intro without margin lines (full-width hairlines, as `phone.html`); badge hung against L1, hidden under 64px of room; the spotlight over the stats row only; above 1600px the strip's band bleeds but its letters stay in the sheet; evidence lines capped at 52 characters; plus the spec's own "Builder check answers".
 - Push `homepage-removal` and open the PR?
