@@ -2303,10 +2303,10 @@ table {
    Page-level box only; the badge styles itself in StarterPack.module.css.
    Desktop only (from 1280px, keep in step with VARIANT_QUERY): a layer over
    the whole hero (components/home/Hero.tsx), so the badge hangs in the
-   contact cell (`data-badge-cell`) from the page's top edge, beside its
-   buttons, takes no layout space, is clipped only by the first screen (the
-   hero's overflow), and only the badge takes the pointer. Between 1024 and
-   1279px the contact cell keeps its hologram. Tablets and
+   identity cell (`data-badge-cell`) from the page's top edge, right-hung
+   against L1 and clear of the name block and buttons (`data-badge-clear`),
+   takes no layout space, is clipped only by the first screen (the hero's
+   overflow), and only the badge takes the pointer. Tablets and
    phones get no badge: it is decoration, and their GPUs pay too much for its
    3D layers. */
 .home-badge {

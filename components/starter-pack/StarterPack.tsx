@@ -42,6 +42,9 @@ export default function StarterPack({ variant }: { variant: Variant }) {
     () => layout(variant, cell, ROPE, box ?? { w: 375, h: 640 }),
     [variant, cell, box],
   );
+  // The tray lives in the world and resets when it unmounts, so the toggle
+  // must too: a re-show starts with the bubbles away and the button unpressed.
+  if (!visible && shipped) setShippedState(false);
   const anchor = useMemo(() => ({ x: anchorX, y: anchorY }), [anchorX, anchorY]);
   const bounds = useMemo(() => ({ w, h }), [w, h]);
   const {
@@ -59,9 +62,9 @@ export default function StarterPack({ variant }: { variant: Variant }) {
 
   // Layout effect: measure the root (the hero's box), the cell and its
   // clear blocks before the first paint, so the card never hangs from a guessed
-  // size. All three are watched too: the first screen's height follows the
-  // viewport, the cell's edges follow the grid's columns, and the copy
-  // button's label can change its width.
+  // size. The root, the cell and every clear mark are watched too: the first
+  // screen's height follows the viewport, the cell's right edge follows L1,
+  // and the copy button's label can change the clear marks' width.
   useLayoutEffect(() => {
     const cellEl = document.querySelector(CELL_SELECTOR);
     const clearEls = Array.from(document.querySelectorAll(CLEAR_SELECTOR));
