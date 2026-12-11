@@ -17,8 +17,8 @@ export const starterPack: StarterPackConfig = {
   mascot: {
     src: "/starter-pack/mascot.webp",
     frost: "/starter-pack/mascot-frost.webp",
-    width: 835,
-    height: 1029,
+    width: 560,
+    height: 690,
     alt: "A man holding a hand-written sign that reads: No plan B, I'll make this sh*t happen",
   },
 };
