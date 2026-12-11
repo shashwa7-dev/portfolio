@@ -1245,27 +1245,39 @@ table {
     position: relative;
     min-width: 0;
   }
-  /* The wordmark and the tag (Wordmark.tsx): two SVGs on one row, their
-     viewBoxes the row's width, so they scale with it. The tag lies over the
-     wordmark's box, its foot on the same line, so they share a baseline.
-     The cell's column gap is not a layout gap: Wordmark.tsx reads it as the
-     least room between the two (--s-4, resolved). */
-  .home-hero > [data-cell="wordmark"] {
-    column-gap: var(--s-4);
-  }
+  /* The wordmark and the tag (Wordmark.tsx), fitted in CSS so the first
+     paint is final. The wordmark cell is a query container (below), so its
+     content box is 100cqw by 100cqh, and the row measures it: --fit is the
+     size at which the word's ink, the tag (0.21 of it) and --s-4 between
+     fill the width (4.6448 px of width per px of size: 3.6 for the ink, 720
+     over 200, plus 4.975 x 0.21 for the tag), capped on desktop by the
+     height (0.82 per px of size). --tag is that rounded to a pixel;
+     --mark takes back what a rounded-up tag costs, so the word's ink still
+     ends --s-4 before it. All of it is fitMark in lib/homepage/grid.ts,
+     held equal by wordmark.test.ts. The word's margin pulls its ink (not
+     its box) to the left edge (ink.left -10 at 200px = -0.05em); the tag's
+     box ends on the right edge. Both sit on one baseline, 0.82 tall lines
+     whose baseline is 0.069em above the foot, moved down by 0.049 of the
+     word so it sits 0.02 of it above the row's foot. */
   .home-mark-row {
-    position: relative;
+    --fit: calc((100cqw - var(--s-4)) / 4.6448);
+    --tag: round(nearest, calc(var(--fit) * 0.21), 1px);
+    --mark: min(var(--fit), calc((100cqw - 4.975 * var(--tag) - var(--s-4)) / 3.6));
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--s-4);
+    white-space: nowrap;
+    line-height: 0.82;
+    margin-bottom: calc(-0.049 * var(--mark));
   }
-  .home-mark {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
+  .home-mark-word {
+    font-size: var(--mark);
+    margin-inline-start: -0.05em;
   }
   .home-mark-tag {
-    position: absolute;
-    left: 0;
-    bottom: 0;
+    font-size: var(--tag);
+    font-weight: 400;
   }
   /* The cell highlight (HeroInteractions.tsx), shown only from 1024px on
      hover devices. It slides between cells only while shown: hidden, it has
@@ -1318,15 +1330,27 @@ table {
       justify-content: space-between;
     }
     .home-hero > [data-cell="key"] { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; }
-    /* Right of it, the work. Row 1: the wordmark across, its row of SVGs on
-       the content box's foot and as wide as the padding box (Wordmark.tsx
-       fits the ink a pad inside it). */
-    .home-hero > [data-cell="wordmark"] { grid-area: 1 / 2 / 2 / 5; border-width: 0 0 1px 0; }
+    /* Right of it, the work. Row 1: the wordmark across. The cell is a size
+       container (its height is the grid row's, which size containment
+       cannot change), so the row's cq units are its content box: from one
+       --pad inside the spine to one --pad inside the edge, less the border
+       below. The row stands on the content box's foot, and its height
+       caps the size. */
+    .home-hero > [data-cell="wordmark"] {
+      grid-area: 1 / 2 / 2 / 5;
+      border-width: 0 0 1px 0;
+      container-type: size;
+    }
     .home-hero > [data-cell="wordmark"] .home-mark-row {
+      --fit: min(calc((100cqw - var(--s-4)) / 4.6448), calc(100cqh / 0.82));
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: var(--pad);
+      left: var(--pad);
+      right: var(--pad);
+      bottom: calc(var(--pad) - 0.049 * var(--mark));
+      margin-bottom: 0;
+    }
+    .home-mark-tag {
+      font-weight: 300;
     }
     /* Row 2: the lede over two columns, the index in the third, a hairline
        between them (on the stats' second separator). */
@@ -1424,16 +1448,15 @@ table {
       padding: var(--s-2) var(--line-in) var(--s-2) var(--s-1);
       border-width: 0 0 1px 0;
     }
-    /* The wordmark and the tag sit on the row line; Wordmark.tsx fits their
-       ink between the cell's content edges. Until it has measured, the
-       wordmark's box keeps about the height its ink will take
-       (--mark-ratio, from the same metrics), so nothing below it moves. */
+    /* The wordmark and the tag sit on the row line, fitted by the row's own
+       CSS between the cell's content edges (its container is the cell's
+       inline size; the height follows the text, so no height cap). */
     .home-hero > [data-cell="wordmark"] {
       grid-row: 2;
       padding-top: var(--s-3);
       padding-bottom: 0;
+      container-type: inline-size;
     }
-    .home-hero > [data-cell="wordmark"] .home-mark:not(.home-mark-tag) { aspect-ratio: var(--mark-ratio); }
 
     /* The stats on the hero's columns: 1M+ | 12+ split on the middle line,
        then 5+ across. */

@@ -58,13 +58,45 @@ export function fitInk(ink: Ink, ref: number, from: number, to: number): { size:
 export const INK_REF = 200;
 
 /**
+ * The wordmark's numbers, which app/globals.css (`.home-mark-row`) carries
+ * as literals and wordmark.test.ts holds equal to them. `ink` is "offcod8."
+ * in DM Sans 600 at -0.045em, measured at `INK_REF` px from the variable
+ * font's outlines at wght 600 (722 at opsz 14, 718 at opsz 24: 720 sits
+ * within 0.5% of both); `tagWidthAt100` is "/ creatives" in DM Sans italic
+ * 400 at 100px, its advance. Nothing re-measures after the font loads, so
+ * they must be right (a late re-fit once shrank the mark on load).
+ */
+const MARK_INK: Ink = { left: -10, right: 730 };
+const MARK_TAG_AT_100 = 497.5;
+export const MARK = {
+  ink: MARK_INK,
+  tagWidthAt100: MARK_TAG_AT_100,
+  /** Room above the baseline for the ascenders, and the baseline's rise above the row's foot, as shares of the size. */
+  ascent: 0.8,
+  drop: 0.02,
+  /** The word's width per px of size, plus the tag's at `HERO.tagRatio` of it: the divisor of the fit. */
+  perPx: (MARK_INK.left + MARK_INK.right) / INK_REF + (MARK_TAG_AT_100 * HERO.tagRatio) / 100,
+  /** ascent + drop: the row's height per px of size, and so the line-height of both words. */
+  lineHeight: 0.82,
+  /**
+   * DM Sans's hhea ascent and descent (em; 0.992 and 0.31, which next/font's
+   * fallback overrides match). A line box of `lineHeight` puts the baseline
+   * (lineHeight - ascent - descent) / 2 + descent = 0.069em above its foot;
+   * the row moves down by `lineShift` so it sits `drop` above instead.
+   */
+  lineShift: 0.049,
+} as const;
+
+/**
  * The wordmark and "/ creatives" in one cell, on one baseline: one size so
  * the wordmark's ink, `gap` and the tag (`HERO.tagRatio` of the wordmark,
  * its advance `tagWidthAt100` at 100px) fill `from` to `to`, capped at
  * `maxSize` (the row's height). Space-between: the ink starts at `from` and
  * the tag ends at `to`, so a capped size widens the gap. The tag's size is
  * rounded; when that widens it, the wordmark shrinks to keep the gap whole.
- * The tag is DM Sans 300 from 28px, else 400.
+ * The tag is DM Sans 300 from 28px, else 400. This is the reference model:
+ * the page does it in CSS (`.home-mark-row`), and wordmark.test.ts holds the
+ * two equal.
  */
 export function fitMark(
   m: { ink: Ink; tagWidthAt100: number },

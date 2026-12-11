@@ -201,10 +201,6 @@ describe("grid maths", () => {
       for (const body of rules(".home-hero .matrix")) expect(body).not.toContain("background-position");
     });
 
-    it("keeps the wordmark cell's column gap, which Wordmark.tsx reads as the least gap", () => {
-      expect(rules('.home-hero > [data-cell="wordmark"]').some((b) => b.includes("column-gap: var(--s-4);"))).toBe(true);
-    });
-
     it("separates the stats with the first two cells' right borders", () => {
       const right = (stat: string) => {
         const body = rules(`.home-hero > [data-stat="${stat}"]`).join("");
