@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { HERO, fitInk, fitTag, type Ink } from "@/lib/homepage/grid";
+import { HERO, INK_REF, fitMark, type Ink } from "@/lib/homepage/grid";
 
 /**
  * "offcod8." in DM Sans 600 at -0.045em, its ink at `INK_REF` px (canvas
@@ -12,68 +12,84 @@ export const WORDMARK_INK: Ink = { left: -12, right: 718 };
 /** "/ creatives" in DM Sans italic 400 at 100px: its advance width. Same deal. */
 export const TAG_WIDTH_AT_100 = 495;
 
-const INK_REF = 200;
-/** The width the first render is laid out at; the SVGs scale from it. */
-const REF_WIDTH = 1440;
 /** Mirrors `tracking-wordmark` in tailwind.config.ts. */
 const TRACKING = -0.045;
-/** The baseline sits this much of the size above the line. */
+/** The baseline sits this much of the size above the bottom of the box. */
 const DROP = 0.02;
 /** Room above the baseline for the ascenders, as a share of the size. */
 const ASCENT = 0.8;
 
 type Metrics = { ink: Ink; tagWidth: number };
-/** One SVG's box, and where its ink must start and end inside it, in px. */
-type Span = { box: number; from: number; to: number };
-type Boxes = { word: Span; tag: Span };
+/**
+ * The row both SVGs share, in px: `box` is their width (1 unit is 1 px at
+ * that width; they scale with it at any other), and the mark is fitted
+ * between `from` and `to`, `gap` apart at least, at most `maxSize` px.
+ */
+type Box = { box: number; from: number; to: number; gap: number; maxSize: number };
 
 const ESTIMATE: Metrics = { ink: WORDMARK_INK, tagWidth: TAG_WIDTH_AT_100 };
-/** Where the cells are the desktop grid's; below it they are the phone's (app/globals.css). */
+/** Where the cell is the desktop grid's; below it, the phone's (app/globals.css). */
 const DESKTOP = "(width >= 1024px)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * The desktop cells at a hero width, in px. Each SVG's box is its cell's
- * padding box (the cell's right border is the line), so 1 unit is 1 px at
- * that width and scales with the cell at any other; the ink stays a pad
- * inside each line.
+ * The first render's box, on the server and the client alike: the desktop
+ * wordmark cell of a 1440 x 900 screen (L1 to the edge, the first row less
+ * its pads, --s-4 between). Before the cell is measured the SVGs scale from
+ * it with the cell's width.
  */
-function desktopBoxes(width: number): Boxes {
-  const [l1, l2, l3] = HERO.cols.map((f) => f * width);
-  const pad = HERO.pad * width;
-  return {
-    word: { box: l2 - l1 - 1, from: pad, to: l2 - l1 - pad },
-    tag: { box: l3 - l2 - 1, from: pad, to: l3 - l2 - pad },
-  };
-}
+const REF_BOX: Box = (() => {
+  const w = 1440;
+  const pad = HERO.pad * w;
+  const cell = (1 - HERO.spine) * w;
+  const content = HERO.rows.mark * 900 - 2 * pad;
+  return { box: cell, from: pad, to: cell - pad, gap: 32, maxSize: content / (ASCENT + DROP) };
+})();
 
-/** Below 1024px each SVG's box is its cell's content box, already inside the lines: the ink fills it. */
-function phoneBoxes(word: number, tag: number): Boxes {
-  return { word: { box: word, from: 0, to: word }, tag: { box: tag, from: 0, to: tag } };
+/**
+ * The box from the cell itself. From 1024px the SVGs' row spans the cell's
+ * padding box (it has no side border), so the mark runs from the spine plus
+ * --pad to the right margin, capped by the cell's content height. Below
+ * 1024px the row is the cell's content box and its height follows the mark.
+ */
+function cellBox(cell: HTMLElement, desktop: boolean): Box {
+  const cs = getComputedStyle(cell);
+  const px = (v: string) => parseFloat(v) || 0;
+  const [left, right] = [px(cs.paddingLeft), px(cs.paddingRight)];
+  const gap = px(cs.columnGap);
+  if (!desktop) {
+    const box = cell.clientWidth - left - right;
+    return { box, from: 0, to: box, gap, maxSize: Infinity };
+  }
+  const box = cell.clientWidth;
+  const height = cell.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom);
+  return { box, from: left, to: box - right, gap, maxSize: height / (ASCENT + DROP) };
 }
 
 /**
- * The wordmark's width over its height when its ink fills its box edge to
- * edge, as on phones: whatever the width, so CSS can hold the box at its
- * final height before the boxes are measured.
+ * The phone row's width over the wordmark's height when the mark fills it,
+ * leaving out the gap: a touch taller than the mark will be, whatever the
+ * width, so CSS can hold the row's height before the cell is measured, and
+ * the mark sits on its foot after.
  */
-const markRatio = (m: Metrics) => r2((m.ink.left + m.ink.right) / ((ASCENT + DROP) * INK_REF));
+const markRatio = (m: Metrics) =>
+  r2(((m.ink.left + m.ink.right) / INK_REF + (m.tagWidth * HERO.tagRatio) / 100) / (ASCENT + DROP));
 
-/** Both SVGs' geometry, in px. */
-function layout(m: Metrics, b: Boxes) {
-  const word = fitInk(m.ink, INK_REF, b.word.from, b.word.to);
-  const tag = fitTag(word.size, m.tagWidth, b.tag.from, b.tag.to);
+/** Both SVGs' geometry, in px of the row. They share a drop, so one baseline. */
+function layout(m: Metrics, b: Box) {
+  const { word, tag } = fitMark({ ink: m.ink, tagWidthAt100: m.tagWidth }, b);
   const drop = DROP * word.size;
   const wordH = ASCENT * word.size + drop;
   const tagH = ASCENT * tag.size + drop;
   return {
-    word: { box: r2(b.word.box), h: r2(wordH), x: r2(word.x), y: r2(wordH - drop), size: r2(word.size) },
-    tag: { box: r2(b.tag.box), h: r2(tagH), x: r2(b.tag.from), y: r2(tagH - drop), size: tag.size, weight: tag.weight },
+    box: r2(b.box),
+    word: { h: r2(wordH), x: r2(word.x), y: r2(wordH - drop), size: r2(word.size) },
+    tag: { h: r2(tagH), x: r2(tag.x), y: r2(tagH - drop), size: tag.size, weight: tag.weight },
   };
 }
 
-const sameBoxes = (a: Boxes | null, b: Boxes) =>
-  !!a && r2(a.word.box) === r2(b.word.box) && r2(a.tag.box) === r2(b.tag.box) && r2(a.word.from) === r2(b.word.from);
+const sameBox = (a: Box | null, b: Box) =>
+  !!a && (["box", "from", "to", "gap", "maxSize"] as const).every((k) => r2(a[k]) === r2(b[k]));
 
 function measure(): Metrics | null {
   const ctx = document.createElement("canvas").getContext("2d");
@@ -97,23 +113,26 @@ const drift = (a: number, b: number) => Math.abs(a / b - 1) > 0.005;
 let logged = false;
 
 /**
- * The wordmark and "/ creatives", sitting on the grid's `base` line in their
- * two cells (L1 to L2, L2 to L3). The wordmark's ink, not its box, spans its
- * cell between the gutters; the tag is a third of it at most and must fit
- * its own cell. The first render, on the server and the client alike, uses
- * the estimates above, so nothing jumps; once the font is in, the ink is
- * measured and the layout redone only if it moved by more than 0.5%.
- * Below 1024px the cells are the phone's (left margin line to the middle
- * line, middle line to the right margin line): the SVGs' boxes are measured
- * there instead of derived from the hero's width.
+ * The wordmark and "/ creatives" in one cell, the first row right of the
+ * spine, on one baseline at its foot: the wordmark's ink (not its box) from
+ * the spine plus --pad, the tag ending on the right margin, at least --s-4
+ * between, the tag `HERO.tagRatio` of the wordmark (fitMark in
+ * lib/homepage/grid.ts). The size is also capped by the row's height, so on
+ * a wide, short screen the gap widens instead. Everything is measured from
+ * the cell (a ResizeObserver on it), never the viewport. The first render,
+ * on the server and the client alike, uses the estimates above at
+ * `REF_BOX`, scaled with the cell's width; the gap is fixed px and the
+ * height cap does not scale, so away from 1440 x 900 the mark settles once
+ * when the cell is measured (by a few px; on a short screen, where the cap
+ * wins, by more). Once the font is in, the ink is measured and the layout
+ * redone only if it moved by more than 0.5%. Below 1024px the same rule
+ * runs between the cell's content edges, with no height cap.
  * Decorative: the page's h1 carries the name.
  */
 export default function Wordmark() {
   const ref = useRef<HTMLDivElement>(null);
-  const wordRef = useRef<SVGSVGElement>(null);
-  const tagRef = useRef<SVGSVGElement>(null);
   const [metrics, setMetrics] = useState<Metrics>(ESTIMATE);
-  const [boxes, setBoxes] = useState<Boxes | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -146,51 +165,43 @@ export default function Wordmark() {
     };
   }, []);
 
-  // On the desktop grid the SVGs scale with their cells on their own; the
-  // hero's real width only matters for the tag, whose weight turns on its
-  // size in px. On phones the cells are not fractions of the hero, so their
-  // boxes are read (CSS sizes them, never the viewBox, so this cannot loop).
+  // The cell's size is set by the grid (desktop) or by its width (phones,
+  // where the row's height follows the viewBox, which only follows the
+  // width), so reading it here cannot loop.
   useEffect(() => {
-    const hero = ref.current?.closest("[data-hero]");
-    const word = wordRef.current;
-    const tag = tagRef.current;
-    if (!hero || !word || !tag) return;
+    const cell = ref.current;
+    if (!cell) return;
     const desktop = matchMedia(DESKTOP);
-    const ro = new ResizeObserver(([entry]) => {
-      const next = desktop.matches
-        ? desktopBoxes(Math.round(entry.contentRect.width))
-        : phoneBoxes(word.getBoundingClientRect().width, tag.getBoundingClientRect().width);
-      setBoxes((prev) => (sameBoxes(prev, next) ? prev : next));
+    const ro = new ResizeObserver(() => {
+      const next = cellBox(cell, desktop.matches);
+      setBox((prev) => (sameBox(prev, next) ? prev : next));
     });
-    ro.observe(hero);
+    ro.observe(cell);
     return () => ro.disconnect();
   }, []);
 
-  const g = layout(metrics, boxes ?? desktopBoxes(REF_WIDTH));
+  const g = layout(metrics, box ?? REF_BOX);
   return (
-    <>
-      <div
-        ref={ref}
-        data-cell="wordmark"
-        className="home-cell"
-        style={{ "--mark-ratio": markRatio(metrics) } as CSSProperties}
-      >
-        {/* xMidYMax: on a phone, before its box is measured, the estimate's
-            viewBox is wider than the box CSS holds, so it sits on the line. */}
+    <div
+      ref={ref}
+      data-cell="wordmark"
+      className="home-cell"
+      style={{ "--mark-ratio": markRatio(metrics) } as CSSProperties}
+    >
+      <div className="home-mark-row">
+        {/* xMinYMax: on a phone the row's held height can be a touch taller
+            than the mark, which then sits on its foot. */}
         <svg
-          ref={wordRef}
           aria-hidden
-          viewBox={`0 0 ${g.word.box} ${g.word.h}`}
-          preserveAspectRatio="xMidYMax meet"
+          viewBox={`0 0 ${g.box} ${g.word.h}`}
+          preserveAspectRatio="xMinYMax meet"
           className="home-mark"
         >
           <text x={g.word.x} y={g.word.y} fontSize={g.word.size} fontWeight={600} className="fill-foreground tracking-wordmark">
             offcod8<tspan className="fill-signal">.</tspan>
           </text>
         </svg>
-      </div>
-      <div data-cell="tag" className="home-cell">
-        <svg ref={tagRef} aria-hidden viewBox={`0 0 ${g.tag.box} ${g.tag.h}`} className="home-mark">
+        <svg aria-hidden viewBox={`0 0 ${g.box} ${g.tag.h}`} className="home-mark home-mark-tag">
           <text
             x={g.tag.x}
             y={g.tag.y}
@@ -203,6 +214,6 @@ export default function Wordmark() {
           </text>
         </svg>
       </div>
-    </>
+    </div>
   );
 }

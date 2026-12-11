@@ -4,12 +4,13 @@ import { ROWS, type Timeline } from "@/lib/homepage/timeline";
 import { organizations } from "@/lib/workData";
 
 /**
- * The dot-matrix timeline under the hero's stats: one column a month from
- * January of the first year to December of this one, ROWS rows, the years
- * spelled in dots and every ship and month employed lit over them (data from
- * lib/homepage/timeline.ts). A uniformly scaled SVG, 12 units a cell, drawn
- * at --mx-pitch a cell (a month a cell across its whole width: matrixPitch
- * in lib/homepage/grid.ts), so it needs no layout JavaScript; the boot, the
+ * The dot-matrix timeline, in the hero's timeline cell under the stats: one
+ * column a month from January of the first year to December of this one,
+ * ROWS rows, the years spelled in dots and every ship and month employed
+ * lit over them (data from lib/homepage/timeline.ts). A uniformly scaled
+ * SVG, 12 units a cell, drawn at --mx-pitch a cell (a month a cell across
+ * its cell's width, but never taller than its row: matrixPitch in
+ * lib/homepage/grid.ts), so it needs no layout JavaScript; the boot, the
  * "now" pulse and every spotlight are CSS ("Homepage stats and timeline" in
  * app/globals.css). Its key and the 1M+ leader sit in the same container, so
  * they share the pitch. Below 1024px the pitch is fixed instead (9px a month
@@ -121,7 +122,7 @@ export default function Matrix({ timeline: t }: { timeline: Timeline }) {
           ))}
         </svg>
       </div>
-      <MatrixKey />
+      <MatrixKey startYear={t.startYear} />
       <ShippedList t={t} />
     </div>
   );
@@ -134,16 +135,18 @@ const KEY = [
 ] as const;
 
 /**
- * The matrix's key. Inside the matrix's container, so each item leads with
- * one matrix cell at the matrix's own pitch; from 1024px CSS places it in the
- * empty cell left of L1, on the matrix's bottom row, and below 1024px above
- * the matrix. Hidden from screen
- * readers with the matrix it explains; the list under the matrix carries the
- * same facts.
+ * The matrix's key: what the matrix spans ("2022 to now, a dot a month", its
+ * own line), then each kind of dot, led by one matrix cell at the matrix's
+ * own pitch. Inside the matrix's container, so it shares that pitch; from
+ * 1024px CSS places it in the key cell left of the spine, its bottom on the
+ * timeline's bottom, and below 1024px above the matrix. Hidden from screen
+ * readers with the matrix it explains; the list under the matrix carries
+ * the same facts.
  */
-function MatrixKey() {
+function MatrixKey({ startYear }: { startYear: number }) {
   return (
     <p aria-hidden className="matrix-key font-mono text-meta">
+      <span className="matrix-key-span">{startYear} to now, a dot a month</span>
       {KEY.map((k) => (
         <span key={k.kind} data-key={k.kind}>
           <svg aria-hidden viewBox={`0 0 ${CELL} ${CELL}`} width={CELL} height={CELL}>

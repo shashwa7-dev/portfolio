@@ -121,16 +121,6 @@ describe("homepage grid tokens", () => {
     expect(JSON.stringify(ext.colors.line)).toContain("--line");
   });
 
-  it("pins the light focus ring on the hologram's paper, in both themes, where it shows", () => {
-    const ring = readVar(/^\[data-cell="contact"\]$/, "--ring", "(width < 1280px)");
-    expect(ring).toBe(rootVar("--ring"));
-    const paper = readVar(/^\.home-holo$/, "background");
-    expect(paper).toBe(`hsl(${rootVar("--background")})`);
-    expect(contrast(`hsl(${ring})`, paper)).toBeGreaterThanOrEqual(3);
-    // The darkest stop of the foil, before its tint and opacity lighten it.
-    expect(contrast(`hsl(${ring})`, "#a7b6f4")).toBeGreaterThanOrEqual(3);
-  });
-
   it("inks the phone's Get in touch link in the light foreground, on the hologram's paper in both themes", () => {
     const ink = readVar(/^\.home-contact-link$/, "color");
     expect(ink).toBe(`hsl(${rootVar("--foreground")})`);
@@ -138,12 +128,10 @@ describe("homepage grid tokens", () => {
     expect(contrast(ink, "#a7b6f4")).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("hides the hologram from the badge's 1280px, on the page's own paper and ring", () => {
+  it("hides the hologram from the badge's 1280px", () => {
     const badge = readFileSync("components/starter-pack/StarterPackMount.tsx", "utf8").match(/hang: "\(([^"]+)\)"/)?.[1];
     expect(badge).toBe("width >= 1280px");
     expect(readVar(/^\.home-holo$/, "display", `(${badge})`)).toBe("none");
-    // The contact cell's ring is pinned only below it, so the theme's ring applies from 1280px.
-    expect(blocks(/^\[data-cell="contact"\]$/).map((b) => b.media)).toEqual(["(width < 1280px)"]);
     // No standing layer for a hologram that is not shown.
     expect(blocks(/^\.home-holo-foil,\s*\.home-holo-glint$/).map((b) => b.media)).toEqual([
       "(hover: hover) and (prefers-reduced-motion: no-preference) and (width >= 1024px) and (width < 1280px)",

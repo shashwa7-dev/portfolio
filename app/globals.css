@@ -1211,23 +1211,20 @@ table {
 }
 
 /* ── Homepage grid ─────────────────────────────────────────────────────────
-   The first screen (components/home/Hero.tsx): five columns on HERO.cols and
-   four rows (down to `base`, the lede and index, the stats, the strip) from
-   lib/homepage/grid.ts, whose test keeps the fractions here equal to it. The
-   lines are the cells' own 1px borders in --line: L1 runs from the top to
-   the strip, L2 only in rows 1 and 3 (the lede spans it), L3 in rows 1 and
-   2 and then only beside the matrix (the 12+ stat spans it), L4 only in
-   rows 2 and 3 (the contact cell spans it, L3 to the edge), and the
-   bottoms of rows 1 and 2 draw `base` and `r4`. Row 2 is `auto`, so `r4`
-   follows the taller of the lede and the index without measuring. Row 3 is
-   `minmax(0, 1fr)`: on a tall screen the hero is exactly --hero-h and row 3
-   is what is left, the matrix (full width, --mx-pitch) on its foot. On a
-   short one the stats and the matrix need more than is left, so the hero's
-   height, which is content-driven above its min-height, grows past the fold
-   by the difference. Base and the strip are
-   fractions of --hero-h (the viewport, floored at 640px), not of the hero's
-   own height, so growing never moves the wordmark's line or thickens the
-   strip. Below 1024px the phone arrangement, further down, takes over. */
+   The first screen (components/home/Hero.tsx), on one spine (spec
+   2026-12-11-intro-two-column): L1 (HERO.spine), the line every section
+   below splits at, then three equal content columns; five rows, the
+   wordmark, the lede and the index, the stats, the timeline and the strip,
+   all fractions of --hero-h (the viewport, floored at 640px) but the
+   timeline, which takes what is left. lib/homepage/grid.ts holds the
+   fractions and its test keeps them equal here. The hero is exactly
+   --hero-h tall and never grows (the 2026-12-10 rule that grew it is
+   reversed): the matrix fits its row instead, so the strip is always in
+   the first view. Lines are the cells' own 1px borders in --line: the
+   spine (the identity and key cells' right borders), a hairline under
+   each row right of it and under the identity cell, and the stat
+   separators. No other line: space groups the rest. Below 1024px the phone
+   arrangement, further down, takes over. */
 @layer components {
   /* The gutter, 1.25% of the width, shared by the first screen, the
      sections below it and the site footer. Not behind the 1024px query: the
@@ -1244,12 +1241,27 @@ table {
     position: relative;
     min-width: 0;
   }
-  /* The wordmark and the tag: their viewBox is their cell's width. */
+  /* The wordmark and the tag (Wordmark.tsx): two SVGs on one row, their
+     viewBoxes the row's width, so they scale with it. The tag lies over the
+     wordmark's box, its foot on the same line, so they share a baseline.
+     The cell's column gap is not a layout gap: Wordmark.tsx reads it as the
+     least room between the two (--s-4, resolved). */
+  .home-hero > [data-cell="wordmark"] {
+    column-gap: var(--s-4);
+  }
+  .home-mark-row {
+    position: relative;
+  }
   .home-mark {
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
+  }
+  .home-mark-tag {
+    position: absolute;
+    left: 0;
+    bottom: 0;
   }
   /* The cell highlight (HeroInteractions.tsx), shown only from 1024px on
      hover devices. It slides between cells only while shown: hidden, it has
@@ -1276,97 +1288,81 @@ table {
   @media (width >= 1024px) {
     .home-hero {
       display: grid;
-      grid-template-columns: 30.3% 17.7% 10.2% 16.3% 25.5%;
+      grid-template-columns: 30.3% repeat(3, minmax(0, 1fr));
       --hero-h: max(100dvh, 640px);
-      grid-template-rows: calc(var(--hero-h) * 0.455) auto minmax(0, 1fr) calc(var(--hero-h) * 0.077);
-      /* At least one screen; taller only when the matrix needs it. */
-      min-height: var(--hero-h);
+      grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) max(calc(var(--hero-h) * 0.14), 120px) minmax(0, 1fr) calc(var(--hero-h) * 0.105);
+      /* Exactly one screen: the rows share it and nothing grows it. */
+      height: var(--hero-h);
       /* Clip, not hidden: never a scroll container, so focusing a control
-         the clip hides cannot scroll the first screen. (Nothing is clipped
-         when it grows: the rows then hold their content.) */
-      overflow: clip;
+         the clip hides cannot scroll the first screen. Vertical only: the
+         strip's bleed past the sheet must not be clipped. */
+      overflow-y: clip;
     }
     .home-hero > .home-cell {
       padding: var(--pad);
       border: 0 solid var(--line);
     }
-    /* Row 1, from the top to `base`. */
-    .home-hero > [data-cell="identity"] { grid-area: 1 / 1; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="wordmark"] { grid-area: 1 / 2; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="tag"] { grid-area: 1 / 3; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="contact"] { grid-area: 1 / 4 / 2 / 6; border-width: 0 0 1px 0; }
-    /* Sitting on `base`: the baseline is drawn inside the SVG. */
-    .home-hero > [data-cell="wordmark"] .home-mark,
-    .home-hero > [data-cell="tag"] .home-mark {
+    /* Left of the spine, about him: the identity cell over rows 1 and 2,
+       its name block at the top and the buttons at its foot; the key's cell
+       over rows 3 and 4 (the key is placed in it from the matrix's
+       container, below). */
+    .home-hero > [data-cell="identity"] {
+      grid-area: 1 / 1 / 3 / 2;
+      border-width: 0 1px 1px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .home-hero > [data-cell="key"] { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; }
+    /* Right of it, the work. Row 1: the wordmark across, its row of SVGs on
+       the content box's foot and as wide as the padding box (Wordmark.tsx
+       fits the ink a pad inside it). */
+    .home-hero > [data-cell="wordmark"] { grid-area: 1 / 2 / 2 / 5; border-width: 0 0 1px 0; }
+    .home-hero > [data-cell="wordmark"] .home-mark-row {
       position: absolute;
       left: 0;
-      bottom: 0;
+      right: 0;
+      bottom: var(--pad);
     }
-    /* Row 2, `base` to `r4`: 2.5 gutters above the lede and the index, 2 below. */
-    .home-hero > [data-cell="gap-left"] { grid-area: 2 / 1; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="gap-mid"] { grid-area: 2 / 4; border-width: 0 1px 1px 0; }
-    .home-hero > [data-cell="index"] { grid-area: 2 / 5; border-width: 0 0 1px 0; }
-    .home-hero > [data-cell="lede"],
-    .home-hero > [data-cell="index"] {
-      padding-top: calc(var(--pad) * 2.5);
-      padding-bottom: calc(var(--pad) * 2);
-    }
-    /* Row 3, `r4` to the strip. The stats cell spans L1 to the edge and lies
-       over two empty cells whose borders draw L2 and L4 through it. L3 has
-       no cell here: the 12+ stat spans L2 to L4, so L3 would cross its
-       caption and its evidence. It is drawn only beside the matrix (below). */
-    .home-hero > [data-cell="key"] { grid-area: 3 / 1; border-width: 0 1px 0 0; }
-    .home-hero > [data-rule="2"] { grid-area: 3 / 2; border-width: 0 1px 0 0; }
-    .home-hero > [data-rule="4"] { grid-area: 3 / 4; border-width: 0 1px 0 0; }
-    .home-hero > [data-cell="stats"] { grid-area: 3 / 2 / 4 / 6; }
-    /* Inside it, on the hero's own columns (subgrid): the stats on top, split
-       on L2 and L4, then the matrix from L1+pad, its bottom on the strip, in
-       whatever height the stats leave. */
-    .home-hero > [data-cell="stats"] {
+    /* Row 2: the lede over two columns, the index in the third. */
+    .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 0 1px 0; }
+    .home-hero > [data-cell="index"] { grid-area: 2 / 4 / 3 / 5; border-width: 0 0 1px 0; }
+    /* Row 3: a stat a column, a hairline between them. */
+    .home-hero > [data-stat="reach"] { grid-area: 3 / 2; border-width: 0 1px 1px 0; }
+    .home-hero > [data-stat="ship"] { grid-area: 3 / 3; border-width: 0 1px 1px 0; }
+    .home-hero > [data-stat="years"] { grid-area: 3 / 4; border-width: 0 0 1px 0; }
+    /* Row 4: the timeline across, its cell the matrix's container. */
+    .home-hero > [data-cell="timeline"] {
+      grid-area: 4 / 2 / 5 / 5;
       display: grid;
-      grid-template-columns: subgrid;
-      grid-template-rows: auto minmax(0, 1fr);
       padding: 0;
     }
-    .home-hero [data-stat] { padding: var(--pad) var(--pad) 0; }
-    .home-hero [data-stat="reach"] { grid-column: 1; }
-    .home-hero [data-stat="ship"] { grid-column: 2 / 4; }
-    .home-hero [data-stat="years"] { grid-column: 4; }
-    /* The matrix spans the area's width (matrixPitch in
-       lib/homepage/grid.ts) and sits on its foot, so its bottom row touches
-       the strip however much room the stats leave above it. */
+    /* A size container, so the pitch fits both ways (matrixPitch in
+       lib/homepage/grid.ts): a month a cell across its width, but never
+       more than ROWS cells in its height. The matrix sits on its foot,
+       on the strip, and on a wide, short screen, narrower than the cell,
+       starts at the spine plus --pad. */
     .home-hero .matrix-area {
-      grid-column: 1 / -1;
+      container-type: size;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      align-items: flex-start;
       padding: 0 var(--pad);
     }
-    /* L3 beside the matrix only, from its top row to the strip: a 1px
-       background on the matrix box, so the dots paint over it as they do
-       over L2 and L4. 100cqw is the matrix area's content box (L1 + pad to
-       the edge less pad), so 100cqw + 2 pads is L1 to the edge (1 -
-       HERO.cols[0] of the width), and L3 sits (HERO.cols[2] - HERO.cols[0])
-       of the width right of L1, its last pixel where a cell border would be. */
-    .home-hero .matrix {
-      background: linear-gradient(var(--line), var(--line)) no-repeat;
-      background-size: 1px 100%;
-      background-position: calc((100cqw + 2 * var(--pad)) * 0.279 / 0.697 - var(--pad) - 1px) 0;
-    }
-    /* The key, in the empty key cell left of L1, on the matrix's bottom row
-       and flush with the strip. It lives in the matrix's container so it
-       shares the pitch: 100% is the stats cell (L1 to the edge, 1 -
-       HERO.cols[0] of the width), so this is the key cell less a pad each
-       side, one pad left of L1. */
+    /* The key, in the key cell left of the spine, its bottom on the
+       timeline's bottom. It lives in the matrix's container so it shares
+       the pitch: 100% is the timeline cell (L1 to the edge, 1 - HERO.spine
+       of the width), so this is the key cell less a pad each side, one pad
+       left of L1. */
     .home-hero .matrix-key {
       position: absolute;
       bottom: 0;
       right: calc(100% + var(--pad));
       width: calc(100% * 0.303 / 0.697 - 2 * var(--pad));
     }
-    /* Row 4. */
-    .home-hero > [data-cell="strip"] { grid-area: 4 / 1 / 5 / 6; padding: 0; }
+    /* Row 5. */
+    .home-hero > [data-cell="strip"] { grid-area: 5 / 1 / 6 / 5; padding: 0; }
   }
 
   /* Phones and tablets, 320 to 1023px (spec "Phones"): one arrangement,
@@ -1378,11 +1374,11 @@ table {
      border) runs the hero's full width. The two margin lines are the hero's
      own background, top to bottom; the strip, opaque, covers them at the
      foot. The middle line is the left cells' right border, only in the rows
-     where two cells sit side by side (identity to the first stats row).
-     Inside the lines every block keeps --s-1. Rows: identity | contact,
-     wordmark | tag, lede | index, the stats (2 + 1, then the key and the
-     timeline, in the stats cell), the strip. The hero is as tall as they
-     are. */
+     where two cells sit side by side. Inside the lines every block keeps
+     --s-1. Rows: identity (with the buttons), the wordmark, lede | index,
+     the stats (2 + 1), the key and the timeline (in the timeline cell),
+     the strip. The hero is as tall as they are. A stopgap between the
+     intro plan's Tasks 3 and 7, which lays the phone first screen anew. */
   @media (width < 1024px) {
     .home-hero {
       --line-in: calc(var(--m) + 1px + var(--s-1));
@@ -1397,62 +1393,61 @@ table {
     .home-hero > .home-cell {
       border: 0 solid var(--line);
     }
-    .home-hero > :is([data-cell="gap-left"], [data-cell="gap-mid"], [data-cell="key"], [data-rule]) {
+    .home-hero > [data-cell="key"] {
       display: none;
     }
+    /* Across, between the margin lines. */
+    .home-hero > :is([data-cell="identity"], [data-cell="wordmark"]) {
+      grid-column: 1 / 5;
+      padding: var(--s-2) var(--line-in);
+      border-width: 0 0 1px 0;
+    }
+    .home-hero > [data-cell="identity"] {
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
     /* Left of the middle line, and right of it. */
-    .home-hero > :is([data-cell="identity"], [data-cell="wordmark"], [data-cell="lede"]) {
-      grid-column: 1 / 3;
+    .home-hero > [data-cell="lede"] {
+      grid-area: 3 / 1 / 4 / 3;
       padding: var(--s-2) var(--s-1) var(--s-2) var(--line-in);
       border-width: 0 1px 1px 0;
     }
-    .home-hero > :is([data-cell="contact"], [data-cell="tag"], [data-cell="index"]) {
-      grid-column: 3 / 5;
+    .home-hero > [data-cell="index"] {
+      grid-area: 3 / 3 / 4 / 5;
       padding: var(--s-2) var(--line-in) var(--s-2) var(--s-1);
       border-width: 0 0 1px 0;
     }
-    .home-hero > :is([data-cell="identity"], [data-cell="contact"]) { grid-row: 1; }
-    .home-hero > :is([data-cell="wordmark"], [data-cell="tag"]) { grid-row: 2; }
-    .home-hero > :is([data-cell="lede"], [data-cell="index"]) { grid-row: 3; }
-    /* The contact cell is the Get in touch link (GetInTouch.tsx), laid over
-       its hologram. */
-    .home-hero > [data-cell="contact"] { padding: 0; }
     /* The wordmark and the tag sit on the row line; Wordmark.tsx fits their
-       ink to the SVGs' boxes, the cells' content boxes here. Until it has
-       measured, the wordmark's box keeps the height its ink will take
+       ink between the cell's content edges. Until it has measured, the
+       wordmark's box keeps about the height its ink will take
        (--mark-ratio, from the same metrics), so nothing below it moves. */
-    .home-hero > :is([data-cell="wordmark"], [data-cell="tag"]) {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+    .home-hero > [data-cell="wordmark"] {
+      grid-row: 2;
       padding-top: var(--s-3);
       padding-bottom: 0;
     }
-    .home-hero > [data-cell="wordmark"] .home-mark { aspect-ratio: var(--mark-ratio); }
+    .home-hero > [data-cell="wordmark"] .home-mark:not(.home-mark-tag) { aspect-ratio: var(--mark-ratio); }
 
-    /* The stats cell, on the hero's columns: 1M+ | 12+ split on the middle
-       line, then 5+ yrs across, then the key and the timeline. */
-    .home-hero > [data-cell="stats"] {
-      grid-area: 4 / 1 / 5 / 5;
-      display: grid;
-      grid-template-columns: subgrid;
-    }
+    /* The stats on the hero's columns: 1M+ | 12+ split on the middle line,
+       then 5+ across. */
     .home-hero [data-stat] {
       padding: var(--s-2) var(--s-1);
       border: 0 solid var(--line);
     }
     .home-hero [data-stat="reach"] {
-      grid-area: 1 / 1 / 2 / 3;
+      grid-area: 4 / 1 / 5 / 3;
       padding-left: var(--line-in);
       border-width: 0 1px 1px 0;
     }
     .home-hero [data-stat="ship"] {
-      grid-area: 1 / 3 / 2 / 5;
+      grid-area: 4 / 3 / 5 / 5;
       padding-right: var(--line-in);
       border-width: 0 0 1px 0;
     }
     .home-hero [data-stat="years"] {
-      grid-area: 2 / 1 / 3 / 5;
+      grid-area: 5 / 1 / 6 / 5;
       padding: var(--s-2) var(--line-in) 0;
     }
     .home-hero .stat-caption { white-space: nowrap; }
@@ -1469,8 +1464,11 @@ table {
     /* The key above the timeline (wrapping if it must), the timeline
        between the margin lines on its own scroller, its bottom on the
        strip. 9px a month at k (the pitch is fixed here, not fitted). */
+    .home-hero > [data-cell="timeline"] {
+      grid-area: 6 / 1 / 7 / 5;
+      padding: 0;
+    }
     .home-hero .matrix-area {
-      grid-area: 3 / 1 / 4 / 5;
       display: flex;
       flex-direction: column;
       padding: var(--s-3) calc(var(--m) + 1px) 0;
@@ -1517,7 +1515,7 @@ table {
 
     /* The strip: 48px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
-      grid-area: 5 / 1 / 6 / 5;
+      grid-area: 7 / 1 / 8 / 5;
       height: var(--phone-strip);
       height: round(var(--phone-strip), 1px);
     }
@@ -1703,11 +1701,17 @@ table {
     50% { fill-opacity: 0.35; }
   }
 
-  /* The stats. The caption and its evidence share one grid cell. */
+  /* The stats: each at its cell's foot, right-aligned, the numeral over its
+     caption. The caption and its evidence share one grid cell, the caption
+     on its foot; the evidence wraps inside the cell, right-aligned (two
+     lines at most at 1024px: EVIDENCE_MAX_CHARS in lib/homepage/grid.ts),
+     breaking a long word rather than running under the next separator. */
   .stat {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    justify-content: flex-end;
+    align-items: flex-end;
+    text-align: right;
     min-width: 0;
   }
   .stat-caption-slot {
@@ -1719,7 +1723,12 @@ table {
     grid-area: 1 / 1;
     transition: opacity var(--duration-swap) var(--ease-out);
   }
-  .stat-evidence { opacity: 0; }
+  .stat-caption { align-self: end; }
+  .stat-evidence {
+    text-align: right;
+    overflow-wrap: anywhere;
+    opacity: 0;
+  }
   [data-hero][data-focus="reach"] [data-stat="reach"] .stat-caption,
   [data-hero][data-focus="ship"] [data-stat="ship"] .stat-caption,
   [data-hero][data-focus="years"] [data-stat="years"] .stat-caption { opacity: 0; }
@@ -1742,13 +1751,15 @@ table {
 
   /* The matrix: 12 units a cell, drawn at --mx-pitch a cell. Declared here
      and read by the SVG, the leader and the key inside, so their cq units
-     resolve against this container: 100cqw is the matrix area's content
-     box, so the matrix always spans it (matrixPitch in
-     lib/homepage/grid.ts). */
+     resolve against this container: 100cqw and 100cqh are the matrix
+     area's content box, so the matrix spans it unless ROWS cells would not
+     fit its height (matrixPitch in lib/homepage/grid.ts). From 1024px the
+     area is a size container (the "Homepage grid" block); below it an
+     inline-size one, whose pitch is fixed there instead. */
   .matrix-area {
     position: relative;
     container-type: inline-size;
-    --mx-pitch: calc(100cqw / var(--months));
+    --mx-pitch: min(100cqw / var(--months), 100cqh / 8);
   }
   .matrix-svg {
     display: block;
@@ -1809,9 +1820,10 @@ table {
     opacity: 0.14;
   }
 
-  /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the captions
-     to 4px above its evidence dot. --leader-x and --leader-bottom are in
-     matrix cells, from Matrix.tsx. */
+  /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the top of
+     the timeline cell, so it never enters a stat cell, to 4px above its
+     evidence dot. --leader-x and --leader-bottom are in matrix cells, from
+     Matrix.tsx. */
   .matrix-leader {
     position: absolute;
     top: var(--s-1);
@@ -1825,12 +1837,17 @@ table {
   }
   [data-hero][data-focus="reach"] .matrix-leader { opacity: 1; }
 
-  /* The key: each item led by one matrix cell at the matrix's pitch. */
+  /* The key: what the matrix spans on its own line, then each item led by
+     one matrix cell at the matrix's pitch. */
   .matrix-key {
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--s-2);
     row-gap: var(--s-1);
+  }
+  .matrix-key-span {
+    flex-basis: 100%;
+    color: hsl(var(--subtle));
   }
   /* Bottom-aligned, so the dot sits on the matrix's bottom row and the text's
      line ends on the strip, never under it, even when it is taller than a
@@ -2531,15 +2548,6 @@ table {
     inset: 0;
     opacity: 0.55;
     background: linear-gradient(180deg, #ffffff70, #ffffff40 60%, #ffffff60);
-  }
-  /* The paper is light in both themes, so its buttons keep the light focus
-     ring (the :root --ring; dark's would be about 2:1 on it). Only where the
-     hologram shows: from 1280px the cell is the page's own paper, so the
-     theme's ring is the right one. */
-  @media (width < 1280px) {
-    [data-cell="contact"] {
-      --ring: 35 9% 30%;
-    }
   }
 }
 

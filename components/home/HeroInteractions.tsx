@@ -10,9 +10,11 @@ import { cellAt, focusAt, scrollEdges, tipOver, type Rect } from "@/lib/homepage
  * here ("Homepage grid" and "Homepage stats and timeline" in app/globals.css):
  *
  * - the cell highlight (from 1024px): one box moved onto the cell under the
- *   pointer (`cellAt`, the merged lede and contact cells as one), hidden over the strip;
+ *   pointer (`cellAt`: the identity cell, the wordmark, the lede, the
+ *   index, the key, a stat, the timeline), hidden over the strip;
  * - the spotlight (from 1024px): `data-focus` on the hero from the stat
- *   column under the pointer (`focusAt`) or the hovered key item;
+ *   cell under the pointer (`focusAt`, the stats row only) or the hovered
+ *   key item;
  * - the tooltip: a lit dot's `data-title` and `data-detail`, beside the
  *   pointer. Hidden from screen readers: the matrix's hidden list carries
  *   the same text.
@@ -42,7 +44,7 @@ const TAP_REACH = 12;
 const TIP_OFFSET = 14;
 const TIP_MARGIN = 8;
 
-type Geometry = { cols: number[]; rows: number[]; matrixTop: number };
+type Geometry = { cols: number[]; rows: number[] };
 
 /** Cumulative edges, from 0, of resolved px tracks such as "388px 226.5px". */
 function trackEdges(tracks: string): number[] {
@@ -51,17 +53,13 @@ function trackEdges(tracks: string): number[] {
   return out;
 }
 
-/** The grid's edges and the matrix's top, in px from the hero's top-left; null off the grid. */
+/** The grid's 5 column and 6 row edges, in px from the hero's top-left; null off the grid. */
 function measure(hero: HTMLElement): Geometry | null {
-  const matrix = hero.querySelector(".matrix");
   const style = getComputedStyle(hero);
   const cols = trackEdges(style.gridTemplateColumns);
   const rows = trackEdges(style.gridTemplateRows);
-  if (!matrix || cols.length !== 6 || rows.length !== 5 || ![...cols, ...rows].every(Number.isFinite)) {
-    return null;
-  }
-  const matrixTop = matrix.getBoundingClientRect().top - hero.getBoundingClientRect().top;
-  return { cols, rows, matrixTop };
+  if (cols.length !== 5 || rows.length !== 6 || ![...cols, ...rows].every(Number.isFinite)) return null;
+  return { cols, rows };
 }
 
 export default function HeroInteractions({ children, ...props }: ComponentProps<"section">) {
@@ -251,7 +249,7 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
       cancelAnimationFrame(frame);
       frame = 0;
       last = null;
-      // Measured afresh on the next entry: fonts or the window may have moved r4.
+      // Measured afresh on the next entry: the window may have moved the tracks.
       geo = null;
       hideCell();
       clearFocus();
@@ -279,15 +277,15 @@ export default function HeroInteractions({ children, ...props }: ComponentProps<
       }
     };
 
-    // The tracks only change when the hero or the stats row (under r4) resizes;
-    // so do the phone scroller's width and so its edges.
+    // The tracks only change when the hero resizes; the phone scroller's
+    // width, and so its edges, when the timeline cell does.
     const resize = new ResizeObserver(() => {
       geo = null;
       if (phoneOn) edges();
     });
     resize.observe(hero);
-    const stats = hero.querySelector('[data-cell="stats"]');
-    if (stats) resize.observe(stats);
+    const timeline = hero.querySelector('[data-cell="timeline"]');
+    if (timeline) resize.observe(timeline);
 
     listen();
     syncPhone();

@@ -80,7 +80,7 @@ describe("desktop card placement", () => {
     const read = (...p: string[]) => readFileSync(join(...p), "utf8");
     const hero = read("components", "home", "Hero.tsx");
     expect(hero.match(/data-badge-cell/g)).toHaveLength(1);
-    expect(hero).toMatch(/data-cell="contact"[^>]*data-badge-cell/);
+    expect(hero).toMatch(/data-cell="identity"[^>]*data-badge-cell/);
     expect(read("components", "home", "GetInTouch.tsx").match(/data-badge-clear/g)).toHaveLength(1);
     const pack = read("components", "starter-pack", "StarterPack.tsx");
     expect(pack).toContain('"[data-badge-cell]"');

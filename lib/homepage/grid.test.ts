@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HERO, cellAt, fitInk, fitMark, focusAt, heroCols, matrixPitch, scrollEdges, tipOver } from "./grid";
 import { ROWS } from "./timeline";
@@ -142,5 +143,95 @@ describe("grid maths", () => {
     // A narrower tooltip still keeps to the scroller first.
     expect(tipOver(dot(20), { w: 160, h: 50 }, box, 320).left).toBe(25);
     expect(tipOver(dot(300), { w: 160, h: 50 }, box, 320).left).toBe(135);
+  });
+
+  describe("keeps the CSS grid on the same fractions", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    /** The bodies of every rule whose selector, on its own line, is exactly `selector`. */
+    const rules = (selector: string) =>
+      [...css.matchAll(new RegExp(`(?:^|\\n)[ \\t]*${esc(selector)} \\{([^}]*)\\}`, "g"))].map((m) => m[1]);
+    const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
+    const hero = rules(".home-hero").find((b) => b.includes("--hero-h:")) ?? "";
+
+    it("lays the spine and three equal columns, the sections on the same L1", () => {
+      expect(pct(HERO.spine)).toBe("30.3%");
+      expect(hero).toContain(`grid-template-columns: ${pct(HERO.spine)} repeat(3, minmax(0, 1fr));`);
+      // The sections below draw L1 on the same fraction (HomeSection.tsx).
+      expect(css).toContain(`grid-template-columns: ${pct(HERO.spine)} minmax(0, 1fr);`);
+    });
+
+    it("sizes the rows from --hero-h, the stats row floored, the timeline taking the rest", () => {
+      const r = HERO.rows;
+      expect(hero).toContain(`--hero-h: max(100dvh, ${HERO.minHeight}px);`);
+      expect(hero).toContain(
+        `grid-template-rows: calc(var(--hero-h) * ${r.mark}) calc(var(--hero-h) * ${r.lede}) max(calc(var(--hero-h) * ${r.stats}), ${HERO.statsMin}px) minmax(0, 1fr) calc(var(--hero-h) * ${r.strip});`,
+      );
+    });
+
+    it("is exactly one screen tall: it never grows, and clips without scrolling", () => {
+      expect(hero).toMatch(/(?<![\w-])height: var\(--hero-h\);/);
+      expect(hero).toContain("overflow-y: clip;");
+      expect(hero).not.toMatch(/min-height/);
+    });
+
+    it("fits the matrix to its row: the timeline cell is a size container", () => {
+      expect(css).toContain(`--mx-pitch: min(100cqw / var(--months), 100cqh / ${ROWS});`);
+      expect(rules(".home-hero .matrix-area").some((b) => b.includes("container-type: size;"))).toBe(true);
+      const page = readFileSync("components/home/Hero.tsx", "utf8");
+      expect(page).toMatch(/data-cell="timeline"[^>]*>\s*<Matrix/);
+    });
+
+    it("leaves no old cell, rule cell or L3 behind", () => {
+      for (const gone of ["data-rule", 'data-cell="contact"', 'data-cell="tag"', "gap-left", "gap-mid", 'data-cell="stats"']) {
+        expect(css, gone).not.toContain(gone);
+      }
+      for (const body of rules(".home-hero .matrix")) expect(body).not.toContain("background-position");
+    });
+
+    it("separates the stats with the first two cells' right borders", () => {
+      const right = (stat: string) => {
+        const body = rules(`.home-hero > [data-stat="${stat}"]`).join("");
+        const widths = body.match(/border-width: ([^;]+);/)?.[1].split(/\s+/) ?? [];
+        return widths[1];
+      };
+      expect(right("reach")).toBe("1px");
+      expect(right("ship")).toBe("1px");
+      expect(right("years")).toBe("0");
+    });
+
+    it("wraps a long evidence line right-aligned inside its stat cell", () => {
+      const evidence = rules(".stat-evidence").join("");
+      expect(evidence).toContain("text-align: right;");
+      expect(evidence).toContain("overflow-wrap: anywhere;");
+    });
+
+    it("keeps the key in the key cell, on the timeline's bottom, its first line rendered", () => {
+      const key = rules(".home-hero .matrix-key").join("");
+      expect(key).toMatch(/(?<![\w-])bottom: 0;/);
+      // 100% is the timeline cell (L1 to the edge): this is the key cell less a pad each side.
+      expect(key).toContain(
+        `width: calc(100% * ${HERO.spine} / ${(1 - HERO.spine).toFixed(3)} - 2 * var(--pad));`,
+      );
+      expect(readFileSync("components/home/Matrix.tsx", "utf8")).toContain("to now, a dot a month");
+    });
+
+    it("starts the 1M+ leader inside the timeline cell, under the stats", () => {
+      expect(rules(".matrix-leader").join("")).toContain("top: var(--s-1);");
+    });
+
+    it("keeps the footer's cells and the one gutter", () => {
+      // The site footer's four cells (Footer.tsx); the intro plan's Task 8 moves them onto the spine.
+      expect(css).toContain("grid-template-columns: 30.3% 17.7% 26.5% 25.5%;");
+      // Its lines are each cell's right border, as in the hero and the sections, so
+      // they continue them with no 1px jog (a next cell's left border would not).
+      expect(css).toMatch(/\.site-footer-cell:not\(\[data-cell="extras"\]\) \{\s*border-right: 1px solid var\(--line\);/);
+      expect(css).not.toMatch(/\.site-footer-cell \+ \.site-footer-cell/);
+      // One gutter, declared once for the first screen, the sections and the footer.
+      expect(css).toMatch(
+        new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: ${HERO.pad * 100}vw;`),
+      );
+      expect(css.match(/--pad:/g)).toHaveLength(1);
+    });
   });
 });
