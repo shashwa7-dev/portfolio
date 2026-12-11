@@ -24,7 +24,10 @@ Plan: **`docs/superpowers/plans/2026-12-11-intro-two-column.md`** (9 tasks, 3 ch
 | 4d Kitchen photo on the card (replaces the poster); larger card: breeze eased on long straps (`breezeScale`), `REACH` (corner reach incl. tilt, by segLen) replaces `SWAY`, `maxWidth` 180, gap/inset **16 to 8** | `4ef465e`, `24c96f2` | clean (4 minors in the ledger) |
 | Backdrop trial: the kitchen photo, grayscale and masked, in the key cell (desktop; transparent behind the timeline key's band; opacity 0.9 light / 0.45 dark) | `516c35b` | not reviewed yet: Shashwat is judging it on screen first |
 
-Verified by the controller at `516c35b`: `npx vitest run` **663** tests pass; `npm run build` OK; `home-first-load.sh` **270459** (limit 274185). Earlier, at `9652ca0`: `npx vitest run` 81 files, **643** tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` exit 0. Implementers report `npm run build` OK, `check-starter-pack-bundle.sh` exit 0 and `home-first-load.sh` **271694** (limit 274185) at `9652ca0`.
+| 4e The badge is just the photo: shipped toggle, bubbles, tray, clack, panel, progressive blur and `audioContext.ts` removed; social icons paper-white on an ink chip (11.4:1 or better on the photo, pinned by a test) | `371d18b`, `61fd8b9` | clean (3 minors; two doc ones fixed in the handoff commit) |
+| Backdrop round 2: hero-wide (see Open decisions) | `865cae4` | not reviewed yet (trial) |
+
+At `61fd8b9` the implementer reports 640 tests pass, build OK, first load **270457**. Earlier, at `516c35b`, the controller verified: `npx vitest run` **663** tests pass; `npm run build` OK; `home-first-load.sh` **270459** (limit 274185). Earlier, at `9652ca0`: `npx vitest run` 81 files, **643** tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` exit 0. Implementers report `npm run build` OK, `check-starter-pack-bundle.sh` exit 0 and `home-first-load.sh` **271694** (limit 274185) at `9652ca0`.
 
 Known state: **phones are knowingly unfinished until Task 7** (no contact cell; the hologram files stay until Task 7 deletes them).
 
@@ -221,8 +224,8 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 - Push `homepage-removal` and open the PR?
 - Keep the hologram below 1280px (controller's ruling in Task 13a), or remove it everywhere (Task 15's phone link would need another surface)?
 - Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
-- Carried over, still open: the badge toggle shows "HIDE" while its accessible name stays "Show what I shipped" (WCAG 2.5.3); `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
+- Carried over, still open: `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
 
 ## Uncommitted changes
 
-None: everything through `516c35b` (and this handoff) is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
+None: everything through `61fd8b9` (and this handoff) is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
