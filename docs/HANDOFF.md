@@ -1,24 +1,34 @@
 # Handoff
 
-Updated 2026-12-11 (sixth session: the intro plan, and its Chunk A built).
+Updated 2026-12-12 (seventh session: the intro's Chunk B, plus the badge and divider requests).
 
-## Now: the intro on one spine, Chunk A of 3 done (sixth session, 2026-12-11)
+## Now: the intro on one spine, Chunks A and B of 3 done (seventh session, 2026-12-11/12)
 
-Plan: **`docs/superpowers/plans/2026-12-11-intro-two-column.md`** (9 tasks, 3 chunks), from the spec `docs/superpowers/specs/2026-12-11-intro-two-column-design.md`. Shashwat approved the plan ("do a quick audit and proceed if all good"), which includes the controller's calls listed under Open decisions below. Executed with subagent-driven development; the ledger (rulings, review outcomes, carried minors) is **`.superpowers/sdd/2026-12-11-intro-two-column/progress.md`** (git-ignored), with each task's brief, report and review diff beside it.
+Plan: **`docs/superpowers/plans/2026-12-11-intro-two-column.md`** (9 tasks, 3 chunks), from the spec `docs/superpowers/specs/2026-12-11-intro-two-column-design.md`. Shashwat approved the plan ("do a quick audit and proceed if all good"). Executed with subagent-driven development; the ledger (rulings, review outcomes, carried minors) is **`.superpowers/sdd/2026-12-11-intro-two-column/progress.md`** (git-ignored), with each task's brief, report, review diff and review beside it.
 
 | Task | Commits | Review |
 |---|---|---|
-| 1 One-word stat labels (users, shipped, years), shorter strip copy; agent memory's strip line kept in step (ruling: CLAUDE.md's agent-memory rule over the plan's "no change") | `065276f`, `d8ca8b2`, `7346fda` | clean |
-| 2 Dot clip layouts (`lib/homepage/clips.ts`) and motion tokens (`duration.clipDot`, `clipPulse`, `CLIP_LEAD_MS`, `CLIP_GAP_MS`, mirrored in CSS) | `d28d9fc` | clean |
-| 3 Desktop first screen on one spine: `HERO` / `heroCols` / `cellAt` / `focusAt` / `matrixPitch` (fits its row) / `fitMark` (one wordmark cell); new cells (identity with the buttons, wordmark, lede, index, key, three stats, timeline, strip); no contact, tag, gap or rule cells; the hero exactly `--hero-h` | `7654f18`, `0948973`, `fa7865f` | approved (opus), 1 fix round (wordmark gap held at `--s-4` after rounding, stale comments, guard tests), re-review approved |
+| 1 One-word stat labels, shorter strip copy (agent memory's strip line kept in step) | `065276f`, `d8ca8b2`, `7346fda` | clean |
+| 2 Dot clip layouts (`lib/homepage/clips.ts`) and clip motion tokens | `d28d9fc` | clean |
+| 3 Desktop first screen on one spine (`HERO`, `cellAt`, `focusAt`, `matrixPitch`, `fitMark`; new cells; hero exactly `--hero-h`) | `7654f18`, `0948973`, `fa7865f` | approved after 1 fix round |
+| 4 Badge in the identity cell: right-hung against L1, `visible: false` when under `minWidth`, `clear` the largest right edge of every `[data-badge-clear]` | `0d89498`, `5d3cc25` | clean; optional fix (toggle reset when hidden, stale comments) |
+| 5 Stat clips (`StatClip.tsx`), replay on hover / tap, `data-idle` pauses the clip and "now" pulses off screen and in a hidden tab | `c191e2a` | clean |
+| 6 LED strip (Doto words, dot-grid face, `--strip-lit`, `--strip-led-off`), darker year glyphs, `R_GLYPH` 2.3 | `63aba6e`, `5153e30` | clean. Ruling: `duration.strip` 60s to **150s** so the bigger words keep the old ~14px/s drift (spec: "unchanged behaviour"); `REPEATS` 4 to 2 |
+| Shashwat's requests mid-session | | |
+| Divider between the lede and the index (the lede's right border on desktop; phones had it) | `a7a143b` | controller, tested |
+| 4b Strap pinned at the page's top edge (`anchorY` 0), its `segLen` derived from the cell so the card rests `rise` above the baseline (min 22) | `17d9f00` | reviewed (opus): its one Important, the sway (+/-42px instead of +/-19px), fixed by 4c |
+| 4c Poster portrait on the card (`mascot.webp` from his orange OFFCOD8 poster, full-bleed `FIGURE`, grayscale by the existing filter, blur copies remade); strap of two thin threads (`lib/starter-pack/strands.ts`); `CELL_FIT.maxWidth` 140; breeze scaled by `min(1, 22 / segLen)`; `fit()` keeps the card's sway (`SWAY` 41.6 card units, measured) clear of `gap` and `inset` | `e4c5aa4`, `8684780`, `9652ca0` | clean |
 
-Verified by the controller at `fa7865f`: `npx vitest run` 80 files, 627 tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` "All checks pass". The Task 3 implementer reports `npm run build` OK and `home-first-load.sh` **271326** (limit 274185).
+Verified by the controller at `9652ca0`: `npx vitest run` 81 files, **643** tests pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings; `bash scripts/verify-simplification.sh` exit 0. Implementers report `npm run build` OK, `check-starter-pack-bundle.sh` exit 0 and `home-first-load.sh` **271694** (limit 274185) at `9652ca0`.
 
-Known state between tasks: **phones are knowingly unfinished until Task 7** (the contact cell and the phone hologram link are gone; the hologram files stay until Task 7 deletes them). The badge still measures the first `[data-badge-clear]` (the name block) until Task 4. `7654f18` alone does not build (the plan's two-commit split).
+Known state: **phones are knowingly unfinished until Task 7** (no contact cell; the hologram files stay until Task 7 deletes them).
 
-Carried to later tasks (also in the ledger): Task 9's docs sweep should fix `data/agent-memory.md` ~line 119 ("5+ yrs building web apps" describing the first screen, now "5+ years"), the homepage-grid spec's stats-row wording (~line 60), and the CLAUDE.md "Homepage first screen" bullet. Task 7 must keep Task 5's 40px phone clip rule and Task 6's `--phone-strip`.
+Carried to Chunk C (also in the ledger):
+- **Task 7** must keep Task 5's 40px phone clip rule and Task 6's `--phone-strip: calc(56 * var(--kpx))`. The phone strip now drifts at ~32px/s (was ~21) because its words grew while `--duration-ticker` did not: rescale it in Task 7 the way Task 6 did for desktop. The phone `.strip-set` font size has no test.
+- **Task 9's docs sweep**: `data/agent-memory.md` ~line 119 ("5+ yrs building web apps" describing the first screen, now "5+ years"); the homepage-grid spec's stats-row wording (~line 60); CLAUDE.md "Homepage first screen" bullet; `globals.css` ~1893 comment says "higher specificity" where it is `!important`; Strip.tsx's 0.62em Doto advance is an estimate.
+- Badge minors (final review): `clearEls` read once at mount (pre-existing); no hysteresis at the hide threshold; a re-show replays the entrance and a `segLen` change rebuilds the strap at rest; at segLen 22 with a 140px card the tilted corners leave ~2px of the 16px gap (fine at the real ~50); `frost.test.ts` `DRIFT = 6` separates fresh (1.0 to 1.8) from mirrored (7.9+) copies, thin on the mirrored side; the strands' parallel test checks only the first offset.
 
-**Next step: Chunk B, Task 4** of the plan (the badge in the identity cell), then Tasks 5 and 6, then hand off again. Read first, in order: this section; the ledger `.superpowers/sdd/2026-12-11-intro-two-column/progress.md`; the plan's header, Global Constraints, Review Focus and Task 4. Resume with superpowers:subagent-driven-development (it finds the ledger through `scripts/sdd-workspace` and its `references/resuming.md`).
+**Next step: Chunk C, Task 7** (phones in reading order, the hologram deleted), then Tasks 8 and 9, then the whole-branch review. Read first, in order: this section; the ledger `.superpowers/sdd/2026-12-11-intro-two-column/progress.md`; the plan's header, Global Constraints, Review Focus and Task 7. Resume with superpowers:subagent-driven-development (it finds the ledger through `scripts/sdd-workspace` and its `references/resuming.md`).
 
 ## Where things stand
 
@@ -188,11 +198,15 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 - [ ] Margin notes at 1440: in the right margin, not inline.
 - [ ] Overflow audit (Task 16, Review Focus 4): in DevTools device mode at 320x568, 375x667, 375x812, 390x844, 430x932 and 1024x768, paste `scripts/overflow-audit.js` into the Console on `/`; the count must be 0. Then call `openAllDetails()`, paste it again, and expect 0 (its header says how).
 
-## Manual checks for Shashwat (intro, after Chunk A)
+## Manual checks for Shashwat (intro, after Chunk B)
 
-- [ ] Desktop first screen at 1024x640, 1280x690, 1440x900 and 1920x1080: one spine, the strip in view, nothing below it pushed off. At 1024x640 the stats row has under 1px to spare for a numeral plus a two-line evidence line (hover a stat); recheck after Task 5 adds the clips.
-- [ ] Wordmark on load away from 1440x900: it settles once on hydration (up to about 30px at 2560x1080, about 8px at 1440x640).
+- [ ] Desktop first screen at 1024x640, 1280x690, 1440x900 and 1920x1080: one spine, the strip in view, nothing pushed off. At 1024x640 the stats row had under 1px to spare: hover a stat and check the clip, numeral and a two-line evidence line all fit.
+- [ ] Wordmark on load away from 1440x900: it settles once on hydration (up to about 30px at 2560x1080).
 - [ ] At 1024 a wrapped evidence line leaves an empty line between the numeral and the caption.
+- [ ] Stat clips: they play once on load, replay on hover, the spearmint dot pulses; scroll away or switch tabs and come back (paused, then running); reduced motion shows still dots.
+- [ ] The LED strip in light and dark: legible, the dot grid even, the drift as slow as before (150s a run).
+- [ ] The badge from 1280px: the poster crop (face in the window right of the strip), the two threads meeting at the clip, no kink at the top edge, the card clear of the name, the buttons and L1 while it sways; a refused copy (the label turns into the address) hides it rather than overlapping; resize across the hide threshold.
+- [ ] The divider between the lede and the index lines up with the stats' second separator.
 
 ## Open decisions for Shashwat
 
@@ -204,4 +218,4 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Uncommitted changes
 
-None: everything through `fa7865f` is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
+None: everything through `9652ca0` (and this handoff) is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
