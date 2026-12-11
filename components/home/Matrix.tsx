@@ -24,7 +24,7 @@ import { organizations } from "@/lib/workData";
 const CELL = 12;
 const R_LIT = 2.64;
 const R_SPAN = 2.11;
-const R_GLYPH = 2.06;
+const R_GLYPH = 2.3;
 const R_OFF = 1.32;
 
 const at = (n: number) => CELL * n + CELL / 2;

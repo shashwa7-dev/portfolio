@@ -77,12 +77,14 @@
   --line-soft: hsl(35 10% 92%);
   --cell-hover: hsl(35 9% 11% / 0.03);
   --dot-off: hsl(35 10% 89%);
-  --dot-year: hsl(35 12% 82%);
-  --dot-year-strong: hsl(35 12% 72%);
+  --dot-year: hsl(35 10% 68%);
+  --dot-year-strong: hsl(35 9% 56%);
   --dot-span: #a8a29e;
   --strip-bg: hsl(35 9% 11%);
   --strip-fg: hsl(40 10% 86%);
   --strip-dim: hsl(40 8% 46%);
+  --strip-led-off: hsl(35 8% 17%);
+  --strip-lit: #22c7ad;
   --tip-bg: hsl(35 9% 11%);
   --tip-fg: hsl(40 33% 98.5%);
   --tip-dim: hsl(40 8% 64%);
@@ -155,12 +157,14 @@
     --line-soft: hsl(30 6% 13%);
     --cell-hover: hsl(35 6% 94% / 0.03);
     --dot-off: hsl(30 6% 13%);
-    --dot-year: hsl(30 6% 22%);
-    --dot-year-strong: hsl(30 6% 32%);
+    --dot-year: hsl(30 6% 30%);
+    --dot-year-strong: hsl(30 6% 40%);
     --dot-span: #78716c;
     --strip-bg: hsl(30 7% 12%);
     --strip-fg: hsl(35 6% 88%);
     --strip-dim: hsl(30 5% 50%);
+    --strip-led-off: hsl(30 7% 18%);
+    --strip-lit: #22c7ad;
     --tip-bg: hsl(35 6% 94%);
     --tip-fg: hsl(30 7% 8%);
     --tip-dim: hsl(30 5% 36%);
@@ -343,7 +347,7 @@
   /* The timeline's pitch, a month. */
   --phone-pitch: calc(9 * var(--kpx));
   /* The strip's height. */
-  --phone-strip: calc(48 * var(--kpx));
+  --phone-strip: calc(56 * var(--kpx));
   /* A linked section head's arrow. */
   --phone-arrow: calc(28 * var(--kpx));
   /* A row of Say hi's grouped link card. */
@@ -1513,7 +1517,7 @@ table {
     }
     .home-hero .matrix-svg { flex-shrink: 0; }
 
-    /* The strip: 48px at k, whole pixels, on the phone loop's time. */
+    /* The strip: 56px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
       grid-area: 7 / 1 / 8 / 5;
       height: var(--phone-strip);
@@ -1523,6 +1527,7 @@ table {
       --strip-lead: calc(var(--m) + var(--strip-toggle) + var(--s-3));
     }
     .home-hero .strip-toggle { left: var(--m); }
+    .home-hero .strip-set { font-size: calc(56 * var(--kpx) * 0.48); }
     .home-hero .strip-track {
       animation-duration: calc(var(--duration-ticker) * var(--strip-repeats, 1));
     }
@@ -1565,7 +1570,10 @@ table {
     align-items: center;
     height: 100%;
     overflow: hidden;
-    background: var(--strip-bg);
+    background-color: var(--strip-bg);
+    /* The unlit LED grid: a static dot every 7px. */
+    background-image: radial-gradient(circle, var(--strip-led-off) 1.6px, transparent 1.8px);
+    background-size: 7px 7px;
     color: var(--strip-fg);
   }
   .strip::before {
@@ -1595,14 +1603,28 @@ table {
     flex-shrink: 0;
   }
   .strip-set {
-    align-items: baseline;
+    align-items: center;
     white-space: nowrap;
-    font-size: var(--fs-ui);
+    /* About 48% of the strip's height (0.105 of --hero-h, 56px at k on phones). */
+    font-size: calc(var(--hero-h) * 0.105 * 0.48);
     line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    /* A soft static glow, never animated. */
+    text-shadow: 0 0 10px color-mix(in srgb, currentColor 28%, transparent);
+  }
+  .strip-set > li {
+    display: flex;
+    align-items: center;
+  }
+  .strip-set > li[data-lit] {
+    color: var(--strip-lit);
   }
   .strip-sep {
+    display: inline-flex;
+    padding-inline: var(--s-3);
     color: var(--strip-dim);
-    padding-inline: var(--s-2);
+    text-shadow: none;
   }
   .strip-toggle {
     position: absolute;
@@ -1643,8 +1665,7 @@ table {
     }
     /* One line, never more: a phrase that does not fit wraps onto a second
        line, which the set's own height clips, so it drops out whole. Items
-       are centred, so the line is exactly as tall as the tallest item (a
-       text-ui phrase, var(--fs-ui) x 1.4), which is the set's height. */
+       are centred, so the line is exactly one line tall: 1.4em, the set's height. */
     .strip-seq,
     .strip-set {
       flex-shrink: 1;
@@ -1653,7 +1674,7 @@ table {
     .strip-set {
       flex-wrap: wrap;
       align-items: center;
-      height: calc(var(--fs-ui) * 1.4);
+      height: 1.4em;
       overflow: hidden;
       padding-inline: var(--pad);
     }
@@ -1679,7 +1700,7 @@ table {
   body:has(.no-script) .strip-set {
     flex-wrap: wrap;
     align-items: center;
-    height: calc(var(--fs-ui) * 1.4);
+    height: 1.4em;
     overflow: hidden;
     padding-inline: var(--pad);
   }

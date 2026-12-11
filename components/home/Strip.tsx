@@ -7,26 +7,43 @@ import { contactEmail } from "@/lib/siteLinks";
 import { tickerControl } from "@/lib/ticker";
 
 /**
- * One run of the phrases is about 845px wide at desktop sizes, and the -50%
- * drift is only seamless if one sequence covers the whole strip, so each
- * sequence repeats the run: four times covers screens up to about 3380px.
- * The track hands the count to CSS, which stretches the loop by it, so
- * `--duration-strip` stays the time for one run and the speed never changes.
+ * One run of the phrases is about 68 characters of Doto at 0.62em each plus
+ * three stars, so about 47em wide (2100px at a 900px-tall screen, where the
+ * words are 45px). The -50% drift is only seamless if one sequence covers
+ * the whole strip. The words scale with the screen's height, so the run is
+ * widest on tall screens, where it already exceeds the width, and the
+ * narrowest run against the widest screen is a 32:9 monitor (5120 x 1440:
+ * 72px words, a 3400px run): two runs, 6800px, cover it, and phones (27px
+ * words, 1280px run, under 500px wide) are covered by one. The track hands
+ * the count to CSS, which stretches the loop by it, so `--duration-strip`
+ * stays the time for one run.
  */
-const REPEATS = 4;
+const REPEATS = 2;
+
+/** A 5 x 5 dot star (Doto has no star glyph), in the strip's dim ink. */
+function Star() {
+  const lit = [[2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 3], [2, 4]];
+  return (
+    <svg aria-hidden className="strip-sep" viewBox="0 0 5 5" width="0.6em" height="0.6em" fill="currentColor">
+      {lit.map(([x, y]) => (
+        <circle key={`${x}:${y}`} cx={x + 0.5} cy={y + 0.5} r={0.42} />
+      ))}
+    </svg>
+  );
+}
 
 function Phrases({ repeat }: { repeat?: boolean }) {
   return (
-    <ul aria-hidden={repeat || undefined} data-strip-repeat={repeat ? "" : undefined} className="strip-set">
+    <ul aria-hidden={repeat || undefined} data-strip-repeat={repeat ? "" : undefined} className="strip-set font-dot">
       {STRIP_PHRASES.map((phrase) => (
-        <li key={phrase} className="text-ui">
+        <li key={phrase} data-lit={phrase === STRIP_PHRASES[0] ? "" : undefined}>
           {phrase}
-          <span aria-hidden className="strip-sep">*</span>
+          <Star />
         </li>
       ))}
-      <li className="font-mono text-meta">
+      <li>
         {contactEmail}
-        <span aria-hidden className="strip-sep">*</span>
+        <Star />
       </li>
     </ul>
   );

@@ -189,3 +189,46 @@ describe("homepage grid tokens", () => {
     expect(readVar(/^\.stat-clip$/, "width", "(width < 1024px)")).toBe("40px");
   });
 });
+
+describe("the LED strip and the readable year glyphs", () => {
+  const hsl = (t: string) => `hsl(${t})`;
+  const stripBlock = css.slice(css.indexOf("/* The strip: a slow drift"), css.indexOf("/* ── Homepage stats and timeline"));
+
+  it("pins the light year glyph colours", () => {
+    expect(rootVar("--dot-year")).toBe("hsl(35 10% 68%)");
+    expect(rootVar("--dot-year-strong")).toBe("hsl(35 9% 56%)");
+  });
+
+  it.each(["light", "dark"])("%s year glyphs read, and ship dots stay above them", (theme) => {
+    const bg = hsl(v(theme, "--background"));
+    const year = contrast(v(theme, "--dot-year"), bg);
+    const strong = contrast(v(theme, "--dot-year-strong"), bg);
+    expect(year).toBeGreaterThanOrEqual(2.1);
+    expect(year).toBeLessThanOrEqual(2.6);
+    expect(strong).toBeGreaterThanOrEqual(3.0);
+    expect(strong).toBeLessThanOrEqual(3.6);
+    expect(contrast(hsl(v(theme, "--foreground")), bg)).toBeGreaterThan(strong);
+  });
+
+  it.each(["light", "dark"])("%s strip: lit and warm white words clear 4.5:1", (theme) => {
+    expect(v(theme, "--strip-lit")).toBe("#22c7ad");
+    expect(contrast(v(theme, "--strip-lit"), v(theme, "--strip-bg"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(v(theme, "--strip-fg"), v(theme, "--strip-bg"))).toBeGreaterThanOrEqual(4.5);
+    expect(v(theme, "--strip-led-off")).toMatch(/^hsl\(/);
+  });
+
+  it("sets the words in the dot face, uppercase, over a gradient dot grid", () => {
+    const set = stripBlock.match(/\.strip-set\s*\{[^}]*text-transform[^}]*\}/)?.[0] ?? "";
+    expect(readFileSync("components/home/Strip.tsx", "utf8")).toMatch(/className="strip-set font-dot"/);
+    expect(set).toMatch(/text-transform:\s*uppercase/);
+    expect(set).toMatch(/letter-spacing:\s*0\.02em/);
+    expect(stripBlock).toMatch(/\.strip\s*\{[^}]*radial-gradient\(/);
+    expect(stripBlock).not.toMatch(/url\(/);
+    expect(stripBlock).not.toMatch(/filter:/);
+    expect(stripBlock).not.toMatch(/animation:[^;]*text-shadow|@keyframes[^{]*\{[^}]*text-shadow/);
+  });
+
+  it("draws the year glyphs larger", () => {
+    expect(readFileSync("components/home/Matrix.tsx", "utf8")).toMatch(/const R_GLYPH = 2\.3;/);
+  });
+});
