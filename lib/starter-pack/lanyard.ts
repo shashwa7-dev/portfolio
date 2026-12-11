@@ -218,12 +218,18 @@ export function toLocal(client: Vec, rect: { left: number; top: number }, scale:
 // stiffer, and at 70 it went still for a second at some turns of the breeze.
 export const BREEZE = { strength: 88, periods: [3.7, 5.9, 2.3], weights: [1, 0.6, 0.35] } as const;
 
-export function breeze(t: number): number {
+/**
+ * `segLen` scales the force by `min(1, LANYARD.segLen / segLen)`: a longer
+ * strap swings further for the same push, so it gets a gentler one and sways
+ * about as far, in card units, as the default strap (`SWAY`). The default is
+ * unchanged.
+ */
+export function breeze(t: number, segLen: number = LANYARD.segLen): number {
   let f = 0;
   BREEZE.periods.forEach((period, i) => {
     f += BREEZE.weights[i] * Math.sin((2 * Math.PI * t) / period + i * 1.3);
   });
-  return BREEZE.strength * f;
+  return BREEZE.strength * f * Math.min(1, LANYARD.segLen / segLen);
 }
 
 /**

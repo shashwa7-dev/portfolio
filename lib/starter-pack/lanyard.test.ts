@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { breeze, CALM, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
+import { SWAY } from "./layout";
 import { STEP } from "./loop";
 
 const run = (s: ReturnType<typeof createLanyard>, n: number, drag: { x: number; y: number } | null = null) => {
@@ -141,5 +142,30 @@ describe("natural dangling", () => {
       const b = s.points[i + 1];
       expect(Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - p.segLen)).toBeLessThan(1);
     }
+  });
+
+  /** The card centre's peak-to-peak sway in the breeze alone, sampled from 5 s to 30 s, as the 4b review measured it. */
+  const peakToPeak = (segLen: number) => {
+    const p = { ...LANYARD, segLen };
+    const s = createLanyard({ x: 200, y: 0 }, 0, p);
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < Math.round(30 / STEP); i++) {
+      stepLanyard(s, STEP, null, p, breeze(i * STEP, segLen));
+      if (i * STEP >= 5) {
+        lo = Math.min(lo, s.arm.x);
+        hi = Math.max(hi, s.arm.x);
+      }
+    }
+    return hi - lo;
+  };
+
+  it("sways a longer strap about as far, in card units, as the default one", () => {
+    const base = peakToPeak(LANYARD.segLen);
+    expect(Math.abs(peakToPeak(50) - base)).toBeLessThan(base * 0.15);
+    expect(breeze(1.3, LANYARD.segLen)).toBe(breeze(1.3));
+  });
+
+  it("pins the default strap's sway amplitude at SWAY (half of peak to peak)", () => {
+    expect(Math.abs(peakToPeak(LANYARD.segLen) / 2 - SWAY)).toBeLessThan(SWAY * 0.05);
   });
 });

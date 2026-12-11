@@ -281,7 +281,7 @@ export function useStarterPackSim(
         // link or the toggle steadies it (so they can be clicked); otherwise
         // the breeze keeps it dangling, and a released throw swings freely.
         const calm = (pointerOnControl || focusOnControl) && !drag;
-        stepLanyard(lanyard, STEP, drag, calm ? strapRef.current.calm : strapRef.current.run, drag || calm ? 0 : breeze(simT));
+        stepLanyard(lanyard, STEP, drag, calm ? strapRef.current.calm : strapRef.current.run, drag || calm ? 0 : breeze(simT, strapRef.current.segLen));
         const hits = stepTray(tray, STEP, frameGravity(armAngle(lanyard), lanyard.acc));
         for (const v of hits) loudest = Math.max(loudest, v);
       }

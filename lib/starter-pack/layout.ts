@@ -43,13 +43,23 @@ export const FIGURE = { x: 0, w: FIGURE_W, h: FIGURE_H } as const;
 export const HOLE = { x: CARD.w / 2, y: 17 } as const;
 
 /**
- * The badge cell's placement, CSS px. The card is 60% of the cell's width, at
- * most `maxWidth`, and rests `rise` above the baseline. It keeps `gap` clear
- * of the name block and buttons and `inset` clear of the cell's right edge,
- * shrinking to fit between them, and is hidden when less than `minWidth`
- * would be left.
+ * How far the card centre swings either side of rest in the breeze, card
+ * units: half the peak-to-peak (83.2 units, 41.6 each way) of the default
+ * strap (`LANYARD.segLen` 22) under `breeze`, measured by stepping the real
+ * physics from a hang at rest, sampling 5 s to 30 s. A longer strap gets a
+ * proportionally gentler breeze, so this holds for it too. A lanyard test pins
+ * it against that run, so a retune of the breeze or the strap fails there.
  */
-export const CELL_FIT = { share: 0.6, maxWidth: 118, rise: 36, gap: 16, inset: 16, minWidth: 64 } as const;
+export const SWAY = 41.6;
+
+/**
+ * The badge cell's placement, CSS px. The card is 60% of the cell's width, at
+ * most `maxWidth`, and rests `rise` above the baseline. Its swing (`SWAY`, at
+ * the card's own scale) never crosses `gap` from the name block and buttons
+ * or `inset` from the cell's right edge: the card shrinks to fit between
+ * them, and is hidden when less than `minWidth` would be left.
+ */
+export const CELL_FIT = { share: 0.6, maxWidth: 140, rise: 36, gap: 16, inset: 16, minWidth: 64 } as const;
 
 /**
  * The strap's segment count (held equal to `LANYARD.segments` by a test; this
@@ -71,17 +81,21 @@ export const FALLBACK = { scale: 0.5, anchorY: -40 } as const;
 export type BadgeCell = { left: number; right: number; base: number; clear: number };
 
 /**
- * The card's width and right edge in the cell, CSS px: its right edge `inset`
- * inside the cell's, its left `gap` past the clear blocks. Null when less than
- * `minWidth` is left between them.
+ * The card's width and centre in the cell, CSS px. The span between `gap` past
+ * the clear blocks and `inset` inside the cell's right edge holds the card and
+ * its swing on both sides, so the width is the largest `w` with
+ * `w * (1 + 2 * SWAY / CARD.w)` inside it, up to `full`. It rests with its
+ * right edge one swing inside the span's right end (centred in the span when
+ * the swing is what limits it). Null when less than `minWidth` fits.
  */
 function fit(cell: BadgeCell) {
   const from = cell.clear + CELL_FIT.gap;
   const to = cell.right - CELL_FIT.inset;
-  if (to - from < CELL_FIT.minWidth) return null;
+  const s = SWAY / CARD.w;
   const full = Math.round(Math.min(CELL_FIT.maxWidth, CELL_FIT.share * (cell.right - cell.left)));
-  const width = Math.min(full, Math.floor(to - from));
-  return { width, centre: to - width / 2 };
+  const width = Math.min(full, Math.floor((to - from) / (1 + 2 * s)));
+  if (width < CELL_FIT.minWidth) return null;
+  return { width, centre: to - width * s - width / 2 };
 }
 
 /**
