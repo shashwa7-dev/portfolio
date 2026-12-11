@@ -69,10 +69,19 @@ export const duration = {
   holoDrift: 14,
   /** One dot of the matrix boot: its fade-in. */
   dotBoot: 0.24,
+  /** One dot of a stat clip: its fade-in. */
+  clipDot: 0.24,
+  /** The clip's spearmint dot pulse loop, in seconds. */
+  clipPulse: 2.4,
 } as const;
 
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
 export const DOT_BOOT_STEP_MS = 11;
+
+/** A stat clip starts this long after the intro, in ms (mirrors `--clip-lead`). */
+export const CLIP_LEAD_MS = 300;
+/** Gap between one stat clip's start and the next's, in ms (mirrors `--clip-gap`). */
+export const CLIP_GAP_MS = 260;
 
 /** How long a copy button shows its tick before it reverts, in ms (defined in lib/motion/copy.ts). */
 export { COPY_HOLD_MS } from "@/lib/motion/copy";

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import config from "../../tailwind.config";
-import { COPY_HOLD_MS, DOT_BOOT_STEP_MS, duration, ease } from "../motionVariants";
+import { CLIP_GAP_MS, CLIP_LEAD_MS, COPY_HOLD_MS, DOT_BOOT_STEP_MS, duration, ease } from "../motionVariants";
 
 const css = readFileSync("app/globals.css", "utf8");
 
@@ -91,6 +91,14 @@ describe("homepage grid tokens", () => {
     expect(rootVar("--duration-dot-boot")).toBe("240ms");
     expect(DOT_BOOT_STEP_MS).toBe(11);
     expect(rootVar("--dot-boot-step")).toBe("11ms");
+    expect(duration.clipDot).toBe(0.24);
+    expect(rootVar("--duration-clip-dot")).toBe("240ms");
+    expect(duration.clipPulse).toBe(2.4);
+    expect(rootVar("--duration-clip-pulse")).toBe("2.4s");
+    expect(CLIP_LEAD_MS).toBe(300);
+    expect(rootVar("--clip-lead")).toBe("300ms");
+    expect(CLIP_GAP_MS).toBe(260);
+    expect(rootVar("--clip-gap")).toBe("260ms");
     expect(COPY_HOLD_MS).toBe(1600);
     expect(duration.ticker).toBe(40);
     expect(ease.drift).toEqual([0.37, 0, 0.63, 1]);

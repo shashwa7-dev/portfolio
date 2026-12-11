@@ -412,6 +412,12 @@
   --ease-drift: cubic-bezier(0.37, 0, 0.63, 1);
   --duration-dot-boot: 240ms;
   --dot-boot-step: 11ms;
+  /* Stat clips. Mirror duration.clipDot / clipPulse, CLIP_LEAD_MS and
+     CLIP_GAP_MS in lib/motionVariants.ts. */
+  --duration-clip-dot: 240ms;
+  --duration-clip-pulse: 2.4s;
+  --clip-lead: 300ms;
+  --clip-gap: 260ms;
   /* The holographic foil, shared by the badge's strip and the homepage's
      hologram. Same recipe as HOLO_FOIL in lib/holo.ts (lib/holo.test.ts keeps
      them equal; lib/holoSoft.ts bakes it). */
