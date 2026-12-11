@@ -15,7 +15,7 @@ const t = buildTimeline({
 
 describe("statEvidence", () => {
   it("backs each hero stat from the data", () => {
-    expect(heroStats.map((s) => s.n)).toEqual(["1M+", "12+", "5+ yrs"]);
+    expect(heroStats.map((s) => s.n)).toEqual(["1M+", "12+", "5+"]);
     expect(statEvidence(heroStats[0], t, organizations)).toBe("Coinbase × Polygon NFT, Jun 2022");
     expect(statEvidence(heroStats[1], t, organizations)).toBe("9 dated here, 3 at ShopOS in 2026");
     expect(statEvidence(heroStats[2], t, organizations)).toBe("Jan 2022 to now");
