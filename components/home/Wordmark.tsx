@@ -5,12 +5,15 @@ import { HERO, INK_REF, fitMark, type Ink } from "@/lib/homepage/grid";
 
 /**
  * "offcod8." in DM Sans 600 at -0.045em, its ink at `INK_REF` px (canvas
- * actualBoundingBoxLeft / Right). An estimate: the client re-measures it once
- * the font is in, and under `npm run dev` logs the real values to paste here.
+ * actualBoundingBoxLeft / Right), measured from the DM Sans variable font's
+ * outlines at wght 600 (722 at opsz 14, 718 at opsz 24: 720 sits within 0.5%
+ * of both). The first paint fits from these and nothing re-fits after the
+ * font loads, so they must be right: under `npm run dev` the client logs the
+ * browser's own measure to compare.
  */
-export const WORDMARK_INK: Ink = { left: -12, right: 718 };
-/** "/ creatives" in DM Sans italic 400 at 100px: its advance width. Same deal. */
-export const TAG_WIDTH_AT_100 = 495;
+export const WORDMARK_INK: Ink = { left: -10, right: 730 };
+/** "/ creatives" in DM Sans italic 400 at 100px: its advance width, measured the same way. */
+export const TAG_WIDTH_AT_100 = 497.5;
 
 /** Mirrors `tracking-wordmark` in tailwind.config.ts. */
 const TRACKING = -0.045;
@@ -27,7 +30,7 @@ type Metrics = { ink: Ink; tagWidth: number };
  */
 type Box = { box: number; from: number; to: number; gap: number; maxSize: number };
 
-const ESTIMATE: Metrics = { ink: WORDMARK_INK, tagWidth: TAG_WIDTH_AT_100 };
+const METRICS: Metrics = { ink: WORDMARK_INK, tagWidth: TAG_WIDTH_AT_100 };
 /** Where the cell is the desktop grid's; below it, the phone's (app/globals.css). */
 const DESKTOP = "(width >= 1024px)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -110,8 +113,6 @@ function measure(): Metrics | null {
 
 const drift = (a: number, b: number) => Math.abs(a / b - 1) > 0.005;
 
-let logged = false;
-
 /**
  * The wordmark and "/ creatives" in one cell, the first row right of the
  * spine, on one baseline at its foot: the wordmark's ink (not its box) from
@@ -124,17 +125,19 @@ let logged = false;
  * `REF_BOX`, scaled with the cell's width; the gap is fixed px and the
  * height cap does not scale, so away from 1440 x 900 the mark settles once
  * when the cell is measured (by a few px; on a short screen, where the cap
- * wins, by more). Once the font is in, the ink is measured and the layout
- * redone only if it moved by more than 0.5%. Below 1024px the same rule
+ * wins, by more). The font's arrival never re-fits it: a late re-fit with
+ * wider measured ink is what shrank the mark on load. Below 1024px the same rule
  * runs between the cell's content edges, with no height cap.
  * Decorative: the page's h1 carries the name.
  */
 export default function Wordmark() {
   const ref = useRef<HTMLDivElement>(null);
-  const [metrics, setMetrics] = useState<Metrics>(ESTIMATE);
   const [box, setBox] = useState<Box | null>(null);
 
+  // Development only: once the font is in, compare the browser's measure
+  // with the constants above and say so if they drifted past 0.5%.
   useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
     let live = true;
     document.fonts.ready
       .then(() =>
@@ -147,16 +150,10 @@ export default function Wordmark() {
         if (!live) return;
         const m = measure();
         if (!m) return;
-        if (process.env.NODE_ENV === "development" && !logged) {
-          logged = true;
-          console.info(
-            `[Wordmark] measured: WORDMARK_INK = { left: ${r2(m.ink.left)}, right: ${r2(m.ink.right)} }, TAG_WIDTH_AT_100 = ${r2(m.tagWidth)}`,
-          );
-        }
-        setMetrics((prev) =>
-          drift(m.ink.left + m.ink.right, prev.ink.left + prev.ink.right) || drift(m.tagWidth, prev.tagWidth)
-            ? m
-            : prev,
+        const off =
+          drift(m.ink.left + m.ink.right, WORDMARK_INK.left + WORDMARK_INK.right) || drift(m.tagWidth, TAG_WIDTH_AT_100);
+        console.info(
+          `[Wordmark] measured: WORDMARK_INK = { left: ${r2(m.ink.left)}, right: ${r2(m.ink.right)} }, TAG_WIDTH_AT_100 = ${r2(m.tagWidth)}${off ? " (off by more than 0.5%: paste these in)" : ""}`,
         );
       })
       .catch(() => {});
@@ -180,13 +177,13 @@ export default function Wordmark() {
     return () => ro.disconnect();
   }, []);
 
-  const g = layout(metrics, box ?? REF_BOX);
+  const g = layout(METRICS, box ?? REF_BOX);
   return (
     <div
       ref={ref}
       data-cell="wordmark"
       className="home-cell"
-      style={{ "--mark-ratio": markRatio(metrics) } as CSSProperties}
+      style={{ "--mark-ratio": markRatio(METRICS) } as CSSProperties}
     >
       <div className="home-mark-row">
         {/* xMinYMax: on a phone the row's held height can be a touch taller
