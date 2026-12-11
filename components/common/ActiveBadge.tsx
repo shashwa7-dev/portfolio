@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * call site, which used `pill`. The other three could never render.
  *
  * Every variant was green: a green border, a green fill and green text. That
- * contradicts the rule recorded in `About.tsx`, that green is the dot and nothing
+ * contradicts the rule the old hero recorded, that green is the dot and nothing
  * else, because a filled hue on a deliberately hueless page reads as an intrusion.
  * The dot keeps the colour, which is the part it earns.
  *

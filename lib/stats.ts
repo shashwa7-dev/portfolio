@@ -1,7 +1,8 @@
 /**
- * Proof points, shared by the About hero and the OG card.
+ * Proof points, shared by the homepage hero (`heroStats`), the OG card and the
+ * markdown homepage.
  *
- * These lived inside `components/About.tsx` until the share card started
+ * These lived inside the old hero component until the share card started
  * quoting them too. A second hand-typed copy in the OG route would have been a
  * copy that drifts: the hero is edited when positioning changes and the card is
  * not, so within a release or two a shared link would be advertising numbers

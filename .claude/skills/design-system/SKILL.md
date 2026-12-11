@@ -16,9 +16,9 @@ Full reference: `docs/design-system.md`. This skill gives you the fast rules.
 
 ## Typography
 
-- Headings: `font-sans` (DM Sans). There is NO serif face in this repo and `font-serif` fails `scripts/verify-simplification.sh` (C03). Display: `text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-[-0.02em]`. Section h2: `text-2xl md:text-3xl`.
+- Headings: `font-sans` (DM Sans). There is NO serif face in this repo and `font-serif` fails `scripts/verify-simplification.sh` (C03). Display: `text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight`. Section h2: `text-2xl md:text-3xl`.
 - Body: `font-sans` (DM Sans). Default size `text-base`, secondary text in `text-muted-foreground`.
-- Labels / eyebrows / code: `font-mono` (IBM Plex Mono). Label component: `text-[11px] uppercase tracking-[0.16em] text-subtle`.
+- Labels / eyebrows: `font-label` (Doto). Label component: `font-label text-xs uppercase tracking-label text-subtle`. Code: `font-mono` (IBM Plex Mono). Never `text-[Npx]` or `tracking-[Nem]` (verify checks C01, C02): use the scale (`text-2xs` to `text-4xl`, `tracking-label` / `tracking-tight` / `tracking-tighter`).
 - No em-dashes in copy. Restructure sentences instead.
 
 ## Homepage pattern
@@ -79,7 +79,7 @@ Each cell needs `bg-card` so the 1px `bg-border` gap is visible as a hairline se
 
 - **Every CTA**: `<Button>` from `components/ui/button.tsx` (links via `asChild`): `default` (solid), `outline`, `secondary`; sizes `sm` 32px, `default` 36px. The tactile paint lives in the unlayered `.btn-tactile` block in `app/globals.css`. Never hand-roll a CTA class string.
 - **Card**: `rounded-2xl border border-border bg-card p-6`
-- **Badge**: `rounded-full bg-accent/15 text-accent font-mono text-[11px] uppercase tracking-[0.12em]`
+- **Badge**: `rounded-full bg-accent/15 text-accent font-mono text-xs uppercase tracking-label`
 - **Inline link**: `underline decoration-border-strong underline-offset-4` (on the homepage and in the footer, `.home-link` / `.home-link-label`)
 - **StackIcon**: `<StackIcon name="react" />` -- use for brand/tech icons; `@phosphor-icons/react/ssr` for UI icons
 

@@ -59,6 +59,7 @@ be Shashwat.
 - **Name:** Shashwat Tripathi
 - **Born:** 2nd June 1998 in Prayagraj, Uttar Pradesh, India
 - **Role today:** design engineer (design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
+- **How the homepage puts it:** "Design engineer, Bengaluru", with the line "I build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Design engineering for AI and Web3 teams" and "Bengaluru, working worldwide".
 - **Education:**
   - BCA, Amity University Mumbai (2018–2021), CGPA 9.7
   - 11th & 12th, Laxmi Vidyapeeth, Vapi
@@ -115,11 +116,13 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 
 ## Proof points (stats)
 
+The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ yrs building web apps.
+
 - **1M+** users reached, Coinbase × Polygon NFT
 - **12+** production products shipped, across ShopOS (Sloosh, Spacelab, the ShopOS app) & Dehidden (9)
-- **30+** AI models shipped, in Spacelab
-- **100K** day-one mints, Coinbase × Polygon NFT (on the Dehidden page, not the homepage ticker)
-- **5+ years** building web apps
+- **30+** AI models shipped, in Spacelab (quoted on the share card, not on the homepage)
+- **100K** day-one mints, Coinbase × Polygon NFT (on the Dehidden page, not the homepage)
+- **5+ yrs** building web apps
 
 ## Tech stack
 
@@ -147,11 +150,17 @@ Coinbase, Polygon, Play AI, ShopOS
 - **X / Twitter:** https://x.com/offcod8
 - **Portfolio:** https://www.shashwa7.in/
 
+## Around the site
+
+- **The homepage** opens on one screen: his name, role and live IST clock, the "Get in touch" email and copy buttons, the three proof points over a dot-matrix timeline of his years and ships, and a strip along the foot. Below it come Work, Writing, Currently (his everyday stack), Projects, Questions and Say hi (email him, copy the address, or find him on GitHub, LinkedIn and X).
+- **The footer**, on every page, links the site (Work, Projects, Writing, Shelf, CV, Coffee), his profiles and email, and the extras: the **Souvenir card** (`/card`), **Play Vice Hunt** (`/vice-hunt`, a small beach shooting game) and **For agents** (`/.well-known/llms.txt`, the index for AI agents).
+- **Navigation** is a small dark pill docked at the bottom of the screen.
+
 ## Personal
 
-- **Location:** Bengaluru, India. The homepage hero shows it as "BLR" beside an Indian flag, and the footer says "Design engineer, Bengaluru."
-- **Timezone:** IST, Asia/Kolkata. The homepage hero shows his current local time live next to the city, so if someone asks about overlap or working hours, answer from IST.
-- **Starter pack badge:** the homepage has a compact paper ID badge on a lanyard you can grab and swing, with his figure on it in black and white and his GitHub, LinkedIn and X links in its top-right corner. A small ink pill reading "SHIPPED 08" drops bubbles for what he has shipped (Swoopy, Sloosh, ShopOS, Coinbase, DeHidden, Polygon, Santul, Play AI) in over the figure; press it again (it then reads "HIDE") and they fall out. It shows on desktop only, not on tablets or phones.
+- **Location:** Bengaluru, India. The homepage hero and the footer both say "Design engineer, Bengaluru."
+- **Timezone:** IST, Asia/Kolkata. The homepage hero and the footer show his current local time live, as a 24-hour clock marked "IST" (for example "10:42 IST"), so if someone asks about overlap or working hours, answer from IST.
+- **Starter pack badge:** the homepage has a compact paper ID badge on a lanyard you can grab and swing, with his figure on it in black and white and his GitHub, LinkedIn and X links in its top-right corner. A small ink pill reading "SHIPPED 08" drops bubbles for what he has shipped (Swoopy, Sloosh, ShopOS, Coinbase, DeHidden, Polygon, Santul, Play AI) in over the figure; press it again (it then reads "HIDE") and they fall out. It hangs in the first screen's "Get in touch" cell and shows on desktop only (1280px and wider), not on tablets or phones.
 - **Interests:** Music, Gym, Walking, Gaming, Cooking, Home Barista, Coffee Enthusiast
 - **Favorite series:** Big Bang Theory, Brooklyn 99, Silicon Valley, Breaking Bad, Young Sheldon
 - **Music background:** Before software, music was the main thing. Trained in Hindustani music at the True School of Music in Lower Parel, Mumbai, performed and helped out at venues including Hard Rock Cafe and The Blue Frog, worked on a couple of jingle projects, and sang raw vocals on friends' tracks. The letter at `/offcod8` tells that chapter in his own words.

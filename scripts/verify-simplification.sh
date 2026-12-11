@@ -141,6 +141,25 @@ absent C32 "HeroPhrase gone"            components/common/HeroPhrase.tsx
 absent C32 "hero phrases gone"          lib/heroPhrases.ts
 count C32 "no phrase cycle references"  0 grep -rEoh "HeroPhrase|HERO_PHRASES|phraseSwapVariants|phraseWordVariants|phraseStart|phraseHold|duration-phrase" --include=*.tsx --include=*.ts --include=*.css app components lib
 
+# C33: the old hero and its satellites are deleted (2026-12-10, homepage rebuild
+# phase 2); the grid hero in components/home/ replaced them.
+absent C33 "About gone"                 components/About.tsx
+absent C33 "StatsTicker gone"           components/common/StatsTicker.tsx
+absent C33 "LocalTime gone"             components/LocalTime.tsx
+absent C33 "LaunchNudge gone"           components/LaunchNudge.tsx
+absent C33 "CardNudge gone"             components/CardNudge.tsx
+absent C33 "Closing gone"               components/Closing.tsx
+count C33 "no old hero references"      0 grep -rEoh "data-badge-line|starter-pack-hang|tickerStats" --include=*.tsx --include=*.ts --include=*.css app components lib
+
+# C34: the homepage and the footer use spearmint (--signal), not amber.
+count C34 "spearmint on the homepage"   0 grep -rEoh "amber-|#b45309|--amber" components/home components/Footer.tsx components/common/MarginNote.tsx components/starter-pack app/page.tsx
+
+# C35: the grid stays on the homepage. Outside components/home/ and
+# app/page.tsx, no .tsx file uses the hero or row classes or imports from
+# components/home/ (the footer reads lib/homepage/content.ts instead). Matched
+# as an import, not a bare path, because comments elsewhere name those files.
+count C35 "grid stays on the homepage"  0 bash -c 'grep -rlE "home-hero|home-row|(from|import\\() *[\"'"'"'][^\"'"'"']*(components/home/|\\.\\.?/home/)" --include=*.tsx app components | grep -vE "^(components/home/|app/page\\.tsx$)"'
+
 echo ""
 if [ "$FAILED" = 0 ]; then
   printf '\033[32mAll checks pass.\033[0m\n\n'

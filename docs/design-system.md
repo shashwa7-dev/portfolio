@@ -28,7 +28,19 @@ All colors are CSS custom properties (defined in `app/globals.css`, HSL triples 
 | `--ring` | `ring-ring` | `35 9% 30%` | `35 6% 70%` | Focus rings |
 | `--destructive` | `bg-destructive` / `text-destructive` | `0 65% 48%` | `0 60% 55%` | Error, danger states |
 
-The palette is a warm, near-neutral ramp (low saturation, warm hue around 30-40 degrees). There is no separate brand hue: `--accent` sits at (or very near) `--foreground`, so emphasis comes from weight and contrast, not color.
+The palette is a warm, near-neutral ramp (low saturation, warm hue around 30-40 degrees). `--accent` sits at (or very near) `--foreground`, so emphasis comes from weight and contrast, not color: every Button stays near-black ink.
+
+### Homepage grid tokens
+
+Full colours, not HSL triplets, so they are read as `var(--token)` (Tailwind: `text-signal`, `border-line`, `border-line-soft`).
+
+| Token | Tailwind class | Light | Dark | Use for |
+|---|---|---|---|---|
+| `--signal` | `text-signal` / `bg-signal` | `#087068` | `#22c7ad` | Spearmint, the one accent hue: "Open to work", the full stop in "offcod8.", the stats' evidence, side projects in the timeline's key, margin notes. Homepage and footer only (the badge holds the light value as a literal, since it is paper in both themes) |
+| `--line` | `border-line` | `hsl(35 10% 87%)` | `hsl(30 6% 18%)` | The grid's hairlines: each cell's own 1px border, so no line runs through text |
+| `--line-soft` | `border-line-soft` | `hsl(35 10% 92%)` | `hsl(30 6% 13%)` | Quieter rules inside a section: between rows (`RowLink`, the questions) and between Say hi's grouped link rows on phones |
+
+The same block holds the timeline's dot colours (`--dot-off`, `--dot-year`) and `--cell-hover`. There is no amber on the homepage or the footer (verify check C34); `--signal` replaced it, margin notes included. `--accent` is not touched by it.
 
 ### Rules
 
@@ -50,6 +62,27 @@ The palette is a warm, near-neutral ramp (low saturation, warm hue around 30-40 
 | IBM Plex Mono | `--font-mono` | `font-mono` | Code: code blocks, key caps, the visitor card, the CV's PDF; and the Swoopy pages |
 
 Fonts are loaded via Next.js font optimization (`next/font/google`) in `app/layout.tsx`. `font-display: swap` is implicit. There is no serif family and no `font-serif` Tailwind key: in Paper and dark, headings use `font-sans` like everything else, distinguished by weight and size, not typeface.
+
+### Three faces on the homepage and footer
+
+The homepage and the footer use three faces and nothing else, each with one job:
+
+- **Doto 900** (`font-dot`, no ROND) only for the stat numerals and the section titles.
+- **DM Sans** for words: desktop 14 / 16 / 18 (`text-ui`, `text-body`, `text-row`).
+- **IBM Plex Mono** for metadata (dates, counts, the clock, handles) at desktop 12 (`text-meta`), never a sentence.
+
+Exceptions: the wordmark (DM Sans 600, tracking -0.045em) and "/ creatives" (DM Sans italic, 300 only where it renders at 28px or more, else 400).
+
+Their sizes are the six homepage keys in `tailwind.config.ts`, each reading a `--fs-*` variable in `app/globals.css`:
+
+| Tailwind class | Variable | Desktop (from 1024px) | Phones (320 to 1023px) |
+|---|---|---|---|
+| `text-meta` | `--fs-meta` | 12px | `clamp(9.5px, 2.821vw, 12.1px)` |
+| `text-ui` | `--fs-ui` | 14px | `clamp(11.5px, 3.333vw, 14.3px)` |
+| `text-body` | `--fs-body` | 16px | `clamp(13px, 3.846vw, 16.5px)` |
+| `text-row` | `--fs-row` | 18px | `clamp(15px, 4.359vw, 18.7px)` |
+| `text-title` | `--fs-title` | `clamp(2.5rem, 1rem + 3.1vw, 4rem)` | `clamp(30px, 9.744vw, 41.8px)` |
+| `text-numeral` | `--fs-numeral` | 52px | `clamp(32.8px, 10.256vw, 44px)` |
 
 All heading elements (`h1`-`h6`) default to the sans stack via the global base styles in `globals.css` (`font-weight: 600`, `line-height: 1.1`, `letter-spacing: -0.02em`).
 
@@ -90,6 +123,10 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 ### Base grid
 
 Tailwind's default 4px base unit. All spacing in the system uses multiples of 4.
+
+### Homepage spacing scale
+
+The homepage and the footer space on one scale, 8, 16, 24, 32, 48 and 64px, as `--s-1` to `--s-6` in `app/globals.css` (Tailwind: `gap-(--s-2)`, `p-(--s-3)` and so on). From 1024px they are those fixed values. Below 1024px they scale with the screen by k = clamp(0.82, width / 390, 1.1), through `--kpx` (k as a length, `clamp(0.82px, 0.25641vw, 1.1px)`): `--s-1` is `calc(8 * var(--kpx))`, and so on. The phone-only sizes derive from `--kpx` too (`--m`, the 20k margin; `--phone-side`, `--phone-pitch`, `--phone-strip`, `--phone-arrow`, `--phone-link-row`, `--phone-tight`, `--phone-index-row`), with `--phone-max` (473px) as the phone column's cap. No component repeats the k clamp. The desktop grid is padded by `--pad` (1.25vw), declared once. The reading measure is `--measure`; never write `760px`.
 
 ### Section vertical rhythm
 
@@ -197,15 +234,12 @@ import Section from "@/components/layout/Section";
   directly with its own heading.
 - Every secondary route's `<main>` carries `pt-8 md:pt-12 pb-8 md:pb-12`.
 
-### StatsTicker, MarginNote
+### MarginNote
 
-- `StatsTicker` (`components/common/`): the intro's proof points as one slow
-  line at the reading column's width, faded at both edges. Reads `tickerStats`;
-  loop length `--duration-ticker`. Pauses on hover; static and wrapped under
-  reduced motion.
-- `MarginNote` (`components/common/`): a short handwritten note in Caveat
-  beside a homepage row, from `lib/marginNotes.ts`. Five at most. Right margin
-  from `lg`, inline below it.
+- `MarginNote` (`components/common/`): a short handwritten note in Caveat, in
+  spearmint (`text-signal`), beside a homepage row, from `lib/marginNotes.ts`.
+  Five at most. In the right margin from a 55rem content cell (a container
+  query), inline below the row otherwise.
 
 ### Bento
 
@@ -238,7 +272,7 @@ import Label from "@/components/layout/Label";
 <Label className="mb-3 block">With extra class</Label>
 ```
 
-Renders a `<span>` with `font-mono text-xs uppercase tracking-label text-subtle`.
+Renders a `<span>` with `font-label text-xs uppercase tracking-label text-subtle`.
 
 ---
 
@@ -393,7 +427,9 @@ Rules: exits animate faster than enters; keyboard surfaces (command palette, sho
 | `tailwind.config.ts` | Token mapping to Tailwind classes, font families, custom screens |
 | `app/layout.tsx` | Font loading (DM Sans, IBM Plex Mono), `MotionConfig reducedMotion="user"` |
 | `components/layout/Container.tsx` | Width-constrained wrapper |
-| `components/layout/Section.tsx` | Numbered section with eyebrow + title |
+| `components/layout/Section.tsx` | Numbered section with eyebrow + title (`/shelf`, `/swoopy`) |
+| `components/home/` | The homepage: `Hero` (the first-screen grid), `HomeSection` and `RowLink` (the sections below it) |
+| `lib/homepage/` | The homepage's copy (`content.ts`: `ROLE`, `LEDE`, the strip), grid fractions (`grid.ts`) and timeline |
 | `components/layout/Bento.tsx` | Hairline-grid card layout |
 | `components/layout/Label.tsx` | Mono eyebrow label |
 | `components/common/StackIcon.tsx` | Brand icon chips (simple-icons) |
