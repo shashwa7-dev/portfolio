@@ -1,6 +1,38 @@
 # Handoff
 
-Updated 2026-12-12 (seventh session: the intro's Chunk B, plus the badge and divider requests).
+Updated 2026-12-12 (ninth session: Chunk C landed in the eighth; this one was Shashwat's direct polish requests, a review and its fixes). Read "Now (ninth session)" first; the sections below it are history.
+
+## Now (ninth session, 2026-12-12)
+
+Branch `homepage-grid`, nothing pushed (it stacks on `homepage-removal`, also unpushed). The intro plan (`docs/superpowers/plans/2026-12-11-intro-two-column.md`) is done through **Task 8** (Task 7 `066dfc7`..`e1c160c`, Task 8 `cb3a313`, both reviewed clean; the ledger `.superpowers/sdd/2026-12-11-intro-two-column/progress.md`, git-ignored, has every ruling). **Task 9 (the docs sweep) and the whole-branch review are still to do.**
+
+This session's commits, all on Shashwat's direct requests (he opted out of brainstorming rounds and judged each on the dev server):
+
+| Commit | What |
+|---|---|
+| `1d3c4a3` | Backdrop: three baked blur copies under the sharp photo (`lib/homepage/backdropBlur.ts`, `npm run home:backdrop-blur`, freshness test), blur only where the mask already fades; grayscale kept. Timeline key: Doto title "{year} to now" over the three dot kinds, fitted to the key cell and kept inside the backdrop's clear foot; timeline and key a `--pad` above the strip. Get in touch: GitHub, LinkedIn, X as `secondary` icon Buttons beside "Copy email" (`addressFromDesktop` removed). Strip: half height (`HERO.rows.strip` 0.0525, `--phone-strip` 28k), no play/pause icon (the whole strip is an invisible pause button, WCAG 2.2.2), blur fades at both ends, no bleed past the 1600px sheet. Lede: frosted glass in the accent (oklab mixes of `--signal`, 80% over `backdrop-filter: blur(24px) saturate(160%)`, halftone `::before`), `lib/homepage/lede.test.ts` |
+| `7e5ba62` | Badge off the intro "for now": `Hero.tsx` no longer mounts it; code, tests, CSS and bundle check kept; agent memory and CLAUDE.md say so |
+| `7565bda` | Review fixes: strip durations halved (`strip` 75s, `ticker` 30s) to keep ~14px/s desktop and ~21px/s phones, `REPEATS` 3; hover pauses only on `(hover: hover)`; lede deep tone narrowed (contrast test widened to the real 81% reach and the real photo behind the glass: light 5.44, dark 8.06); reduce transparency turns the lede solid and drops the strip fades' blur; CLAUDE.md's wrong "contact cell" and deleted hologram corrected |
+
+Tried and reverted on his call: a blob drift animation on the lede (two versions; "looks bad"), the backdrop in colour.
+
+**Verified at `7565bda`** (controller): `npx vitest run` 674 pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings (baseline); `bash scripts/verify-simplification.sh` all pass; `npm run build` OK; `bash scripts/home-first-load.sh` 269049 (limit 274185); `check-starter-pack-bundle.sh` and `check-vice-hunt-bundle.sh` exit 0. Contrast over the backdrop after the strip was halved, modelled outside the repo (sharp photo, CSS grayscale, the three masks, 0.9, worst pixel per text box, 1024x640 to 1920x1080): worst light 4.61 (stat captions, 1024x640), dark 6.62; the key sits wholly in the clear foot. The script is not committed (scratchpad); see open finding 4.
+
+**Review of `1d3c4a3`** (fresh reviewer, "with fixes"): Important 1 (strip half speed), 2 (sticky hover on touch) and 4 (CLAUDE.md cell) fixed in `7565bda`; Important 3 (badge would shrink to ~80px at 1280 because the CTA block grew ~193 to ~258px) is moot while the badge is off, but **re-check `fit()` and the CLAUDE.md size estimates before remounting it**. Minor findings still open:
+1. `key.test.ts` matches the fit expression as a string; Doto's 0.6em advance (measured with @napi-rs/canvas this session: 6.6em for "2022 to now") and the one-line items are not asserted numerically.
+2. The strip's invisible button: `cursor: pointer` over the email suggests a link; an odd number of clicks leaves it paused after the mouse leaves; it blocks selecting the address. Consider `cursor: default` on hover devices or `aria-pressed`.
+3. `title={name}` duplicates `aria-label` on the icon links (matches the badge's Card.tsx).
+4. CLAUDE.md credits `backdrop.test.ts` with the backdrop's 4.5:1, but no repo test checks it; port the contrast model into a test (sharp is already used there).
+5. The CLAUDE.md Starter pack bullet still describes the badge in "the contact cell (L3 to the right edge)"; it moved to the identity cell in Task 4. Fold into Task 9.
+
+**Next step:** Task 9 of the intro plan (docs sweep: its carried items are in the "Carried to Chunk C" list below and the ledger, plus findings 4 and 5 above), then the whole-branch review (`homepage-grid` against `homepage-removal`), then ask Shashwat about pushing both branches. Separately, Shashwat asked for **logos on the timeline** (Coinbase, Polygon, ShopOS; Santul, Swoopy): not started, needs a design pass with him. Read first, in order: this section; CLAUDE.md "Homepage first screen" and "Starter pack badge"; the plan's Task 9; the ledger's last 30 lines.
+
+Gotchas from this session:
+- `app/globals.css` hunks for different features interleave, so one commit per feature needs hunk surgery; this session committed by session instead.
+- Lightning CSS emits a `var(--signal)` fallback for every `color-mix()` and keeps the real value behind `@supports`: expected, not a bug.
+- `:is()` cannot hold pseudo-elements (`:is(.a::before)` drops the whole rule); write the selectors out.
+- Never put `cat` with no input in a Bash command: it waits on stdin and hangs the call.
+
 
 ## Now: the intro on one spine, Chunks A and B of 3 done (seventh session, 2026-12-11/12)
 
@@ -36,7 +68,7 @@ Carried to Chunk C (also in the ledger):
 - **Task 9's docs sweep**: `data/agent-memory.md` ~line 119 ("5+ yrs building web apps" describing the first screen, now "5+ years"); the homepage-grid spec's stats-row wording (~line 60); CLAUDE.md "Homepage first screen" bullet; `globals.css` ~1893 comment says "higher specificity" where it is `!important`; Strip.tsx's 0.62em Doto advance is an estimate.
 - Badge minors (final review): `clearEls` read once at mount (pre-existing); no hysteresis at the hide threshold; a re-show replays the entrance and a `segLen` change rebuilds the strap at rest; at segLen 22 with a 140px card the tilted corners leave ~2px of the 16px gap (fine at the real ~50); `frost.test.ts` `DRIFT = 6` separates fresh (1.0 to 1.8) from mirrored (7.9+) copies, thin on the mirrored side; the strands' parallel test checks only the first offset.
 
-**Next step: Chunk C, Task 7** (phones in reading order, the hologram deleted), then Tasks 8 and 9, then the whole-branch review. Read first, in order: this section; the ledger `.superpowers/sdd/2026-12-11-intro-two-column/progress.md`; the plan's header, Global Constraints, Review Focus and Task 7. Resume with superpowers:subagent-driven-development (it finds the ledger through `scripts/sdd-workspace` and its `references/resuming.md`).
+**(Superseded: Tasks 7 and 8 are done; see "Now (ninth session)" at the top.)** Old next step: Chunk C, Task 7 (phones in reading order, the hologram deleted), then Tasks 8 and 9, then the whole-branch review. Read first, in order: this section; the ledger `.superpowers/sdd/2026-12-11-intro-two-column/progress.md`; the plan's header, Global Constraints, Review Focus and Task 7. Resume with superpowers:subagent-driven-development (it finds the ledger through `scripts/sdd-workspace` and its `references/resuming.md`).
 
 ## Where things stand
 
@@ -218,6 +250,7 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Open decisions for Shashwat
 
+- (Ninth session) Settled: the backdrop stays (grayscale, progressive blur); the badge is off the intro for now. Open: whether and when the badge returns (re-check its fit first); the timeline logos' design; pushing `homepage-removal` and `homepage-grid`. The items below predate this session; the backdrop-trial one is settled.
 - Backdrop trial (`516c35b`, then hero-wide in `865cae4`: radial mask from the bottom left, cleared behind the timeline and its key, opacity 0.6 light / 0.4 dark, every text region measured at 4.5:1 or better): keep, tune or revert. If kept: add its sentence to CLAUDE.md "Homepage first screen" and give it a task review (not done yet).
 - Badge margins: gap/inset are 8px (the brief said 16) so the card reaches ~135px at 1280 and ~161px at 1440 (estimates); 16px gives ~123 / ~156. The 8px is the worst case of a 120 s breeze, not the rest position.
 - Intro plan calls, approved with the plan but worth a look on screen: phone intro without margin lines (full-width hairlines, as `phone.html`); badge hung against L1, hidden under 64px of room; the spotlight over the stats row only; above 1600px the strip's band bleeds but its letters stay in the sheet; evidence lines capped at 52 characters; plus the spec's own "Builder check answers".
@@ -228,4 +261,4 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Uncommitted changes
 
-None: everything through `61fd8b9` (and this handoff) is committed on `homepage-grid`. Nothing is pushed; `homepage-removal` (phase 1) and `homepage-grid` (phase 2 plus the intro work) are both unpushed and stacked. A dev server may be running on port 3001 (`npm run dev -- -p 3001`), started at Shashwat's request; stop it when done.
+None: everything through `7565bda` and this handoff is committed on `homepage-grid`. Nothing is pushed. The dev server on port 3001 (pid 67708, started before this session at Shashwat's request) may still be running; the visual companion server was stopped.
