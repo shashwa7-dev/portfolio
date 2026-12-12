@@ -54,17 +54,22 @@ export const duration = {
    * The phone strip's loop, in seconds per run of its phrases (CSS multiplies
    * by the number of runs a sequence holds). A drift, far outside the UI
    * budget on purpose. It pauses on hover and does not run under reduced
-   * motion. Derived so the phone drift stays at about 21px/s: its words are
-   * 26.9px (56px x 0.48) and a run is about 47em, 1263px, so a sequence of
-   * two runs is 2526px, and 2526px / (2 x 60s) is 21px/s. At 40s, the old
-   * number, the larger words made it 32px/s. Its only reader is
+   * motion. Derived so the phone drift stays at about 21px/s: since the
+   * strip was halved (2026-12-12) its words are 13.4px (28px x 0.48) and a
+   * run is about 47em, 632px, so 632px / 30s is 21px/s (at 60s, the number
+   * before the halving, it fell to 10.5px/s). Its only reader is
    * `--duration-ticker` on phones (the desktop strip uses `strip`).
    */
-  ticker: 60,
+  ticker: 30,
   /** Homepage grid: the caption/strip text swap. */
   swap: 0.16,
-  /** The strip's loop, in seconds. A drift, far outside the UI budget on purpose. */
-  strip: 150,
+  /**
+   * The strip's loop, in seconds per run. A drift, far outside the UI budget
+   * on purpose. Halved with the strip (2026-12-12): a run is about 47em of
+   * words at 0.0525 x 0.48 of the hero's height, 1066px at 1440 x 900, so
+   * 75s keeps it near 14px/s on any desktop screen.
+   */
+  strip: 75,
   /** One dot of the matrix boot: its fade-in. */
   dotBoot: 0.24,
   /** One dot of a stat clip: its fade-in. */

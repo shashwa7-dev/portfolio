@@ -406,11 +406,11 @@
      mid-transition. See that file for why three seconds is allowed. */
   --duration-curtain: 1200ms;
   /* Mirrors duration.ticker in lib/motionVariants.ts (the phone strip's loop). */
-  --duration-ticker: 60s;
+  --duration-ticker: 30s;
   /* Homepage grid. Mirror duration.swap / strip / dotBoot and
      DOT_BOOT_STEP_MS in lib/motionVariants.ts. */
   --duration-swap: 160ms;
-  --duration-strip: 150s;
+  --duration-strip: 75s;
   --duration-dot-boot: 240ms;
   --dot-boot-step: 11ms;
   /* Stat clips. Mirror duration.clipDot / clipPulse, CLIP_LEAD_MS and
@@ -1228,7 +1228,8 @@ table {
   /* The gutter, 1.25% of the width up to the 1600px sheet (20px there, so it
      never drifts past the cap), shared by the first screen, the
      sections below it and the site footer. Not behind the 1024px query: the
-     strip insets its button by it at every width. */
+     still strip (reduced motion, no JavaScript) is padded by it at every
+     width. */
   .home-hero,
   .home-section,
   .site-footer {
@@ -1462,7 +1463,7 @@ table {
       isolation: isolate;
       background:
         radial-gradient(ellipse 30% 60% at 62% 55%, var(--lede-glow), transparent 70%),
-        radial-gradient(ellipse 40% 140% at 100% 40%, var(--lede-peak), transparent 75%),
+        radial-gradient(ellipse 32% 140% at 100% 50%, var(--lede-peak), transparent 75%),
         radial-gradient(ellipse 45% 110% at 70% 115%, var(--lede-low), transparent 70%),
         radial-gradient(ellipse 40% 90% at 0% 100%, var(--lede-left), transparent 70%),
         linear-gradient(
@@ -1474,6 +1475,14 @@ table {
         );
       -webkit-backdrop-filter: blur(24px) saturate(160%);
       backdrop-filter: blur(24px) saturate(160%);
+    }
+    /* Reduce transparency: the field turns solid and drops its blur. */
+    @media (prefers-reduced-transparency: reduce) {
+      .home-hero > [data-cell="lede"] {
+        --lede-glass: 100%;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
     .dark .home-hero > [data-cell="lede"] {
       --lede-1: 4%;
@@ -1560,9 +1569,10 @@ table {
     }
   }
 
-  /* The mail and copy buttons (GetInTouch.tsx), one pair. From 1024px they
-     stack at the identity cell's foot, `fit-content` wide so the badge can
-     measure the wider one's right edge. Below it they sit side by side. */
+  /* The ways to reach him (GetInTouch.tsx): "Get in touch" on its own row,
+     then Copy email and the three profile buttons (.hero-cta-row). From
+     1024px they stack at the identity cell's foot, `fit-content` wide so
+     the badge, when mounted, can measure the widest row's right edge. */
   @media (width >= 1024px) {
     .hero-ctas {
       display: flex;
@@ -1613,11 +1623,11 @@ table {
       align-items: center;
       gap: var(--s-1);
     }
-    /* Half a row each: grow from a zero basis. (The Button's own `shrink-0`
-       in the utilities layer wins over a `flex` shorthand's shrink, which is
-       why grow and basis are written alone.) No min-width, so a refused
-       copy's address (its label turns into it) keeps its width and the pair
-       wraps onto two rows rather than overflowing. */
+    /* Each row grows from a zero basis. (The Button's own `shrink-0` in the
+       utilities layer wins over a `flex` shorthand's shrink, which is why
+       grow and basis are written alone.) No min-width, so a refused copy's
+       address (its label turns into it) keeps its width and the row wraps
+       rather than overflowing. */
     .hero-ctas > * {
       flex-grow: 1;
       flex-basis: 0;
@@ -1814,6 +1824,13 @@ table {
     mask-image: linear-gradient(to var(--fade-to), #000 20%, transparent);
     pointer-events: none;
   }
+  @media (prefers-reduced-transparency: reduce) {
+    .strip::before,
+    .strip::after {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
   .strip::before { left: 0; --fade-to: right; }
   .strip::after { right: 0; --fade-to: left; }
   .strip-track {
@@ -1824,7 +1841,14 @@ table {
     /* One run per --duration-strip, however many runs a sequence holds. */
     animation: ticker-drift calc(var(--duration-strip) * var(--strip-repeats, 1)) linear infinite;
   }
-  .strip:hover .strip-track,
+  /* Hover pauses it only where hovering is real: a tap leaves :hover
+     stuck on touch screens, which would keep the strip paused after a
+     second tap meant to resume it. */
+  @media (hover: hover) {
+    .strip:hover .strip-track {
+      animation-play-state: paused;
+    }
+  }
   .strip[data-paused] .strip-track {
     animation-play-state: paused;
   }

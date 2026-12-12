@@ -8,8 +8,10 @@ import { describe, expect, it } from "vitest";
  * `--background`) and the cell's own `--lede-*` properties; color-mix is
  * done in oklab, premultiplied, as CSS does; gradient stops and layers are
  * blended in sRGB (a close model of the browser). What shows through the
- * glass is taken at its worst, pure black or pure white, so the blurred photo
- * behind can never pull the words under 4.5:1.
+ * glass is the page's paper with the backdrop photo over it at its strongest
+ * past the spine (BEHIND_PHOTO), and that photo taken at its worst, pure
+ * black or pure white, so the blurred photo can never pull the words under
+ * 4.5:1.
  */
 
 const css = readFileSync("app/globals.css", "utf8");
@@ -170,23 +172,30 @@ const dots = rule('.home-hero > [data-cell="lede"]::before {');
 const base = split(cell.match(/\n\s*background:\s*([\s\S]+?);/)![1]);
 /**
  * Where the words can be: the lede is 18px, at most 34ch, two lines, a pad
- * in from the top left. In the smallest cell (1024 x 640: 452 x 128px) that
- * is at most 72% of the width and 56% of the height.
+ * in from the top left. In the smallest cell (1024 x 640: 452 x 128px) 34ch
+ * of DM Sans runs to about 81% of the width, two lines to 56% of the height.
  */
-const TEXT = { w: 0.72, h: 0.56 };
+const TEXT = { w: 0.81, h: 0.56 };
+/**
+ * The most of the backdrop photo there is behind the lede: the cell starts at
+ * L1, past which the photo eases to 30% (the sideways mask), times its 0.9.
+ */
+const BEHIND_PHOTO = 0.3 * 0.9;
 
 describe("the lede's frosted accent field", () => {
   it.each([
     ["light", { ...root, ...props(cell) }],
     ["dark", { ...root, ...dark, ...props(cell), ...darkCell }],
-  ] as const)("%s: every colour the words can cover clears them at 4.5:1, whatever shows through the glass", (_, vars) => {
+  ] as const)("%s: every colour the words can cover clears them at 4.5:1, whatever of the photo shows through the glass", (_, vars) => {
     const paint = base.map((l) => layer(l, vars));
     const dot = colour(dots.match(/radial-gradient\(circle, (var\(--lede-dot\))/)![1], vars);
     const mask = dots.match(/mask-image: radial-gradient\(ellipse ([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%, #000 0%, transparent ([\d.]+)%\)/)!;
     const [mrx, mry, mcx, mcy, mr] = mask.slice(1).map((n) => Number(n) / 100);
     const ink = colour("hsl(var(--foreground))", vars);
     let worst = Infinity;
-    for (const behind of [[0, 0, 0, 1], [1, 1, 1, 1]] as RGBA[]) {
+    const paper = colour("hsl(var(--background))", vars);
+    const worstBehind = [0, 1].map((g) => over([g, g, g, BEHIND_PHOTO], paper));
+    for (const behind of worstBehind) {
       for (let i = 0; i <= 24; i++) {
         for (let j = 0; j <= 24; j++) {
           const [x, y] = [(TEXT.w * i) / 24, (TEXT.h * j) / 24];
@@ -212,6 +221,10 @@ describe("the lede's frosted accent field", () => {
     expect(cell).not.toMatch(/animation|will-change/);
     expect(dots).not.toMatch(/animation|will-change/);
     expect(css).not.toMatch(/lede-blob|lede-drift/);
+  });
+
+  it("turns solid, with no blur, under reduce transparency", () => {
+    expect(css).toMatch(/prefers-reduced-transparency: reduce\) \{\s*\.home-hero > \[data-cell="lede"\] \{\s*--lede-glass: 100%;\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none;/);
   });
 
   it("is frosted glass: translucent, over a static backdrop blur", () => {

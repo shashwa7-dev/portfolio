@@ -7,20 +7,17 @@ import { tickerControl } from "@/lib/ticker";
 
 /**
  * One run of the phrases is about 68 characters of Doto at 0.62em each plus
- * three stars, so about 47em wide (2100px at a 900px-tall screen, where the
- * words are 45px). The -50% drift is only seamless if one sequence covers
- * the whole strip. The words scale with the screen's height, so the run is
- * widest on tall screens, where it already exceeds the width, and the
- * narrowest run against the widest screen is a 32:9 monitor (5120 x 1440:
- * 72px words, a 3400px run): two runs, 6800px, cover it, and phones (27px
- * words, 1280px run, under 500px wide) are covered by one. The track hands
- * the count to CSS, which stretches the loop by it, so `--duration-strip`
- * stays the time for one run. Speed check: the old run (845px) took 60s, about
- * 14px/s; the new run (about 2100px at 1440 x 900) takes 150s, so the drift
- * stays about 14px/s there. Both scale with the words, so the speed is the
- * same on any desktop screen.
+ * three stars, so about 47em wide. The -50% drift is only seamless if one
+ * sequence covers the whole strip and the fade it starts past. The words are
+ * 0.0525 x 0.48 of the hero's height (since the strip was halved,
+ * 2026-12-12), so the run is narrowest on the shortest hero: 640px tall,
+ * 16px words, a 760px run, and the strip is at most the 1600px sheet plus
+ * its 64px lead. Three runs, 2280px, cover it; phones (13.4px words at k,
+ * 632px a run, under 500px wide) are covered by one. The track hands the
+ * count to CSS, which stretches the loop by it, so `--duration-strip` stays
+ * the time for one run (75s, about 14px/s on any desktop screen).
  */
-const REPEATS = 2;
+const REPEATS = 3;
 
 /** A 5 x 5 dot star (Doto has no star glyph), in the strip's dim ink. */
 function Star() {

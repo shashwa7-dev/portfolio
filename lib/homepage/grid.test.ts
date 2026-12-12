@@ -337,7 +337,7 @@ describe("grid maths", () => {
         for (let i = 1; i < order.length; i++) expect(at(order[i - 1]), order[i]).toBeLessThan(at(order[i]));
       });
 
-      it("sets the strip's words at 48% of its 56k height", () => {
+      it("sets the strip's words at 48% of its 28k height", () => {
         expect(phone(".home-hero .strip-set")).toContain("font-size: calc(28 * var(--kpx) * 0.48);");
         expect(phone('.home-hero > [data-cell="strip"]')).toContain("height: var(--phone-strip);");
         expect(css).toContain("--phone-strip: calc(28 * var(--kpx));");

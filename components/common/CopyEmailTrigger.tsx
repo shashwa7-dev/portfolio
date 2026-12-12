@@ -20,9 +20,8 @@ const ANNOUNCE_DELAY_MS = 50;
  * polite status region says what happened. Where the clipboard is missing or
  * refuses (plain http, a denied permission, an old Safari) it announces the
  * address instead and keeps the copy icon, so it never claims a copy that did
- * not happen; for sighted visitors the label turns into the address (mono,
- * as the hero's button already reads) until a later copy works, so they can
- * read it off the button. The accessible name is fixed and includes the
+ * not happen; for sighted visitors the label turns into the address until a
+ * later copy works, so they can read it off the button. The accessible name is fixed and includes the
  * visible label (the address, or "Copy email"); the icons are decoration.
  */
 export default function CopyEmailTrigger({ children, ...slot }: Omit<ComponentProps<"button">, "onClick" | "type">) {

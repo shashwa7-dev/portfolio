@@ -83,8 +83,8 @@ describe("homepage grid tokens", () => {
   it("mirrors the new motion tokens in CSS", () => {
     expect(duration.swap).toBe(0.16);
     expect(rootVar("--duration-swap")).toBe("160ms");
-    expect(duration.strip).toBe(150);
-    expect(rootVar("--duration-strip")).toBe("150s");
+    expect(duration.strip).toBe(75);
+    expect(rootVar("--duration-strip")).toBe("75s");
     expect(duration.dotBoot).toBe(0.24);
     expect(rootVar("--duration-dot-boot")).toBe("240ms");
     expect(DOT_BOOT_STEP_MS).toBe(11);
@@ -98,9 +98,9 @@ describe("homepage grid tokens", () => {
     expect(CLIP_GAP_MS).toBe(260);
     expect(rootVar("--clip-gap")).toBe("260ms");
     expect(COPY_HOLD_MS).toBe(1600);
-    // The phone strip's loop: 60s a run holds its drift near 21px/s (see motionVariants.ts).
-    expect(duration.ticker).toBe(60);
-    expect(rootVar("--duration-ticker")).toBe("60s");
+    // The phone strip's loop: 30s a run holds its drift near 21px/s since the strip was halved (see motionVariants.ts).
+    expect(duration.ticker).toBe(30);
+    expect(rootVar("--duration-ticker")).toBe("30s");
     expect("drift" in ease).toBe(false);
     expect("holoDrift" in duration).toBe(false);
   });
@@ -208,12 +208,17 @@ describe("the LED strip and the readable year glyphs", () => {
     expect(set).toMatch(/letter-spacing:\s*0\.02em/);
     expect(stripBlock).toMatch(/\.strip\s*\{[^}]*radial-gradient\(/);
     expect(stripBlock).not.toMatch(/url\(/);
+    // Hover pauses the drift only on hover devices: a tap leaves :hover stuck.
+    expect(stripBlock).toMatch(/@media \(hover: hover\) \{\s*\.strip:hover \.strip-track \{\s*animation-play-state: paused;/);
+    expect(stripBlock).not.toMatch(/\.strip:hover \.strip-track,/);
+    // Reduce transparency drops the fades' blur.
+    expect(stripBlock).toMatch(/prefers-reduced-transparency: reduce\) \{\s*\.strip::before,\s*\.strip::after \{\s*-webkit-backdrop-filter: none;/);
     // The one filter: the blur fades at both ends (Shashwat, 2026-12-12),
     // a small backdrop blur on the two edge boxes. Nothing else filters.
     const fades = stripBlock.match(/\.strip::before,\s*\.strip::after\s*\{[^}]*\}/)?.[0] ?? "";
     expect(fades).toMatch(/\n\s*backdrop-filter:\s*blur\(3px\)/);
     expect(fades).toMatch(/width:\s*var\(--strip-fade\)/);
-    expect(stripBlock.replace(fades, "")).not.toMatch(/filter:/);
+    expect(stripBlock.replace(fades, "").replace(/backdrop-filter: none;/g, "")).not.toMatch(/filter:/);
     expect(stripBlock).not.toMatch(/animation:[^;]*text-shadow|@keyframes[^{]*\{[^}]*text-shadow/);
   });
 
