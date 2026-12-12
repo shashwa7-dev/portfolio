@@ -347,7 +347,7 @@
   /* The timeline's pitch, a month. */
   --phone-pitch: calc(9 * var(--kpx));
   /* The strip's height. */
-  --phone-strip: calc(56 * var(--kpx));
+  --phone-strip: calc(28 * var(--kpx));
   /* A linked section head's arrow. */
   --phone-arrow: calc(28 * var(--kpx));
   /* A row of Say hi's grouped link card. */
@@ -1309,13 +1309,12 @@ table {
       /* L1 in px, from the sheet the hero sits on (HERO.spine of its width,
          never past the 1600px cap; vw counts the scrollbar, as the gutter does). */
       --l1: calc(min(100vw, var(--sheet-max)) * 0.303);
-      grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) max(calc(var(--hero-h) * 0.14), 120px) minmax(0, 1fr) calc(var(--hero-h) * 0.105);
+      grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) max(calc(var(--hero-h) * 0.14), 120px) minmax(0, 1fr) calc(var(--hero-h) * 0.0525);
       /* Exactly one screen: the rows share it and nothing grows it. */
       height: var(--hero-h);
       /* Clip, not hidden: never a scroll container, so focusing a control
-         the clip hides cannot scroll the first screen. Vertical only: the
-         strip's bleed past the sheet must not be clipped (overflow-x stays
-         visible; #top clips the page sideways). */
+         the clip hides cannot scroll the first screen. Vertical only
+         (overflow-x stays visible; #top clips the page sideways). */
       overflow-x: visible;
       overflow-y: clip;
       /* Its own stacking context, so the backdrop (z-index -1) stays under
@@ -1341,11 +1340,12 @@ table {
     /* The kitchen photo behind the whole first screen: one layer,
        the hero's first child, anchored to the foot of rows 1 to 4 (the
        strip's top edge) and the left edge, as tall as those rows (the strip
-       is 0.105 of --hero-h), its width following the photo. It crosses the
+       is 0.0525 of --hero-h), its width following the photo. It crosses the
        spine and the cell lines freely. z-index -1 inside the hero's own
        stacking context (isolation) puts it under every cell's content,
        hairline and the badge layer, and above nothing of the page's.
-       Grayscale, static, no blur. Three masks intersect: an ellipse strong
+       Grayscale, static, no live blur (the soft edges are baked copies,
+       below). Three masks intersect: an ellipse strong
        around him that melts away up and to the right, a sideways fade that
        eases it to 30% once past the spine (L1, the --l1 variable: the stats and the
        lede sit there over the photo's dark cabinets), and a clear foot
@@ -1358,9 +1358,10 @@ table {
       position: absolute;
       z-index: -1;
       left: 0;
-      bottom: calc(var(--hero-h) * 0.105);
-      height: calc(var(--hero-h) * 0.895);
-      width: auto;
+      bottom: calc(var(--hero-h) * 0.0525);
+      height: calc(var(--hero-h) * 0.9475);
+      width: calc(var(--hero-h) * 0.9475 * 900 / 1029);
+      aspect-ratio: 900 / 1029;
       filter: grayscale(1);
       opacity: 0.9;
       pointer-events: none;
@@ -1375,6 +1376,39 @@ table {
         linear-gradient(to top, transparent 14%, #000 30%);
       mask-composite: intersect;
     }
+    /* Progressive blur: the wrapper's four copies share its box, the
+       blurriest (about 34px) at the bottom, then 16px, 6px and the sharp
+       photo on top. The blur lives only where the wrapper's mask is already
+       fading, the way iOS blurs an edge: each copy above the bottom one is
+       opaque over him and eases out a little further than the sharper copy
+       above it, along each of the wrapper's three edges (the ellipse up and
+       to the right, past the spine, the foot), so he stays sharp and every
+       fading edge melts through 6, 16 and 34px of blur into the page. The
+       ellipse's stops are a smoothstep between --r0 and --r1; his hood's top
+       sits at about 76% of it. Baked images, no live filter, and the copies
+       only mix, so the wrapper's alpha (and the contrast it was measured
+       at) is unchanged. */
+    .home-hero .home-backdrop > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .home-hero .home-backdrop > img:not(:first-child) {
+      -webkit-mask-image:
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 var(--r0), rgb(0 0 0 / 0.844) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.25), rgb(0 0 0 / 0.5) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.5), rgb(0 0 0 / 0.156) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.75), transparent var(--r1)),
+        linear-gradient(to right, #000 calc(var(--l1) * var(--x0)), transparent calc(var(--l1) * var(--x1))),
+        linear-gradient(to top, transparent var(--y0), #000 var(--y1));
+      -webkit-mask-composite: source-in, source-in;
+      mask-image:
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 var(--r0), rgb(0 0 0 / 0.844) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.25), rgb(0 0 0 / 0.5) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.5), rgb(0 0 0 / 0.156) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.75), transparent var(--r1)),
+        linear-gradient(to right, #000 calc(var(--l1) * var(--x0)), transparent calc(var(--l1) * var(--x1))),
+        linear-gradient(to top, transparent var(--y0), #000 var(--y1));
+      mask-composite: intersect;
+    }
+    .home-hero .home-backdrop > :nth-child(2) { --r0: 84%; --r1: 98%; --x0: 1; --x1: 1.5; --y0: 12%; --y1: 20%; }
+    .home-hero .home-backdrop > :nth-child(3) { --r0: 78%; --r1: 92%; --x0: 0.9; --x1: 1.25; --y0: 16%; --y1: 26%; }
+    .home-hero .home-backdrop > :nth-child(4) { --r0: 72%; --r1: 86%; --x0: 0.8; --x1: 1.05; --y0: 20%; --y1: 32%; }
     /* Right of it, the work. Row 1: the wordmark across. The cell is a size
        container (its height is the grid row's, which size containment
        cannot change), so the row's cq units are its content box: from one
@@ -1400,6 +1434,71 @@ table {
     /* Row 2: the lede over two columns, the index in the third, a hairline
        between them (on the stats' second separator). */
     .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 1px 1px 0; }
+    /* The lede's field (Shashwat, 2026-12-12): a soft gradient in the
+       accent with a halftone screen over it, like a blurred photo through a
+       dot screen, on frosted glass: the field is --lede-glass opaque and
+       the backdrop photo behind it shows through a 24px blur, the way iOS
+       frosts a panel (one static backdrop-filter over one cell). Every
+       colour is --signal mixed (in oklab, so no hue swing on the way to the
+       warm paper) with the paper or with nothing, so it follows the theme's
+       accent. The words sit in the cell's top-left, so
+       that corner stays the field's quietest part (pale in light, deep in
+       dark) and every colour the words can cover clears them at 4.5:1 or
+       better (lib/homepage/lede.test.ts); the deep tone, the glow and the
+       dots gather to the right and the foot, away from them. Static, opaque
+       over the backdrop photo, under the hairlines. */
+    .home-hero > [data-cell="lede"] {
+      --lede-1: 5%;
+      --lede-2: 12%;
+      --lede-3: 30%;
+      --lede-4: 55%;
+      --lede-glass: 80%;
+      --lede-peak: color-mix(in oklab, var(--signal) 75%, black);
+      --lede-low: color-mix(in oklab, var(--signal) 70%, transparent);
+      --lede-left: color-mix(in oklab, var(--signal) 20%, transparent);
+      --lede-glow: rgb(255 255 255 / 0.85);
+      --lede-dot: color-mix(in oklab, color-mix(in oklab, var(--signal) 70%, black) 30%, transparent);
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse 30% 60% at 62% 55%, var(--lede-glow), transparent 70%),
+        radial-gradient(ellipse 40% 140% at 100% 40%, var(--lede-peak), transparent 75%),
+        radial-gradient(ellipse 45% 110% at 70% 115%, var(--lede-low), transparent 70%),
+        radial-gradient(ellipse 40% 90% at 0% 100%, var(--lede-left), transparent 70%),
+        linear-gradient(
+          to right,
+          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-1), hsl(var(--background))) var(--lede-glass), transparent) 0%,
+          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-2), hsl(var(--background))) var(--lede-glass), transparent) 45%,
+          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-3), hsl(var(--background))) var(--lede-glass), transparent) 75%,
+          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-4), hsl(var(--background))) var(--lede-glass), transparent) 100%
+        );
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(160%);
+    }
+    .dark .home-hero > [data-cell="lede"] {
+      --lede-1: 4%;
+      --lede-2: 9%;
+      --lede-3: 18%;
+      --lede-4: 30%;
+      --lede-peak: color-mix(in oklab, var(--signal) 35%, transparent);
+      --lede-low: color-mix(in oklab, var(--signal) 22%, transparent);
+      --lede-left: color-mix(in oklab, var(--signal) 12%, transparent);
+      --lede-glow: transparent;
+      --lede-dot: color-mix(in oklab, var(--signal) 18%, transparent);
+    }
+    /* The halftone: a 5px dot screen, strongest at the top right and gone
+       before it reaches the words. */
+    .home-hero > [data-cell="lede"]::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(circle, var(--lede-dot) 0.9px, transparent 1.3px);
+      background-size: 5px 5px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 140% at 100% 20%, #000 0%, transparent 70%);
+      mask-image: radial-gradient(ellipse 75% 140% at 100% 20%, #000 0%, transparent 70%);
+      pointer-events: none;
+    }
     .home-hero > [data-cell="index"] { grid-area: 2 / 4 / 3 / 5; border-width: 0 0 1px 0; }
     /* Row 3: a stat a column, a hairline between them. */
     .home-hero > [data-stat="reach"] { grid-area: 3 / 2; border-width: 0 1px 1px 0; }
@@ -1422,7 +1521,8 @@ table {
       flex-direction: column;
       justify-content: flex-end;
       align-items: flex-start;
-      padding: 0 var(--pad);
+      /* A pad of air above the strip: the matrix and its key sit on it. */
+      padding: 0 var(--pad) var(--pad);
     }
     /* The key, in the key cell left of the spine, its bottom on the
        timeline's bottom. It lives in the matrix's container so it shares
@@ -1431,9 +1531,23 @@ table {
        left of L1. */
     .home-hero .matrix-key {
       position: absolute;
-      bottom: 0;
+      bottom: var(--pad);
       right: calc(100% + var(--pad));
       width: calc(100% * 0.303 / 0.697 - 2 * var(--pad));
+    }
+    /* The title fits the key cell's width (Doto's advance is 0.6em, and
+       "2022 to now" is 11 of them; 100cqw is the matrix area's content box,
+       a --pad inside the timeline cell each side) and the backdrop's clear
+       foot: the title and the items, the --s-1 between them and the --pad
+       below them all sit in the bottom 14% of the photo
+       (0.9475 of --hero-h), where it is fully transparent, so no word of
+       the key lies over him. */
+    .home-hero .matrix-key-title {
+      font-size: min(
+        var(--fs-title),
+        calc(((100cqw + 2 * var(--pad)) * 0.303 / 0.697 - 2 * var(--pad)) / 6.6),
+        calc(var(--hero-h) * 0.9475 * 0.14 - 1.4 * var(--fs-ui) - var(--s-1) - var(--pad))
+      );
     }
     /* Row 5. */
     .home-hero > [data-cell="strip"] {
@@ -1441,24 +1555,8 @@ table {
       padding: 0;
       position: relative;
       isolation: isolate;
-      /* The strip is the one thing that bleeds past the sheet: its face
-         continues to both edges of the page, over the sheet's side
-         hairlines (no line through the black). Clipped to the cell's own
-         height only; #top clips the page sideways, so it never scrolls. */
-      clip-path: inset(0 -100vmax);
-    }
-    .home-hero > [data-cell="strip"]::before {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      inset-inline: calc(-1 * 100vmax);
-      z-index: -1;
-      background-color: var(--strip-bg);
-      /* The same unlit LED grid as .strip, its origin kept on the cell's left edge. */
-      background-image: radial-gradient(circle, var(--strip-led-off) 1.6px, transparent 1.8px);
-      background-size: 7px 7px;
-      background-position: 100vmax 0;
-      pointer-events: none;
+      /* As wide as the sheet and no wider: past 1600px it ends on the
+         sheet's side hairlines, its blur fades at the sheet's edges. */
     }
   }
 
@@ -1524,6 +1622,11 @@ table {
       flex-grow: 1;
       flex-basis: 0;
     }
+    /* "Get in touch" takes the first line alone; the copy button and the
+       three profile buttons share the second, the copy button taking the
+       room the icons leave. */
+    .hero-ctas > .hero-cta-row { flex-basis: 100%; }
+    .hero-cta-row > :first-child { flex-grow: 1; }
     /* The wordmark row, fitted by its own CSS (.home-mark-row) between the
        cell's content edges: the cell's container is its inline size, the
        height follows the text, so there is no height cap. */
@@ -1592,7 +1695,7 @@ table {
     .home-hero .matrix-area {
       display: flex;
       flex-direction: column;
-      padding: var(--m) 0 0;
+      padding: var(--m) 0;
       --mx-pitch: var(--phone-pitch);
     }
     .home-hero .matrix-key {
@@ -1634,7 +1737,7 @@ table {
     }
     .home-hero .matrix-svg { flex-shrink: 0; }
 
-    /* The strip: 56px at k, whole pixels, on the phone loop's time. */
+    /* The strip: 28px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
       height: var(--phone-strip);
       height: round(var(--phone-strip), 1px);
@@ -1642,10 +1745,9 @@ table {
       border-width: 0;
     }
     .home-hero .strip {
-      --strip-lead: calc(var(--m) + var(--strip-toggle) + var(--s-3));
+      --strip-fade: var(--s-4);
     }
-    .home-hero .strip-toggle { left: var(--m); }
-    .home-hero .strip-set { font-size: calc(56 * var(--kpx) * 0.48); }
+    .home-hero .strip-set { font-size: calc(28 * var(--kpx) * 0.48); }
     .home-hero .strip-track {
       animation-duration: calc(var(--duration-ticker) * var(--strip-repeats, 1));
     }
@@ -1672,15 +1774,13 @@ table {
   /* The strip: a slow drift of the sequence, rendered twice for a seamless
      -50% loop. Each sequence repeats its run of phrases (Strip.tsx REPEATS)
      so that one sequence is always wider than the strip; otherwise the
-     track's end would come into view. Hover and the button pause it
-     (WCAG 2.2.2). The button sits at the left end, one pad in, clear of the
-     chat bubble in the bottom-right corner; the text starts past it and
-     drifts under a fade in the strip's own black, so it is covered, never
-     read through the button. */
+     track's end would come into view. Hover pauses it, and the strip itself
+     is the pause button for touch and keyboard (WCAG 2.2.2): no icon, a
+     click or tap anywhere on it, or Space and Enter once focused. The text
+     starts past the left fade and drifts under a blur fade at each end. */
   .strip {
-    --strip-toggle: 28px;
-    /* The button and the fade after it, where the drift starts. */
-    --strip-lead: calc(var(--pad) + var(--strip-toggle) + var(--s-3));
+    /* The blur fade's width at each end; the drift starts past the left one. */
+    --strip-fade: var(--s-6);
     position: relative;
     /* The fade and the button stack inside the strip only. */
     isolation: isolate;
@@ -1694,20 +1794,33 @@ table {
     background-size: 7px 7px;
     color: var(--strip-fg);
   }
-  .strip::before {
+  /* A blur fade at each end: the words soften as they fade into the
+     strip's black, the way they enter and leave. Each end blurs what is
+     under it through a mask that eases from full at the edge to none
+     (backdrop-filter over two small boxes, cheap), over a gradient to the
+     strip's own black. */
+  .strip::before,
+  .strip::after {
     content: "";
     position: absolute;
-    inset: 0 auto 0 0;
+    top: 0;
+    bottom: 0;
     z-index: 1;
-    width: var(--strip-lead);
-    background: linear-gradient(to right, var(--strip-bg) calc(100% - var(--s-3)), transparent);
+    width: var(--strip-fade);
+    background: linear-gradient(to var(--fade-to), var(--strip-bg), transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    -webkit-mask-image: linear-gradient(to var(--fade-to), #000 20%, transparent);
+    mask-image: linear-gradient(to var(--fade-to), #000 20%, transparent);
     pointer-events: none;
   }
+  .strip::before { left: 0; --fade-to: right; }
+  .strip::after { right: 0; --fade-to: left; }
   .strip-track {
     display: flex;
     width: max-content;
     /* A margin, not padding: the -50% loop is of the track's own width. */
-    margin-left: var(--strip-lead);
+    margin-left: var(--strip-fade);
     /* One run per --duration-strip, however many runs a sequence holds. */
     animation: ticker-drift calc(var(--duration-strip) * var(--strip-repeats, 1)) linear infinite;
   }
@@ -1723,8 +1836,8 @@ table {
   .strip-set {
     align-items: center;
     white-space: nowrap;
-    /* About 48% of the strip's height (0.105 of --hero-h, 56px at k on phones). */
-    font-size: calc(var(--hero-h) * 0.105 * 0.48);
+    /* About 48% of the strip's height (0.0525 of --hero-h, 28px at k on phones). */
+    font-size: calc(var(--hero-h) * 0.0525 * 0.48);
     line-height: 1.4;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -1744,26 +1857,14 @@ table {
     color: var(--strip-dim);
     text-shadow: none;
   }
+  /* The pause button: the whole strip, invisible, its ring inset (the
+     strip clips what overflows it). */
   .strip-toggle {
     position: absolute;
-    top: 50%;
-    left: var(--pad);
+    inset: 0;
     z-index: 2;
-    display: grid;
-    place-items: center;
-    width: var(--strip-toggle);
-    height: var(--strip-toggle);
-    margin-top: calc(var(--strip-toggle) / -2);
-    border-radius: calc(var(--radius) - 4px);
-    background: var(--strip-bg);
-    color: var(--strip-dim);
-    transition: color var(--duration-fast) var(--ease-out);
+    cursor: pointer;
   }
-  .strip-toggle:hover {
-    color: var(--strip-fg);
-  }
-  /* Inset, inside the button's own box: the strip below 1024px is barely
-     taller than the button, and the strip clips what overflows it. */
   .strip-toggle:focus-visible {
     outline: 2px solid var(--strip-fg);
     outline-offset: -2px;
@@ -1776,6 +1877,7 @@ table {
       margin-left: 0;
     }
     .strip::before,
+    .strip::after,
     .strip-track [data-strip-copy],
     .strip-track [data-strip-repeat],
     .strip-toggle {
@@ -1808,6 +1910,7 @@ table {
     margin-left: 0;
   }
   body:has(.no-script) .strip::before,
+  body:has(.no-script) .strip::after,
   body:has(.no-script) :is(.strip-track [data-strip-copy], .strip-track [data-strip-repeat], .strip-toggle) {
     display: none;
   }
@@ -2049,19 +2152,33 @@ table {
   }
   [data-hero][data-focus="reach"] .matrix-leader { opacity: 1; }
 
-  /* The key: what the matrix spans on its own line, then each item led by
-     a dot. DM Sans at text-ui (14px, scaled below 1024px): the labels are
-     words. Items sit --s-3 apart and wrap to a second row when the cell is
-     narrow (about 250px of items against 284px at 1024px). */
-  .matrix-key {
+  /* The copy button and the three profile buttons (GetInTouch.tsx), one
+     row, --s-1 apart like the stack. */
+  .hero-cta-row {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--s-3);
-    row-gap: var(--s-1);
+    gap: var(--s-1);
   }
-  .matrix-key-span {
-    flex-basis: 100%;
-    color: hsl(var(--subtle));
+
+  /* The key, as the timeline's head: the span as a Doto title, one line,
+     solid, as the label cells below set theirs; then the items in words,
+     DM Sans at text-ui in --muted-foreground, --s-2 apart on one line (they
+     wrap only on the narrowest phones), --s-1 below the title. */
+  .matrix-key {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+  .matrix-key-title {
+    font-size: var(--fs-title);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .matrix-key-items {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-2);
+    row-gap: var(--s-1);
   }
   /* Dot and label share a centre line, --s-1 apart. */
   .matrix-key [data-key] {
@@ -2655,8 +2772,7 @@ table {
     }
   }
 }
-/* A card thrown past the screen edge, or the strip's bleed past the sheet,
-   must never widen the page. */
+/* A card thrown past the screen edge must never widen the page. */
 #top {
   overflow-x: clip;
 }

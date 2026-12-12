@@ -24,10 +24,12 @@ describe("the badge carries the socials", () => {
 
   // components/home/ now holds the sections below the hero too; Say hi, the
   // page's last section, lists the profiles as link cards by design (spec
-  // docs/superpowers/specs/2026-12-10-homepage-grid-design.md). Every other
-  // file there must not.
-  it("is the only home of the socials in the hero", () => {
-    for (const file of readdirSync(join("components", "home")).filter((f) => f !== "SayHi.tsx")) {
+  // docs/superpowers/specs/2026-12-10-homepage-grid-design.md), and since
+  // 2026-12-12 (Shashwat's pick) the hero's Get in touch block ends in an
+  // "Elsewhere" row of the same profiles (lib/homepage/elsewhere.test.ts).
+  // Every other file there must not list them.
+  it("lists the socials only in the badge, Get in touch and Say hi", () => {
+    for (const file of readdirSync(join("components", "home")).filter((f) => f !== "SayHi.tsx" && f !== "GetInTouch.tsx")) {
       expect(read("components", "home", file), file).not.toContain("socialLinks");
     }
   });

@@ -135,26 +135,30 @@ const KEY = [
 ] as const;
 
 /**
- * The matrix's key: what the matrix spans ("2022 to now, a dot a month", its
- * own line), then each kind of dot, led by one matrix cell at the matrix's
- * own pitch (at least 12px). Inside the matrix's container, so it shares that pitch; from
- * 1024px CSS places it in the key cell left of the spine, its bottom on the
- * timeline's bottom, and below 1024px above the matrix. Hidden from screen
- * readers with the matrix it explains; the list under the matrix carries
- * the same facts.
+ * The matrix's key, set as the timeline's own head: the span as a Doto title
+ * ("2022 to now", as the label cells below set theirs), then each kind of
+ * dot in words, led by one matrix cell at the matrix's own
+ * pitch (at least 12px). Inside the matrix's container, so it shares that
+ * pitch; from 1024px CSS places it in the key cell left of the spine, its
+ * bottom on the timeline's bottom and its whole height inside the
+ * backdrop's clear foot (the title shrinks to fit), and below 1024px above
+ * the matrix. Hidden from screen readers with the matrix it explains; the
+ * list under the matrix carries the same facts.
  */
 function MatrixKey({ startYear }: { startYear: number }) {
   return (
-    <p aria-hidden className="matrix-key text-ui">
-      <span className="matrix-key-span">{startYear} to now, a dot a month</span>
-      {KEY.map((k) => (
-        <span key={k.kind} data-key={k.kind}>
-          <svg aria-hidden viewBox={`0 0 ${CELL} ${CELL}`} width={CELL} height={CELL}>
-            <circle cx={at(0)} cy={at(0)} r={radius(k.kind)} />
-          </svg>
-          {k.label}
-        </span>
-      ))}
+    <p aria-hidden className="matrix-key">
+      <span className="matrix-key-title font-dot text-foreground">{startYear} to now</span>
+      <span className="matrix-key-items text-ui">
+        {KEY.map((k) => (
+          <span key={k.kind} data-key={k.kind}>
+            <svg aria-hidden viewBox={`0 0 ${CELL} ${CELL}`} width={CELL} height={CELL}>
+              <circle cx={at(0)} cy={at(0)} r={radius(k.kind)} />
+            </svg>
+            {k.label}
+          </span>
+        ))}
+      </span>
     </p>
   );
 }

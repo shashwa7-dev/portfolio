@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { Pause, Play } from "@phosphor-icons/react/ssr";
 import { STRIP_PHRASES } from "@/lib/homepage/content";
 import { contactEmail } from "@/lib/siteLinks";
 import { tickerControl } from "@/lib/ticker";
@@ -67,8 +66,8 @@ function Sequence({ copy }: { copy?: boolean }) {
  * The band at the foot of the first screen: availability, focus, place and
  * address, drifting slowly. The sequence is rendered twice so the -50% loop
  * has no seam; everything but its first run is hidden from assistive tech.
- * Hover pauses it, and the button pauses it for touch and keyboard (WCAG
- * 2.2.2); the button sits at the left end, clear of the chat bubble. Under
+ * Hover pauses it, and the strip itself is an invisible button that pauses
+ * it for touch and keyboard (WCAG 2.2.2): no icon, the whole strip. Under
  * reduced motion it stands still on one run, the repeats and the button go,
  * and phrases that do not fit on the line are dropped whole. Without
  * JavaScript the button cannot work, so the strip takes the same still
@@ -77,21 +76,14 @@ function Sequence({ copy }: { copy?: boolean }) {
 export default function Strip() {
   const [paused, setPaused] = useState(false);
   const control = tickerControl(paused);
-  const Icon = control.icon === "pause" ? Pause : Play;
   return (
     <div className="strip" data-paused={paused || undefined}>
       <div className="strip-track" style={{ "--strip-repeats": REPEATS } as CSSProperties}>
         <Sequence />
         <Sequence copy />
       </div>
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        aria-label={control.label}
-        className="strip-toggle"
-      >
-        <Icon aria-hidden weight="fill" className="size-3.5" />
-      </button>
+      {/* The whole strip is the button: no icon (Shashwat, 2026-12-12). */}
+      <button type="button" onClick={() => setPaused((p) => !p)} aria-label={control.label} className="strip-toggle" />
     </div>
   );
 }

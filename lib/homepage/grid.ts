@@ -11,7 +11,7 @@ export const HERO = {
   /** L1; the content columns are three equal thirds of the rest. */
   spine: 0.303,
   /** Fractions of --hero-h; the timeline row is 1fr. */
-  rows: { mark: 0.3, lede: 0.2, stats: 0.14, strip: 0.105 },
+  rows: { mark: 0.3, lede: 0.2, stats: 0.14, strip: 0.0525 },
   /** The stats row's floor, px: at 640px tall 14% is too little for a numeral and its label. */
   statsMin: 120,
   /** --pad: min(1.25vw, 20px). The cap is wired with the 1600px sheet. */

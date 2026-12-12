@@ -229,12 +229,14 @@ describe("grid maths", () => {
 
     it("keeps the key in the key cell, on the timeline's bottom, its first line rendered", () => {
       const key = rules(".home-hero .matrix-key").join("");
-      expect(key).toMatch(/(?<![\w-])bottom: 0;/);
+      expect(key).toMatch(/(?<![\w-])bottom: var\(--pad\);/);
+      // The matrix sits a pad above the strip too.
+      expect(rules(".home-hero .matrix-area").some((b) => b.includes("padding: 0 var(--pad) var(--pad);"))).toBe(true);
       // 100% is the timeline cell (L1 to the edge): this is the key cell less a pad each side.
       expect(key).toContain(
         `width: calc(100% * ${HERO.spine} / ${(1 - HERO.spine).toFixed(3)} - 2 * var(--pad));`,
       );
-      expect(readFileSync("components/home/Matrix.tsx", "utf8")).toContain("to now, a dot a month");
+      expect(readFileSync("components/home/Matrix.tsx", "utf8")).toMatch(/matrix-key-title[^>]*>\{startYear\} to now</);
     });
 
     it("starts the 1M+ leader inside the timeline cell, under the stats", () => {
@@ -336,9 +338,9 @@ describe("grid maths", () => {
       });
 
       it("sets the strip's words at 48% of its 56k height", () => {
-        expect(phone(".home-hero .strip-set")).toContain("font-size: calc(56 * var(--kpx) * 0.48);");
+        expect(phone(".home-hero .strip-set")).toContain("font-size: calc(28 * var(--kpx) * 0.48);");
         expect(phone('.home-hero > [data-cell="strip"]')).toContain("height: var(--phone-strip);");
-        expect(css).toContain("--phone-strip: calc(56 * var(--kpx));");
+        expect(css).toContain("--phone-strip: calc(28 * var(--kpx));");
       });
     });
 
@@ -395,23 +397,20 @@ describe("the 1600px sheet (spec 2026-12-11-intro-two-column, Max width)", () =>
     for (const s of sheets) expect(s).not.toContain("<Navbar");
   });
 
-  it("clips the page sideways at #top, so the strip's bleed never scrolls it", () => {
+  it("clips the page sideways at #top, so nothing thrown past the edge scrolls it", () => {
     expect(body("#top")).toContain("overflow-x: clip;");
   });
 
-  it("bleeds the strip past the sheet with a pseudo-element and a clip-path, never 100vw", () => {
+  it("keeps the strip inside the sheet: no bleed layer, no clip-path, no viewport widths (Shashwat, 2026-12-12)", () => {
     const cell = body('.home-hero > [data-cell="strip"]');
-    expect(cell).toContain("clip-path: inset(0 -100vmax);");
-    const bleed = body('.home-hero > [data-cell="strip"]::before');
-    expect(bleed).toContain("inset-inline: calc(-1 * 100vmax);");
-    expect(bleed).toContain("var(--strip-bg)");
-    expect(bleed).toContain("var(--strip-led-off)");
+    expect(cell).toContain("grid-area: 5 / 1 / 6 / 5;");
+    expect(cell).not.toMatch(/clip-path|100vmax|100vw/);
+    expect(css).not.toContain('[data-cell="strip"]::before');
     const stripRules = [...css.matchAll(/[^{}]*\.strip[^{}]*\{[^}]*\}/g)].map((m) => m[0]).join("\n");
-    expect(stripRules).not.toMatch(/100vw/);
-    expect(cell).not.toMatch(/100vw/);
+    expect(stripRules).not.toMatch(/100vw|100vmax/);
   });
 
-  it("lets the hero overflow sideways (the bleed) and clips it vertically", () => {
+  it("clips the hero vertically, never as a scroll container", () => {
     const hero = css.match(/\.home-hero \{[^}]*--hero-h:[^}]*\}/)?.[0] ?? "";
     expect(hero).toContain("overflow-y: clip;");
     expect(hero).not.toMatch(/overflow-x: (?!visible)/);

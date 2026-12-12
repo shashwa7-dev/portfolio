@@ -208,7 +208,12 @@ describe("the LED strip and the readable year glyphs", () => {
     expect(set).toMatch(/letter-spacing:\s*0\.02em/);
     expect(stripBlock).toMatch(/\.strip\s*\{[^}]*radial-gradient\(/);
     expect(stripBlock).not.toMatch(/url\(/);
-    expect(stripBlock).not.toMatch(/filter:/);
+    // The one filter: the blur fades at both ends (Shashwat, 2026-12-12),
+    // a small backdrop blur on the two edge boxes. Nothing else filters.
+    const fades = stripBlock.match(/\.strip::before,\s*\.strip::after\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(fades).toMatch(/\n\s*backdrop-filter:\s*blur\(3px\)/);
+    expect(fades).toMatch(/width:\s*var\(--strip-fade\)/);
+    expect(stripBlock.replace(fades, "")).not.toMatch(/filter:/);
     expect(stripBlock).not.toMatch(/animation:[^;]*text-shadow|@keyframes[^{]*\{[^}]*text-shadow/);
   });
 

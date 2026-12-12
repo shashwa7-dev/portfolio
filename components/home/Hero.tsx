@@ -52,10 +52,17 @@ export default function Hero() {
   });
   return (
     <HeroInteractions data-hero aria-label="Introduction" className="home-hero">
-      {/* The kitchen photo behind the whole first screen (trial): decorative,
-          masked and placed by CSS from 1024px, under every cell. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative CSS-masked backdrop, off the LCP path */}
-      <img src="/home/backdrop-kitchen.webp" alt="" aria-hidden width={900} height={1029} loading="lazy" decoding="async" className="home-backdrop" />
+      {/* The kitchen photo behind the whole first screen: decorative, masked
+          and placed by CSS from 1024px, under every cell. Four copies
+          stacked, blurriest at the bottom and the sharp one on top, so the
+          fading edges melt into soft focus (CSS masks crossfade them; the
+          copies are baked by npm run home:backdrop-blur). */}
+      <div aria-hidden className="home-backdrop">
+        {["-b3", "-b2", "-b1", ""].map((suffix) => (
+          // eslint-disable-next-line @next/next/no-img-element -- decorative CSS-masked backdrop, off the LCP path
+          <img key={suffix} src={`/home/backdrop-kitchen${suffix}.webp`} alt="" width={900} height={1029} loading="lazy" decoding="async" />
+        ))}
+      </div>
       <div data-cell="identity" data-badge-cell className="home-cell">
         <Identity />
       </div>
