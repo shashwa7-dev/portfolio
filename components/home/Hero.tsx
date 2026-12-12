@@ -6,7 +6,6 @@ import Matrix from "@/components/home/Matrix";
 import Stats from "@/components/home/Stats";
 import Strip from "@/components/home/Strip";
 import Wordmark from "@/components/home/Wordmark";
-import StarterPackMount from "@/components/starter-pack/StarterPackMount";
 import { LEDE } from "@/lib/homepage/content";
 import { buildTimeline } from "@/lib/homepage/timeline";
 import { sideProjects } from "@/lib/projectsData";
@@ -89,14 +88,11 @@ export default function Hero() {
       {/* Hides the global dock until the visitor is past 85% of this screen. */}
       <DockAway />
 
-      {/* The starter pack badge (desktop only), measured against the
-          identity cell, its name block and its buttons. Last, so its links
-          and toggle follow the hero's own in tab order. Takes no layout
-          space; only the card takes the pointer. Contents:
-          lib/starter-pack/config.ts. */}
-      <div className="home-badge">
-        <StarterPackMount variant="hang" />
-      </div>
+      {/* The starter pack badge is off the intro for now (Shashwat,
+          2026-12-12); its code stays in components/starter-pack/. To bring
+          it back, mount it here, last, so its links follow the hero's in
+          tab order: <div className="home-badge"><StarterPackMount
+          variant="hang" /></div>. */}
     </HeroInteractions>
   );
 }
