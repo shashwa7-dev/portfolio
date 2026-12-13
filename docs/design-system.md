@@ -40,7 +40,7 @@ Full colours, not HSL triplets, so they are read as `var(--token)` (Tailwind: `t
 | `--line` | `border-line` | `hsl(35 10% 87%)` | `hsl(30 6% 18%)` | The grid's hairlines: each cell's own 1px border (L3 beside the matrix is a 1px background on it), so no line runs through text |
 | `--line-soft` | `border-line-soft` | `hsl(35 10% 92%)` | `hsl(30 6% 13%)` | Quieter rules inside a section: between rows (`RowLink`, the questions) and between Say hi's grouped link rows on phones |
 
-The same block holds the timeline's dot colours (`--dot-off`, `--dot-year`) and `--cell-hover`. There is no amber on the homepage or the footer (verify check C34); `--signal` replaced it, margin notes included. `--accent` is not touched by it.
+The same block holds the timeline's dot colours (`--dot-off`, `--dot-span`, and the year glyphs' `--dot-year` and the hovered `--dot-year-strong`: light `hsl(35 10% 68%)` and `hsl(35 9% 56%)`, dark `hsl(30 6% 30%)` and `hsl(30 6% 40%)`), `--cell-hover`, `--sheet-max` (the 1600px cap, below) and the strip's colours: `--strip-bg` (the panel), `--strip-fg` (words), `--strip-dim` (the star separators), `--strip-led-off` (the unlit dot grid, a static 7px pitch) and `--strip-lit` (`#22c7ad` in both themes, the lit phrases). The strip is a black LED panel in both themes, with a blur fade at each end (`--strip-fade`, `--s-6` on desktop and `--s-4` on phones); it ends on the sheet's edges and has no play or pause icon, the whole strip being the button. There is no amber on the homepage or the footer (verify check C34); `--signal` replaced it, margin notes included. `--accent` is not touched by it.
 
 ### Rules
 
@@ -126,7 +126,11 @@ Tailwind's default 4px base unit. All spacing in the system uses multiples of 4.
 
 ### Homepage spacing scale
 
-The homepage and the footer space on one scale, 8, 16, 24, 32, 48 and 64px, as `--s-1` to `--s-6` in `app/globals.css` (Tailwind: `gap-(--s-2)`, `p-(--s-3)` and so on). From 1024px they are those fixed values. Below 1024px they scale with the screen by k = clamp(0.82, width / 390, 1.1), through `--kpx` (k as a length, `clamp(0.82px, 0.25641vw, 1.1px)`): `--s-1` is `calc(8 * var(--kpx))`, and so on. The phone-only sizes derive from `--kpx` too (`--m`, the 20k margin; `--phone-side`, `--phone-pitch`, `--phone-strip`, `--phone-arrow`, `--phone-link-row`, `--phone-tight`, `--phone-index-row`), with `--phone-max` (473px) as the phone column's cap. No component repeats the k clamp. The desktop grid is padded by `--pad` (1.25vw), declared once. The reading measure is `--measure`; never write `760px`.
+The homepage and the footer space on one scale, 8, 16, 24, 32, 48 and 64px, as `--s-1` to `--s-6` in `app/globals.css` (Tailwind: `gap-(--s-2)`, `p-(--s-3)` and so on). From 1024px they are those fixed values. Below 1024px they scale with the screen by k = clamp(0.82, width / 390, 1.1), through `--kpx` (k as a length, `clamp(0.82px, 0.25641vw, 1.1px)`): `--s-1` is `calc(8 * var(--kpx))`, and so on. The phone-only sizes derive from `--kpx` too (`--m`, the 20k margin; `--phone-side`, `--phone-pitch`, `--phone-strip`, `--phone-arrow`, `--phone-link-row`, `--phone-tight`), with `--phone-max` (473px) as the phone column's cap. No component repeats the k clamp. The desktop grid is padded by `--pad` (`min(1.25vw, 20px)`), declared once for the first screen, the sections and the footer. The reading measure is `--measure`; never write `760px`.
+
+### The sheet
+
+The site is capped at a 1600px sheet (`--sheet-max`, `.sheet` in `app/globals.css`): `app/layout.tsx` wraps the page and the footer in one each, stacked with no gap so the side hairlines run on, and the dock sits outside both. Up to 1600px the sheet is the viewport. Above it the paper continues and each sheet gets a 1px `--line` hairline on each side. The gutter is capped to match (`--pad` is 20px at 1600px) and the hero's L1 is `0.303 x min(100vw, --sheet-max)`, so nothing on the first screen drifts past the cap.
 
 ### Section vertical rhythm
 
@@ -395,6 +399,8 @@ Durations live in `lib/motionVariants.ts` as the `duration` export and are mirro
 - `duration.med` (`300ms`): crossfades, opacity beats
 - `duration.slow` (`240ms`): reveals, page-level entrances
 - `duration.hero` (`500ms`): the 404 page sequence, the one sanctioned exception
+- `duration.strip` (`75s`, `--duration-strip`): one run of the strip's phrases on desktop; `duration.ticker` (`30s`, `--duration-ticker`) is the phone strip's
+- Stat clips (`StatClip.tsx`): `--duration-clip-dot` (240ms, one dot's entrance), `--duration-clip-pulse` (2.4s, the signal dot's pulse), `--clip-lead` (300ms, the wait after the matrix boot) and `--clip-gap` (260ms, between clips), mirrored from `duration.clipDot`, `duration.clipPulse`, `CLIP_LEAD_MS` and `CLIP_GAP_MS` in `lib/motionVariants.ts`. The numbers never move: it is not a count-up, and the pulse pauses while the hero is off screen (`data-idle`)
 
 ### Common animation patterns
 

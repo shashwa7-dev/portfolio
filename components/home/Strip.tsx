@@ -6,7 +6,7 @@ import { contactEmail } from "@/lib/siteLinks";
 import { tickerControl } from "@/lib/ticker";
 
 /**
- * One run of the phrases is about 68 characters of Doto at 0.62em each plus
+ * One run of the phrases is about 68 characters of Doto, each 0.6em of advance plus 0.02em of tracking (0.62em), plus
  * three stars, so about 47em wide. The -50% drift is only seamless if one
  * sequence covers the whole strip and the fade it starts past. The words are
  * 0.0525 x 0.48 of the hero's height (since the strip was halved,

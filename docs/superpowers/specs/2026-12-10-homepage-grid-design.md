@@ -1,5 +1,7 @@
 # Homepage on a grid: design
 
+> Superseded in part (2026-12-12): `docs/superpowers/specs/2026-12-11-intro-two-column-design.md` replaces this spec's "Desktop" first screen and its phone first screen (one spine, fixed-height rows, the sheet, the strip). The rest (type, sections, footer rules, motion) stands unless that spec says otherwise.
+
 Date: 2026-12-10. Status: approved by Shashwat on 2026-12-10 (look in the visual companion, doc to start building; he will read it in full later).
 
 Reference mockups (open in a browser; they are throwaway HTML, not code to port):
@@ -91,7 +93,7 @@ A soft cell highlight follows the pointer (snaps to the cell under it, 150ms, th
 - **Wordmark (L1 to L2, sitting on base):** "offcod8." in DM Sans 600, letter-spacing -0.045em, its **ink** (not its box) fitted exactly between L1+pad and L2-pad using canvas `measureText` bounding boxes, baseline 2% of its size above the line; the full stop in the accent. **"/ creatives"** in DM Sans 300 italic, about 0.34 of the wordmark size (shrunk if needed to fit L2 to L3), on the same baseline, starting at L2+pad.
 - **Lede (L1 to L3, merged cell under base):** "I build interfaces that scale to millions and still feel hand-made." Sans 18, line-height 1.5, max about 34ch.
 - **Index (L4 to edge, under base):** Work · Projects · Writing · Coffee, sans 16, each with a mono 12 count on the right, derived from the data, two digits ("03" in the mockup; Coffee shows "↗"), 28px rows, underline-on-hover.
-- **Stats row (L1 to edge, r4 to floor):** three cells split on L2 and L4. Each: the number in Doto 900 (~52px) at the cell's top-left, a mono 12 caption under it: **1M+ users reached · 12+ products shipped · 5+ yrs building web apps** (wording and values from `lib/stats.ts`, which already says "5+ yrs"; the mockups' "5 yrs" is superseded; "30+ AI models shipped" is not shown). Below them, across all three cells, the dot-matrix timeline (next section).
+- **Stats row (L1 to edge, r4 to floor):** three cells split on L2 and L4. Each: the number in Doto 900 (~52px) at the cell's top-left, a mono 12 caption under it: **1M+ users · 12+ shipped · 5+ years** (the captions are `heroStats` in `lib/stats.ts`: `c` is "users", "shipped", "years"; the mockups' "5 yrs" is superseded; "30+ AI models shipped" is not shown). Below them, across all three cells, the dot-matrix timeline (next section).
 - **Strip (floor to bottom, 7.7% of the height, i.e. of max(100dvh, 640px); was ~11%, cut 30% on 2026-12-10):** black band, a slow ticker: "Open to work * Design engineer for AI and Web3 teams * contact@shashwa7.in" (shortened 2026-12-11, see `2026-12-11-intro-two-column-design.md`) (phrases sans 14, the address mono 12, asterisks muted). Pauses on hover; static under reduced motion. Needs a keyboard-reachable pause (WCAG 2.2.2) if it keeps moving.
 
 ### The dot-matrix timeline

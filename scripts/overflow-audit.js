@@ -7,7 +7,8 @@
  *   1. Open the homepage (`npm run dev`, then http://localhost:3001/) in
  *      Chrome and open DevTools. Turn on device mode (Cmd+Shift+M).
  *   2. Set the viewport to each of these sizes in turn:
- *        320x568, 375x667, 375x812, 390x844, 430x932, and 1024x768.
+ *        320x568, 375x667, 375x812, 390x844, 430x932 and 1024x768, and the
+ *        short desktops 1024x640, 1280x690, 1440x640 and 1470x830.
  *   3. Paste this whole file into the Console and press Enter. Read the
  *      count it logs last: it should be 0. Each offender is logged above it
  *      with the reason and the element (hover it to see it on the page).
@@ -24,6 +25,12 @@
  * timeline's tooltip (`.hero-tip`), visually hidden text (`.sr-only`, such
  * as the timeline's list of ships: 1px wide, so its text always "spills"),
  * the inside of a closed <details>, and anything with no width (hidden).
+ *
+ * From 1024px it also checks the first screen's height: `[data-hero]` is
+ * exactly --hero-h tall and never grows, so its `scrollHeight` must equal its
+ * `clientHeight` (a cell or the matrix growing the grid shows up here, and
+ * is logged as an offender). Below 1024px the hero is a stack of several
+ * screens, so the check does not apply.
  */
 (() => {
   const SKIP = ".strip, svg, .hero-tip, .sr-only";
@@ -42,6 +49,12 @@
         el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === "visible" && el.clientWidth > 0;
       if (out || spill) offenders.push({ el, why: out ? "sticks out of the viewport" : "spills its own box" });
     }
+  }
+  // The first screen never grows (HERO in lib/homepage/grid.ts): from 1024px a
+  // scrollHeight past the clientHeight means a cell is taller than its row.
+  const hero = document.querySelector("[data-hero]");
+  if (hero && viewW >= 1024 && hero.scrollHeight !== hero.clientHeight) {
+    offenders.push({ el: hero, why: `first screen grew (scrollHeight ${hero.scrollHeight} != clientHeight ${hero.clientHeight})` });
   }
   for (const { el, why } of offenders) console.log(why, el);
   console.log(`overflow audit at ${viewW}px: ${offenders.length} element${offenders.length === 1 ? "" : "s"} overflow`);

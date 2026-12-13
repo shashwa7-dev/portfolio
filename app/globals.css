@@ -2679,9 +2679,8 @@ table {
 }
 /* ── Site footer ────────────────────────────────────────────────────────────
    components/Footer.tsx, on every route. From 1024px four cells on its own
-   fractions (30.3%, the hero's L1, then the old grid's L2 and L4, pinned
-   by lib/homepage/grid.test.ts until the intro plan's Task 8 settles them),
-   a --line rule on top and hairlines between the cells (each cell's right
+   fractions (30.3%, the hero's L1, then three equal columns, as the hero's
+   own, pinned by lib/homepage/grid.test.ts), a --line rule on top and hairlines between the cells (each cell's right
    border, but the last's), then the bar across the full width with its own rule. Below
    1024px (spec "Phones", "Footer"): the rule on top runs the full width and
    is the only one; inside it the phone column (--phone-max, centred) holds

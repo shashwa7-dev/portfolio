@@ -116,7 +116,7 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 
 ## Proof points (stats)
 
-The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ yrs building web apps.
+The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ years.
 
 - **1M+** users reached, Coinbase × Polygon NFT
 - **12+** production products shipped, across ShopOS (Sloosh, Spacelab, the ShopOS app) & Dehidden (9)

@@ -26,7 +26,9 @@ export const WINDOW = { x: CARD.strip, y: 0, w: CARD.w - CARD.strip, h: CARD.h }
 /**
  * The photo's box, card units from the badge's top left. The photo is a man
  * holding a hand-written "No plan B" sign up to his chest (735 x 1029), with
- * 100 px of its own left edge mirrored on, so the file is 835 x 1029. It covers
+ * 100 px of its own left edge mirrored on, so the design is 835 x 1029 (the
+ * shipped file, public/starter-pack/mascot.webp, is that downscaled to
+ * 560 x 690, the same proportions; fractions below are of the original). It covers
  * the card's height exactly (368 units, so 298.6 wide), flush left and top,
  * which puts the original left edge at about 36 units, under the frosted strip
  * (the mirrored band is all under it). His face (about 0.47 across the
