@@ -69,7 +69,8 @@
       if (cell.scrollHeight > cell.clientHeight + 0.5) {
         offenders.push({ el: cell, why: `content spills below its cell (scrollHeight ${cell.scrollHeight} > clientHeight ${cell.clientHeight})` });
       }
-      const first = cell.firstElementChild;
+      // The first in-flow child: the stat clip is absolutely positioned, so it is skipped.
+      const first = [...cell.children].find((c) => !["absolute", "fixed"].includes(getComputedStyle(c).position));
       const cs = getComputedStyle(cell);
       if (first && cs.justifyContent === "flex-end") {
         const room = cell.getBoundingClientRect().top + parseFloat(cs.paddingTop);
