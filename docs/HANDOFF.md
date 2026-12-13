@@ -1,6 +1,27 @@
 # Handoff
 
-Updated 2026-12-13 (tenth session: the intro plan finished, Task 9 and the whole-branch review). Read "Now (tenth session)" first; the sections below it are history.
+Updated 2026-12-13 (tenth session: the intro plan finished, then a design session for timeline logos and a torn wordmark). Read "Next: timeline logos and the torn wordmark" first, then "Now (tenth session)"; the sections below them are history.
+
+## Next: timeline logos and the torn wordmark (designed 2026-12-13, not built)
+
+**Design doc:** `docs/superpowers/specs/2026-12-13-timeline-logos-and-torn-wordmark-design.md` (audited against `12bae84`; its "Builder check answers" and "Audit" sections bind). Shashwat asked for the audit and this handoff; **confirm his approval of the doc first**, then write the plan with superpowers:writing-plans. No code has changed for it.
+
+What he chose, by looking at mockups in the visual companion (no brainstorming questions; he reacts to versions):
+- **Logos as dots**, in colour: Coinbase and Polygon on the Jun 2022 NFT ship, Polygon on Polygon Copilot (Jun 2023), ShopOS at the start of its 2026 span, Swoopy and Santul on their Oct 2026 side-project dots. Every width.
+- **No legend** (tried, "too cluttered"); the key stays "2022 to now" plus the three dot kinds (he weighed dropping the title, then kept the old key).
+- **A drift row, desktop only (from 1024px):** the five logos with names, big, at 50%, drifting across the top right of the timeline cell **behind** the dots. Nothing drifts below 1024px. It is his exception to CLAUDE.md's "no standalone brand strip" rule: record it in CLAUDE.md when building.
+- **Wordmark C1:** "offcod8." torn and brushed on its left (an SVG fractal-noise displacement with a grain mask), clean from about the middle, static (no resolve on hover). From his references: a smeared "distortion", tilt shift, fluid destruction, ripple, and a "RESTORE" sheet.
+- Rejected on the way: pins above the grid, named tags, the legend in any form, a taller clear strip, C2 spray, C3 slits, C4 dissolving into the dot grid (my pick, not his).
+
+Santul's logo: he supplied it (`public/projects/santul-icon.webp`, his app icon). Controller's calls in the doc he can still overrule: pausing the strip pauses the drift, a logo keeps its dot's tooltip/spotlight/boot, overlap order (Polygon over Coinbase, Santul over Swoopy).
+
+Read first, in order: the design doc; CLAUDE.md "Homepage first screen" and the `lib/clients.ts` row; `components/home/Matrix.tsx`, `lib/homepage/timeline.ts`, `components/home/Wordmark.tsx`, `components/home/Strip.tsx`. Mockups (git-ignored, keep for the plan): `.superpowers/brainstorm/8203-1797152934/content/` (`timeline-logos-drift-v2.html` variant B, `timeline-logos-phone-b.html` phone 1, `wordmark-c.html` C1; the SVG filter values are in `wordmark-c.html`'s `#tear`), and `.superpowers/brainstorm/8203-1797152934/decisions.md` (the running log). The companion server (port 51220) was started this session; restart it with `--project-dir` the repo to reuse the same port.
+
+Gotchas from the design session:
+- The backdrop's clear foot (bottom 14% of the photo) caps how tall the key cell's text can be: about 85px at 1024x640, about 119px at 1440x900. Anything added to the key must fit that or change the mask.
+- The wordmark cell does not clip, and the tear spills about one `--pad`: add `overflow: clip` (in the doc's audit).
+- `simple-icons`' Coinbase is the wordmark, unreadable at dot size; use the client images (`public/clients/`) resized.
+- The phone matrix pitch is 9px, so logos there must be at least about 14px and will stand out of the grid.
 
 ## Now (tenth session, 2026-12-13)
 
@@ -27,7 +48,7 @@ Branch `homepage-grid`, nothing pushed (it stacks on `homepage-removal`, also un
 
 **Rulings made on your behalf this session** (cost if wrong in brackets): the backdrop pixel test was not written in Task 9, the docs say "modelled" instead (one later test task); the final review covered the intro range only, not all of `homepage-removal..HEAD` (an integration bug across the two plans would fall to your checks); M5, M6, M7, M9, M10, M12 left open as above (a perf or a11y polish item ships open); the audit's one-line fix went in after the single fix wave with the controller reading the diff rather than a second re-review (one unreviewed line in a dev script).
 
-**Next step:** your manual checks below, then decide on pushing `homepage-removal` and `homepage-grid` (and the PR). Separately, **logos on the timeline** (Coinbase, Polygon, ShopOS; Santul, Swoopy) are not started and need a design pass with you. Read first, in order: this section; CLAUDE.md "Homepage first screen"; the open findings above.
+**Next step:** (superseded by "Next: timeline logos and the torn wordmark" above for new work) your manual checks below, then decide on pushing `homepage-removal` and `homepage-grid` (and the PR). Separately, **logos on the timeline** (Coinbase, Polygon, ShopOS; Santul, Swoopy) are not started and need a design pass with you. Read first, in order: this section; CLAUDE.md "Homepage first screen"; the open findings above.
 
 Gotchas from this session:
 - The plan's carried notes can be wrong: the "kitchen photo on the badge" note was; the code is the truth.
@@ -286,4 +307,4 @@ The plan's list (Task 9 Step 6), adjusted for your changes. Dev server: `npm run
 
 ## Uncommitted changes
 
-None after the handoff commit. Nothing is pushed. A dev server started this session at your request runs on port 3001.
+The design doc (`docs/superpowers/specs/2026-12-13-timeline-logos-and-torn-wordmark-design.md`), Santul's logo (`public/projects/santul-icon.webp`, new) and this handoff, waiting for Shashwat's OK to commit. Everything else through `12bae84` is committed on `homepage-grid`; nothing is pushed. Running from this session: the dev server on port 3001 and the visual companion on port 51220.
