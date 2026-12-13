@@ -166,3 +166,14 @@ Read against the code on `homepage-grid` at `3427a04`. Contradictions in the fir
 10. **Dark mode for the clips.** Lit clip dots use the foreground token, the unlit dots `--dot-off`, the spearmint dot `--signal`; never literal ink.
 11. **Overflow audit, vertical.** Extend `scripts/overflow-audit.js` (or its instructions) with desktop short screens, 1024x640, 1280x690, 1440x640 and 1470x830, and a check that the hero's `scrollHeight` equals its `clientHeight` (nothing grows, nothing is clipped).
 12. **Leftovers to remove with the old cells.** `--phone-index-row` (the index becomes a 2 x 2 of 52px cells), the `data-rule` CSS, the L3 background on `.matrix`, the contact cell's `--ring` pin, the `HERO.base` and `HERO.strip` fractions and `cellAt`'s merges; plus CLAUDE.md's "Homepage first screen", badge and hologram bullets.
+
+## Amendments (Shashwat, 2026-12-12)
+
+Where the text above disagrees with a line here, this section wins. Each override is recorded in CLAUDE.md ("Homepage first screen" and "Starter pack badge") and held by the test named.
+
+1. **Strip row.** 0.0525 of the hero's height (was 10.5%), ending on the sheet's edges with no bleed past the 1600px sheet, and no pause icon: the whole strip is an invisible button (`.strip-toggle`). `lib/homepage/grid.test.ts`, `components/home/Strip.tsx`.
+2. **Key title.** The key's first line is a Doto "{year} to now" title (was "{startYear} to now, a dot a month"). `lib/homepage/key.test.ts`.
+3. **Badge.** Off the intro for now: `Hero.tsx` no longer mounts it, so nothing hangs in the identity cell. Its code, tests and bundle check stay. CLAUDE.md, "Starter pack badge".
+4. **Buttons.** The identity cell's foot holds "Get in touch" alone on top, then Copy email and three profile icon Buttons (GitHub, LinkedIn, X) on one row, at every width (was two buttons side by side on phones). `components/home/GetInTouch.tsx`, `lib/homepage/elsewhere.test.ts`.
+5. **Lede.** From 1024px the lede cell is frosted spearmint glass over the backdrop, with a halftone dot screen. `lib/homepage/lede.test.ts`.
+6. **Backdrop.** The kitchen photo sits behind the whole first screen from 1024px (`.home-backdrop`), masked from the bottom left and cleared behind the timeline and its key. `lib/homepage/backdrop.test.ts`.

@@ -164,10 +164,18 @@ describe("homepage grid tokens", () => {
     expect(rule(`${off}[data-sig]`)).not.toContain("clip-dot");
 
     // Off screen or a hidden tab: the clips and the matrix's "now" pulse rest.
-    const idle = blocks(/^\[data-hero\]\[data-idle\] \.matrix \.lit,\s*\[data-hero\]\[data-idle\] \.stat-clip \.clip-on$/);
+    const idle = blocks(
+      /^\[data-hero\]\[data-idle\] \.matrix \.lit,\s*\[data-hero\]\[data-idle\] \.stat-clip \.clip-on,\s*\[data-hero\]\[data-idle\] \.strip-track$/,
+    );
     expect(idle).toHaveLength(1);
     expect(idle[0].body).toContain("animation-play-state: paused !important");
     expect(idle[0].media).toBe("");
+    // Without JavaScript nothing sets data-idle, so the "now" pulse is simply off.
+    const noScript = blocks(/^body:has\(\.no-script\) \.matrix \.lit\[data-kind="now"\]$/);
+    expect(noScript).toHaveLength(1);
+    expect(noScript[0].body).toContain("animation: none");
+    // The strip's own pause (hover, click) is untouched.
+    expect(css).toContain(".strip[data-paused] .strip-track {");
 
     expect(readVar(/^\.stat-clip$/, "width", "")).toBe("56px");
     expect(readVar(/^\.stat-clip$/, "width", "(width < 1024px)")).toBe("40px");

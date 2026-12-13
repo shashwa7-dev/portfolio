@@ -12,7 +12,7 @@ import { tickerControl } from "@/lib/ticker";
  * 0.0525 x 0.48 of the hero's height (since the strip was halved,
  * 2026-12-12), so the run is narrowest on the shortest hero: 640px tall,
  * 16px words, a 760px run, and the strip is at most the 1600px sheet plus
- * its 64px lead. Three runs, 2280px, cover it; phones (13.4px words at k,
+ * its fade (`--strip-fade`). Three runs, 2280px, cover it; phones (13.4px words at k,
  * 632px a run, under 500px wide) are covered by one. The track hands the
  * count to CSS, which stretches the loop by it, so `--duration-strip` stays
  * the time for one run (75s, about 14px/s on any desktop screen).

@@ -1262,7 +1262,7 @@ table {
      word so it sits 0.02 of it above the row's foot. */
   .home-mark-row {
     --fit: calc((100cqw - var(--s-4)) / 4.6448);
-    --tag: round(nearest, calc(var(--fit) * 0.21), 1px);
+    --tag: calc(var(--fit) * 0.21);
     --mark: min(var(--fit), calc((100cqw - 4.975 * var(--tag) - var(--s-4)) / 3.6));
     display: flex;
     align-items: baseline;
@@ -1271,6 +1271,14 @@ table {
     white-space: nowrap;
     line-height: 0.82;
     margin-bottom: calc(-0.049 * var(--mark));
+  }
+  /* Whole pixels where the browser has round(); elsewhere the unrounded tag
+     above stands (a declaration that fails at computed-value time would drop
+     the wordmark to the inherited size). */
+  @supports (width: round(nearest, 1px, 1px)) {
+    .home-mark-row {
+      --tag: round(nearest, calc(var(--fit) * 0.21), 1px);
+    }
   }
   .home-mark-word {
     font-size: var(--mark);
@@ -1750,9 +1758,13 @@ table {
     /* The strip: 28px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
       height: var(--phone-strip);
-      height: round(var(--phone-strip), 1px);
       padding: 0;
       border-width: 0;
+    }
+    @supports (width: round(nearest, 1px, 1px)) {
+      .home-hero > [data-cell="strip"] {
+        height: round(var(--phone-strip), 1px);
+      }
     }
     .home-hero .strip {
       --strip-fade: var(--s-4);
@@ -1993,6 +2005,10 @@ table {
   .stat-evidence {
     text-align: right;
     overflow-wrap: anywhere;
+    /* 1.3, under the caption's 1.4: two lines of it (31.2px) plus the numeral
+       and the gap fit the 120px stats row of a 640px screen with 2.2px to
+       spare (lib/homepage/grid.test.ts pins the budget). */
+    line-height: 1.3;
     opacity: 0;
   }
   [data-hero][data-focus="reach"] [data-stat="reach"] .stat-caption,
@@ -2157,7 +2173,10 @@ table {
      nothing pulses. `!important` because the clips' rules above set
      `animation` as a shorthand at higher specificity, which resets this. */
   [data-hero][data-idle] .matrix .lit,
-  [data-hero][data-idle] .stat-clip .clip-on { animation-play-state: paused !important; }
+  [data-hero][data-idle] .stat-clip .clip-on,
+  [data-hero][data-idle] .strip-track { animation-play-state: paused !important; }
+  /* Without JavaScript nothing sets data-idle, so the "now" pulse is off. */
+  body:has(.no-script) .matrix .lit[data-kind="now"] { animation: none; }
 
   /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the top of
      the timeline cell, so it never enters a stat cell, to 4px above its

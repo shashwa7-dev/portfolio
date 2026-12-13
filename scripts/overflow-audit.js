@@ -26,11 +26,18 @@
  * as the timeline's list of ships: 1px wide, so its text always "spills"),
  * the inside of a closed <details>, and anything with no width (hidden).
  *
- * From 1024px it also checks the first screen's height: `[data-hero]` is
- * exactly --hero-h tall and never grows, so its `scrollHeight` must equal its
- * `clientHeight` (a cell or the matrix growing the grid shows up here, and
- * is logged as an offender). Below 1024px the hero is a stack of several
- * screens, so the check does not apply.
+ * From 1024px it also checks the first screen's height, in two ways.
+ * Per cell (each `[data-hero] > .home-cell` and `.matrix-area`): a cell's
+ * content must fit its own box. Downward spill shows as `scrollHeight` past
+ * `clientHeight` (the cells are overflow: visible, so they report it). The
+ * stat cells are flex-end, so theirs spills upward: the first child's top
+ * must not sit above the cell's top plus its padding-top. The hero-level
+ * check is only a backstop: `[data-hero]` is exactly --hero-h tall with
+ * fixed rows, so it never grows when a cell overflows its row, and upward
+ * spill never counts in scrollHeight; it sees nothing but a runaway row.
+ * Run the per-cell check at 1024x640 with a stat hovered (two-line
+ * evidence). Below 1024px the hero is a stack of several screens, so none
+ * of this applies.
  */
 (() => {
   const SKIP = ".strip, svg, .hero-tip, .sr-only";
@@ -53,8 +60,24 @@
   // The first screen never grows (HERO in lib/homepage/grid.ts): from 1024px a
   // scrollHeight past the clientHeight means a cell is taller than its row.
   const hero = document.querySelector("[data-hero]");
-  if (hero && viewW >= 1024 && hero.scrollHeight !== hero.clientHeight) {
-    offenders.push({ el: hero, why: `first screen grew (scrollHeight ${hero.scrollHeight} != clientHeight ${hero.clientHeight})` });
+  if (hero && viewW >= 1024) {
+    if (hero.scrollHeight !== hero.clientHeight) {
+      offenders.push({ el: hero, why: `first screen grew (scrollHeight ${hero.scrollHeight} != clientHeight ${hero.clientHeight})` });
+    }
+    for (const cell of hero.querySelectorAll(":scope > .home-cell, .matrix-area")) {
+      if (!cell.clientHeight) continue;
+      if (cell.scrollHeight > cell.clientHeight + 0.5) {
+        offenders.push({ el: cell, why: `content spills below its cell (scrollHeight ${cell.scrollHeight} > clientHeight ${cell.clientHeight})` });
+      }
+      const first = cell.firstElementChild;
+      const cs = getComputedStyle(cell);
+      if (first && cs.justifyContent === "flex-end") {
+        const room = cell.getBoundingClientRect().top + parseFloat(cs.paddingTop);
+        if (first.getBoundingClientRect().top < room - 0.5) {
+          offenders.push({ el: cell, why: "content spills above its cell (past the top padding)" });
+        }
+      }
+    }
   }
   for (const { el, why } of offenders) console.log(why, el);
   console.log(`overflow audit at ${viewW}px: ${offenders.length} element${offenders.length === 1 ? "" : "s"} overflow`);

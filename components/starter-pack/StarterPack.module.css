@@ -1,7 +1,7 @@
 /*
  * The starter pack badge: a small paper ID card on a strap. Sizes are in card
  * units (the badge is 256 x 368, twice the spec's design units); the world is
- * scaled as a whole by StarterPack.tsx, to fit the hero's badge cell.
+ * scaled as a whole by StarterPack.tsx, to fit the hero's identity cell.
  *
  * The badge is a paper object, so it keeps the light theme's colours on the
  * dark page too. A CSS module cannot read the light values of the site tokens

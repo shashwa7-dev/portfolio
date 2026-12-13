@@ -181,6 +181,27 @@ describe("grid maths", () => {
       );
     });
 
+    it("fits a numeral, the gap and a two-line evidence in the stats row of the shortest screen", () => {
+      // 1024x640: the row is its 120px floor, less the cell's 1px bottom border and a --pad above and below.
+      const row = Math.max(640 * HERO.rows.stats, HERO.statsMin);
+      const pad = Math.min(HERO.pad * 1024, HERO.padMax);
+      const room = row - 1 - 2 * pad;
+      const lh = (sel: string, prop = "line-height") => {
+        const m = rules(sel).join("\n").match(new RegExp(`(?<![\\w-])${prop}:\\s*([\\d.]+)`));
+        if (!m) throw new Error(`${prop} not found for ${sel}`);
+        return Number(m[1]);
+      };
+      const cfg = readFileSync("tailwind.config.ts", "utf8");
+      const metaLh = Number(cfg.match(/meta:\s*\['var\(--fs-meta\)',\s*\{ lineHeight: '([\d.]+)' \}/)?.[1]);
+      const numLh = Number(cfg.match(/numeral:\s*\['var\(--fs-numeral\)',\s*\{ lineHeight: '([\d.]+)' \}/)?.[1]);
+      const evidenceLh = lh(".stat-evidence");
+      expect(metaLh).toBe(1.4);
+      expect(css).toContain("--fs-numeral: 52px;");
+      expect(css).toContain("--fs-meta: 12px;");
+      const need = 52 * numLh + 8 + 2 * 12 * evidenceLh; // numeral, --s-1, two evidence lines
+      expect(room - need).toBeGreaterThanOrEqual(2);
+    });
+
     it("is exactly one screen tall: it never grows, and clips without scrolling", () => {
       expect(hero).toMatch(/(?<![\w-])height: var\(--hero-h\);/);
       expect(hero).toContain("overflow-y: clip;");
@@ -283,7 +304,7 @@ describe("grid maths", () => {
         expect(widths(phone('.home-hero > [data-cell="wordmark"]'))).toEqual(["1px", "0"]);
       });
 
-      it("puts the buttons side by side, each sharing the row, wrapping a long label to two rows", () => {
+      it("lays the buttons out in a wrapping flex row, each growing to share it (phones)", () => {
         const pair = phone(".hero-ctas");
         expect(pair).toContain("display: flex;");
         expect(pair).toContain("flex-wrap: wrap;");
@@ -300,7 +321,7 @@ describe("grid maths", () => {
         expect(tsx).toContain("data-badge-clear");
       });
 
-      it("gives both buttons the same size, at every width", () => {
+      it("gives the copy and mail buttons the same size, at every width", () => {
         const tsx = readFileSync("components/home/GetInTouch.tsx", "utf8");
         expect(tsx).toMatch(/<CopyEmailButton size="default"/);
         // The mail Button takes the Button's default size: no size prop on it.

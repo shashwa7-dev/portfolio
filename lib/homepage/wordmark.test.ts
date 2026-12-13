@@ -39,6 +39,14 @@ describe("the CSS carries the same numbers as fitMark", () => {
     expect(has(row, `--mark: min(var(--fit), calc((100cqw - ${MARK.tagWidthAt100 / 100} * var(--tag) - var(--s-4)) / ${(MARK.ink.left + MARK.ink.right) / INK_REF}));`)).toBe(true);
   });
 
+  it("rounds the tag only where round() parses; elsewhere the unrounded tag stands", () => {
+    expect(rules(row).some((b) => b.includes(`--tag: calc(var(--fit) * ${HERO.tagRatio});`))).toBe(true);
+    const guarded = css.match(/@supports \(width: round\(nearest, 1px, 1px\)\) \{\s*\.home-mark-row \{([^}]*)\}/);
+    expect(guarded?.[1]).toContain(`--tag: round(nearest, calc(var(--fit) * ${HERO.tagRatio}), 1px);`);
+    // The phone strip's rounded height is guarded the same way, its plain height outside.
+    expect(css).toMatch(/@supports \(width: round\(nearest, 1px, 1px\)\) \{\s*\.home-hero > \[data-cell="strip"\] \{\s*height: round\(var\(--phone-strip\), 1px\);/);
+  });
+
   it("keeps lineHeight as ascent plus drop", () => {
     expect(MARK.ascent + MARK.drop).toBeCloseTo(MARK.lineHeight, 9);
   });

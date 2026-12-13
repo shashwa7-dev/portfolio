@@ -37,7 +37,7 @@ Full colours, not HSL triplets, so they are read as `var(--token)` (Tailwind: `t
 | Token | Tailwind class | Light | Dark | Use for |
 |---|---|---|---|---|
 | `--signal` | `text-signal` / `bg-signal` | `#087068` | `#22c7ad` | Spearmint, the one accent hue: "Open to work", the full stop in "offcod8.", the stats' evidence, side projects in the timeline's key, margin notes. Homepage and footer only (the badge holds the light value as a literal, since it is paper in both themes) |
-| `--line` | `border-line` | `hsl(35 10% 87%)` | `hsl(30 6% 18%)` | The grid's hairlines: each cell's own 1px border (L3 beside the matrix is a 1px background on it), so no line runs through text |
+| `--line` | `border-line` | `hsl(35 10% 87%)` | `hsl(30 6% 18%)` | The grid's hairlines: each cell's own 1px border, so no line runs through text |
 | `--line-soft` | `border-line-soft` | `hsl(35 10% 92%)` | `hsl(30 6% 13%)` | Quieter rules inside a section: between rows (`RowLink`, the questions) and between Say hi's grouped link rows on phones |
 
 The same block holds the timeline's dot colours (`--dot-off`, `--dot-span`, and the year glyphs' `--dot-year` and the hovered `--dot-year-strong`: light `hsl(35 10% 68%)` and `hsl(35 9% 56%)`, dark `hsl(30 6% 30%)` and `hsl(30 6% 40%)`), `--cell-hover`, `--sheet-max` (the 1600px cap, below) and the strip's colours: `--strip-bg` (the panel), `--strip-fg` (words), `--strip-dim` (the star separators), `--strip-led-off` (the unlit dot grid, a static 7px pitch) and `--strip-lit` (`#22c7ad` in both themes, the lit phrases). The strip is a black LED panel in both themes, with a blur fade at each end (`--strip-fade`, `--s-6` on desktop and `--s-4` on phones); it ends on the sheet's edges and has no play or pause icon, the whole strip being the button. There is no amber on the homepage or the footer (verify check C34); `--signal` replaced it, margin notes included. `--accent` is not touched by it.
@@ -400,7 +400,7 @@ Durations live in `lib/motionVariants.ts` as the `duration` export and are mirro
 - `duration.slow` (`240ms`): reveals, page-level entrances
 - `duration.hero` (`500ms`): the 404 page sequence, the one sanctioned exception
 - `duration.strip` (`75s`, `--duration-strip`): one run of the strip's phrases on desktop; `duration.ticker` (`30s`, `--duration-ticker`) is the phone strip's
-- Stat clips (`StatClip.tsx`): `--duration-clip-dot` (240ms, one dot's entrance), `--duration-clip-pulse` (2.4s, the signal dot's pulse), `--clip-lead` (300ms, the wait after the matrix boot) and `--clip-gap` (260ms, between clips), mirrored from `duration.clipDot`, `duration.clipPulse`, `CLIP_LEAD_MS` and `CLIP_GAP_MS` in `lib/motionVariants.ts`. The numbers never move: it is not a count-up, and the pulse pauses while the hero is off screen (`data-idle`)
+- Stat clips (`StatClip.tsx`): `--duration-clip-dot` (240ms, one dot's entrance), `--duration-clip-pulse` (2.4s, the signal dot's pulse), `--clip-lead` (300ms, the wait after load, while the matrix boot is still running) and `--clip-gap` (260ms, between clips), mirrored from `duration.clipDot`, `duration.clipPulse`, `CLIP_LEAD_MS` and `CLIP_GAP_MS` in `lib/motionVariants.ts`. The numbers never move: it is not a count-up, and the pulse pauses while the hero is off screen (`data-idle`)
 
 ### Common animation patterns
 
