@@ -1,3 +1,6 @@
+import { partnerImages } from "./clients";
+import { organizations } from "./workData";
+
 /**
  * Proof points, shared by the homepage hero (`heroStats`), the OG card and the
  * markdown homepage.
@@ -21,10 +24,9 @@ export type Stat = {
   orgs?: { name: string; img: string }[];
 };
 
-const NFT_PARTNERS = [
-  { name: "Coinbase", img: "/clients/client_coinbase.png" },
-  { name: "Polygon", img: "/clients/client_polygon.jpg" },
-];
+const NFT_PARTNERS = partnerImages(
+  organizations.flatMap(o => o.projects).find(p => p.slug === "coinbase-polygon-nft")?.partners,
+);
 
 // Order matters: the OG card quotes the first three. 12+ is the nine
 // Dehidden projects plus ShopOS's three products (Sloosh, Spacelab, the ShopOS
@@ -53,7 +55,7 @@ export const stats: Stat[] = [
 ];
 
 /**
- * The hero's stats, in order, each with a one-word label (the long wording
+ * The hero's stats, in order, with their intro labels (the long wording
  * stays in `stats` for the OG card and the markdown route). Leaves out the Spacelab model count (the OG card
  * still quotes it). Each carries the evidence the homepage spotlights.
  */
@@ -62,9 +64,9 @@ export type HeroStat = Stat & { evidence: NonNullable<Stat["evidence"]> };
 export const heroStats: HeroStat[] = [
   {
     ...stats[0],
-    c: "users",
+    c: "Users reached",
     evidence: { kind: "project", org: "dehidden", slug: "coinbase-polygon-nft" },
   },
-  { ...stats[1], c: "shipped", evidence: { kind: "ships" } },
-  { ...stats[3], n: "5+", c: "years", evidence: { kind: "span" } },
+  { ...stats[1], c: "Products shipped", evidence: { kind: "ships" } },
+  { ...stats[3], n: "5+", c: "Years of experience", evidence: { kind: "span" } },
 ];

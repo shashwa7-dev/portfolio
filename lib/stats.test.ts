@@ -5,9 +5,8 @@ describe("heroStats", () => {
   it("lists the three highlights in order", () => {
     expect(heroStats.map((s) => s.n)).toEqual(["1M+", "12+", "5+"]);
   });
-  it("labels each stat with one word", () => {
-    expect(heroStats.map((s) => s.c)).toEqual(["users", "shipped", "years"]);
-    for (const s of heroStats) expect(s.c).toMatch(/^\S+$/);
+  it("labels each stat with the full caption", () => {
+    expect(heroStats.map((s) => s.c)).toEqual(["Users reached", "Products shipped", "Years of experience"]);
   });
   it("gives every item a caption and no em-dashes", () => {
     for (const s of heroStats) {

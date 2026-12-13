@@ -14,11 +14,41 @@
 export default function Wordmark() {
   return (
     <div data-cell="wordmark" className="home-cell">
+      <svg aria-hidden width="0" height="0" style={{ position: "absolute" }}>
+        <defs>
+          {["0.002 0.015", "0.004 0.03"].map((frequency, i) => (
+            <filter
+              key={frequency}
+              id={i ? "wave-phone" : "wave"}
+              primitiveUnits="objectBoundingBox"
+            >
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency={frequency}
+                numOctaves={1}
+                seed={7}
+                result="noise"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="noise"
+                scale="0.042"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          ))}
+        </defs>
+      </svg>
       <div aria-hidden className="home-mark-row">
         <span className="home-mark-word font-semibold tracking-wordmark text-foreground">
-          offcod8<span className="text-signal">.</span>
+          <span className="mark-clean">
+            offcod8<span className="text-signal">.</span>
+          </span>
         </span>
-        <span className="home-mark-tag italic text-muted-foreground">/ creatives</span>
+        <span className="home-mark-tag italic text-muted-foreground">
+          / creatives
+        </span>
       </div>
     </div>
   );

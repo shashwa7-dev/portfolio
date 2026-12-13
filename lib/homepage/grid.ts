@@ -1,19 +1,15 @@
-import { ROWS, type Spot } from "./timeline";
-
 /**
  * The first screen on one spine (spec 2026-12-11-intro-two-column): L1, the
  * same line as every section below, then three equal content columns. Rows
  * are fractions of --hero-h (the viewport, floored at `minHeight`), the
- * timeline taking what is left, so the first screen is exactly --hero-h
+ * timeline and stats sharing the remaining space, so the first screen is exactly --hero-h
  * tall and never grows: the strip is always in the first view.
  */
 export const HERO = {
   /** L1; the content columns are three equal thirds of the rest. */
   spine: 0.303,
-  /** Fractions of --hero-h; the timeline row is 1fr. */
-  rows: { mark: 0.3, lede: 0.2, stats: 0.14, strip: 0.0525 },
-  /** The stats row's floor, px: at 640px tall 14% is too little for a numeral and its label. */
-  statsMin: 120,
+  /** Mark, lede and strip use height fractions. The other two rows share the rest. */
+  rows: { mark: 0.3, lede: 0.2, timelineFr: 1, statsFr: 1.14, strip: 0.0525 },
   /** --pad: min(1.25vw, 20px). The cap is wired with the 1600px sheet. */
   pad: 0.0125,
   padMax: 20,
@@ -32,18 +28,6 @@ export function heroCols(width: number): number[] {
 
 /** The longest a stat's evidence may run: two lines of 12px mono in a 1024px stat cell (about 205px, 28 characters a line, less wrap slack). */
 export const EVIDENCE_MAX_CHARS = 52;
-
-/**
- * The matrix's dot pitch: a month a cell across the width it is given, but
- * never more than fits ROWS cells in the timeline row's height, so the
- * timeline fits its row instead of growing the screen (this reverses the
- * 2026-12-10 rule, under which the first screen grew). On a wide, short
- * screen the height wins and the matrix is narrower than its cell. Mirrored
- * in CSS as --mx-pitch on `.matrix-area` (100cqw and 100cqh are its box).
- */
-export function matrixPitch(width: number, height: number, months: number, rows: number = ROWS): number {
-  return Math.min(width / months, height / rows);
-}
 
 /** Canvas actualBoundingBoxLeft/Right measured at `ref` px. */
 export type Ink = { left: number; right: number };
@@ -114,82 +98,4 @@ export function fitMark(
     word: { size, x: box.from + (m.ink.left * size) / INK_REF },
     tag: { size: tagSize, x: tagX, weight: tagSize >= 28 ? 300 : 400 },
   };
-}
-
-export type Rect = { x0: number; x1: number; y0: number; y1: number };
-
-const slot = (edges: number[], v: number) => {
-  for (let i = 0; i < edges.length - 1; i++) if (v >= edges[i] && v < edges[i + 1]) return i;
-  return -1;
-};
-
-/**
- * The cell under the point: cols are 5 edges (heroCols), rows 6. Left of
- * the spine, the identity cell (rows 1 and 2) and the key (rows 3 and 4).
- * Right of it, the wordmark across row 1, the lede (two columns) and the
- * index in row 2, a stat per column in row 3, the timeline across row 4.
- * The strip (from rows[4]) is none.
- */
-export function cellAt(x: number, y: number, cols: number[], rows: number[]): Rect | null {
-  if (y >= rows[4]) return null;
-  const ci = slot(cols, x);
-  const ri = slot(rows, y);
-  if (ci < 0 || ri < 0) return null;
-  const cell = (c0: number, c1: number, r0: number, r1: number): Rect => ({
-    x0: cols[c0],
-    x1: cols[c1],
-    y0: rows[r0],
-    y1: rows[r1],
-  });
-  if (ci === 0) return ri < 2 ? cell(0, 1, 0, 2) : cell(0, 1, 2, 4);
-  if (ri === 0) return cell(1, 4, 0, 1);
-  if (ri === 1) return ci < 3 ? cell(1, 3, 1, 2) : cell(3, 4, 1, 2);
-  if (ri === 2) return cell(ci, ci + 1, 2, 3);
-  return cell(1, 4, 3, 4);
-}
-
-/** Which stat cell the point is over: the stats row only, a column each. */
-export function focusAt(x: number, y: number, g: { cols: number[]; rows: number[] }): Spot | null {
-  if (y < g.rows[2] || y >= g.rows[3] || x < g.cols[1] || x >= g.cols[4]) return null;
-  if (x < g.cols[2]) return "reach";
-  if (x < g.cols[3]) return "ship";
-  return "years";
-}
-
-/**
- * Which ends of the phone timeline's scroller are reached, `tolerance` px
- * either side (sub-pixel scroll positions never land exactly on an end).
- * Both when there is nothing to scroll.
- */
-export function scrollEdges(
-  left: number,
-  scrollWidth: number,
-  clientWidth: number,
-  tolerance = 2,
-): { atStart: boolean; atEnd: boolean } {
-  return { atStart: left <= tolerance, atEnd: left + clientWidth >= scrollWidth - tolerance };
-}
-
-/** The tooltip's least distance to the scroller's sides, and its gap from the dot, px. */
-const TIP_INSET = 8;
-
-/**
- * Where a tapped dot's tooltip goes, in viewport px: centred above the dot
- * and held `TIP_INSET` inside the scroller's sides (the left one wins when
- * the scroller is narrower than the tooltip), then `TIP_INSET` inside the
- * viewport (`viewW` wide), which wins over the scroller: a tooltip wider
- * than the scroller (up to 100vw - 16px on a 320px phone) stays on screen.
- * Below the dot when there is no room above it in the viewport.
- */
-export function tipOver(
-  dot: Rect,
-  tip: { w: number; h: number },
-  box: { x0: number; x1: number },
-  viewW: number,
-): { left: number; top: number } {
-  const centre = (dot.x0 + dot.x1) / 2;
-  const inBox = Math.max(box.x0 + TIP_INSET, Math.min(box.x1 - tip.w - TIP_INSET, centre - tip.w / 2));
-  const left = Math.max(TIP_INSET, Math.min(viewW - tip.w - TIP_INSET, inBox));
-  const above = dot.y0 - tip.h - TIP_INSET;
-  return { left, top: above >= TIP_INSET ? above : dot.y1 + TIP_INSET };
 }

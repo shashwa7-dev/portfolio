@@ -15,7 +15,7 @@ describe("the wordmark's first paint is its final size", () => {
   it("is a server component: no client directive, no observer, no measuring", () => {
     expect(src).not.toMatch(/["']use client["']/);
     expect(src).not.toMatch(/ResizeObserver|useState|useEffect|useRef|canvas|matchMedia|getComputedStyle/);
-    expect(src).not.toMatch(/REF_BOX|cellBox|--mark-ratio|<svg/);
+    expect(src).not.toMatch(/REF_BOX|cellBox|--mark-ratio/);
   });
 
   it("fits from DM Sans 600's measured ink, not a rough estimate", () => {
@@ -108,4 +108,11 @@ describe("the CSS carries the same numbers as fitMark", () => {
     expect(c.tag).toBe(tag.size);
     expect(tag.weight).toBe(300);
   });
+});
+
+it("applies the resting wave at both sizes",()=>{
+ const source=readFileSync("components/home/Wordmark.tsx","utf8");
+ expect(source).toContain('scale="0.042"');
+ expect(source).toContain("0.004 0.03");
+ expect(css).toContain("url(#wave)");
 });

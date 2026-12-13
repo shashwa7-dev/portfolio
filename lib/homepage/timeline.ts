@@ -1,187 +1,157 @@
-import type { TOrganization } from "@/lib/workData";
-import type { TSideProject } from "@/lib/projectsData";
+import { partnerImages } from "../clients";
+import type { TOrganization } from "../workData";
+import type { TSideProject } from "../projectsData";
 import {
-  type Month,
   compareMonths,
-  formatMonth,
-  monthIndex,
   monthOf,
   parsePeriodMonth,
   parseShipDate,
+  type Month,
 } from "./months";
-import { yearGlyphCells } from "./glyphs";
 
-export const ROWS = 8;
-export const SIDE_ROWS = [4, 3] as const;
-export const WORK_ROW = 5;
-export const SPAN_ROW = 7;
-
-export type Spot = "reach" | "ship" | "years";
-export type DotKind = "work" | "side" | "span" | "now";
-export type TimelineDot = {
-  col: number;
-  row: number;
-  kind: DotKind;
-  spot: Spot[];
+export type Entry = {
   title: string;
-  detail: string;
+  where: string;
+  kind: "work" | "side";
+  logos: string[];
+  start?: boolean;
 };
-export type Ship = { month: Month; title: string; where: string };
-export type Timeline = {
-  startYear: number;
-  endYear: number;
-  months: number;
-  nowCol: number;
-  dots: TimelineDot[];
-  glyphs: { col: number; row: number }[];
-  ships: Ship[];
-  datedWorkShips: number;
-  undatedShips: { org: string; count: number; year: number }[];
-};
+export type CalendarYear = { year: number; orgs: string[]; months: Entry[][] };
+export type Timeline = ReturnType<typeof buildTimeline>;
 
-type RawShip = { month: Month; title: string; where: string; reach: boolean };
-
-const union = (a: Spot[], b: Spot[]): Spot[] => [...a, ...b.filter((s) => !a.includes(s))];
-
-export function buildTimeline(input: {
+export function buildTimeline({
+  organizations,
+  sideProjects,
+  now,
+  timeZone,
+}: {
   organizations: TOrganization[];
   sideProjects: TSideProject[];
   now: Date;
   timeZone: string;
-  reachSlug: string;
-}): Timeline {
-  const { organizations, sideProjects, now, timeZone, reachSlug } = input;
-  const nowMonth = monthOf(now, timeZone);
-  const notFuture = (m: Month) => compareMonths(m, nowMonth) <= 0;
-
-  const work: RawShip[] = [];
-  for (const org of organizations) {
+}) {
+  const today = monthOf(now, timeZone);
+  const periods = organizations
+    .map((org) => ({
+      org,
+      start: parsePeriodMonth(org.period.start),
+      end: org.period.end ? parsePeriodMonth(org.period.end) : today,
+    }))
+    .filter((p) => compareMonths(p.start, today) <= 0);
+  const dated: { month: Month; entry: Entry }[] = [];
+  const undatedShips: {
+    org: string;
+    year: number;
+    names: string[];
+    count: number;
+  }[] = [];
+  function add(month: Month, entry: Entry) {
+    if (compareMonths(month, today) <= 0) dated.push({ month, entry });
+  }
+  for (const { org, start } of periods) {
+    const where = org.name;
+    if (org.slug === "shopos")
+      add(start, {
+        title: where,
+        where,
+        kind: "work",
+        logos: [where],
+        start: true,
+      });
+    const names: string[] = [];
     for (const p of org.projects) {
       const month = parseShipDate(p.date);
-      if (month && notFuture(month)) {
-        work.push({ month, title: p.title, where: org.name, reach: p.slug === reachSlug });
-      }
+      if (month)
+        add(month, {
+          title: p.title,
+          where,
+          kind: "work",
+          logos: partnerImages(p.partners).map((l) => l.name),
+        });
+      else names.push(p.title);
     }
+    for (const p of org.products ?? []) {
+      const month = parseShipDate(p.date);
+      if (month)
+        add(month, { title: p.name, where, kind: "work", logos: [p.name] });
+      else names.push(p.name === where ? "the " + where + " app" : p.name);
+    }
+    if (names.length)
+      undatedShips.push({
+        org: where,
+        year: start.year,
+        names,
+        count: names.length,
+      });
   }
-  const side: RawShip[] = [];
+  const undatedSide: string[] = [];
   for (const p of sideProjects) {
     const month = parseShipDate(p.date);
-    if (month && notFuture(month)) {
-      side.push({ month, title: p.title, where: "Side project", reach: false });
-    }
+    if (month)
+      add(month, {
+        title: p.title,
+        where: "Side project",
+        kind: "side",
+        logos: p.icon ? [p.title] : [],
+      });
+    else if (!p.date || !/^\d{4}$/.test(p.date) || Number(p.date) <= today.year)
+      undatedSide.push(p.title);
   }
-
-  const periods = organizations.map((o) => ({
-    org: o,
-    start: parsePeriodMonth(o.period.start),
-    end: o.period.end ? parsePeriodMonth(o.period.end) : null,
-  }));
-
-  const years = [
-    nowMonth.year,
-    ...periods.flatMap((p) => [p.start.year, ...(p.end ? [p.end.year] : [])]),
-    ...work.map((s) => s.month.year),
-    ...side.map((s) => s.month.year),
-  ];
   const startYear = Math.min(
+    today.year,
     ...periods.map((p) => p.start.year),
-    ...work.map((s) => s.month.year),
-    ...side.map((s) => s.month.year),
+    ...dated.map((d) => d.month.year)
   );
-  const endYear = Math.max(...years);
-  const months = (endYear - startYear + 1) * 12;
-  const col = (m: Month) => monthIndex(m, startYear);
-  const nowCol = col(nowMonth);
+  const years: CalendarYear[] = Array.from(
+    { length: today.year - startYear + 1 },
+    (_, i) => {
+      const year = startYear + i;
+      return {
+        year,
+        orgs: periods
+          .filter((p) => p.start.year <= year && p.end.year >= year)
+          .map((p) => p.org.name)
+          .reverse(),
+        months: Array.from({ length: 12 }, () => []),
+      };
+    }
+  );
+  for (const { month, entry } of dated) {
+    const group = years[month.year - startYear].months[month.month - 1];
+    if (entry.start) group.unshift(entry);
+    else group.push(entry);
+  }
+  return {
+    years,
+    undatedShips,
+    undatedSide,
+    datedWorkShips: dated.filter(
+      (d) => d.entry.kind === "work" && !d.entry.start
+    ).length,
+  };
+}
 
-  const dots: TimelineDot[] = [];
+export function scrollState(top: number, height: number, total: number) {
+  return {
+    overflow: total > height + 1,
+    first: top < 1,
+    last: top + height >= total - 1,
+  };
+}
 
-  const place = (list: RawShip[], kind: "work" | "side", rows: readonly number[]) => {
-    const byRow = new Map<string, TimelineDot>();
-    const sorted = [...list].sort((a, b) => compareMonths(a.month, b.month));
-    const counts = new Map<number, number>();
-    for (const s of sorted) {
-      const c = col(s.month);
-      const n = counts.get(c) ?? 0;
-      counts.set(c, n + 1);
-      const row = rows[Math.min(n, rows.length - 1)];
-      const spot: Spot[] = kind === "work" ? (s.reach ? ["ship", "reach"] : ["ship"]) : [];
-      const key = `${c}:${row}`;
-      const hit = byRow.get(key);
-      if (hit) {
-        hit.title = `${hit.title} and ${s.title}`;
-        hit.spot = union(hit.spot, spot);
-      } else {
-        const d: TimelineDot = {
-          col: c,
-          row,
-          kind,
-          spot,
-          title: s.title,
-          detail: `${formatMonth(s.month)} · ${s.where}`,
-        };
-        byRow.set(key, d);
-        dots.push(d);
+/** Each logo opens the dated milestones it represents, in calendar order. */
+export function groupMilestones(months: Entry[][]) {
+  const groups = new Map<string, { month: number; title: string }[]>();
+  months.forEach((entries, month) => {
+    for (const entry of entries) {
+      const names = entry.logos.length ? entry.logos : [entry.kind === "side" ? "side" : entry.where];
+      for (const logo of names) {
+        const name = logo.toLowerCase();
+        const items = groups.get(name) ?? [];
+        items.push({ month, title: entry.start ? "Joined " + entry.title : entry.title });
+        groups.set(name, items);
       }
     }
-  };
-  place(work, "work", [WORK_ROW]);
-  place(side, "side", SIDE_ROWS);
-
-  // Where I was: one dot per month per org span, shared months merged.
-  const spanAt = new Map<number, { names: string[]; spot: Spot[]; month: Month }>();
-  for (const p of periods) {
-    const end = p.end && !notFuture(p.end) ? nowMonth : (p.end ?? nowMonth);
-    const hasUndated = p.org.projects.length === 0 && (p.org.products?.length ?? 0) > 0;
-    for (let c = col(p.start); c <= col(end); c++) {
-      const month = { year: startYear + Math.floor(c / 12), month: (c % 12) + 1 };
-      const cur = spanAt.get(c) ?? { names: [], spot: ["years"] as Spot[], month };
-      cur.names.push(p.org.name);
-      if (hasUndated) cur.spot = union(cur.spot, ["ship"]);
-      spanAt.set(c, cur);
-    }
-  }
-  for (const [c, v] of spanAt) {
-    if (c === nowCol) continue;
-    dots.push({
-      col: c,
-      row: SPAN_ROW,
-      kind: "span",
-      spot: v.spot,
-      title: v.names.join(" and "),
-      detail: formatMonth(v.month),
-    });
-  }
-  const here = spanAt.get(nowCol);
-  dots.push({
-    col: nowCol,
-    row: SPAN_ROW,
-    kind: "now",
-    spot: ["years"],
-    title: "Now",
-    detail: `${formatMonth(nowMonth)}${here ? ` · ${here.names.join(" and ")}` : ""}`,
   });
-
-  const ships: Ship[] = [...work]
-    .sort((a, b) => compareMonths(a.month, b.month))
-    .map(({ month, title, where }) => ({ month, title, where }));
-
-  const undatedShips = periods
-    .filter((p) => p.org.projects.length === 0 && (p.org.products?.length ?? 0) > 0)
-    .map((p) => ({
-      org: p.org.name,
-      count: p.org.products!.length,
-      year: p.start.year,
-    }));
-
-  return {
-    startYear,
-    endYear,
-    months,
-    nowCol,
-    dots,
-    glyphs: yearGlyphCells(startYear, endYear),
-    ships,
-    datedWorkShips: work.length,
-    undatedShips,
-  };
+  return Array.from(groups, ([name, items]) => ({ name, items }));
 }

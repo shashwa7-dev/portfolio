@@ -236,7 +236,7 @@ export default function MobileChapters({
                 </motion.span>
               </AnimatePresence>
             </span>
-            <CaretUp aria-hidden className="dock-chapters-caret h-3.5 w-3.5 shrink-0" />
+            <CaretUp aria-hidden className="dock-chapters-caret h-4 w-4 shrink-0" />
           </button>
 
         </div>
@@ -344,7 +344,7 @@ function ProgressRing({ position, total }: { position: number; total: number }) 
   const fraction = total > 0 ? position / total : 0;
 
   return (
-    <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+    <span className="relative flex h-[35px] w-[35px] shrink-0 items-center justify-center">
       <svg viewBox="0 0 28 28" className="absolute inset-0 h-full w-full -rotate-90">
         <circle
           cx="14"

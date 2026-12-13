@@ -16,3 +16,11 @@ export const clients: Client[] = [
   // the others.
   { name: "ShopOS", img: "/images/shopos.jpeg", link: "https://shopos.ai/", contribution: "Merchant-facing commerce surfaces", org: "shopos" },
 ];
+
+export function partnerImages(names: string[] = []) {
+  return names.map(name => {
+    const client = clients.find(c => c.name === name);
+    if (!client) throw new Error(`Unknown partner: ${name}`);
+    return { name, img: client.img };
+  });
+}

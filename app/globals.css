@@ -411,6 +411,7 @@
      DOT_BOOT_STEP_MS in lib/motionVariants.ts. */
   --duration-swap: 160ms;
   --duration-strip: 75s;
+
   --duration-dot-boot: 240ms;
   --dot-boot-step: 11ms;
   /* Stat clips. Mirror duration.clipDot / clipPulse, CLIP_LEAD_MS and
@@ -729,27 +730,26 @@ table {
      unlayered block would beat, so the dock repeats that rule here. */
   body:has([data-bare]) .dock-wrap { display: none; }
 
-  /* The site nav (components/Navbar.tsx): a compact, fully rounded pill
-     floating at the bottom middle of the screen at every width. A dark body
-     with a hairline edge and a darker outer ring, drawn as box-shadows. */
-  /* One look in every theme: the dock is always dark. Its colours are fixed
-     here rather than read from the theme tokens, text included, so light
-     mode does not turn it pale. */
+  /* The chapter controls sit over the pill in a separate fixed layer.
+     Both use the same ink and selection colours. */
   .dock-wrap, .chapter-dock, .chapter-dock-ghost {
-    --dock-outer: hsl(30 6% 7.5%);
-    --dock-inner: hsl(30 5% 12.5%);
-    --dock-edge: hsl(30 5% 17%);
-    --dock-on: hsl(30 5% 19%);
-    --dock-hover: hsl(30 5% 16.5%);
-    --dock-text: hsl(35 6% 63%);
-    --dock-text-strong: hsl(35 6% 94%);
-    --dock-ring: hsl(30 5% 28%);
+    --dock-inner: hsl(var(--background));
+    --dock-edge: hsl(var(--foreground) / 0.16);
+    --dock-on: hsl(var(--foreground) / 0.12);
+    --dock-hover: hsl(var(--foreground) / 0.07);
+    --dock-text: hsl(var(--foreground) / 0.78);
+    --dock-text-strong: hsl(var(--foreground));
+    --dock-ring: hsl(var(--foreground) / 0.22);
+    --dock-frost: rgb(241 247 246 / 0.36);
+    --dock-rim: white;
+    --dock-glint: rgb(255 255 255 / 0.92);
+    --dock-bevel: rgb(48 78 83 / 0.21);
     /* Wide enough for most chapter names, narrow enough that the pill still
        fits a 320px phone. */
-    --dock-chapter-width: clamp(150px, calc(100vw - 130px), 240px);
+    --dock-chapter-width: clamp(188px, calc(100vw - 88px), 300px);
     --dock-bottom: calc(16px + env(safe-area-inset-bottom));
     /* One button size, read by the bar and by the chapter row laid over it. */
-    --dock-btn: 28px;
+    --dock-btn: 35px;
     /* The soft blur band under the pill: its height, and the blur at its
        bottom edge (each layer above halves it). */
     --dock-blur-h: 88px;
@@ -757,7 +757,7 @@ table {
   }
   /* Touch keeps a roomier target. */
   @media (pointer: coarse) {
-    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 32px; }
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 40px; }
   }
   @media (min-width: 768px) {
     .dock-wrap, .chapter-dock, .chapter-dock-ghost {
@@ -774,17 +774,71 @@ table {
     justify-content: center;
     pointer-events: none;
   }
+  .dark .dock-wrap {
+    --dock-inner: hsl(30 5% 12.5%);
+    --dock-frost: rgb(40 44 45 / 0.48);
+    --dock-rim: rgb(255 255 255 / 0.68);
+    --dock-glint: rgb(255 255 255 / 0.32);
+    --dock-bevel: rgb(176 221 222 / 0.19);
+  }
   .dock {
     position: relative;
     border-radius: 9999px;
     background: var(--dock-inner);
-    box-shadow: 0 0 0 1px var(--dock-edge), 0 0 0 3px var(--dock-outer), 0 10px 24px -6px rgb(0 0 0 / 0.35);
+    box-shadow:
+      inset 0 1px 1px var(--dock-rim),
+      inset 0 -1px 1px var(--dock-glint),
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 2px 5px rgb(0 0 0 / 0.08),
+      0 10px 26px -6px rgb(0 0 0 / 0.22);
     /* Forced-colors mode drops box-shadows; this transparent outline is
        painted there instead, so the pill keeps its shape. Inset, so it takes
-       no room and the pill stays 36px tall. */
+       no room and the pill stays 45px tall on desktop. */
     outline: 1px solid transparent;
     outline-offset: -1px;
     pointer-events: auto;
+  }
+
+  /* Limit the extra blur to the capsule. Keep an opaque surface when
+     transparency is unavailable or switched off. */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .dock {
+      background:
+        radial-gradient(ellipse 48% 52% at 26% 0%, var(--dock-glint), transparent),
+        radial-gradient(ellipse 38% 35% at 81% 100%, var(--dock-glint), transparent),
+        linear-gradient(175deg, var(--dock-bevel), transparent 42%, transparent 62%, var(--dock-bevel)),
+        var(--dock-frost);
+      -webkit-backdrop-filter: blur(10px) saturate(210%);
+      backdrop-filter: blur(10px) saturate(210%);
+      box-shadow:
+        inset 0 0 0 1px var(--dock-glint),
+        inset 0 0 6px 1px var(--dock-bevel),
+        0 0 0 1px rgb(0 0 0 / 0.12),
+        0 3px 6px rgb(0 0 0 / 0.12),
+        0 12px 24px -6px rgb(0 0 0 / 0.28);
+    }
+    /* Catch light on opposite curves without painting over the icons. */
+    .dock::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      padding: 2px;
+      background: linear-gradient(120deg, var(--dock-rim) 5%, transparent 28%, transparent 66%, var(--dock-rim) 92%);
+      -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .dock {
+      background: var(--dock-inner);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .dock::before { display: none; }
   }
 
   /* The soft progressive blur: a band fixed to the bottom of the screen,
@@ -839,8 +893,8 @@ table {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 4px;
+    gap: 2.5px;
+    padding: 5px;
   }
   .dock-btn {
     position: relative;
@@ -862,7 +916,7 @@ table {
   /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
   /* Inset, so the revealed links' wrapper (overflow: hidden, exactly one
      button tall) cannot clip it. */
-  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--dock-text-strong); }
 
   /* The theme switcher is a bare cowl: no fill at rest or on hover. */
   .dock-btn.dock-cowl, .dock-btn.dock-cowl:hover { --item-bg: transparent; }
@@ -871,8 +925,8 @@ table {
   .dock-sep {
     flex: none;
     width: 1px;
-    height: 14px;
-    margin: 0 4px;
+    height: 18px;
+    margin: 0 5px;
     background: var(--dock-edge);
   }
 
@@ -887,7 +941,7 @@ table {
     flex: none;
     justify-content: flex-end;
     width: 0;
-    margin-right: -2px;
+    margin-right: -2.5px;
     overflow: hidden;
     opacity: 0;
     transition: width var(--duration-dock-morph) var(--ease-dock-morph), margin var(--duration-dock-morph) var(--ease-dock-morph), opacity var(--duration-dock-morph) var(--ease-dock-morph);
@@ -907,19 +961,19 @@ table {
   .dock-rest > div {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 2.5px;
     min-width: 0;
   }
   @media (width < 1280px) {
     body:has(.chapter-dock):not(:has(.no-script)) .dock-chapter-space {
-      /* The button, the bar's 2px gap, and the separator with its margins. */
-      width: calc(var(--dock-chapter-width) + 11px);
+      /* The button, the bar's 2.5px gap, and the separator with its margins. */
+      width: calc(var(--dock-chapter-width) + 13.5px);
       margin-right: 0;
       opacity: 1;
     }
     body:has(.chapter-dock):not(:has(.no-script)) .dock-rest {
       grid-template-columns: 0fr;
-      margin-left: -2px;
+      margin-left: -2.5px;
       clip-path: inset(-20px 0 -20px 0);
       opacity: 0;
       visibility: hidden;
@@ -937,8 +991,8 @@ table {
 
   /* Same place and stacking level as the dock, later in the page so it sits on
      top, and before the chapter sheet's scrim so the scrim still covers it. The
-     row's width matches the open pill: the bar's 4px padding, the button, then
-     room for the 2px gap, the separator with its margins (9px), the gap before
+     row's width matches the open pill: the bar's 5px padding, the button, then
+     room for the 2.5px gap, the separator with its margins (11px), the gap before
      Home, Home, and the bar's padding again. */
   .chapter-dock, .chapter-dock-ghost {
     position: fixed;
@@ -949,7 +1003,7 @@ table {
     justify-content: center;
     pointer-events: none;
   }
-  .chapter-dock-row { display: flex; padding: 4px calc(var(--dock-btn) + 17px) 4px 4px; }
+  .chapter-dock-row { display: flex; padding: 5px calc(var(--dock-btn) + 21px) 5px 5px; }
   .dock-chapters {
     display: flex;
     flex: none;
@@ -980,13 +1034,13 @@ table {
   .dock-more {
     display: grid;
     grid-template-columns: 0fr;
-    margin-right: -2px;
+    margin-right: -2.5px;
     transition: grid-template-columns var(--duration-base) var(--ease-out);
   }
   .dock-more > div {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 2.5px;
     min-width: 0;
     overflow: hidden;
   }
@@ -1042,7 +1096,7 @@ table {
     border: 1px solid var(--dock-edge);
     border-radius: 16px;
     background: var(--dock-inner);
-    box-shadow: 0 0 0 3px var(--dock-outer), 0 12px 32px rgb(0 0 0 / 0.18);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
     opacity: 0;
     visibility: hidden;
     transform: translateX(-50%) translateY(8px) scale(0.96);
@@ -1213,9 +1267,8 @@ table {
    The first screen (components/home/Hero.tsx), on one spine (spec
    2026-12-11-intro-two-column): L1 (HERO.spine), the line every section
    below splits at, then three equal content columns; five rows, the
-   wordmark, the lede and the index, the stats, the timeline and the strip,
-   all fractions of --hero-h (the viewport, floored at 640px) but the
-   timeline, which takes what is left. lib/homepage/grid.ts holds the
+   wordmark, the lede and the index, the timeline, the stats and the strip.
+   The timeline and stats share the remaining space. lib/homepage/grid.ts holds the
    fractions and its test keeps them equal here. The hero is exactly
    --hero-h tall and never grows (the 2026-12-10 rule that grew it is
    reversed): the matrix fits its row instead, so the strip is always in
@@ -1280,7 +1333,51 @@ table {
       --tag: round(nearest, calc(var(--fit) * 0.21), 1px);
     }
   }
+  .home-hero > [data-cell="lede"] {
+    display: flex;
+    align-items: flex-end;
+    container-type: inline-size;
+    overflow: clip;
+    isolation: isolate;
+    color: #fff;
+    background-color: #041016;
+  }
+  .home-hero > [data-cell="lede"]::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    z-index: -1;
+    filter: blur(clamp(1.25px, 0.16vw, 2.5px));
+    background:
+      linear-gradient(180deg, transparent, rgb(1 10 16 / 60%) 50%, rgb(1 10 16 / 90%)),
+      url("/home/backdrop-race.webp") center 66% / cover no-repeat;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .home-hero > [data-cell="lede"]::before { content: none; }
+  }
+  .home-statement {
+    max-width: 39ch;
+    margin: 0;
+    font-size: clamp(14px, 2.35cqw, 16px);
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  @media (width < 1024px) {
+    .home-hero > [data-cell="lede"] { min-height: 186px; }
+    .home-hero > [data-cell="lede"]::before { background-position: center, center 100%; }
+    .home-statement {
+      max-width: 39ch;
+      font-size: 15px;
+      padding-block: 0.25em;
+    }
+  }
+  .home-hero > [data-cell="wordmark"] { overflow: clip; }
+  .mark-clean { display:block; filter:url(#wave); }
+  @media(width < 1024px){ .mark-clean { filter:url(#wave-phone); } }
   .home-mark-word {
+    position: relative;
     font-size: var(--mark);
     margin-inline-start: -0.05em;
   }
@@ -1288,28 +1385,6 @@ table {
     font-size: var(--tag);
     font-weight: 400;
   }
-  /* The cell highlight (HeroInteractions.tsx), shown only from 1024px on
-     hover devices. It slides between cells only while shown: hidden, it has
-     no transform or size transition, so it fades in where the pointer is.
-     Under reduced motion the global rule leaves only the fade. */
-  .hero-cell-hl {
-    position: absolute;
-    top: 0;
-    left: 0;
-    background: var(--cell-hover);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--duration-fast) var(--ease-out);
-  }
-  .hero-cell-hl[data-live] {
-    opacity: 1;
-    transition:
-      transform var(--duration-fast) var(--ease-out),
-      width var(--duration-fast) var(--ease-out),
-      height var(--duration-fast) var(--ease-out),
-      opacity var(--duration-fast) var(--ease-out);
-  }
-
   @media (width >= 1024px) {
     .home-hero {
       display: grid;
@@ -1318,7 +1393,7 @@ table {
       /* L1 in px, from the sheet the hero sits on (HERO.spine of its width,
          never past the 1600px cap; vw counts the scrollbar, as the gutter does). */
       --l1: calc(min(100vw, var(--sheet-max)) * 0.303);
-      grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) max(calc(var(--hero-h) * 0.14), 120px) minmax(0, 1fr) calc(var(--hero-h) * 0.0525);
+      grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) minmax(0, 1fr) minmax(0, 1.14fr) calc(var(--hero-h) * 0.0525);
       /* Exactly one screen: the rows share it and nothing grows it. */
       height: var(--hero-h);
       /* Clip, not hidden: never a scroll container, so focusing a control
@@ -1443,129 +1518,26 @@ table {
     /* Row 2: the lede over two columns, the index in the third, a hairline
        between them (on the stats' second separator). */
     .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 1px 1px 0; }
-    /* The lede's field (Shashwat, 2026-12-12): a soft gradient in the
-       accent with a halftone screen over it, like a blurred photo through a
-       dot screen, on frosted glass: the field is --lede-glass opaque and
-       the backdrop photo behind it shows through a 24px blur, the way iOS
-       frosts a panel (one static backdrop-filter over one cell). Every
-       colour is --signal mixed (in oklab, so no hue swing on the way to the
-       warm paper) with the paper or with nothing, so it follows the theme's
-       accent. The words sit in the cell's top-left, so
-       that corner stays the field's quietest part (pale in light, deep in
-       dark) and every colour the words can cover clears them at 4.5:1 or
-       better (lib/homepage/lede.test.ts); the deep tone, the glow and the
-       dots gather to the right and the foot, away from them. Static, opaque
-       over the backdrop photo, under the hairlines. */
-    .home-hero > [data-cell="lede"] {
-      --lede-1: 5%;
-      --lede-2: 12%;
-      --lede-3: 30%;
-      --lede-4: 55%;
-      --lede-glass: 80%;
-      --lede-peak: color-mix(in oklab, var(--signal) 75%, black);
-      --lede-low: color-mix(in oklab, var(--signal) 70%, transparent);
-      --lede-left: color-mix(in oklab, var(--signal) 20%, transparent);
-      --lede-glow: rgb(255 255 255 / 0.85);
-      --lede-dot: color-mix(in oklab, color-mix(in oklab, var(--signal) 70%, black) 30%, transparent);
-      position: relative;
-      isolation: isolate;
-      background:
-        radial-gradient(ellipse 30% 60% at 62% 55%, var(--lede-glow), transparent 70%),
-        radial-gradient(ellipse 32% 140% at 100% 50%, var(--lede-peak), transparent 75%),
-        radial-gradient(ellipse 45% 110% at 70% 115%, var(--lede-low), transparent 70%),
-        radial-gradient(ellipse 40% 90% at 0% 100%, var(--lede-left), transparent 70%),
-        linear-gradient(
-          to right,
-          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-1), hsl(var(--background))) var(--lede-glass), transparent) 0%,
-          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-2), hsl(var(--background))) var(--lede-glass), transparent) 45%,
-          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-3), hsl(var(--background))) var(--lede-glass), transparent) 75%,
-          color-mix(in oklab, color-mix(in oklab, var(--signal) var(--lede-4), hsl(var(--background))) var(--lede-glass), transparent) 100%
-        );
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      backdrop-filter: blur(24px) saturate(160%);
-    }
-    /* Reduce transparency: the field turns solid and drops its blur. */
-    @media (prefers-reduced-transparency: reduce) {
-      .home-hero > [data-cell="lede"] {
-        --lede-glass: 100%;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-    }
-    .dark .home-hero > [data-cell="lede"] {
-      --lede-1: 4%;
-      --lede-2: 9%;
-      --lede-3: 18%;
-      --lede-4: 30%;
-      --lede-peak: color-mix(in oklab, var(--signal) 35%, transparent);
-      --lede-low: color-mix(in oklab, var(--signal) 22%, transparent);
-      --lede-left: color-mix(in oklab, var(--signal) 12%, transparent);
-      --lede-glow: transparent;
-      --lede-dot: color-mix(in oklab, var(--signal) 18%, transparent);
-    }
-    /* The halftone: a 5px dot screen, strongest at the top right and gone
-       before it reaches the words. */
-    .home-hero > [data-cell="lede"]::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background-image: radial-gradient(circle, var(--lede-dot) 0.9px, transparent 1.3px);
-      background-size: 5px 5px;
-      -webkit-mask-image: radial-gradient(ellipse 75% 140% at 100% 20%, #000 0%, transparent 70%);
-      mask-image: radial-gradient(ellipse 75% 140% at 100% 20%, #000 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .home-hero > [data-cell="index"] { grid-area: 2 / 4 / 3 / 5; border-width: 0 0 1px 0; }
-    /* Row 3: a stat a column, a hairline between them. */
-    .home-hero > [data-stat="reach"] { grid-area: 3 / 2; border-width: 0 1px 1px 0; }
-    .home-hero > [data-stat="ship"] { grid-area: 3 / 3; border-width: 0 1px 1px 0; }
-    .home-hero > [data-stat="years"] { grid-area: 3 / 4; border-width: 0 0 1px 0; }
-    /* Row 4: the timeline across, its cell the matrix's container. */
-    .home-hero > [data-cell="timeline"] {
-      grid-area: 4 / 2 / 5 / 5;
+    .home-hero > [data-cell="index"] {
+      grid-area: 2 / 4 / 3 / 5;
+      border-width: 0 0 1px 0;
       display: grid;
-      padding: 0;
+      align-items: center;
+      padding-block: 0;
     }
-    /* A size container, so the pitch fits both ways (matrixPitch in
-       lib/homepage/grid.ts): a month a cell across its width, but never
-       more than ROWS cells in its height. The matrix sits on its foot,
-       on the strip, and on a wide, short screen, narrower than the cell,
-       starts at the spine plus --pad. */
-    .home-hero .matrix-area {
-      container-type: size;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-start;
-      /* A pad of air above the strip: the matrix and its key sit on it. */
-      padding: 0 var(--pad) var(--pad);
+    .home-hero > [data-cell="index"] a {
+      height: clamp(28px, 4vh, 42px);
     }
-    /* The key, in the key cell left of the spine, its bottom on the
-       timeline's bottom. It lives in the matrix's container so it shares
-       the pitch: 100% is the timeline cell (L1 to the edge, 1 - HERO.spine
-       of the width), so this is the key cell less a pad each side, one pad
-       left of L1. */
-    .home-hero .matrix-key {
-      position: absolute;
-      bottom: var(--pad);
-      right: calc(100% + var(--pad));
-      width: calc(100% * 0.303 / 0.697 - 2 * var(--pad));
+    .home-hero > [data-cell="timeline"] {
+      grid-area: 3 / 2 / 4 / 5;
+      display: grid;
+      background: hsl(var(--background));
+      padding-block: 0;
+      border-bottom-width: 1px;
     }
-    /* The title fits the key cell's width (Doto's advance is 0.6em, and
-       "2022 to now" is 11 of them; 100cqw is the matrix area's content box,
-       a --pad inside the timeline cell each side) and the backdrop's clear
-       foot: the title and the items, the --s-1 between them and the --pad
-       below them all sit in the bottom 14% of the photo
-       (0.9475 of --hero-h), where it is fully transparent, so no word of
-       the key lies over him. */
-    .home-hero .matrix-key-title {
-      font-size: min(
-        var(--fs-title),
-        calc(((100cqw + 2 * var(--pad)) * 0.303 / 0.697 - 2 * var(--pad)) / 6.6),
-        calc(var(--hero-h) * 0.9475 * 0.14 - 1.4 * var(--fs-ui) - var(--s-1) - var(--pad))
-      );
-    }
+    .home-hero > [data-stat="reach"] { grid-area: 4 / 2; border-width: 0 1px 0 0; }
+    .home-hero > [data-stat="ship"] { grid-area: 4 / 3; border-width: 0 1px 0 0; }
+    .home-hero > [data-stat="years"] { grid-area: 4 / 4; border-width: 0 0 0 0; }
     /* Row 5. */
     .home-hero > [data-cell="strip"] {
       grid-area: 5 / 1 / 6 / 5;
@@ -1614,6 +1586,7 @@ table {
       border: 0 solid var(--line);
       border-width: 0 0 1px 0;
     }
+    .home-hero > [data-cell="timeline"],
     .home-hero > [data-cell="key"] {
       display: none;
     }
@@ -1676,84 +1649,8 @@ table {
       padding-inline: var(--m);
     }
 
-    /* The stats, three across, a hairline between: the clip on top, the
-       numeral and its one-line caption at the foot, right-aligned. */
-    .home-hero > [data-stat] {
-      grid-column: auto;
-      align-items: flex-end;
-      text-align: right;
-      min-height: calc(150 * var(--kpx));
-      padding: calc(14 * var(--kpx)) calc(12 * var(--kpx)) var(--s-2);
-    }
-    .home-hero > [data-stat] + [data-stat] {
-      border-left-width: 1px;
-    }
-    .home-hero .stat-clip {
-      top: calc(14 * var(--kpx));
-      left: calc(12 * var(--kpx));
-    }
-    .home-hero .stat-caption { white-space: nowrap; }
-    /* The spotlight is desktop-only: the evidence stays for screen readers
-       but takes no room, so a long one cannot push the caption's line. */
-    .home-hero .stat-evidence {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    /* The key above the timeline (wrapping if it must), the timeline across
-       on its own scroller, its bottom on the strip. 9px a month at k (the
-       pitch is fixed here, not fitted). */
-    .home-hero > [data-cell="timeline"] {
-      padding: 0;
-      border-width: 0;
-    }
-    .home-hero .matrix-area {
-      display: flex;
-      flex-direction: column;
-      padding: var(--m) 0;
-      --mx-pitch: var(--phone-pitch);
-    }
-    .home-hero .matrix-key {
-      order: -1;
-      margin-bottom: var(--s-1);
-      padding-inline: var(--m);
-    }
-    .home-hero .matrix-leader { display: none; }
-    /* Only the timeline scrolls sideways, never the page. HeroInteractions
-       opens it at the end (now), makes it focusable with a name, and sets
-       .at-start / .at-end, so the 36px fade sits only on an edge with more
-       to see. Keyboard focus drops the fade, which would fade the ring. */
-    .home-hero .matrix {
-      display: flex;
-      padding-inline: var(--m);
-      overflow-x: auto;
-      overflow-y: hidden;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
-    }
-    .home-hero .matrix::-webkit-scrollbar { display: none; }
-    .home-hero .matrix.at-start {
-      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
-      mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
-    }
-    .home-hero .matrix.at-end {
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
-      mask-image: linear-gradient(90deg, transparent, #000 36px);
-    }
-    .home-hero .matrix:is(.at-start.at-end, :focus-visible) {
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-    .home-hero .matrix:focus-visible {
-      outline: 2px solid hsl(var(--ring));
-      outline-offset: -2px;
-    }
-    .home-hero .matrix-svg { flex-shrink: 0; }
+    .home-hero > [data-stat] { grid-column: auto; }
+    .home-hero > [data-stat] + [data-stat] { border-left-width: 1px; }
 
     /* The strip: 28px at k, whole pixels, on the phone loop's time. */
     .home-hero > [data-cell="strip"] {
@@ -1963,309 +1860,204 @@ table {
   }
 }
 
-/* ── Homepage stats and timeline ─────────────────────────────────────────────
-   components/home/Stats.tsx and Matrix.tsx, all static: the hero's client
-   island (HeroInteractions.tsx) only sets `data-focus` on [data-hero] (reach, ship and years from
-   the stat under the pointer; work, side and span from the key) and
-   `data-boot="off"` when the boot has already played. A spotlight dims every
-   lit dot but its evidence, and swaps the focused stat's caption for its
-   evidence (a 2px blur crossfade, opacity only under reduced motion). */
+/* ── Homepage stats and timeline ───────────────────────────────────────────── */
 @layer components {
-  @keyframes dot-boot {
-    from { opacity: 0; transform: scale(0.6); }
-  }
-  @keyframes now-pulse {
-    0%, 100% { fill-opacity: 1; }
-    50% { fill-opacity: 0.35; }
-  }
-
-  /* The stats: each at its cell's foot, right-aligned, the numeral over its
-     caption. The caption and its evidence share one grid cell, the caption
-     on its foot; the evidence wraps inside the cell, right-aligned (two
-     lines at most at 1024px: EVIDENCE_MAX_CHARS in lib/homepage/grid.ts),
-     breaking a long word rather than running under the next separator. */
-  .stat {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-end;
-    text-align: right;
-    min-width: 0;
-  }
-  .stat-caption-slot {
-    display: grid;
-    margin-top: var(--s-1);
-  }
-  .stat-caption,
-  .stat-evidence {
-    grid-area: 1 / 1;
-    transition: opacity var(--duration-swap) var(--ease-out);
-  }
-  .stat-caption { align-self: end; }
-  .stat-evidence {
-    text-align: right;
-    overflow-wrap: anywhere;
-    /* 1.3, under the caption's 1.4: two lines of it (31.2px) plus the numeral
-       and the gap fit the 120px stats row of a 640px screen with 2.2px to
-       spare (lib/homepage/grid.test.ts pins the budget). */
-    line-height: 1.3;
-    opacity: 0;
-  }
-  [data-hero][data-focus="reach"] [data-stat="reach"] .stat-caption,
-  [data-hero][data-focus="ship"] [data-stat="ship"] .stat-caption,
-  [data-hero][data-focus="years"] [data-stat="years"] .stat-caption { opacity: 0; }
-  [data-hero][data-focus="reach"] [data-stat="reach"] .stat-evidence,
-  [data-hero][data-focus="ship"] [data-stat="ship"] .stat-evidence,
-  [data-hero][data-focus="years"] [data-stat="years"] .stat-evidence { opacity: 1; }
-  @media (prefers-reduced-motion: no-preference) {
-    .stat-caption,
-    .stat-evidence {
-      transition: opacity var(--duration-swap) var(--ease-out), filter var(--duration-swap) var(--ease-out);
-    }
-    .stat-evidence { filter: blur(2px); }
-    [data-hero][data-focus="reach"] [data-stat="reach"] .stat-caption,
-    [data-hero][data-focus="ship"] [data-stat="ship"] .stat-caption,
-    [data-hero][data-focus="years"] [data-stat="years"] .stat-caption { filter: blur(2px); }
-    [data-hero][data-focus="reach"] [data-stat="reach"] .stat-evidence,
-    [data-hero][data-focus="ship"] [data-stat="ship"] .stat-evidence,
-    [data-hero][data-focus="years"] [data-stat="years"] .stat-evidence { filter: none; }
-  }
-
-  /* The matrix: 12 units a cell, drawn at --mx-pitch a cell. Declared here
-     and read by the SVG, the leader and the key inside, so their cq units
-     resolve against this container: 100cqw and 100cqh are the matrix
-     area's content box, so the matrix spans it unless ROWS cells would not
-     fit its height (matrixPitch in lib/homepage/grid.ts). From 1024px the
-     area is a size container (the "Homepage grid" block); below it an
-     inline-size one, whose pitch is fixed there instead. */
-  .matrix-area {
-    position: relative;
-    container-type: inline-size;
-    --mx-pitch: min(100cqw / var(--months), 100cqh / 8);
-  }
-  .matrix-svg {
-    display: block;
-    width: calc(var(--months) * var(--mx-pitch));
-    height: auto;
-  }
-  .matrix .matrix-off { fill: var(--dot-off); }
-  .matrix .yr {
-    fill: var(--dot-year);
-    transition: fill var(--duration-swap) var(--ease-out);
-  }
-  [data-hero][data-focus="years"] .matrix .yr { fill: var(--dot-year-strong); }
-  .matrix .lit[data-kind="work"],
-  .matrix-key [data-key="work"] circle { fill: hsl(var(--foreground)); }
-  .matrix .lit[data-kind="side"],
-  .matrix .lit[data-kind="now"],
-  .matrix-key [data-key="side"] circle { fill: var(--signal); }
-  .matrix .lit[data-kind="span"],
-  .matrix-key [data-key="span"] circle { fill: var(--dot-span); }
-
-  /* The boot: the lit dots fade and grow in column by column, once a load.
-     `backwards`, not `both`: once done the dots fall back to their own
-     opacity, so the spotlights' dimming is never held by a finished fill. */
-  .matrix .lit {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: opacity var(--duration-swap) var(--ease-out);
-    animation: dot-boot var(--duration-dot-boot) var(--ease-out) backwards;
-    animation-delay: calc(var(--col) * var(--dot-boot-step));
-  }
-  /* "Now" pulses on fill-opacity, not opacity: the boot and the spotlights
-     own opacity, so the pulse neither fights them nor needs clearing when a
-     spotlight dims the dot (it multiplies). */
-  .matrix .lit[data-kind="now"] {
-    animation:
-      now-pulse var(--duration-live-pulse) ease-in-out infinite,
-      dot-boot var(--duration-dot-boot) var(--ease-out) backwards;
-    animation-delay:
-      calc(var(--col) * var(--dot-boot-step) + var(--duration-dot-boot)),
-      calc(var(--col) * var(--dot-boot-step));
-  }
-  [data-boot="off"] .matrix .lit { animation: none; }
-  [data-boot="off"] .matrix .lit[data-kind="now"] {
-    animation: now-pulse var(--duration-live-pulse) ease-in-out infinite;
-  }
-
-  /* Spotlights: a stat lights its evidence, a key item its kind ("now" is
-     the last month of where I was). Never touch `animation` here: changing
-     it and back restarts the boot, which would blank and re-boot the matrix
-     every time the pointer leaves. The boot's backwards fill holds nothing
-     once it ends, and the pulse is on fill-opacity, so opacity is free. */
-  [data-hero][data-focus="reach"] .matrix .lit:not([data-spot~="reach"]),
-  [data-hero][data-focus="ship"] .matrix .lit:not([data-spot~="ship"]),
-  [data-hero][data-focus="years"] .matrix .lit:not([data-spot~="years"]),
-  [data-hero][data-focus="work"] .matrix .lit:not([data-kind="work"]),
-  [data-hero][data-focus="side"] .matrix .lit:not([data-kind="side"]),
-  [data-hero][data-focus="span"] .matrix .lit:not([data-kind="span"], [data-kind="now"]) {
-    opacity: 0.14;
-  }
-
-  /* The stat clips (StatClip.tsx): a 7 x 7 dot figure in each stat cell's
-     top-left corner, absolute, so the row's height and the numeral never move.
-     Colours are tokens. Entrance: opacity and transform only; the signal dot
-     then pulses on fill-opacity. Motion lives only under no-preference and
-     with scripts on (no HeroInteractions replay without them). */
-  @keyframes clip-dot {
-    from { opacity: 0; transform: scale(0.6); }
-  }
-  @keyframes clip-pulse {
-    0%, 100% { fill-opacity: 1; }
-    50% { fill-opacity: 0.35; }
-  }
-  .stat-clip {
-    position: absolute;
-    top: var(--pad);
-    left: var(--pad);
-    width: 56px;
-    height: 56px;
-    pointer-events: none;
-  }
-  @media (width < 1024px) {
-    .stat-clip { width: 40px; height: 40px; }
-  }
-  .stat-clip svg { display: block; width: 100%; height: 100%; }
-  .clip-on { fill: hsl(var(--foreground)); }
-  .clip-on[data-sig] { fill: var(--signal); }
-  .clip-off { fill: var(--dot-off); }
-
-  @media (prefers-reduced-motion: no-preference) {
-    body:not(:has(.no-script)) .stat-clip .clip-on {
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    body:not(:has(.no-script)) .stat-clip[data-play="load"] .clip-on {
-      animation: clip-dot var(--duration-clip-dot) var(--ease-out) backwards;
-      animation-delay: calc(var(--clip-start) + var(--t));
-    }
-    body:not(:has(.no-script)) .stat-clip[data-play="load"] .clip-on[data-sig] {
-      animation:
-        clip-dot var(--duration-clip-dot) var(--ease-out) backwards,
-        clip-pulse var(--duration-clip-pulse) ease-in-out infinite;
-      animation-delay:
-        calc(var(--clip-start) + var(--t)),
-        calc(var(--clip-start) + var(--t) + var(--duration-clip-dot));
-    }
-    body:not(:has(.no-script)) .stat-clip[data-play="replay"] .clip-on {
-      animation: clip-dot var(--duration-clip-dot) var(--ease-out) backwards;
-      animation-delay: var(--t);
-    }
-    body:not(:has(.no-script)) .stat-clip[data-play="replay"] .clip-on[data-sig] {
-      animation:
-        clip-dot var(--duration-clip-dot) var(--ease-out) backwards,
-        clip-pulse var(--duration-clip-pulse) ease-in-out infinite;
-      animation-delay:
-        var(--t),
-        calc(var(--t) + var(--duration-clip-dot));
-    }
-    /* A client-side return: no entrance, but the signal dot still pulses. */
-    body:not(:has(.no-script)) [data-boot="off"] .stat-clip[data-play="load"] .clip-on {
-      animation: none;
-    }
-    body:not(:has(.no-script)) [data-boot="off"] .stat-clip[data-play="load"] .clip-on[data-sig] {
-      animation: clip-pulse var(--duration-clip-pulse) ease-in-out infinite;
-      animation-delay: 0s;
-    }
-  }
-
-  /* Rest: off screen or in a hidden tab (data-idle, from HeroInteractions)
-     nothing pulses. `!important` because the clips' rules above set
-     `animation` as a shorthand at higher specificity, which resets this. */
-  [data-hero][data-idle] .matrix .lit,
-  [data-hero][data-idle] .stat-clip .clip-on,
-  [data-hero][data-idle] .strip-track { animation-play-state: paused !important; }
-  /* Without JavaScript nothing sets data-idle, so the "now" pulse is off. */
-  body:has(.no-script) .matrix .lit[data-kind="now"] { animation: none; }
-
-  /* The 1M+ leader: a dotted line (1 on, 3 off) from 8px under the top of
-     the timeline cell, so it never enters a stat cell, to 4px above its
-     evidence dot. --leader-x and --leader-bottom are in matrix cells, from
-     Matrix.tsx. */
-  .matrix-leader {
-    position: absolute;
-    top: var(--s-1);
-    left: calc(var(--pad) + var(--leader-x) * var(--mx-pitch));
-    bottom: calc(var(--leader-bottom) * var(--mx-pitch) + 4px);
-    width: 1px;
-    background: linear-gradient(var(--signal) 1px, transparent 1px) 0 0 / 1px 4px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--duration-swap) var(--ease-out);
-  }
-  [data-hero][data-focus="reach"] .matrix-leader { opacity: 1; }
-
-  /* The copy button and the three profile buttons (GetInTouch.tsx), one
-     row, --s-1 apart like the stack. */
   .hero-cta-row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-1);
   }
+}
+/* Keep the closed chat launcher clear of the calendar until the dock returns. */
+body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:focus-within) {
+  visibility: hidden;
+}
 
-  /* The key, as the timeline's head: the span as a Doto title, one line,
-     solid, as the label cells below set theirs; then the items in words,
-     DM Sans at text-ui in --muted-foreground, --s-2 apart on one line (they
-     wrap only on the narrowest phones), --s-1 below the title. */
-  .matrix-key {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
-  }
-  .matrix-key-title {
-    font-size: var(--fs-title);
-    line-height: 1;
-    white-space: nowrap;
-  }
-  .matrix-key-items {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--s-2);
-    row-gap: var(--s-1);
-  }
-  /* Dot and label share a centre line, --s-1 apart. */
-  .matrix-key [data-key] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    white-space: nowrap;
-    color: hsl(var(--muted-foreground));
-    transition: color var(--duration-swap) var(--ease-out);
-  }
-  /* One matrix cell at least, and never under 12px, so the dot holds its own
-     beside 14px text where the cell itself is 8 to 11px. */
-  .matrix-key svg {
-    width: max(var(--mx-pitch), calc(var(--s-1) * 1.5));
-    height: max(var(--mx-pitch), calc(var(--s-1) * 1.5));
-  }
-  [data-hero][data-focus="work"] [data-key="work"],
-  [data-hero][data-focus="side"] [data-key="side"],
-  [data-hero][data-focus="span"] [data-key="span"] { color: hsl(var(--foreground)); }
-
-  /* A lit dot's tooltip (HeroInteractions.tsx): fixed, outside the hero, at
-     the pointer + 14px. Above the dock (39, 40), below the chat and modals (50). */
-  .hero-tip {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 45;
-    max-width: min(320px, calc(100vw - 16px));
-    padding: var(--s-1) var(--s-2);
-    border-radius: calc(var(--radius) - 4px);
-    background: var(--tip-bg);
-    color: var(--tip-fg);
-    box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.4);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--duration-fast) var(--ease-out);
-  }
-  .hero-tip[data-show] { opacity: 1; }
-  .hero-tip-detail { color: var(--tip-dim); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .matrix .lit,
-    .matrix .lit[data-kind="now"],
-    [data-boot="off"] .matrix .lit[data-kind="now"] { animation: none; }
+/* The lens samples the intro without intercepting clicks or text selection. */
+.home-hero:has(> .lens) {
+  clip-path: inset(0);
+}
+.lens * {
+  pointer-events: none !important;
+}
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  isolation: isolate;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0;
+  box-shadow: 0 9px 24px -6px #0003, 0 2px 5px #0002, 0 0 0 1px #0001;
+}
+.lens .refract {
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--background));
+  filter: url(#refract);
+  overflow: hidden;
+}
+.lens .sample {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+.lens .mist {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #fff2, transparent 55%, #39cbbb26);
+  backdrop-filter: blur(3px) saturate(150%);
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 67%,
+    #0003 79%,
+    black 96%
+  );
+}
+.lens .shine,
+.lens .mist {
+  opacity: var(--gloss, 1);
+}
+.lens .shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+      ellipse 55% 35% at var(--light, 31%) 8%,
+      #fffd,
+      transparent 90%
+    ),
+    linear-gradient(135deg, #fff3, transparent 49%, #00bfab0a 72%, #fff5);
+  box-shadow: inset 1px 2px 2px #fffd, inset -1px -2px 3px #fffb,
+    inset -3px 3px 10px #14312e30, inset 3px -4px 6px #68e0db4d;
+}
+.lens .shine:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    from 35deg,
+    #fff1,
+    #fff 12%,
+    #fff2 21%,
+    #fff1 31%,
+    #fff 45%,
+    #fff2 58%,
+    #fff 79%,
+    #fff1
+  );
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+@layer components {
+  .home-hero {
+    & > [data-stat] {
+      padding: var(--pad);
+      display: flex;
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      align-items: center;
+      text-align: left;
+      pointer-events: auto;
+    }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+    }
+    .value {
+      font-size: clamp(35px, min(3.45vw, 5.35vh), 60px);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend {
+      font-size: clamp(13px, 0.96vw, 15px);
+      line-height: 1.3;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      text-align: left;
+      color: hsl(var(--foreground) / 0.76);
+    }
+    .symbol {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      aspect-ratio: 1;
+      transform: translateY(-50%);
+      background: var(--stat-art) center / contain no-repeat;
+      mask-image: linear-gradient(90deg, transparent, black 28%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .symbol { background-image: var(--stat-still); }
+    }
+    [data-stat="reach"] .symbol {
+      width: min(60%, max(19vh, 164px));
+      right: -2%;
+      top: 50%;
+    }
+    [data-stat="ship"] .symbol {
+      width: min(56%, max(16.8vh, 142px), calc(100% - 128px));
+      right: 1%;
+      top: 51%;
+      mask-image: none;
+    }
+    [data-stat="years"] .symbol {
+      width: min(59%, max(18vh, 153px), calc(100% - 140px));
+      right: -1%;
+      top: 49%;
+    }
+    @media (width < 1024px) {
+      & > [data-stat] {
+        align-items: flex-end;
+        min-height: 128px;
+        padding: 10px;
+      }
+      .metric {
+        min-height: 63px;
+        gap: 5px;
+      }
+      .symbol {
+        mask-image: linear-gradient(45deg, transparent 10%, black 60%);
+      }
+      [data-stat="reach"] .symbol {
+        width: min(75%, 90px);
+        right: -4%;
+        top: 35%;
+      }
+      [data-stat="ship"] .symbol {
+        width: min(65%, 80px);
+        right: 0;
+        top: 28%;
+      }
+      [data-stat="years"] .symbol {
+        width: min(74%, 90px);
+        right: -3%;
+        top: 30%;
+      }
+      @media (width <= 360px) {
+        & > [data-stat] { padding: 6px; }
+      }
+      .value {
+        font-size: clamp(26px, 7.35vw, 32px);
+      }
+      .legend {
+        font-size: clamp(11px, 3vw, 13px);
+        max-width: 9em;
+        text-wrap: balance;
+      }
+    }
   }
 }
 
@@ -2835,3 +2627,246 @@ table {
   }
 }
 
+@layer components {
+  .sponsor-invite {
+    display: none;
+  }
+  .home-hero > .sponsor-invite {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    grid-area: 4 / 1 / 5 / 2;
+    align-self: end;
+    margin: var(--pad);
+    padding: 15px;
+    background: hsl(var(--background) / 0.9);
+    backdrop-filter: blur(14px);
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--foreground) / 0.16);
+    border-radius: 14px;
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+  }
+  .sponsor-invite .coffee-brand {
+    position: relative;
+    width: 42px;
+    aspect-ratio: 1;
+  }
+  .coffee-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask: url("/brand-mark.png") center/contain no-repeat;
+  }
+  .sponsor-invite .cup {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 22px;
+    padding: 3px;
+    border-radius: 7px;
+    background: hsl(var(--background));
+    color: var(--signal);
+  }
+  .sponsor-invite strong {
+    display: block;
+    font-size: 15px;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .sponsor-invite small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: hsl(var(--foreground) / 0.73);
+    text-wrap: pretty;
+  }
+  .sponsor-invite .send {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    border-radius: 50%;
+    color: var(--signal);
+    background: color-mix(in srgb, var(--signal) 10%, transparent);
+  }
+  .home-hero > .sponsor-invite:is(:hover, :focus-visible) {
+    border-color: var(--signal);
+  }
+  .sponsor-invite:is(:hover, :focus-visible) .send {
+    background: var(--signal);
+    color: hsl(var(--background));
+  }
+  @media (max-width: 1023px) {
+    .home-hero > .sponsor-invite {
+      display: none;
+    }
+  }
+  @media (max-width: 1150px) {
+    .home-hero > .sponsor-invite {
+      padding: 12px;
+      gap: 10px;
+    }
+    .sponsor-invite .coffee-brand {
+      width: 34px;
+    }
+  }
+  .home-hero:has(> [data-cell="timeline"]:hover) > .lens {
+    display: none;
+  }
+  .home-hero .pulse {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(14px, 1.3vw, 22px);
+    overflow: clip;
+    .segment {
+      position: relative;
+      isolation: isolate;
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(8px, 1.6vh, 20px);
+    }
+    .year-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .year-backdrop {
+      position: absolute;
+      inset: auto 0 -0.18em;
+      height: 1em;
+      z-index: -1;
+      pointer-events: none;
+      user-select: none;
+      font-size: min(84cqw, 17vh);
+      line-height: 1;
+      font-weight: 650;
+      letter-spacing: -0.085em;
+      color: hsl(var(--foreground) / 0.095);
+    }
+    .year-backdrop span {
+      position: absolute;
+      inset: 0;
+      text-align: center;
+      padding-right: 0.085em;
+    }
+    .year-backdrop span:first-child {
+      mask-image: linear-gradient(black 41%, transparent 56%);
+    }
+    .year-backdrop span:nth-child(2) {
+      filter: blur(0.012em);
+      mask-image: linear-gradient(transparent 41%, black 56%, transparent 69%);
+    }
+    .year-backdrop span:nth-child(3) {
+      filter: blur(0.028em);
+      mask-image: linear-gradient(transparent 56%, black 69%, transparent 82%);
+    }
+    .year-backdrop span:last-child {
+      filter: blur(0.055em);
+      mask-image: linear-gradient(transparent 69%, black 82%);
+    }
+    .dark & .year-backdrop {
+      color: hsl(var(--foreground) / 0.12);
+    }
+    .marks {
+      --icon: clamp(18px, 1.4vw, 21px);
+      --overlap: 4px;
+      display: flex;
+      align-items: center;
+      isolation: isolate;
+    }
+    .marks button + button {
+      margin-inline-start: calc(-1 * var(--overlap));
+    }
+    .marks button:is(:hover, :focus-visible) {
+      z-index: 1;
+    }
+    .marks button {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      border: none;
+      width: var(--icon);
+      height: 28px;
+      border-radius: 7px;
+    }
+    .marks button img,
+    .marks button svg {
+      width: var(--icon);
+      height: var(--icon);
+      background: #fff;
+      box-shadow:
+        0 0 0 1.5px hsl(var(--background)),
+        0 0 0 2px hsl(var(--foreground) / 0.1);
+      object-fit: cover;
+      border-radius: 6px;
+      transition: transform 0.16s;
+    }
+    .marks button svg {
+      color: #087068;
+      padding: 3px;
+    }
+    .marks button:is(:hover, :focus-visible) :is(img, svg) {
+      transform: translateY(-2px);
+    }
+    .marks button:focus-visible {
+      outline: 2px solid var(--signal);
+    }
+    .ticks {
+      display: flex;
+      height: clamp(42px, 6vh, 70px);
+      align-items: center;
+      justify-content: space-between;
+      color: hsl(var(--foreground) / 0.28);
+    }
+    .ticks i {
+      width: 3px;
+      height: 7px;
+      border-radius: 8px;
+      background: currentColor;
+    }
+    .ticks .busy {
+      max-height: 100%;
+      background: hsl(var(--foreground) / 0.47);
+    }
+    .segment:last-child .year-backdrop,
+    .segment:has(.active) .year-backdrop {
+      color: color-mix(in srgb, var(--signal) 17%, transparent);
+    }
+    .segment:last-child .busy,
+    .segment .busy.active {
+      background: var(--signal);
+    }
+    &:has(.active) .busy:not(.active) {
+      background: hsl(var(--foreground) / 0.34);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marks button :is(img, svg) {
+        transition: none;
+        transform: none !important;
+      }
+    }
+  }
+  .pulse-tip {
+    position: fixed;
+    z-index: 2147483647;
+    pointer-events: none;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+    padding: 9px 13px;
+    border-radius: 10px;
+    box-shadow: 0 5px 22px #0002;
+    max-width: min(300px, 92vw);
+  }
+}

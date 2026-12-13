@@ -1,5 +1,5 @@
 export const ROLE = "Design engineer, Bengaluru";
-export const LEDE = "I build interfaces that scale to millions and still feel hand-made.";
+export const LEDE = "I design and build interfaces that scale to millions and still feel hand-made.";
 
 /** The two phrases on the strip; `Strip.tsx` runs `contactEmail` after them. */
 export const STRIP_PHRASES = [

@@ -3,7 +3,7 @@ import { LEDE, ROLE, STRIP_PHRASES, copyAnnouncement, heroIndex } from "./conten
 
 describe("homepage copy", () => {
   it("holds the exact lines", () => {
-    expect(LEDE).toBe("I build interfaces that scale to millions and still feel hand-made.");
+    expect(LEDE).toBe("I design and build interfaces that scale to millions and still feel hand-made.");
     expect(ROLE).toBe("Design engineer, Bengaluru");
     expect(STRIP_PHRASES).toEqual([
       "Open to work",

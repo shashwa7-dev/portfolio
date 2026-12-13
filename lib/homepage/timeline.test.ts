@@ -1,90 +1,47 @@
-import { describe, it, expect } from "vitest";
-import { organizations, type TOrganization } from "@/lib/workData";
-import { sideProjects, type TSideProject } from "@/lib/projectsData";
-import { buildTimeline, SPAN_ROW, WORK_ROW } from "./timeline";
-
-const NOW = new Date("2026-12-10T05:12:00Z");
-const base = {
-  now: NOW,
-  timeZone: "Asia/Kolkata",
-  reachSlug: "coinbase-polygon-nft",
-};
-const real = () => buildTimeline({ organizations, sideProjects, ...base });
-
-const org = (over: Partial<TOrganization>): TOrganization =>
-  ({ id: "o", slug: "o", name: "Acme", period: { start: "01.2024" }, projects: [], ...over }) as TOrganization;
-const side = (title: string, date: string): TSideProject =>
-  ({ id: title, slug: title, title, date }) as TSideProject;
-
-describe("buildTimeline on the real data", () => {
-  const t = real();
-  it("sizes the range", () => {
-    expect([t.startYear, t.endYear, t.months, t.nowCol]).toEqual([2022, 2026, 60, 59]);
+import { expect, it } from "vitest";
+import { organizations } from "../workData";
+import { sideProjects } from "../projectsData";
+import { buildTimeline, scrollState } from "./timeline";
+const at = (date: string) =>
+  buildTimeline({
+    organizations,
+    sideProjects,
+    now: new Date(date),
+    timeZone: "Asia/Kolkata",
   });
-  it("places work ships", () => {
-    const work = t.dots.filter((d) => d.kind === "work");
-    expect(work).toHaveLength(9);
-    expect(work.every((d) => d.row === WORK_ROW)).toBe(true);
-    expect(work.find((d) => d.col === 5)).toMatchObject({
-      title: "Coinbase × Polygon NFT",
-      detail: "Jun 2022 · Dehidden",
-      spot: ["ship", "reach"],
-    });
-    expect(work.find((d) => d.col === 48)).toMatchObject({ detail: "Jan 2026 · Dehidden" });
-  });
-  it("places side ships on two rows and skips year-only", () => {
-    const oct = t.dots.filter((d) => d.kind === "side" && d.col === 57);
-    expect(oct.map((d) => d.row).sort()).toEqual([3, 4]);
-    expect(t.dots.some((d) => d.title === "Mehfil")).toBe(false);
-  });
-  it("builds the span", () => {
-    const span = t.dots.filter((d) => d.kind === "span");
-    expect(span.find((d) => d.col === 0)?.title).toBe("Dehidden and Cope.Studio");
-    expect(span.find((d) => d.col === 47)?.title).toBe("Dehidden");
-    expect(span.find((d) => d.col === 50)?.spot).toEqual(["years", "ship"]);
-    expect(span.some((d) => d.col === 58)).toBe(false);
-    expect(t.dots.find((d) => d.kind === "now")).toMatchObject({ col: 59, row: SPAN_ROW });
-  });
-  it("counts ships", () => {
-    expect(t.datedWorkShips).toBe(9);
-    expect(t.undatedShips).toEqual([{ org: "ShopOS", count: 3, year: 2026 }]);
-    expect(t.ships[0].title).toBe("Coinbase × Polygon NFT");
-  });
+const t = at("2026-12-13");
+it("preserves month order and independent milestones", () => {
+  const names = t.years.at(-1)!.months.map((m) => m.map((e) => e.title));
+  expect(names[0]).toEqual(["ShopOS", "PlayAI Hub", "PaperNoise"]);
+  expect(names[8]).toEqual(["Sloosh", "Ganapati"]);
+  expect(names[9]).toEqual(["Swoopy", "Santul"]);
+  expect(t.years[0].months[5][0].logos).toEqual(["Coinbase", "Polygon"]);
+  expect(t.years[1].months[5][0].logos).toEqual(["Polygon"]);
+  expect(t.undatedSide).toContain("Mehfil");
+  expect(t.undatedShips[0].names).toEqual(["Spacelab", "the ShopOS app"]);
+  expect(t.datedWorkShips).toBe(10);
 });
-
-describe("buildTimeline, synthetic", () => {
-  it("spans a current org to now and the now dot replaces its last month", () => {
-    const t = buildTimeline({ organizations: [org({})], sideProjects: [], ...base });
-    const span = t.dots.filter((d) => d.kind === "span");
-    expect(Math.max(...span.map((d) => d.col))).toBe(t.nowCol - 1);
-    expect(t.dots.find((d) => d.kind === "now")?.detail.endsWith(" · Acme")).toBe(true);
+it("rolls over in local time and excludes future milestones", () => {
+  expect(at("2026-08-31T18:29Z").years.at(-1)!.months[8]).toEqual([]);
+  const next = at("2026-12-31T18:30Z").years.at(-1)!;
+  expect(next.year).toBe(2027);
+  expect(next.months).toHaveLength(12);
+  expect(next.months.flat()).toEqual([]);
+});
+it("disables controls at list boundaries", () => {
+  expect(scrollState(0, 100, 100)).toEqual({
+    first: true,
+    last: true,
+    overflow: false,
   });
-  it("drops a ship dated after now", () => {
-    const t = buildTimeline({
-      organizations: [org({})],
-      sideProjects: [side("Future", "Jan 2027")],
-      ...base,
-    });
-    expect(t.dots.some((d) => d.title === "Future")).toBe(false);
-    expect(t.months).toBe(36);
+  expect(scrollState(0, 100, 300)).toEqual({
+    first: true,
+    last: false,
+    overflow: true,
   });
-  it("merges a third ship in one month into the second row's dot", () => {
-    const t = buildTimeline({
-      organizations: [org({})],
-      sideProjects: [side("A", "Mar 2024"), side("B", "Mar 2024"), side("C", "Mar 2024")],
-      ...base,
-    });
-    const dots = t.dots.filter((d) => d.kind === "side");
-    expect(dots.map((d) => d.row).sort()).toEqual([3, 4]);
-    expect(dots.find((d) => d.row === 3)?.title).toBe("B and C");
-  });
-  it("grows to 72 months on 1 Jan 2027 in IST", () => {
-    const t = buildTimeline({
-      organizations,
-      sideProjects,
-      ...base,
-      now: new Date("2026-12-31T20:00:00Z"),
-    });
-    expect([t.months, t.nowCol]).toEqual([72, 60]);
+  expect(scrollState(199.6, 100, 300)).toEqual({
+    first: false,
+    last: true,
+    overflow: true,
   });
 });

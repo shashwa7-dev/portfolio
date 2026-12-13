@@ -59,7 +59,7 @@ be Shashwat.
 - **Name:** Shashwat Tripathi
 - **Born:** 2nd June 1998 in Prayagraj, Uttar Pradesh, India
 - **Role today:** design engineer (design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
-- **How the homepage puts it:** "Design engineer, Bengaluru", with the line "I build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Design engineer for AI and Web3 teams" and the contact address.
+- **How the homepage puts it:** "Design engineer, Bengaluru", with the line "I design and build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Design engineer for AI and Web3 teams" and the contact address.
 - **Education:**
   - BCA, Amity University Mumbai (2018–2021), CGPA 9.7
   - 11th & 12th, Laxmi Vidyapeeth, Vapi
@@ -116,7 +116,7 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 
 ## Proof points (stats)
 
-The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ years.
+The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ years of experience. The desktop timeline marks joining ShopOS in January 2026 and building Sloosh in September 2026.
 
 - **1M+** users reached, Coinbase × Polygon NFT
 - **12+** production products shipped, across ShopOS (Sloosh, Spacelab, the ShopOS app) & Dehidden (9)

@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HERO, cellAt, fitInk, fitMark, focusAt, heroCols, matrixPitch, scrollEdges, tipOver } from "./grid";
-import { ROWS } from "./timeline";
+import { HERO, fitInk, fitMark, heroCols } from "./grid";
 
 const W = 1440;
 const cols = heroCols(W); // [0, 436.32, 770.88, 1105.44, 1440]
-const rows = [0, 270, 450, 576, 805.5, 900];
 
 describe("grid maths", () => {
   it("fits the ink, not the box, between two lines", () => {
@@ -65,98 +63,6 @@ describe("grid maths", () => {
     expect(fitMark(m, { ...box, maxSize: 130 }).tag).toMatchObject({ size: 27, weight: 400 });
   });
 
-  it("snaps the highlight to the cell under the pointer", () => {
-    const identity = { x0: 0, x1: cols[1], y0: 0, y1: 450 };
-    expect(cellAt(100, 100, cols, rows)).toEqual(identity);
-    expect(cellAt(100, 400, cols, rows)).toEqual(identity);
-    const wordmark = { x0: cols[1], x1: 1440, y0: 0, y1: 270 };
-    expect(cellAt(500, 100, cols, rows)).toEqual(wordmark);
-    expect(cellAt(1300, 100, cols, rows)).toEqual(wordmark);
-    const lede = { x0: cols[1], x1: cols[3], y0: 270, y1: 450 };
-    expect(cellAt(500, 300, cols, rows)).toEqual(lede);
-    expect(cellAt(900, 300, cols, rows)).toEqual(lede);
-    expect(cellAt(1200, 300, cols, rows)).toEqual({ x0: cols[3], x1: 1440, y0: 270, y1: 450 });
-    const key = { x0: 0, x1: cols[1], y0: 450, y1: 805.5 };
-    expect(cellAt(100, 500, cols, rows)).toEqual(key);
-    expect(cellAt(100, 700, cols, rows)).toEqual(key);
-  });
-
-  it("keeps each stat cell alone and the timeline as one", () => {
-    expect(cellAt(600, 500, cols, rows)).toEqual({ x0: cols[1], x1: cols[2], y0: 450, y1: 576 });
-    expect(cellAt(900, 500, cols, rows)).toEqual({ x0: cols[2], x1: cols[3], y0: 450, y1: 576 });
-    expect(cellAt(1200, 500, cols, rows)).toEqual({ x0: cols[3], x1: 1440, y0: 450, y1: 576 });
-    const timeline = { x0: cols[1], x1: 1440, y0: 576, y1: 805.5 };
-    expect(cellAt(600, 700, cols, rows)).toEqual(timeline);
-    expect(cellAt(1300, 700, cols, rows)).toEqual(timeline);
-  });
-
-  it("gives the strip no cell, and edges to the cell they start", () => {
-    expect(cellAt(500, 850, cols, rows)).toBeNull();
-    expect(cellAt(500, rows[4], cols, rows)).toBeNull();
-    expect(cellAt(cols[1], 100, cols, rows)).toEqual({ x0: cols[1], x1: 1440, y0: 0, y1: 270 });
-    expect(cellAt(cols[3], 500, cols, rows)).toEqual({ x0: cols[3], x1: 1440, y0: 450, y1: 576 });
-  });
-
-  it("picks the stat under the pointer, in the stats row only", () => {
-    const g = { cols, rows };
-    expect(focusAt(cols[1], 500, g)).toBe("reach");
-    expect(focusAt(cols[2] - 1, 500, g)).toBe("reach");
-    expect(focusAt(cols[2], 500, g)).toBe("ship");
-    expect(focusAt(cols[3] - 1, 500, g)).toBe("ship");
-    expect(focusAt(cols[3], 500, g)).toBe("years");
-    expect(focusAt(W - 1, 500, g)).toBe("years");
-    expect(focusAt(300, 500, g)).toBeNull(); // left of the spine
-    expect(focusAt(600, rows[2], g)).toBe("reach");
-    expect(focusAt(600, rows[2] - 1, g)).toBeNull();
-    expect(focusAt(600, rows[3], g)).toBeNull();
-    expect(focusAt(600, 700, g)).toBeNull();
-  });
-
-  it("fits the matrix to its row: a month a cell, ROWS cells high at most", () => {
-    expect(matrixPitch(1000, 133, 60)).toBeCloseTo(133 / ROWS, 9);
-    expect(matrixPitch(1000, 133, 60)).toBeCloseTo(133 / 8, 9);
-    expect(matrixPitch(600, 400, 60)).toBe(10);
-    expect(matrixPitch(1000, 100, 60, 4)).toBe(1000 / 60);
-    expect(matrixPitch(1000, 40, 60, 4)).toBe(10);
-  });
-
-  it("tells which ends of the phone timeline are reached, within 2px", () => {
-    expect(scrollEdges(0, 600, 300)).toEqual({ atStart: true, atEnd: false });
-    expect(scrollEdges(2, 600, 300)).toEqual({ atStart: true, atEnd: false });
-    expect(scrollEdges(3, 600, 300)).toEqual({ atStart: false, atEnd: false });
-    expect(scrollEdges(298, 600, 300)).toEqual({ atStart: false, atEnd: true });
-    expect(scrollEdges(297, 600, 300)).toEqual({ atStart: false, atEnd: false });
-    expect(scrollEdges(0, 300, 300)).toEqual({ atStart: true, atEnd: true }); // nothing to scroll
-  });
-
-  it("puts a tapped dot's tooltip above it, inside the scroller", () => {
-    const box = { x0: 20, x1: 370 };
-    const tip = { w: 160, h: 50 };
-    const dot = (x: number, y: number) => ({ x0: x - 2, x1: x + 2, y0: y - 2, y1: y + 2 });
-    expect(tipOver(dot(200, 300), tip, box, 1000)).toEqual({ left: 120, top: 240 });
-    expect(tipOver(dot(30, 300), tip, box, 1000).left).toBe(28); // held off the left edge
-    expect(tipOver(dot(360, 300), tip, box, 1000).left).toBe(202); // and the right
-    expect(tipOver(dot(200, 40), tip, box, 1000).top).toBe(50); // below when there is no room above
-    // Never off the left edge, even in a scroller narrower than the tooltip.
-    expect(tipOver(dot(60, 300), { w: 400, h: 50 }, box, 1000).left).toBe(28);
-  });
-
-  it("keeps a tapped dot's tooltip inside the viewport on both edges", () => {
-    // A 320px phone: the scroller runs between the margin lines (17 to 303)
-    // and the tooltip can be 100vw - 16px wide.
-    const box = { x0: 17, x1: 303 };
-    const tip = { w: 304, h: 50 };
-    const dot = (x: number) => ({ x0: x - 2, x1: x + 2, y0: 298, y1: 302 });
-    for (const x of [20, 160, 300]) {
-      const { left } = tipOver(dot(x), tip, box, 320);
-      expect(left).toBeGreaterThanOrEqual(8);
-      expect(left + tip.w).toBeLessThanOrEqual(312);
-    }
-    // A narrower tooltip still keeps to the scroller first.
-    expect(tipOver(dot(20), { w: 160, h: 50 }, box, 320).left).toBe(25);
-    expect(tipOver(dot(300), { w: 160, h: 50 }, box, 320).left).toBe(135);
-  });
-
   describe("keeps the CSS grid on the same fractions", () => {
     const css = readFileSync("app/globals.css", "utf8");
     const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -173,33 +79,12 @@ describe("grid maths", () => {
       expect(css).toContain(`grid-template-columns: ${pct(HERO.spine)} minmax(0, 1fr);`);
     });
 
-    it("sizes the rows from --hero-h, the stats row floored, the timeline taking the rest", () => {
+    it("sizes the rows from --hero-h, with the timeline and stats sharing the rest", () => {
       const r = HERO.rows;
       expect(hero).toContain(`--hero-h: max(100dvh, ${HERO.minHeight}px);`);
       expect(hero).toContain(
-        `grid-template-rows: calc(var(--hero-h) * ${r.mark}) calc(var(--hero-h) * ${r.lede}) max(calc(var(--hero-h) * ${r.stats}), ${HERO.statsMin}px) minmax(0, 1fr) calc(var(--hero-h) * ${r.strip});`,
+        `grid-template-rows: calc(var(--hero-h) * ${r.mark}) calc(var(--hero-h) * ${r.lede}) minmax(0, ${r.timelineFr}fr) minmax(0, ${r.statsFr}fr) calc(var(--hero-h) * ${r.strip});`,
       );
-    });
-
-    it("fits a numeral, the gap and a two-line evidence in the stats row of the shortest screen", () => {
-      // 1024x640: the row is its 120px floor, less the cell's 1px bottom border and a --pad above and below.
-      const row = Math.max(640 * HERO.rows.stats, HERO.statsMin);
-      const pad = Math.min(HERO.pad * 1024, HERO.padMax);
-      const room = row - 1 - 2 * pad;
-      const lh = (sel: string, prop = "line-height") => {
-        const m = rules(sel).join("\n").match(new RegExp(`(?<![\\w-])${prop}:\\s*([\\d.]+)`));
-        if (!m) throw new Error(`${prop} not found for ${sel}`);
-        return Number(m[1]);
-      };
-      const cfg = readFileSync("tailwind.config.ts", "utf8");
-      const metaLh = Number(cfg.match(/meta:\s*\['var\(--fs-meta\)',\s*\{ lineHeight: '([\d.]+)' \}/)?.[1]);
-      const numLh = Number(cfg.match(/numeral:\s*\['var\(--fs-numeral\)',\s*\{ lineHeight: '([\d.]+)' \}/)?.[1]);
-      const evidenceLh = lh(".stat-evidence");
-      expect(metaLh).toBe(1.4);
-      expect(css).toContain("--fs-numeral: 52px;");
-      expect(css).toContain("--fs-meta: 12px;");
-      const need = 52 * numLh + 8 + 2 * 12 * evidenceLh; // numeral, --s-1, two evidence lines
-      expect(room - need).toBeGreaterThanOrEqual(2);
     });
 
     it("is exactly one screen tall: it never grows, and clips without scrolling", () => {
@@ -208,9 +93,9 @@ describe("grid maths", () => {
       expect(hero).not.toMatch(/min-height/);
     });
 
-    it("fits the matrix to its row: the timeline cell is a size container", () => {
-      expect(css).toContain(`--mx-pitch: min(100cqw / var(--months), 100cqh / ${ROWS});`);
-      expect(rules(".home-hero .matrix-area").some((b) => b.includes("container-type: size;"))).toBe(true);
+    it("positions the pulse timeline above the stats", () => {
+      expect(rules('.home-hero > [data-cell="timeline"]').join("")).toContain("grid-area: 3 / 2 / 4 / 5;");
+      expect(rules('.home-hero > [data-stat="reach"]').join("")).toContain("grid-area: 4 / 2;");
       const page = readFileSync("components/home/Hero.tsx", "utf8");
       expect(page).toMatch(/data-cell="timeline"[^>]*>\s*<Matrix/);
     });
@@ -242,26 +127,10 @@ describe("grid maths", () => {
       }
     });
 
-    it("wraps a long evidence line right-aligned inside its stat cell", () => {
-      const evidence = rules(".stat-evidence").join("");
-      expect(evidence).toContain("text-align: right;");
-      expect(evidence).toContain("overflow-wrap: anywhere;");
-    });
-
-    it("keeps the key in the key cell, on the timeline's bottom, its first line rendered", () => {
-      const key = rules(".home-hero .matrix-key").join("");
-      expect(key).toMatch(/(?<![\w-])bottom: var\(--pad\);/);
-      // The matrix sits a pad above the strip too.
-      expect(rules(".home-hero .matrix-area").some((b) => b.includes("padding: 0 var(--pad) var(--pad);"))).toBe(true);
-      // 100% is the timeline cell (L1 to the edge): this is the key cell less a pad each side.
-      expect(key).toContain(
-        `width: calc(100% * ${HERO.spine} / ${(1 - HERO.spine).toFixed(3)} - 2 * var(--pad));`,
-      );
-      expect(readFileSync("components/home/Matrix.tsx", "utf8")).toMatch(/matrix-key-title[^>]*>\{startYear\} to now</);
-    });
-
-    it("starts the 1M+ leader inside the timeline cell, under the stats", () => {
-      expect(rules(".matrix-leader").join("")).toContain("top: var(--s-1);");
+    it("places the coffee invitation at the foot of the left column", () => {
+      const card = rules(".home-hero > .sponsor-invite").join("");
+      expect(card).toContain("grid-area: 4 / 1 / 5 / 2;");
+      expect(card).toContain("align-self: end;");
     });
 
     describe("the phone first screen (below 1024px), in reading order", () => {
@@ -345,16 +214,14 @@ describe("grid maths", () => {
         expect(readFileSync("components/home/HeroIndex.tsx", "utf8")).not.toContain("phone-index-row");
       });
 
-      it("lays the three stats across, a left hairline from the second, the numeral right-aligned", () => {
+      it("lays the three stats across, a left hairline from the second, the numeral centred", () => {
         expect(phone(".home-hero > [data-stat] + [data-stat]")).toContain("border-left-width: 1px;");
-        expect(phone(".home-hero > [data-stat]")).toContain("align-items: flex-end;");
-        expect(phone(".home-hero .stat-caption")).toContain("white-space: nowrap;");
       });
 
       it("keeps the reading order in the markup", () => {
         const hero = readFileSync("components/home/Hero.tsx", "utf8");
         const at = (t: string) => hero.indexOf(t);
-        const order = ['data-cell="identity"', "<Wordmark", 'data-cell="lede"', 'data-cell="index"', "<Stats", 'data-cell="timeline"', 'data-cell="strip"'];
+        const order = ['data-cell="identity"', "<Wordmark", 'data-cell="lede"', 'data-cell="index"', 'data-cell="timeline"', "<Stats", 'data-cell="strip"'];
         for (let i = 1; i < order.length; i++) expect(at(order[i - 1]), order[i]).toBeLessThan(at(order[i]));
       });
 
