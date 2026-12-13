@@ -1,6 +1,38 @@
 # Handoff
 
-Updated 2026-12-12 (ninth session: Chunk C landed in the eighth; this one was Shashwat's direct polish requests, a review and its fixes). Read "Now (ninth session)" first; the sections below it are history.
+Updated 2026-12-13 (tenth session: the intro plan finished, Task 9 and the whole-branch review). Read "Now (tenth session)" first; the sections below it are history.
+
+## Now (tenth session, 2026-12-13)
+
+Branch `homepage-grid`, nothing pushed (it stacks on `homepage-removal`, also unpushed). **The intro plan (`docs/superpowers/plans/2026-12-11-intro-two-column.md`) is complete**, Task 9 and the whole-branch review included. The plan's git-ignored workspace (`.superpowers/sdd/2026-12-11-intro-two-column/`) was deleted at the end, as the process asks; its rulings are listed below and in git history.
+
+| Commit | What |
+|---|---|
+| `c1d5b72` | Task 9: the overflow audit gets the four short desktop sizes and a vertical check; CLAUDE.md (hero, sheet, footer, badge, CTA bullets), `docs/design-system.md`, the design-system skill, the 2026-12-10 spec (superseded banner) and agent memory ("5+ years") brought in line with the code. The badge photo is still the "No plan B" sign photo, now 560 x 690 (a carried note said otherwise; the docs say what is there) |
+| `c8664dc` | Final review fixes: per-cell vertical check in the audit; **the stats cell at 1024x640 overflowed by 0.2px with a two-line evidence** (93.6 needed, 93.4 room), fixed by `.stat-evidence` line-height 1.3 (2.2px spare) and pinned by a budget test in `grid.test.ts`; the "now" pulse off without JavaScript; the strip track pauses with `[data-idle]` (a visitor's own pause survives); `round()` behind `@supports` with unrounded fallbacks (wordmark, phone strip height); the intro spec gets an "Amendments (Shashwat, 2026-12-12)" section; CLAUDE.md's `#top` sentence, a stale design-system line, two test names, three comments |
+| `d6f0a57` | The audit's upward check compares the first in-flow child (it was reading the absolute stat clip, so it could never fire) |
+
+**Verified** (fix-wave implementer at `c8664dc`, reported with outputs): `npm test` 82 files, 676 pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors, 16 warnings (baseline); `bash scripts/verify-simplification.sh` pass; `npm run build` OK; `bash scripts/home-first-load.sh` 269049 (limit 274185); `check-vice-hunt-bundle.sh` and `check-starter-pack-bundle.sh` exit 0. `d6f0a57` touches only the dev audit script: controller read the diff, `node --check` OK. The audit script has never been run in a browser by an agent (no browser automation): it is Shashwat's tool.
+
+**Reviews:** Task 9 review clean (2 minors, both handled). Whole-branch review (opus, scoped to the intro range `d9b2c00..c1d5b72`; the phase-2 range had its own final review): "with fixes", 0 Critical, 1 Important (the audit could not see a cell outgrowing its row), 14 Minor. One fix wave plus the one-line audit fix; the scoped re-review passed everything but the audit's upward check, which `d6f0a57` fixed.
+
+**Open findings, for Shashwat** (from the final review; not fixed on purpose):
+1. **Backdrop contrast has no test** (M5): worst case modelled 4.61:1 (light, stat captions, 1024x640), a 0.11 margin; portrait screens 1024px and wider (iPad Pro 1024x1366 takes the desktop grid, photo upscaled from 900px) were never modelled. Port the model into a test beside `lede.test.ts`, with one portrait size.
+2. **The lede's live `backdrop-filter`** (M6, `app/globals.css` ~1442): blur 24px plus saturate 160% re-renders on every scroll frame of the first screen for a few percent of visible effect (80% opaque glass over a faded grayscale photo; saturate does nothing on grayscale). Your call: drop it, drop only `saturate()`, or bake it.
+3. **The sharp backdrop is likely the LCP element and is lazy-loaded** (M7, `components/home/Hero.tsx` ~64): check in Lighthouse; if so, `<picture>` with a `(width >= 1024px)` source, eager, `fetchpriority="low"`.
+4. **The strip's invisible pause button** (M9, was ninth-session finding 2): on hover devices a click changes nothing visible until the pointer leaves; the pointer cursor promises a link; it blocks selecting the address. Options: `cursor: default` on `(hover: hover)`, `aria-pressed` instead of the label swap.
+5. **The cell highlight sits under the lede's glass** (M10), so hovering the lede barely shows it.
+6. **`--hero-h` follows `100dvh`** (M12): on tablets with a collapsing toolbar the first screen reflows; `max(100svh, 640px)` if you see it.
+7. Ninth-session findings still open: `key.test.ts` string-matches the fit expression (1); `title` duplicates `aria-label` on the icon links (3).
+
+**Rulings made on your behalf this session** (cost if wrong in brackets): the backdrop pixel test was not written in Task 9, the docs say "modelled" instead (one later test task); the final review covered the intro range only, not all of `homepage-removal..HEAD` (an integration bug across the two plans would fall to your checks); M5, M6, M7, M9, M10, M12 left open as above (a perf or a11y polish item ships open); the audit's one-line fix went in after the single fix wave with the controller reading the diff rather than a second re-review (one unreviewed line in a dev script).
+
+**Next step:** your manual checks below, then decide on pushing `homepage-removal` and `homepage-grid` (and the PR). Separately, **logos on the timeline** (Coinbase, Polygon, ShopOS; Santul, Swoopy) are not started and need a design pass with you. Read first, in order: this section; CLAUDE.md "Homepage first screen"; the open findings above.
+
+Gotchas from this session:
+- The plan's carried notes can be wrong: the "kitchen photo on the badge" note was; the code is the truth.
+- In a `justify-content: flex-end` cell, overflow goes up and never shows in `scrollHeight`; and a cell's `firstElementChild` may be an absolute decoration. Check the first in-flow child's top.
+- Declarations using `var()` pass parsing, so a plain fallback line before a `round()` one does not help in browsers without `round()`: use `@supports`.
 
 ## Now (ninth session, 2026-12-12)
 
@@ -25,7 +57,7 @@ Tried and reverted on his call: a blob drift animation on the lede (two versions
 4. CLAUDE.md credits `backdrop.test.ts` with the backdrop's 4.5:1, but no repo test checks it; port the contrast model into a test (sharp is already used there).
 5. The CLAUDE.md Starter pack bullet still describes the badge in "the contact cell (L3 to the right edge)"; it moved to the identity cell in Task 4. Fold into Task 9.
 
-**Next step:** Task 9 of the intro plan (docs sweep: its carried items are in the "Carried to Chunk C" list below and the ledger, plus findings 4 and 5 above), then the whole-branch review (`homepage-grid` against `homepage-removal`), then ask Shashwat about pushing both branches. Separately, Shashwat asked for **logos on the timeline** (Coinbase, Polygon, ShopOS; Santul, Swoopy): not started, needs a design pass with him. Read first, in order: this section; CLAUDE.md "Homepage first screen" and "Starter pack badge"; the plan's Task 9; the ledger's last 30 lines.
+**(Superseded: done in the tenth session.)** Old next step: Task 9 of the intro plan (docs sweep: its carried items are in the "Carried to Chunk C" list below and the ledger, plus findings 4 and 5 above), then the whole-branch review (`homepage-grid` against `homepage-removal`), then ask Shashwat about pushing both branches. Separately, Shashwat asked for **logos on the timeline** (Coinbase, Polygon, ShopOS; Santul, Swoopy): not started, needs a design pass with him. Read first, in order: this section; CLAUDE.md "Homepage first screen" and "Starter pack badge"; the plan's Task 9; the ledger's last 30 lines.
 
 Gotchas from this session:
 - `app/globals.css` hunks for different features interleave, so one commit per feature needs hunk surgery; this session committed by session instead.
@@ -228,37 +260,30 @@ Homepage first-load JS (gzipped sum of the unique `/_next/static/chunks/*.js` in
 
 ## Manual checks for Shashwat
 
-- [ ] Badge strap (Task 7): swing the badge hard at 1440 and look for a kink where the straight piece from the page top meets the simulated strap.
-- [ ] Short screens (Checkpoint B): at 1280x690 and 1440x640 the first screen grows past the fold; check the strip, the timeline's bottom row on the strip, and the key text above it. Also check the pause button at the strip's left end and the chat bubble at bottom right no longer meet.
-- [ ] Copy button with the clipboard refused (Task 10, Review Focus 1): open the homepage over plain `http://` from another device on the network (for example `http://<laptop-ip>:3001/`), press the address button under "Get in touch". It must show no tick, and a screen reader (VoiceOver) must announce "Couldn't copy. The address is contact@shashwa7.in". Over `https://` or `localhost` it shows the tick for 1.6s and announces "Email address copied".
+The plan's list (Task 9 Step 6), adjusted for your changes. Dev server: `npm run dev -- -p 3001`.
 
-- [ ] Badge in the contact cell (Task 13a): at 1280x640, 1280x800, 1440x900 and 1920x1080, in light and dark, the badge hangs right of the two buttons and its strap never crosses them; let the breeze run at 1280x640 and watch the card near the copy button; refuse a copy (plain http) and check the badge moves right as the button widens; from 1024 to 1279 the wider contact cell shows the hologram behind the buttons.
-- [ ] Dock on `/` (Task 14, Review Focus 5): from the top, Tab never lands on a hidden dock button; past 85% of the first screen it slides up and can be reached; the index links ("Work", "Projects"), End and the footer's "Back to top" leave it in the right state; Home pressed from the keyboard on another route keeps it up until you Tab away, a mouse click on Home does not; with JavaScript off it shows; under reduced motion it fades.
-- [ ] Lines and links (Checkpoint C): L1, L2 and L4 run straight from Say hi into the footer with no 1px jog; row, footer and index links underline on hover and keyboard focus with no slide; "Projects" fits its label cell at 1024.
-- [ ] Margin notes at 1440: in the right margin, not inline.
-- [ ] Overflow audit (Task 16, Review Focus 4): in DevTools device mode at 320x568, 375x667, 375x812, 390x844, 430x932 and 1024x768, paste `scripts/overflow-audit.js` into the Console on `/`; the count must be 0. Then call `openAllDetails()`, paste it again, and expect 0 (its header says how).
-
-## Manual checks for Shashwat (intro, after Chunk B)
-
-- [ ] Desktop first screen at 1024x640, 1280x690, 1440x900 and 1920x1080: one spine, the strip in view, nothing pushed off. At 1024x640 the stats row had under 1px to spare: hover a stat and check the clip, numeral and a two-line evidence line all fit.
-- [ ] Wordmark on load away from 1440x900: it settles once on hydration (up to about 30px at 2560x1080).
-- [ ] At 1024 a wrapped evidence line leaves an empty line between the numeral and the caption.
-- [ ] Stat clips: they play once on load, replay on hover, the spearmint dot pulses; scroll away or switch tabs and come back (paused, then running); reduced motion shows still dots.
-- [ ] The LED strip in light and dark: legible, the dot grid even, the drift as slow as before (150s a run).
-- [ ] The badge from 1280px: the poster crop (face in the window right of the strip), the two threads meeting at the clip, no kink at the top edge, the card clear of the name, the buttons and L1 while it sways; a refused copy (the label turns into the address) hides it rather than overlapping; resize across the hide threshold.
-- [ ] The divider between the lede and the index lines up with the stats' second separator.
+- [ ] **Overflow audit**, `scripts/overflow-audit.js` pasted into the Console on `/` (its header says how): phones in DevTools device mode at 320x568, 375x667, 375x812, 390x844, 430x932; desktop at 1024x640, 1280x690, 1440x640, 1470x830 (and 1024x768). Count 0 each time; then `openAllDetails()` and again 0. At 1024x640 hover each stat so its two-line evidence shows and run it again (this is the case that was 0.2px over).
+- [ ] **Short desktop screens** (1024x640, 1280x690, 1440x640): the first screen is exactly one screen, the strip in view, nothing clipped; the stat evidence's tighter line-height (1.3) reads fine.
+- [ ] **Stat clips**: play once on load, replay on hover or tap, the spearmint dot pulses; scroll away or switch tabs and come back (paused, then running); reduced motion shows still dots; with JavaScript off neither the clips' dots nor the timeline's "now" dot pulse.
+- [ ] **The strip** in light and dark: half height, legible, the dot grid even, blur fades at both ends, no icon; it ends at the sheet's edges above 1600px (no bleed). Click or tap pauses it, again resumes; scroll it off screen and back: a strip you paused stays paused.
+- [ ] **The sheet** at 1920 and 2560: 1px hairlines on both sides of the page and of the footer, running on with no jog; the paper continues outside.
+- [ ] **Year glyphs** on the timeline in both themes; the key's Doto "{year} to now" title fits its cell and sits in the backdrop's clear foot.
+- [ ] **The backdrop and the lede**: grayscale kitchen photo with its soft edges, text over it readable at 1024x640 in light mode (the weakest spot, stat captions); the lede's spearmint glass in both themes; also try a 1024x1366 portrait window (never modelled).
+- [ ] **Get in touch**: Copy email and the three profile icon Buttons on one row (desktop) and below "Get in touch" on phones. A refused copy on a 320px phone (open over plain `http://<laptop-ip>:3001/` from the phone): the label becomes the address and the row wraps rather than overflowing; VoiceOver announces "Couldn't copy. The address is contact@shashwa7.in".
+- [ ] **Old browsers** (optional): in a browser without CSS `round()` the wordmark and the phone strip still size sensibly.
+- [ ] **Dock on `/`**: hidden over the first screen, slides up past 85%; Tab never lands on a hidden dock button; with JavaScript off it shows.
+- [ ] **Margin notes at 1440**: in the right margin, not inline. L1, L2, L4 run from Say hi into the footer with no 1px jog.
+- [ ] **The badge is off**: nothing hangs from the top edge at any width. Before remounting it, re-check `fit()` and the sizes (the Get in touch block grew from about 193 to 258px).
 
 ## Open decisions for Shashwat
 
-- (Ninth session) Settled: the backdrop stays (grayscale, progressive blur); the badge is off the intro for now. Open: whether and when the badge returns (re-check its fit first); the timeline logos' design; pushing `homepage-removal` and `homepage-grid`. The items below predate this session; the backdrop-trial one is settled.
-- Backdrop trial (`516c35b`, then hero-wide in `865cae4`: radial mask from the bottom left, cleared behind the timeline and its key, opacity 0.6 light / 0.4 dark, every text region measured at 4.5:1 or better): keep, tune or revert. If kept: add its sentence to CLAUDE.md "Homepage first screen" and give it a task review (not done yet).
-- Badge margins: gap/inset are 8px (the brief said 16) so the card reaches ~135px at 1280 and ~161px at 1440 (estimates); 16px gives ~123 / ~156. The 8px is the worst case of a 120 s breeze, not the rest position.
-- Intro plan calls, approved with the plan but worth a look on screen: phone intro without margin lines (full-width hairlines, as `phone.html`); badge hung against L1, hidden under 64px of room; the spotlight over the stats row only; above 1600px the strip's band bleeds but its letters stay in the sheet; evidence lines capped at 52 characters; plus the spec's own "Builder check answers".
-- Push `homepage-removal` and open the PR?
-- Keep the hologram below 1280px (controller's ruling in Task 13a), or remove it everywhere (Task 15's phone link would need another surface)?
-- Approve the design doc in full (Doto section titles and the grainy hologram were confirmed on 2026-12-10).
+- Push `homepage-removal` and `homepage-grid`, and open the PR(s)?
+- The final review's open findings 1 to 6 above (backdrop contrast test, the lede's live blur, the backdrop as LCP, the strip button's cursor and state, the highlight under the glass, `dvh` vs `svh`).
+- Whether and when the badge returns (re-check its fit first).
+- The timeline logos' design.
+- Intro plan calls approved with the plan, worth a look on screen: the phone intro without margin lines (full-width hairlines); evidence lines capped at 52 characters; the spotlight over the stats row only; the spec's "Builder check answers".
 - Carried over, still open: `frost.ts` saturates copies shown grayscale; a few weak badge tests; whether to move the borderline controls (card Download/Share, /offcod8 Enter, Show all, dice Roll pill, Watch demo label, filter chips) onto the Button; merging three duplicate public assets (about 45 KB).
 
 ## Uncommitted changes
 
-None: everything through `7565bda` and this handoff is committed on `homepage-grid`. Nothing is pushed. The dev server on port 3001 (pid 67708, started before this session at Shashwat's request) may still be running; the visual companion server was stopped.
+None after the handoff commit. Nothing is pushed. A dev server started this session at your request runs on port 3001.
