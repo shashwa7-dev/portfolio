@@ -1,0 +1,191 @@
+.pill {
+  --pill-size: 44px;
+  --video-scale: .22;
+  --lens-clear: 35.2%;
+  --lens-rim: 42.4%;
+  --signal: #22c7ad;
+  position: relative;
+  width: var(--pill-size);
+  height: var(--pill-size);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #21161c var(--music-cover) center / cover;
+  box-shadow: var(--pill-rim, 0 0 transparent), 0 0 12px #12101430;
+}
+.pill:is(:hover, :has(:focus-visible)) {
+  --lens-clear: 44%;
+  --lens-rim: 53%;
+}
+.pill:has(:focus-visible) { --pill-size: 168px; --video-scale: .84; --pill-rim: inset 0 0 0 1px #ffffff38; --lens-rim-shadow: inset 0 0 0 1px #b4ddcb42; border-radius: 19px; }
+@media (hover: hover) {
+  .pill:hover { --pill-size: 168px; --video-scale: .84; --pill-rim: inset 0 0 0 1px #ffffff38; --lens-rim-shadow: inset 0 0 0 1px #b4ddcb42; border-radius: 19px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pill { transition: width 200ms ease, height 200ms ease, border-radius 200ms ease; }
+}
+.coverButton {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: linear-gradient(transparent 36%, #110b13ec);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.coverButton:focus-visible { outline: 2px solid #69d5c6; outline-offset: -3px; }
+.play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--play-disc, #18121870);
+  border: 1px solid #fff6;
+}
+.play svg { width: 13px; height: 13px; fill: currentColor; }
+.pill:has(:focus-visible) .play { --play-disc: #181218d9; }
+@media (hover: hover) {
+  .pill:hover .play { --play-disc: #181218d9; }
+}
+.track { display: none; position: absolute; inset: auto 12px 12px; text-align: left; line-height: 1.25; text-shadow: 0 1px 4px #000; }
+.track strong, .track small { display: block; }
+.track strong { font-size: 12px; }
+.track small { margin-top: 3px; font-size: 11px; color: #f0e5ed; }
+.pill:has(:focus-visible) .track { display: block; }
+@media (hover: hover) {
+  .pill:hover .track { display: block; }
+}
+.pill iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 356px;
+  height: 200px;
+  transform: translate(-50%, -50%) scale(var(--video-scale));
+  border: 0;
+  background: #100d11;
+  opacity: 0;
+  pointer-events: none;
+}
+.pill[data-show-video] iframe { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .pill iframe { transition: transform 200ms ease; }
+}
+.pill[data-show-video] .coverButton { background: transparent; }
+.coverButton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 58%, #081311df 89%, #081311f5),
+    radial-gradient(circle at 26% 28%, #96d9b929, transparent 48%),
+    radial-gradient(circle at 70% 40%, #e9a5572e, transparent 57%),
+    radial-gradient(circle at 50% 46%, transparent var(--lens-clear), #4bb9a652 var(--lens-rim), #0d2929d4 65%, #101417fb 79%);
+  box-shadow: var(--lens-rim-shadow, none);
+}
+.coverButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 84% 43% at 31% 1%, #f2fffb65, #cffff220 53%, transparent 100%),
+    linear-gradient(155deg, #d6fff51f, transparent 48%, #10252b38);
+  opacity: .82;
+}
+.play,
+.track { z-index: 1; }
+.pill:has(:focus-visible) .coverButton::after { opacity: .26; }
+@media (hover: hover) {
+  .pill:hover .coverButton::after { opacity: .26; }
+}
+.pill[data-playing] .play { opacity: 0; }
+.pill[data-playing]:is(:hover, :has(:focus-visible)) .play { opacity: 1; }
+.volumeControl {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: block;
+  padding: 6px 3px;
+  color: #ffffffcf;
+  background: linear-gradient(140deg, #d7fff53b, #172f30a6 52%, #071517b8);
+  backdrop-filter: blur(9px) saturate(145%);
+  box-shadow: inset 1px 0 #e5fffb30, -3px 0 10px #0003;
+  opacity: 0;
+  pointer-events: none;
+}
+.volumeRuler { position: relative; display: grid; width: 24px; height: 100%; }
+.volumeRuler input, .volumeTicks { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
+.volumeRuler input { z-index: 1; opacity: 0; margin: 0; cursor: pointer; writing-mode: vertical-lr; direction: rtl; }
+.volumeControl:has(input:focus-visible) .volumeValue { color: #b8ffed; }
+.volumeTicks {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  align-items: end;
+  padding: 4px 4px 4px 0;
+  pointer-events: none;
+}
+.volumeTicks i { width: 4px; height: 1px; border-radius: 2px; background: #ffffff43; }
+.volumeTicks i:nth-child(even) { width: 6px; }
+.volumeTicks i:nth-child(6n + 1) { width: 10px; background: #ffffff83; }
+.volumeControl[data-stop="0"] i:first-child,
+.volumeControl[data-stop="1"] i:nth-child(7),
+.volumeControl[data-stop="2"] i:last-child { position: relative; width: 13px; background: var(--signal); }
+.volumeControl[data-stop="0"] i:first-child::before,
+.volumeControl[data-stop="1"] i:nth-child(7)::before,
+.volumeControl[data-stop="2"] i:last-child::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--signal);
+}
+.volumeValue {
+  display: none;
+  position: absolute;
+  inset: 50% calc(100% + 2px) auto auto;
+  transform: translateY(-50%);
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #151819e6;
+  color: #fff;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.volumeControl:is(:hover, :focus-within) .volumeValue { display: block; }
+.pill:has(:focus-visible) .volumeControl { opacity: 1; pointer-events: auto; }
+@media (hover: hover) {
+  .pill:hover .volumeControl { opacity: 1; pointer-events: auto; }
+}
+
+@media (hover: none) {
+  .pill:focus-within {
+    --pill-size: 168px;
+    --video-scale: .84;
+    --lens-clear: 44%;
+    --lens-rim: 53%;
+    --pill-rim: inset 0 0 0 1px #ffffff38;
+    --lens-rim-shadow: inset 0 0 0 1px #b4ddcb42;
+    border-radius: 19px;
+  }
+  .pill:focus-within .track { display: block; }
+  .pill:focus-within .play { --play-disc: #181218d9; }
+  .pill:focus-within .coverButton::after { opacity: .26; }
+  .pill:focus-within .volumeControl { opacity: 1; pointer-events: auto; }
+}

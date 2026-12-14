@@ -16,7 +16,7 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#181c1c] px-4 pt-6 pb-24 md:items-end md:justify-start md:pt-10 md:pr-10">
+    <main data-not-found className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#181c1c] px-4 pt-16 pb-24 md:items-end md:justify-start md:pt-10 md:pr-10">
       <div
         aria-hidden
         className="absolute -inset-3 -z-10 bg-[url(/images/404-fuji.webp)] bg-cover bg-[position:13%_center] opacity-45 blur-[2px] md:bg-[position:20%_center] md:blur-[4px]"

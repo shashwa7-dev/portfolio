@@ -2120,6 +2120,16 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
 }
 
 @layer components {
+  .site-music {
+    right: 1rem;
+  }
+  /* The 404 recovery card occupies the upper right on wide screens. */
+  @media (width >= 768px) {
+    body:has([data-not-found]) .site-music {
+      left: 1rem;
+      right: auto;
+    }
+  }
   .truffy-glass {
     background:
       radial-gradient(ellipse 42% 24% at 35% 13%, white, transparent),

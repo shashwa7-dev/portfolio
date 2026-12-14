@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Doto } from "next/font/google";
 import { MotionConfig } from "motion/react";
+import SiteMusic from "@/components/SiteMusic";
 import "./globals.css";
 import { baseUrl } from "./sitemap";
 import { LEDE, ROLE } from "@/lib/homepage/content";
@@ -140,6 +141,7 @@ export default function RootLayout({
             <div className="relative z-10">
               <TooltipProvider delayDuration={150} skipDelayDuration={0}>
                 <Navbar />
+                <SiteMusic />
                 <div className="sheet">{children}</div>
                 <GlobalOverlays />
               </TooltipProvider>
