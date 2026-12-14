@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <style>
-.iso-solid{--t:#fafafa;--a:#c7cecf;--b:#969fa2}.metal{--t:#aeb8bc;--a:#778285;--b:#505b60}.black{--t:#424d52;--a:#343d42;--b:#202426}.mint{--t:#33d7bc;--a:#14ab95;--b:#087568}
+.iso-solid,.metal,.black,.mint{opacity:.78}
+.iso-top{filter:brightness(1.05)}
+.iso-bevel{stroke-width:1.15}
+
+.iso-solid{--t:#d8dfe0;--a:#aab5b7;--b:#7b898c}.metal{--t:#879497;--a:#626f72;--b:#424c4f}.black{--t:#424d52;--a:#343d42;--b:#202426}.mint{--t:#73b6aa;--a:#528f86;--b:#38665f}
 .iso-fill,.iso-shade{fill:var(--b)}.iso-top{fill:var(--t)}.iso-shade[data-shade="0"],.iso-shade[data-shade="1"]{fill:var(--a)}
-.iso-line{stroke:#202f34;stroke-width:.82;fill:none}.iso-bevel{stroke:white;opacity:.5}.iso-crease{opacity:.5}
+.iso-line{stroke:#202f34;stroke-width:.82;fill:none}.iso-bevel{stroke:#f3ffff;opacity:.72}.iso-crease{opacity:.3}
 
 @media (prefers-reduced-motion: no-preference) {
 #download-key { animation: press 3s ease-in-out infinite }
