@@ -70,6 +70,26 @@
   --sh-jsxliterals: hsl(25 45% 40%);
   --sh-property: hsl(25 50% 36%);
   --sh-entity: hsl(180 40% 30%);
+
+  /* Homepage grid. Full colours, not triplets. */
+  --signal: #087068;
+  --line: hsl(35 10% 87%);
+  --line-soft: hsl(35 10% 92%);
+  --cell-hover: hsl(35 9% 11% / 0.03);
+  --dot-off: hsl(35 10% 89%);
+  --dot-year: hsl(35 10% 68%);
+  --dot-year-strong: hsl(35 9% 56%);
+  --dot-span: #a8a29e;
+  /* The site's cap: every page and the footer sit on a sheet this wide. */
+  --sheet-max: 1600px;
+  --strip-bg: hsl(35 9% 11%);
+  --strip-fg: hsl(40 10% 86%);
+  --strip-dim: hsl(40 8% 46%);
+  --strip-led-off: hsl(35 8% 17%);
+  --strip-lit: #22c7ad;
+  --tip-bg: hsl(35 9% 11%);
+  --tip-fg: hsl(40 33% 98.5%);
+  --tip-dim: hsl(40 8% 64%);
 }
 
   /* /offcod8, and nothing else.
@@ -132,6 +152,24 @@
     --sh-jsxliterals: hsl(30 55% 68%);
     --sh-property: hsl(28 60% 70%);
     --sh-entity: hsl(180 45% 62%);
+
+    /* Homepage grid, dark. */
+    --signal: #22c7ad;
+    --line: hsl(30 6% 18%);
+    --line-soft: hsl(30 6% 13%);
+    --cell-hover: hsl(35 6% 94% / 0.03);
+    --dot-off: hsl(30 6% 13%);
+    --dot-year: hsl(30 6% 30%);
+    --dot-year-strong: hsl(30 6% 40%);
+    --dot-span: #78716c;
+    --strip-bg: hsl(30 7% 12%);
+    --strip-fg: hsl(35 6% 88%);
+    --strip-dim: hsl(30 5% 50%);
+    --strip-led-off: hsl(30 7% 18%);
+    --strip-lit: #22c7ad;
+    --tip-bg: hsl(35 6% 94%);
+    --tip-fg: hsl(30 7% 8%);
+    --tip-dim: hsl(30 5% 36%);
   }
 
   * {
@@ -244,10 +282,6 @@
   body { counter-reset: section; }
   .section-no { counter-increment: section; }
   .section-no::before { content: counter(section, decimal-leading-zero); }
-  /* "Open to work" (About.tsx): the centre dot holds, the edges then the
-     corners pulse after it, so the glyph reads as a live signal. */
-  .live-glyph > span { opacity: 0.25; animation: live-pulse var(--duration-live-pulse) ease-in-out infinite; animation-delay: calc(var(--ring) * var(--duration-live-ring)); }
-  .live-glyph > span[data-centre] { opacity: 1; animation: none; }
   .label-section {
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -283,6 +317,62 @@
   }
 }
 
+/* Homepage grid scale. Phones scale with the screen (k = clamp(0.82, width/390,
+   1.1)); from 1024px everything is fixed. Read through the Tailwind keys meta,
+   ui, body, row, title and numeral. `--kpx` is k as a length (1px at k: 1/390
+   of the width, 0.82px to 1.1px); every phone size that is a plain multiple
+   of k derives from it here, so no component or rule repeats the clamp. The
+   type sizes keep their own floors. The --phone-* sizes are read only below
+   1024px. */
+:root {
+  --kpx: clamp(0.82px, 0.25641vw, 1.1px);
+  --fs-meta: clamp(9.5px, 2.821vw, 12.1px);
+  --fs-ui: clamp(11.5px, 3.333vw, 14.3px);
+  --fs-body: clamp(13px, 3.846vw, 16.5px);
+  --fs-row: clamp(15px, 4.359vw, 18.7px);
+  --fs-title: clamp(30px, 9.744vw, 41.8px);
+  --fs-numeral: clamp(32.8px, 10.256vw, 44px);
+  --s-1: calc(8 * var(--kpx));
+  --s-2: calc(16 * var(--kpx));
+  --s-3: calc(24 * var(--kpx));
+  --s-4: calc(32 * var(--kpx));
+  --s-5: calc(48 * var(--kpx));
+  --s-6: calc(64 * var(--kpx));
+  --m: calc(20 * var(--kpx));
+  --h-xl: max(44px, calc(48 * var(--kpx)));
+  /* The phone column: 430px at k = 1.1. Past it the homepage stays centred. */
+  --phone-max: 473px;
+  /* Sections' and the footer's side padding. */
+  --phone-side: calc(30 * var(--kpx));
+  /* The timeline's pitch, a month. */
+  --phone-pitch: calc(9 * var(--kpx));
+  /* The strip's height. */
+  --phone-strip: calc(28 * var(--kpx));
+  /* A linked section head's arrow. */
+  --phone-arrow: calc(28 * var(--kpx));
+  /* A row of Say hi's grouped link card. */
+  --phone-link-row: max(52px, calc(58 * var(--kpx)));
+  /* The tight gap under a title: a row's date, a link's handle. */
+  --phone-tight: calc(4 * var(--kpx));
+}
+@media (width >= 1024px) {
+  :root {
+    --fs-meta: 12px;
+    --fs-ui: 14px;
+    --fs-body: 16px;
+    --fs-row: 18px;
+    --fs-title: clamp(2.5rem, 1rem + 3.1vw, 4rem);
+    --fs-numeral: 52px;
+    --s-1: 8px;
+    --s-2: 16px;
+    --s-3: 24px;
+    --s-4: 32px;
+    --s-5: 48px;
+    --s-6: 64px;
+    --h-xl: 48px;
+  }
+}
+
 /* Motion tokens — the CSS side of lib/motionVariants.ts. Keep both in sync.
    Easing is punchier than the browser default; durations follow the same
    fast/base/med/slow/hero scale as the TS `duration` export. */
@@ -315,31 +405,37 @@
      timer that ends it have to be one number or the curtain is torn away
      mid-transition. See that file for why three seconds is allowed. */
   --duration-curtain: 1200ms;
-  /* Mirrors duration.ticker in lib/motionVariants.ts. */
-  --duration-ticker: 40s;
-  /* Mirror duration.phraseStart / phraseHold (the intro headline's cycle). */
-  --duration-phrase-start: 1500ms;
-  --duration-phrase-hold: 3500ms;
-  /* Mirror duration.gogglesOn / gogglesOff / gogglesGlint (the hero goggles).
-     On overshoots so they settle onto the face; off accelerates out of frame. */
-  /* One turn of the hero portrait's status ring (About.tsx). Ambient, so far
-     outside the UI budget on purpose: slow enough to read as alive, not busy. */
-  --duration-status-ring: 14s;
-  /* The spin reward clip (SpinAvatar) crossfading over the hero photo. Long
-     and symmetric so it reads as a dissolve, not a cut; the clip's sound fades
-     over the same time (read from the computed transition). */
-  --duration-spin-clip: 700ms;
-  /* The GTA 6 mode's hero art fading in and out (components/gta6); the track
+  /* Mirrors duration.ticker in lib/motionVariants.ts (the phone strip's loop). */
+  --duration-ticker: 30s;
+  /* Homepage grid. Mirror duration.swap / strip / dotBoot and
+     DOT_BOOT_STEP_MS in lib/motionVariants.ts. */
+  --duration-swap: 160ms;
+  --duration-strip: 75s;
+
+  --duration-dot-boot: 240ms;
+  --dot-boot-step: 11ms;
+  /* Stat clips. Mirror duration.clipDot / clipPulse, CLIP_LEAD_MS and
+     CLIP_GAP_MS in lib/motionVariants.ts. */
+  --duration-clip-dot: 240ms;
+  --duration-clip-pulse: 2.4s;
+  --clip-lead: 300ms;
+  --clip-gap: 260ms;
+  /* The holographic foil of the badge's strip (StarterPack.module.css). */
+  --holo-foil:
+    radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
+    radial-gradient(ellipse 30% 9% at 50% 46%, #fff4a6c0 0%, #fff4a600 75%),
+    conic-gradient(from 210deg at 50% 50%, #a7b6f4 0deg, #c4a9f3 35deg, #f2a7e3 70deg, #f6eea4 105deg, #bdf1ac 135deg, #92ecd9 165deg, #9ccaf5 200deg, #a7b6f4 230deg, #c4a9f3 265deg, #f2a7e3 290deg, #f6eea4 315deg, #92ecd9 340deg, #a7b6f4 360deg);
+  /* Vice FM's track fade and the game's fades (components/vice-hunt); the track
      fades over the same time (read from the computed value). */
   --duration-gta-fade: 700ms;
-  /* The GTA 6 hero's wallpaper slideshow: thirteen images on one cycle, each up
-     for one turn (components/gta6/modStyles.ts, whose keyframe stops assume
-     these two values). Ambient, so far outside the UI budget on purpose. */
+  /* The beach scene's wallpaper slideshow: thirteen images on one cycle, each up
+     for one turn (components/vice-hunt/scene/scene.module.css, whose keyframe
+     stops assume these two values). Ambient, so far outside the UI budget on purpose. */
   --duration-gta-wall-cycle: 65s;
   --duration-gta-wall-turn: 5s;
   /* One turn of the ring round Vice Hunt's pistol while the game loads. */
   --duration-gta-loader: 900ms;
-  /* Vice Hunt's beach scene (components/gta6/scene): a change of time of day
+  /* Vice Hunt's beach scene (components/vice-hunt/scene): a change of time of day
      fades every light and tint over this; the rest are its ambient loops, far
      outside the UI budget on purpose. Fog bands drift over multiples of the
      base, so they never line up. */
@@ -349,7 +445,7 @@
   --duration-gta-boat-bob: 3200ms;
   --duration-gta-blink: 2s;
   --duration-gta-twinkle: 3s;
-  /* Vice Hunt's full-screen game mode (components/gta6/game): the cinematic
+  /* Vice Hunt's full-screen game mode (components/vice-hunt/game): the cinematic
      entry (letterbox, push-in, title) runs for one entry, then the HUD slides
      in; a kill's pop-up and a streak callout rise and fade; the Bigfoot banner
      sweeps across once while the screen edges pulse red. */
@@ -367,69 +463,19 @@
   --duration-gta-rare-flash: 900ms;
   --duration-gta-wasted: 700ms;
   --duration-gta-wasted-hold: 2200ms;
-  /* Vice FM's card (components/gta6/Radio.module.css): one equaliser bar
+  /* Vice FM's card (components/vice-hunt/Radio.module.css): one equaliser bar
      swing, and the progress line's glide between its 1 s readings. */
   --duration-gta-eq: 900ms;
   --duration-gta-progress: 1s;
-  /* One turn of the hero pill's vinyl (ambient, so far outside the UI budget
+  /* One turn of the radio card's vinyl (ambient, so far outside the UI budget
      on purpose); the HUD score counting up to a new total, read by Hud.tsx;
      the latest kill's chip glowing pink, then fading back. */
   --duration-gta-vinyl: 6s;
   --duration-gta-score: 300ms;
   --duration-gta-chip-glow: 1s;
-  /* The footer palm (components/gta6/FooterPalm.module.css): one hover sway,
-     the slow idle sway while the mode is on (ambient, outside the UI budget on
-     purpose), and the pop a click plays before it acts (FooterPalm.tsx waits
-     for it, reading this value). */
-  --duration-gta-palm-sway: 900ms;
-  --duration-gta-palm-idle: 4s;
-  --duration-gta-palm-pop: 250ms;
   --duration-glyph-wave: 1100ms;
   --duration-live-pulse: 1800ms;
-  --duration-live-ring: 280ms;
   --duration-glyph-step: 90ms;
-  --ease-spin-clip: cubic-bezier(0.45, 0, 0.55, 1);
-  /* The footer palm's sways: a soft ease in and out, like a frond in wind. */
-  --ease-gta-palm-sway: cubic-bezier(0.45, 0, 0.55, 1);
-  --duration-goggles-on: 420ms;
-  --duration-goggles-off: 240ms;
-  --duration-goggles-glint: 650ms;
-  --ease-goggles-on: cubic-bezier(0.3, 1.4, 0.5, 1);
-  --ease-goggles-off: cubic-bezier(0.5, 0, 0.75, 0);
-  /* Mirror duration.diwali* in lib/motionVariants.ts (the Diwali scene). */
-  --duration-diwali-fuse: 2000ms;
-  --duration-diwali-show-wait: 4000ms;
-  --duration-diwali-blackout: 800ms;
-  --duration-diwali-flight: 1100ms;
-  --duration-diwali-flip: 900ms;
-  --duration-diwali-centre-hold: 5000ms;
-  --duration-diwali-corner: 1100ms;
-  --duration-diwali-toran-drop: 1400ms;
-  --duration-diwali-rise: 900ms;
-  --duration-diwali-idols: 1400ms;
-  --duration-diwali-plate-rise: 600ms;
-  --duration-diwali-float: 700ms;
-  --duration-diwali-bite-at: 900ms;
-  --duration-diwali-picked: 3000ms;
-  --duration-diwali-return: 1150ms;
-  --duration-diwali-return-hold: 1500ms;
-  --duration-diwali-squash: 180ms;
-  --duration-diwali-sway: 4000ms;
-  --duration-diwali-flicker: 1100ms;
-  --duration-diwali-glow: 4000ms;
-  --duration-diwali-shine: 3200ms;
-  --duration-diwali-pulse: 2400ms;
-  --duration-diwali-at-idols: 400ms;
-  --duration-diwali-at-title: 1000ms;
-  --duration-diwali-at-divider: 1300ms;
-  --duration-diwali-at-blessing: 1600ms;
-  --duration-diwali-at-cta: 2400ms;
-  --duration-diwali-at-hint: 2800ms;
-  --duration-diwali-diya-step: 180ms;
-  --duration-diwali-song-fade-in: 3000ms;
-  /* Scene curves for the Diwali show, not UI curves. Mirror ease.diwaliFlight / ease.diwaliDrop. */
-  --ease-diwali-flight: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-diwali-drop: cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
 /* The dice on /card. The dice are made of the card's own paper. These
@@ -469,14 +515,6 @@
   --ease-flip: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fill: 420ms;
   --ease-fill: cubic-bezier(0.3, 1, 0.4, 1);
-
-  /* The homepage banner's card fan fling. The overshoot curve
-     matches CARD_RISE_EASE in lib/motionVariants.ts (cards flicking
-     into place). It is duplicated here rather than imported because
-     that constant is private to that module and CardNudge.tsx is
-     CSS-only (no client boundary). If one changes, the other should. */
-  --duration-fan: 450ms;
-  --ease-fan: cubic-bezier(0.3, 1.1, 0.4, 1);
 }
 
 /* Link hover effect */
@@ -678,28 +716,7 @@ table {
 
 }
 
-/* The hero portrait's status ring turns slowly. Reduced motion stops it via
-   the global rule above. */
-@layer components {
-  .status-ring { animation: status-ring-turn var(--duration-status-ring) linear infinite; }
-  .spin-clip { opacity: 0; transition: opacity var(--duration-spin-clip) var(--ease-spin-clip); }
-  .spin-clip[data-on] { opacity: 1; }
-  /* The GTA 6 wanted meter over the spinning photo (SpinAvatar): written as
-     data-stars straight from the spin loop. Shown only while it is filling,
-     with the mode still off (no data-mod on the root; the bare attribute keeps
-     the mode's own name out of the homepage CSS); the full row then lives in
-     the mode's cluster. */
-  .wanted-meter { display: none; }
-  html:not([data-mod]) .wanted-meter:is([data-stars="1"], [data-stars="2"], [data-stars="3"], [data-stars="4"]) { display: flex; }
-  .wanted-meter > * { opacity: 0.25; }
-  .wanted-meter[data-stars="1"] > :nth-child(-n + 1),
-  .wanted-meter[data-stars="2"] > :nth-child(-n + 2),
-  .wanted-meter[data-stars="3"] > :nth-child(-n + 3),
-  .wanted-meter[data-stars="4"] > :nth-child(-n + 4) { opacity: 1; }
-}
-@keyframes status-ring-turn { to { transform: rotate(1turn); } }
 @keyframes glyph-wave { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
-@keyframes live-pulse { 0%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
 @keyframes glyph-wave-on { 0%, 100% { opacity: 1; } 40% { opacity: 0.3; } }
 
 /* ── Dock ───────────────────────────────────────────────────────────────────
@@ -713,27 +730,26 @@ table {
      unlayered block would beat, so the dock repeats that rule here. */
   body:has([data-bare]) .dock-wrap { display: none; }
 
-  /* The site nav (components/Navbar.tsx): a compact, fully rounded pill
-     floating at the bottom middle of the screen at every width. A dark body
-     with a hairline edge and a darker outer ring, drawn as box-shadows. */
-  /* One look in every theme: the dock is always dark. Its colours are fixed
-     here rather than read from the theme tokens, text included, so light
-     mode does not turn it pale. */
+  /* The chapter controls sit over the pill in a separate fixed layer.
+     Both use the same ink and selection colours. */
   .dock-wrap, .chapter-dock, .chapter-dock-ghost {
-    --dock-outer: hsl(30 6% 7.5%);
-    --dock-inner: hsl(30 5% 12.5%);
-    --dock-edge: hsl(30 5% 17%);
-    --dock-on: hsl(30 5% 19%);
-    --dock-hover: hsl(30 5% 16.5%);
-    --dock-text: hsl(35 6% 63%);
-    --dock-text-strong: hsl(35 6% 94%);
-    --dock-ring: hsl(30 5% 28%);
+    --dock-inner: hsl(var(--background));
+    --dock-edge: hsl(var(--foreground) / 0.16);
+    --dock-on: hsl(var(--foreground) / 0.12);
+    --dock-hover: hsl(var(--foreground) / 0.07);
+    --dock-text: hsl(var(--foreground) / 0.78);
+    --dock-text-strong: hsl(var(--foreground));
+    --dock-ring: hsl(var(--foreground) / 0.22);
+    --dock-frost: rgb(241 247 246 / 0.36);
+    --dock-rim: white;
+    --dock-glint: rgb(255 255 255 / 0.92);
+    --dock-bevel: rgb(48 78 83 / 0.21);
     /* Wide enough for most chapter names, narrow enough that the pill still
        fits a 320px phone. */
-    --dock-chapter-width: clamp(150px, calc(100vw - 130px), 240px);
+    --dock-chapter-width: clamp(188px, calc(100vw - 88px), 300px);
     --dock-bottom: calc(16px + env(safe-area-inset-bottom));
     /* One button size, read by the bar and by the chapter row laid over it. */
-    --dock-btn: 28px;
+    --dock-btn: 35px;
     /* The soft blur band under the pill: its height, and the blur at its
        bottom edge (each layer above halves it). */
     --dock-blur-h: 88px;
@@ -741,7 +757,7 @@ table {
   }
   /* Touch keeps a roomier target. */
   @media (pointer: coarse) {
-    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 32px; }
+    .dock-wrap, .chapter-dock, .chapter-dock-ghost { --dock-btn: 40px; }
   }
   @media (min-width: 768px) {
     .dock-wrap, .chapter-dock, .chapter-dock-ghost {
@@ -758,17 +774,71 @@ table {
     justify-content: center;
     pointer-events: none;
   }
+  .dark .dock-wrap {
+    --dock-inner: hsl(30 5% 12.5%);
+    --dock-frost: rgb(40 44 45 / 0.48);
+    --dock-rim: rgb(255 255 255 / 0.68);
+    --dock-glint: rgb(255 255 255 / 0.32);
+    --dock-bevel: rgb(176 221 222 / 0.19);
+  }
   .dock {
     position: relative;
     border-radius: 9999px;
     background: var(--dock-inner);
-    box-shadow: 0 0 0 1px var(--dock-edge), 0 0 0 3px var(--dock-outer), 0 10px 24px -6px rgb(0 0 0 / 0.35);
+    box-shadow:
+      inset 0 1px 1px var(--dock-rim),
+      inset 0 -1px 1px var(--dock-glint),
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 2px 5px rgb(0 0 0 / 0.08),
+      0 10px 26px -6px rgb(0 0 0 / 0.22);
     /* Forced-colors mode drops box-shadows; this transparent outline is
        painted there instead, so the pill keeps its shape. Inset, so it takes
-       no room and the pill stays 36px tall. */
+       no room and the pill stays 45px tall on desktop. */
     outline: 1px solid transparent;
     outline-offset: -1px;
     pointer-events: auto;
+  }
+
+  /* Limit the extra blur to the capsule. Keep an opaque surface when
+     transparency is unavailable or switched off. */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .dock {
+      background:
+        radial-gradient(ellipse 48% 52% at 26% 0%, var(--dock-glint), transparent),
+        radial-gradient(ellipse 38% 35% at 81% 100%, var(--dock-glint), transparent),
+        linear-gradient(175deg, var(--dock-bevel), transparent 42%, transparent 62%, var(--dock-bevel)),
+        var(--dock-frost);
+      -webkit-backdrop-filter: blur(10px) saturate(210%);
+      backdrop-filter: blur(10px) saturate(210%);
+      box-shadow:
+        inset 0 0 0 1px var(--dock-glint),
+        inset 0 0 6px 1px var(--dock-bevel),
+        0 0 0 1px rgb(0 0 0 / 0.12),
+        0 3px 6px rgb(0 0 0 / 0.12),
+        0 12px 24px -6px rgb(0 0 0 / 0.28);
+    }
+    /* Catch light on opposite curves without painting over the icons. */
+    .dock::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      padding: 2px;
+      background: linear-gradient(120deg, var(--dock-rim) 5%, transparent 28%, transparent 66%, var(--dock-rim) 92%);
+      -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .dock {
+      background: var(--dock-inner);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .dock::before { display: none; }
   }
 
   /* The soft progressive blur: a band fixed to the bottom of the screen,
@@ -823,8 +893,8 @@ table {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 4px;
+    gap: 2.5px;
+    padding: 5px;
   }
   .dock-btn {
     position: relative;
@@ -846,7 +916,7 @@ table {
   /* Transparent, not none: forced-colors mode paints it, as it drops the shadow. */
   /* Inset, so the revealed links' wrapper (overflow: hidden, exactly one
      button tall) cannot clip it. */
-  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px hsl(0 0% 100% / 0.45); }
+  .dock-btn:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--dock-text-strong); }
 
   /* The theme switcher is a bare cowl: no fill at rest or on hover. */
   .dock-btn.dock-cowl, .dock-btn.dock-cowl:hover { --item-bg: transparent; }
@@ -855,8 +925,8 @@ table {
   .dock-sep {
     flex: none;
     width: 1px;
-    height: 14px;
-    margin: 0 4px;
+    height: 18px;
+    margin: 0 5px;
     background: var(--dock-edge);
   }
 
@@ -871,7 +941,7 @@ table {
     flex: none;
     justify-content: flex-end;
     width: 0;
-    margin-right: -2px;
+    margin-right: -2.5px;
     overflow: hidden;
     opacity: 0;
     transition: width var(--duration-dock-morph) var(--ease-dock-morph), margin var(--duration-dock-morph) var(--ease-dock-morph), opacity var(--duration-dock-morph) var(--ease-dock-morph);
@@ -891,19 +961,19 @@ table {
   .dock-rest > div {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 2.5px;
     min-width: 0;
   }
-  @media (max-width: 1279px) {
+  @media (width < 1280px) {
     body:has(.chapter-dock):not(:has(.no-script)) .dock-chapter-space {
-      /* The button, the bar's 2px gap, and the separator with its margins. */
-      width: calc(var(--dock-chapter-width) + 11px);
+      /* The button, the bar's 2.5px gap, and the separator with its margins. */
+      width: calc(var(--dock-chapter-width) + 13.5px);
       margin-right: 0;
       opacity: 1;
     }
     body:has(.chapter-dock):not(:has(.no-script)) .dock-rest {
       grid-template-columns: 0fr;
-      margin-left: -2px;
+      margin-left: -2.5px;
       clip-path: inset(-20px 0 -20px 0);
       opacity: 0;
       visibility: hidden;
@@ -914,15 +984,15 @@ table {
   /* The same 1280px as the rule above, in pixels on both sides, rather than
      Tailwind's `xl`: that is in rem, so with a non-default browser font size the
      button and the dock would disagree about which mode they are in. */
-  @media (min-width: 1280px) {
+  @media (width >= 1280px) {
     .chapters-mobile { display: none; }
   }
   body:has(.no-script) .chapters-mobile { display: none; }
 
   /* Same place and stacking level as the dock, later in the page so it sits on
      top, and before the chapter sheet's scrim so the scrim still covers it. The
-     row's width matches the open pill: the bar's 4px padding, the button, then
-     room for the 2px gap, the separator with its margins (9px), the gap before
+     row's width matches the open pill: the bar's 5px padding, the button, then
+     room for the 2.5px gap, the separator with its margins (11px), the gap before
      Home, Home, and the bar's padding again. */
   .chapter-dock, .chapter-dock-ghost {
     position: fixed;
@@ -933,7 +1003,7 @@ table {
     justify-content: center;
     pointer-events: none;
   }
-  .chapter-dock-row { display: flex; padding: 4px calc(var(--dock-btn) + 17px) 4px 4px; }
+  .chapter-dock-row { display: flex; padding: 5px calc(var(--dock-btn) + 21px) 5px 5px; }
   .dock-chapters {
     display: flex;
     flex: none;
@@ -964,13 +1034,13 @@ table {
   .dock-more {
     display: grid;
     grid-template-columns: 0fr;
-    margin-right: -2px;
+    margin-right: -2.5px;
     transition: grid-template-columns var(--duration-base) var(--ease-out);
   }
   .dock-more > div {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 2.5px;
     min-width: 0;
     overflow: hidden;
   }
@@ -1026,7 +1096,7 @@ table {
     border: 1px solid var(--dock-edge);
     border-radius: 16px;
     background: var(--dock-inner);
-    box-shadow: 0 0 0 3px var(--dock-outer), 0 12px 32px rgb(0 0 0 / 0.18);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
     opacity: 0;
     visibility: hidden;
     transform: translateX(-50%) translateY(8px) scale(0.96);
@@ -1076,15 +1146,53 @@ table {
     transition: opacity var(--duration-med) var(--ease-out);
   }
   .dock-scrim.is-open { opacity: 1; pointer-events: auto; }
-  /* While the drawer is open it outranks the chat bubble and launch nudge
-     (z-50), so nothing floats over the card or its scrim. The
-     command palette (60) and shortcuts sheet (70) still open above it. */
+  /* While the drawer is open it outranks the chat bubble (z-50), so nothing
+     floats over the card or its scrim. The command palette (60) and
+     shortcuts sheet (70) still open above it. */
   .dock-wrap.is-open { z-index: 56; }
   /* The open wrap sits above the scrim, so the band's fade would paint a pale
      strip over the dimmed page. */
   .dock-wrap.is-open .dock-blur { visibility: hidden; }
   .dock-scrim.is-open { z-index: 55; }
   body:has([data-bare]) .dock-scrim { display: none; }
+
+  /* The homepage's first screen keeps the dock away until the visitor is past
+     85% of it (components/home/DockAway.tsx sets `data-dock-away`). The pill
+     drops 24px and fades; `visibility` takes its buttons out of the tab order,
+     flipping at the end when it hides and at once when it shows. The blur band
+     slides out under it. Only the pill and the band move, never `.dock-wrap`:
+     a transform there would make it the fixed band's containing block, and a
+     filter, opacity or mask would blank the blur. Visitors without JavaScript
+     keep the dock (`.no-script`, as for the chapter dock), and a dock holding
+     keyboard focus (`:focus-visible`: Home pressed from the keyboard) stays
+     until focus leaves it; a mouse or touch click does not hold it. Every
+     focusable dock control is inside `.dock` (the scrim is not focusable).
+     If `cacheComponents` is ever turned on, a hidden homepage kept under
+     <Activity> still matches `body:has([data-dock-away])` and would hide the
+     dock on every route (the chapter-dock rule has the same exposure). */
+  .dock {
+    transition: translate var(--duration-slow) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility 0s;
+  }
+  .dock-blur {
+    transition: translate var(--duration-slow) var(--ease-out), visibility 0s;
+  }
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock {
+    translate: 0 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: translate var(--duration-slow) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-slow);
+  }
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-blur {
+    translate: 0 100%;
+    visibility: hidden;
+    transition: translate var(--duration-slow) var(--ease-out), visibility 0s linear var(--duration-slow);
+  }
+  /* An open phone drawer goes with the pill (it sets its own `visibility`
+     when open, so it would otherwise stay), and its scrim fades. The next tap
+     anywhere closes it, as before. */
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-wrap.is-open .dock-drawer { visibility: inherit; }
+  body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-scrim.is-open { opacity: 0; pointer-events: none; }
 
   @media (prefers-reduced-motion: reduce) {
     /* No sliding: the dock changes width at once, and the icons still fade. */
@@ -1093,6 +1201,21 @@ table {
     .dock-more > div > *,
     .dock-row, .dock-wrap.is-open .dock-row { filter: none; transform: none; }
     .dock-drawer, .dock-wrap.is-open .dock-drawer { transform: translateX(-50%); }
+    /* The first-screen dock fades instead of sliding. The global reduce rule
+       limits transition-property to colours and opacity with !important, so
+       the hiding rules restore `visibility` the same way, or it would flip at
+       once and cut the fade short. */
+    .dock { transition: opacity var(--duration-base) var(--ease-out); }
+    .dock-blur { transition: none; }
+    body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) :is(.dock, .dock-blur) { translate: none; }
+    body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock {
+      transition: opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
+      transition-property: opacity, visibility !important;
+    }
+    body:has([data-dock-away]):not(:has(.no-script, .dock :focus-visible)) .dock-blur {
+      transition: visibility 0s linear var(--duration-base);
+      transition-property: visibility !important;
+    }
   }
 
 @layer components {
@@ -1131,58 +1254,944 @@ table {
   }
 }
 
-/* The intro stats ticker (components/common/StatsTicker.tsx). Clipped to the
-   reading column and faded at both edges; the track holds the list twice and
-   drifts by half its width, so the loop has no seam. */
+/* The drift the strip (components/home/Strip.tsx) loops on: its track holds
+   the sequence twice and moves by half its width, so the loop has no seam. */
 @layer components {
-  .ticker-mask {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .ticker-track {
-    display: flex;
-    width: max-content;
-    animation: ticker-drift var(--duration-ticker) linear infinite;
-  }
-  .ticker-mask:hover .ticker-track,
-  .ticker-mask[data-paused] .ticker-track {
-    animation-play-state: paused;
-  }
   @keyframes ticker-drift {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .ticker-mask {
-      -webkit-mask-image: none;
-      mask-image: none;
+}
+
+/* ── Homepage grid ─────────────────────────────────────────────────────────
+   The first screen (components/home/Hero.tsx), on one spine (spec
+   2026-12-11-intro-two-column): L1 (HERO.spine), the line every section
+   below splits at, then three equal content columns; five rows, the
+   wordmark, the lede and the index, the timeline, the stats and the strip.
+   The timeline and stats share the remaining space. lib/homepage/grid.ts holds the
+   fractions and its test keeps them equal here. The hero is exactly
+   --hero-h tall and never grows (the 2026-12-10 rule that grew it is
+   reversed): the matrix fits its row instead, so the strip is always in
+   the first view. Lines are the cells' own 1px borders in --line: the
+   spine (the identity and key cells' right borders), a hairline under
+   each row right of it and under the identity cell, and the stat
+   separators. No other line: space groups the rest. Below 1024px the phone
+   arrangement, further down, takes over. */
+@layer components {
+  /* The gutter, 1.25% of the width up to the 1600px sheet (20px there, so it
+     never drifts past the cap), shared by the first screen, the
+     sections below it and the site footer. Not behind the 1024px query: the
+     still strip (reduced motion, no JavaScript) is padded by it at every
+     width. */
+  .home-hero,
+  .home-section,
+  .site-footer {
+    --pad: min(1.25vw, 20px);
+  }
+  .home-hero {
+    position: relative;
+  }
+  /* Hidden below 1024px (the desktop block shows it). */
+  .home-backdrop {
+    display: none;
+  }
+  .home-cell {
+    position: relative;
+    min-width: 0;
+  }
+  /* The wordmark and the tag (Wordmark.tsx), fitted in CSS so the first
+     paint is final. The wordmark cell is a query container (below), so its
+     content box is 100cqw by 100cqh, and the row measures it: --fit is the
+     size at which the word's ink, the tag (0.21 of it) and --s-4 between
+     fill the width (4.6448 px of width per px of size: 3.6 for the ink, 720
+     over 200, plus 4.975 x 0.21 for the tag), capped on desktop by the
+     height (0.82 per px of size). --tag is that rounded to a pixel;
+     --mark takes back what a rounded-up tag costs, so the word's ink still
+     ends --s-4 before it. All of it is fitMark in lib/homepage/grid.ts,
+     held equal by wordmark.test.ts. The word's margin pulls its ink (not
+     its box) to the left edge (ink.left -10 at 200px = -0.05em); the tag's
+     box ends on the right edge. Both sit on one baseline, 0.82 tall lines
+     whose baseline is 0.069em above the foot, moved down by 0.049 of the
+     word so it sits 0.02 of it above the row's foot. */
+  .home-mark-row {
+    --fit: calc((100cqw - var(--s-4)) / 4.6448);
+    --tag: calc(var(--fit) * 0.21);
+    --mark: min(var(--fit), calc((100cqw - 4.975 * var(--tag) - var(--s-4)) / 3.6));
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--s-4);
+    white-space: nowrap;
+    line-height: 0.82;
+    margin-bottom: calc(-0.049 * var(--mark));
+  }
+  /* Whole pixels where the browser has round(); elsewhere the unrounded tag
+     above stands (a declaration that fails at computed-value time would drop
+     the wordmark to the inherited size). */
+  @supports (width: round(nearest, 1px, 1px)) {
+    .home-mark-row {
+      --tag: round(nearest, calc(var(--fit) * 0.21), 1px);
     }
-    .ticker-track {
+  }
+  .home-hero > [data-cell="lede"] {
+    display: flex;
+    align-items: flex-end;
+    container-type: inline-size;
+    overflow: clip;
+    isolation: isolate;
+    color: #fff;
+    background-color: #041016;
+  }
+  .home-hero > [data-cell="lede"]::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    z-index: -1;
+    filter: blur(clamp(1.25px, 0.16vw, 2.5px));
+    background:
+      linear-gradient(180deg, transparent, rgb(1 10 16 / 60%) 50%, rgb(1 10 16 / 90%)),
+      url("/home/backdrop-race.webp") center 66% / cover no-repeat;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .home-hero > [data-cell="lede"]::before { content: none; }
+  }
+  .home-statement {
+    max-width: 39ch;
+    margin: 0;
+    font-size: clamp(14px, 2.35cqw, 16px);
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  @media (width < 1024px) {
+    .home-hero > [data-cell="lede"] { min-height: 186px; }
+    .home-hero > [data-cell="lede"]::before { background-position: center, center 100%; }
+    .home-statement {
+      max-width: 39ch;
+      font-size: 15px;
+      padding-block: 0.25em;
+    }
+  }
+  .home-hero > [data-cell="wordmark"] { overflow: clip; }
+  .mark-clean { display:block; filter:url(#wave); }
+  @media(width < 1024px){ .mark-clean { filter:url(#wave-phone); } }
+  .home-mark-word {
+    position: relative;
+    font-size: var(--mark);
+    margin-inline-start: -0.05em;
+  }
+  .home-mark-tag {
+    font-size: var(--tag);
+    font-weight: 400;
+  }
+  @media (width >= 1024px) {
+    .home-hero {
+      display: grid;
+      grid-template-columns: 30.3% repeat(3, minmax(0, 1fr));
+      --hero-h: max(100dvh, 640px);
+      /* L1 in px, from the sheet the hero sits on (HERO.spine of its width,
+         never past the 1600px cap; vw counts the scrollbar, as the gutter does). */
+      --l1: calc(min(100vw, var(--sheet-max)) * 0.303);
+      grid-template-rows: calc(var(--hero-h) * 0.3) calc(var(--hero-h) * 0.2) minmax(0, 1fr) minmax(0, 1.14fr) calc(var(--hero-h) * 0.0525);
+      /* Exactly one screen: the rows share it and nothing grows it. */
+      height: var(--hero-h);
+      /* Clip, not hidden: never a scroll container, so focusing a control
+         the clip hides cannot scroll the first screen. Vertical only
+         (overflow-x stays visible; #top clips the page sideways). */
+      overflow-x: visible;
+      overflow-y: clip;
+      /* Its own stacking context, so the backdrop (z-index -1) stays under
+         the cells yet over the page. */
+      isolation: isolate;
+    }
+    .home-hero > .home-cell {
+      padding: var(--pad);
+      border: 0 solid var(--line);
+    }
+    /* Left of the spine, about him: the identity cell over rows 1 and 2,
+       its name block at the top and the buttons at its foot; the key's cell
+       over rows 3 and 4 (the key is placed in it from the matrix's
+       container, below). */
+    .home-hero > [data-cell="identity"] {
+      grid-area: 1 / 1 / 3 / 2;
+      border-width: 0 1px 1px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .home-hero > [data-cell="key"] { grid-area: 3 / 1 / 5 / 2; border-width: 0 1px 0 0; }
+    /* The kitchen photo behind the whole first screen: one layer,
+       the hero's first child, anchored to the foot of rows 1 to 4 (the
+       strip's top edge) and the left edge, as tall as those rows (the strip
+       is 0.0525 of --hero-h), its width following the photo. It crosses the
+       spine and the cell lines freely. z-index -1 inside the hero's own
+       stacking context (isolation) puts it under every cell's content,
+       hairline and the badge layer, and above nothing of the page's.
+       Grayscale, static, no live blur (the soft edges are baked copies,
+       below). Three masks intersect: an ellipse strong
+       around him that melts away up and to the right, a sideways fade that
+       eases it to 30% once past the spine (L1, the --l1 variable: the stats and the
+       lede sit there over the photo's dark cabinets), and a clear foot
+       (the key and the timeline sit there), so no hard edge but the
+       strip's. Opacity 0.9 in both themes keeps every text over it at its
+       contrast (4.5:1, 3:1 for numerals and dots; worst case over 1024 x
+       640 to 1920 x 1080, measured in the task report). */
+    .home-hero .home-backdrop {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      left: 0;
+      bottom: calc(var(--hero-h) * 0.0525);
+      height: calc(var(--hero-h) * 0.9475);
+      width: calc(var(--hero-h) * 0.9475 * 900 / 1029);
+      aspect-ratio: 900 / 1029;
+      filter: grayscale(1);
+      opacity: 0.9;
+      pointer-events: none;
+      -webkit-mask-image:
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 0, rgb(0 0 0 / 0.95) 35%, transparent 100%),
+        linear-gradient(to right, #000 calc(var(--l1) * 0.7), rgb(0 0 0 / 0.3) var(--l1)),
+        linear-gradient(to top, transparent 14%, #000 30%);
+      -webkit-mask-composite: source-in, source-in;
+      mask-image:
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 0, rgb(0 0 0 / 0.95) 35%, transparent 100%),
+        linear-gradient(to right, #000 calc(var(--l1) * 0.7), rgb(0 0 0 / 0.3) var(--l1)),
+        linear-gradient(to top, transparent 14%, #000 30%);
+      mask-composite: intersect;
+    }
+    /* Progressive blur: the wrapper's four copies share its box, the
+       blurriest (about 34px) at the bottom, then 16px, 6px and the sharp
+       photo on top. The blur lives only where the wrapper's mask is already
+       fading, the way iOS blurs an edge: each copy above the bottom one is
+       opaque over him and eases out a little further than the sharper copy
+       above it, along each of the wrapper's three edges (the ellipse up and
+       to the right, past the spine, the foot), so he stays sharp and every
+       fading edge melts through 6, 16 and 34px of blur into the page. The
+       ellipse's stops are a smoothstep between --r0 and --r1; his hood's top
+       sits at about 76% of it. Baked images, no live filter, and the copies
+       only mix, so the wrapper's alpha (and the contrast it was measured
+       at) is unchanged. */
+    .home-hero .home-backdrop > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .home-hero .home-backdrop > img:not(:first-child) {
+      -webkit-mask-image:
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 var(--r0), rgb(0 0 0 / 0.844) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.25), rgb(0 0 0 / 0.5) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.5), rgb(0 0 0 / 0.156) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.75), transparent var(--r1)),
+        linear-gradient(to right, #000 calc(var(--l1) * var(--x0)), transparent calc(var(--l1) * var(--x1))),
+        linear-gradient(to top, transparent var(--y0), #000 var(--y1));
+      -webkit-mask-composite: source-in, source-in;
+      mask-image:
+        radial-gradient(ellipse 70% 90% at 20% 100%, #000 var(--r0), rgb(0 0 0 / 0.844) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.25), rgb(0 0 0 / 0.5) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.5), rgb(0 0 0 / 0.156) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.75), transparent var(--r1)),
+        linear-gradient(to right, #000 calc(var(--l1) * var(--x0)), transparent calc(var(--l1) * var(--x1))),
+        linear-gradient(to top, transparent var(--y0), #000 var(--y1));
+      mask-composite: intersect;
+    }
+    .home-hero .home-backdrop > :nth-child(2) { --r0: 84%; --r1: 98%; --x0: 1; --x1: 1.5; --y0: 12%; --y1: 20%; }
+    .home-hero .home-backdrop > :nth-child(3) { --r0: 78%; --r1: 92%; --x0: 0.9; --x1: 1.25; --y0: 16%; --y1: 26%; }
+    .home-hero .home-backdrop > :nth-child(4) { --r0: 72%; --r1: 86%; --x0: 0.8; --x1: 1.05; --y0: 20%; --y1: 32%; }
+    /* Right of it, the work. Row 1: the wordmark across. The cell is a size
+       container (its height is the grid row's, which size containment
+       cannot change), so the row's cq units are its content box: from one
+       --pad inside the spine to one --pad inside the edge, less the border
+       below. The row stands on the content box's foot, and its height
+       caps the size. */
+    .home-hero > [data-cell="wordmark"] {
+      grid-area: 1 / 2 / 2 / 5;
+      border-width: 0 0 1px 0;
+      container-type: size;
+    }
+    .home-hero > [data-cell="wordmark"] .home-mark-row {
+      --fit: min(calc((100cqw - var(--s-4)) / 4.6448), calc(100cqh / 0.82));
+      position: absolute;
+      left: var(--pad);
+      right: var(--pad);
+      bottom: calc(var(--pad) - 0.049 * var(--mark));
+      margin-bottom: 0;
+    }
+    .home-mark-tag {
+      font-weight: 300;
+    }
+    /* Row 2: the lede over two columns, the index in the third, a hairline
+       between them (on the stats' second separator). */
+    .home-hero > [data-cell="lede"] { grid-area: 2 / 2 / 3 / 4; border-width: 0 1px 1px 0; }
+    .home-hero > [data-cell="index"] {
+      grid-area: 2 / 4 / 3 / 5;
+      border-width: 0 0 1px 0;
+      display: grid;
+      align-items: center;
+      padding-block: 0;
+    }
+    .home-hero > [data-cell="index"] a {
+      height: clamp(28px, 4vh, 42px);
+    }
+    .home-hero > [data-cell="timeline"] {
+      grid-area: 3 / 2 / 4 / 5;
+      display: grid;
+      background: hsl(var(--background));
+      padding-block: 0;
+      border-bottom-width: 1px;
+    }
+    .home-hero > [data-stat="reach"] { grid-area: 4 / 2; border-width: 0 1px 0 0; }
+    .home-hero > [data-stat="ship"] { grid-area: 4 / 3; border-width: 0 1px 0 0; }
+    .home-hero > [data-stat="years"] { grid-area: 4 / 4; border-width: 0 0 0 0; }
+    /* Row 5. */
+    .home-hero > [data-cell="strip"] {
+      grid-area: 5 / 1 / 6 / 5;
+      padding: 0;
+      position: relative;
+      isolation: isolate;
+      /* As wide as the sheet and no wider: past 1600px it ends on the
+         sheet's side hairlines, its blur fades at the sheet's edges. */
+    }
+  }
+
+  /* The ways to reach him (GetInTouch.tsx): "Get in touch" on its own row,
+     then Copy email and the three profile buttons (.hero-cta-row). From
+     1024px they stack at the identity cell's foot, `fit-content` wide so
+     the badge, when mounted, can measure the widest row's right edge. */
+  @media (width >= 1024px) {
+    .hero-ctas {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-1);
+      width: fit-content;
+    }
+  }
+
+  /* Phones and tablets, 320 to 1023px (spec "Phones"): the desktop's cells
+     in reading order, one column, centred and capped at --phone-max (473px)
+     with plain paper either side, scaled by k through the phone tokens
+     (--fs-*, --s-*, --m), which stop growing past 430px. Three tracks only
+     so the stats can sit side by side; every other cell spans all three.
+     Every cell's bottom border is a full-width hairline, so no line runs
+     through text; the identity cell has none, since the buttons at its foot
+     are one group with the name, and the hairline before the wordmark is the
+     wordmark cell's own top edge. Inside the hairlines every block is inset
+     --m. */
+  @media (width < 1024px) {
+    .home-hero {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: var(--phone-max);
+      margin-inline: auto;
+    }
+    .home-hero > .home-cell {
+      grid-column: 1 / -1;
+      padding: var(--m);
+      border: 0 solid var(--line);
+      border-width: 0 0 1px 0;
+    }
+    .home-hero > [data-cell="timeline"],
+    .home-hero > [data-cell="key"] {
+      display: none;
+    }
+    /* The name, its role and clock, the buttons under them, no line between. */
+    .home-hero > [data-cell="identity"] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      padding-top: calc(28 * var(--kpx));
+      border-width: 0;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-1);
+    }
+    /* Each row grows from a zero basis. (The Button's own `shrink-0` in the
+       utilities layer wins over a `flex` shorthand's shrink, which is why
+       grow and basis are written alone.) No min-width, so a refused copy's
+       address (its label turns into it) keeps its width and the row wraps
+       rather than overflowing. */
+    .hero-ctas > * {
+      flex-grow: 1;
+      flex-basis: 0;
+    }
+    /* "Get in touch" takes the first line alone; the copy button and the
+       three profile buttons share the second, the copy button taking the
+       room the icons leave. */
+    .hero-ctas > .hero-cta-row { flex-basis: 100%; }
+    .home-hero .hero-cta-row { display: none; }
+    .hero-cta-row > :first-child { flex-grow: 1; }
+    /* The wordmark row, fitted by its own CSS (.home-mark-row) between the
+       cell's content edges: the cell's container is its inline size, the
+       height follows the text, so there is no height cap. */
+    .home-hero > [data-cell="wordmark"] {
+      padding-top: calc(36 * var(--kpx));
+      border-width: 1px 0;
+      container-type: inline-size;
+    }
+    .home-hero > [data-cell="index"] {
+      padding: 0;
+    }
+    /* The index: a 2 x 2 of cells, a hairline right of the left ones and
+       under the top two, every link at least 52px (at k) tall. */
+    .home-hero [data-cell="index"] ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .home-hero [data-cell="index"] li {
+      border: 0 solid var(--line);
+    }
+    .home-hero [data-cell="index"] li:nth-child(odd) {
+      border-right-width: 1px;
+    }
+    .home-hero [data-cell="index"] li:nth-child(-n + 2) {
+      border-bottom-width: 1px;
+    }
+    .home-hero [data-cell="index"] a {
+      min-height: calc(52 * var(--kpx));
+      padding-inline: var(--m);
+    }
+
+    .home-hero > [data-stat] { grid-column: auto; }
+    .home-hero > [data-stat] + [data-stat] { border-left-width: 1px; }
+
+    /* The strip: 28px at k, whole pixels, on the phone loop's time. */
+    .home-hero > [data-cell="strip"] {
+      height: var(--phone-strip);
+      padding: 0;
+      border-width: 0;
+    }
+    @supports (width: round(nearest, 1px, 1px)) {
+      .home-hero > [data-cell="strip"] {
+        height: round(var(--phone-strip), 1px);
+      }
+    }
+    .home-hero .strip {
+      --strip-fade: var(--s-4);
+    }
+    .home-hero .strip-set { font-size: calc(28 * var(--kpx) * 0.48); }
+    .home-hero .strip-track {
+      animation-duration: calc(var(--duration-ticker) * var(--strip-repeats, 1));
+    }
+  }
+  @media (width < 1024px) and (prefers-reduced-motion: reduce) {
+    .home-hero .strip-set { padding-inline: var(--m); }
+  }
+  @media (width < 1024px) {
+    body:has(.no-script) .home-hero .strip-set { padding-inline: var(--m); }
+  }
+
+  /* The sentinel that keeps the dock away (DockAway.tsx): HERO.dockRevealAt
+     of the hero. A stacked phone hero is several screens tall, so there it
+     is that share of one screen at most. */
+  .dock-away {
+    height: calc(var(--dock-reveal-at) * 100%);
+  }
+  @media (width < 1024px) {
+    .dock-away {
+      height: min(calc(var(--dock-reveal-at) * 100%), calc(var(--dock-reveal-at) * 100svh));
+    }
+  }
+
+  /* The strip: a slow drift of the sequence, rendered twice for a seamless
+     -50% loop. Each sequence repeats its run of phrases (Strip.tsx REPEATS)
+     so that one sequence is always wider than the strip; otherwise the
+     track's end would come into view. Hover pauses it, and the strip itself
+     is the pause button for touch and keyboard (WCAG 2.2.2): no icon, a
+     click or tap anywhere on it, or Space and Enter once focused. The text
+     starts past the left fade and drifts under a blur fade at each end. */
+  .strip {
+    /* The blur fade's width at each end; the drift starts past the left one. */
+    --strip-fade: var(--s-6);
+    position: relative;
+    /* The fade and the button stack inside the strip only. */
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--strip-bg);
+    /* The unlit LED grid: a static dot every 7px. */
+    background-image: radial-gradient(circle, var(--strip-led-off) 1.6px, transparent 1.8px);
+    background-size: 7px 7px;
+    color: var(--strip-fg);
+  }
+  /* A blur fade at each end: the words soften as they fade into the
+     strip's black, the way they enter and leave. Each end blurs what is
+     under it through a mask that eases from full at the edge to none
+     (backdrop-filter over two small boxes, cheap), over a gradient to the
+     strip's own black. */
+  .strip::before,
+  .strip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: var(--strip-fade);
+    background: linear-gradient(to var(--fade-to), var(--strip-bg), transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    -webkit-mask-image: linear-gradient(to var(--fade-to), #000 20%, transparent);
+    mask-image: linear-gradient(to var(--fade-to), #000 20%, transparent);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .strip::before,
+    .strip::after {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  .strip::before { left: 0; --fade-to: right; }
+  .strip::after { right: 0; --fade-to: left; }
+  .strip-track {
+    display: flex;
+    width: max-content;
+    /* A margin, not padding: the -50% loop is of the track's own width. */
+    margin-left: var(--strip-fade);
+    /* One run per --duration-strip, however many runs a sequence holds. */
+    animation: ticker-drift calc(var(--duration-strip) * var(--strip-repeats, 1)) linear infinite;
+  }
+  /* Hover pauses it only where hovering is real: a tap leaves :hover
+     stuck on touch screens, which would keep the strip paused after a
+     second tap meant to resume it. */
+  @media (hover: hover) {
+    .strip:hover .strip-track {
+      animation-play-state: paused;
+    }
+  }
+  .strip[data-paused] .strip-track {
+    animation-play-state: paused;
+  }
+  .strip-seq,
+  .strip-set {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .strip-set {
+    align-items: center;
+    white-space: nowrap;
+    /* About 48% of the strip's height (0.0525 of --hero-h, 28px at k on phones). */
+    font-size: calc(var(--hero-h) * 0.0525 * 0.48);
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    /* A soft static glow, never animated. */
+    text-shadow: 0 0 10px color-mix(in srgb, currentColor 28%, transparent);
+  }
+  .strip-set > li {
+    display: flex;
+    align-items: center;
+  }
+  .strip-set > li[data-lit] {
+    color: var(--strip-lit);
+  }
+  .strip-sep {
+    display: inline-flex;
+    padding-inline: var(--s-3);
+    color: var(--strip-dim);
+    text-shadow: none;
+  }
+  /* The pause button: the whole strip, invisible, its ring inset (the
+     strip clips what overflows it). */
+  .strip-toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: pointer;
+  }
+  .strip-toggle:focus-visible {
+    outline: 2px solid var(--strip-fg);
+    outline-offset: -2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strip-track {
       animation: none;
       width: auto;
-      flex-wrap: wrap;
+      min-width: 0;
+      margin-left: 0;
     }
-    .ticker-track [data-ticker-copy] {
+    .strip::before,
+    .strip::after,
+    .strip-track [data-strip-copy],
+    .strip-track [data-strip-repeat],
+    .strip-toggle {
       display: none;
     }
-    .ticker-toggle {
-      display: none;
-    }
-    /* The list itself wraps too: otherwise it stays one long line and the
-       mask-free overflow would still cut the later stats off. */
-    .ticker-track > ul {
-      flex-wrap: wrap;
+    /* One line, never more: a phrase that does not fit wraps onto a second
+       line, which the set's own height clips, so it drops out whole. Items
+       are centred, so the line is exactly one line tall: 1.4em, the set's height. */
+    .strip-seq,
+    .strip-set {
       flex-shrink: 1;
-      width: 100%;
+      min-width: 0;
     }
+    .strip-set {
+      flex-wrap: wrap;
+      align-items: center;
+      height: 1.4em;
+      overflow: hidden;
+      padding-inline: var(--pad);
+    }
+  }
+  /* Without JavaScript the button cannot pause it, so the strip takes the
+     reduced-motion still: no drift, one run, no button. `.no-script` lives
+     in a <noscript> (components/NoScript.tsx), so with JavaScript on this
+     never matches and nothing moves. */
+  body:has(.no-script) .strip-track {
+    animation: none;
+    width: auto;
+    min-width: 0;
+    margin-left: 0;
+  }
+  body:has(.no-script) .strip::before,
+  body:has(.no-script) .strip::after,
+  body:has(.no-script) :is(.strip-track [data-strip-copy], .strip-track [data-strip-repeat], .strip-toggle) {
+    display: none;
+  }
+  body:has(.no-script) :is(.strip-seq, .strip-set) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  body:has(.no-script) .strip-set {
+    flex-wrap: wrap;
+    align-items: center;
+    height: 1.4em;
+    overflow: hidden;
+    padding-inline: var(--pad);
+  }
+}
+
+/* ── Homepage stats and timeline ───────────────────────────────────────────── */
+@layer components {
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+}
+/* Keep the closed chat launcher clear of the calendar until the dock returns. */
+body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:focus-within) {
+  visibility: hidden;
+}
+
+/* The lens samples the intro without intercepting clicks or text selection. */
+.home-hero:has(> .lens) {
+  clip-path: inset(0);
+}
+.lens * {
+  pointer-events: none !important;
+}
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  isolation: isolate;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0;
+  box-shadow: 0 9px 24px -6px #0003, 0 2px 5px #0002, 0 0 0 1px #0001;
+}
+.lens .refract {
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--background));
+  filter: url(#refract);
+  overflow: hidden;
+}
+.lens .sample {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+.lens .mist {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #fff2, transparent 55%, #39cbbb26);
+  backdrop-filter: blur(3px) saturate(150%);
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 67%,
+    #0003 79%,
+    black 96%
+  );
+}
+.lens .shine,
+.lens .mist {
+  opacity: var(--gloss, 1);
+}
+.lens .shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+      ellipse 55% 35% at var(--light, 31%) 8%,
+      #fffd,
+      transparent 90%
+    ),
+    linear-gradient(135deg, #fff3, transparent 49%, #00bfab0a 72%, #fff5);
+  box-shadow: inset 1px 2px 2px #fffd, inset -1px -2px 3px #fffb,
+    inset -3px 3px 10px #14312e30, inset 3px -4px 6px #68e0db4d;
+}
+.lens .shine:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    from 35deg,
+    #fff1,
+    #fff 12%,
+    #fff2 21%,
+    #fff1 31%,
+    #fff 45%,
+    #fff2 58%,
+    #fff 79%,
+    #fff1
+  );
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+@layer components {
+  .home-hero {
+    & > [data-stat] {
+      padding: var(--pad);
+      display: flex;
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      align-items: center;
+      text-align: left;
+      pointer-events: auto;
+    }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+    }
+    .value {
+      font-size: clamp(35px, min(3.45vw, 5.35vh), 60px);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend {
+      font-size: clamp(13px, 0.96vw, 15px);
+      line-height: 1.3;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      text-align: left;
+      color: hsl(var(--foreground) / 0.76);
+    }
+    .symbol {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      aspect-ratio: 1;
+      transform: translateY(-50%);
+      background: var(--stat-art) center / contain no-repeat;
+      mask-image: linear-gradient(90deg, transparent, black 28%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .symbol { background-image: var(--stat-still); }
+    }
+    [data-stat="reach"] .symbol {
+      width: min(60%, max(19vh, 164px));
+      right: -2%;
+      top: 50%;
+    }
+    [data-stat="ship"] .symbol {
+      width: min(56%, max(16.8vh, 142px), calc(100% - 128px));
+      right: 1%;
+      top: 51%;
+      mask-image: none;
+    }
+    [data-stat="years"] .symbol {
+      width: min(59%, max(18vh, 153px), calc(100% - 140px));
+      right: -1%;
+      top: 49%;
+    }
+    @media (width < 1024px) {
+      & > [data-stat] {
+        align-items: flex-end;
+        min-height: 148px;
+        padding: 12px 10px;
+      }
+      .metric {
+        min-height: 63px;
+        gap: 5px;
+      }
+      .symbol {
+        mask-image: linear-gradient(45deg, transparent 10%, black 60%);
+      }
+      [data-stat="reach"] .symbol {
+        width: min(68%, 80px);
+        right: 2%;
+        top: 28%;
+      }
+      [data-stat="ship"] .symbol {
+        width: min(63%, 74px);
+        right: 3%;
+        top: 25%;
+      }
+      [data-stat="years"] .symbol {
+        width: min(68%, 80px);
+        right: 2%;
+        top: 26%;
+      }
+      @media (width <= 360px) {
+        & > [data-stat] { padding: 6px; }
+      }
+      .value {
+        font-size: clamp(26px, 7.35vw, 32px);
+      }
+      .legend {
+        font-size: clamp(11px, 3vw, 13px);
+        max-width: 9em;
+        text-wrap: balance;
+      }
+    }
+  }
+}
+
+/* ── Homepage sections ──────────────────────────────────────────────────────
+   The sections below the first screen (components/home/HomeSection.tsx).
+   From 1024px each is a two-cell row on the hero's L1 (HERO.spine, held
+   equal by lib/homepage/grid.test.ts): a --line hairline on top, L1 drawn
+   as the label cell's right border. The label cell holds the meta row on
+   top and the Doto title at its bottom-left; the content cell is a size
+   container, so a margin note places itself by the room it has
+   (MarginNote.tsx). Below 1024px (spec "Phones", "Sections") the head
+   stacks over the content: the meta row, then the title row, then the
+   content, at --phone-side either side, in the centred phone column, with
+   no vertical line; a linked head's tint still fills the whole head. Rows
+   are spaced, not ruled (RowLink.tsx), and their dates drop under the
+   titles. */
+@layer components {
+  .home-section {
+    border-top: 1px solid var(--line);
+  }
+  .home-section-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--phone-side) 0;
+  }
+  .home-section-body {
+    min-width: 0;
+    padding: var(--s-3) var(--phone-side) var(--s-6);
+  }
+  /* The section's number: metadata, so mono at the meta size, not the dot face. */
+  .section-no-mono {
+    @apply font-mono text-meta tabular-nums text-subtle;
+  }
+  /* The linked label cell's arrow: transform only, so it stays on the compositor. */
+  .home-section-arrow {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  @media (width < 1024px) {
+    .home-section {
+      max-width: var(--phone-max);
+      margin-inline: auto;
+    }
+    .home-section-arrow {
+      width: var(--phone-arrow);
+      height: var(--phone-arrow);
+    }
+  }
+
+  @media (width >= 1024px) {
+    .home-section {
+      display: grid;
+      grid-template-columns: 30.3% minmax(0, 1fr);
+    }
+    .home-section-label {
+      min-height: 220px;
+      gap: var(--s-5);
+      padding: var(--s-4) var(--pad) var(--s-6);
+      border-right: 1px solid var(--line);
+    }
+    .home-section-body {
+      padding: var(--s-4) var(--s-5) var(--s-6);
+    }
+  }
+}
+
+/* The linked label cell (Writing, Projects) is a link, and the global
+   unlayered `a { transition }` and `a:hover { opacity }` rules would beat a
+   layered rule: they would drop the tint's fade and dim the whole cell. So
+   these few rules are unlayered too, like the dock and the tactile button.
+   The tint and the arrow's nudge share the hero cell highlight's gate,
+   `(hover: hover)` (HeroInteractions.tsx); it covers the global rule's
+   `(pointer: fine)` case, so the opacity reset always wins. */
+.home-section-link {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.home-section-link:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .home-section-link:hover {
+    opacity: 1;
+    background: var(--cell-hover);
+  }
+  .home-section-link:hover .home-section-arrow {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* The text link on the homepage and in the site footer: RowLink titles, the
+   hero index (HeroIndex.tsx) and the footer's links (Footer.tsx). `.home-link`
+   goes on the anchor, `.home-link-label` on the words that take the line, so
+   counts, dates and handles beside them stay plain. The line is CLAUDE.md's
+   link style (`underline decoration-border-strong underline-offset-4`), shown
+   on hover and on keyboard focus, and it appears at once: no slide, no
+   draw-in, no fade (underline slides are rejected motion). Focus is the
+   linked label cell's 2px ink outline, outside the link by 2px: every cell
+   these links sit in pads them by a gutter or more, so a clipping cell (the
+   hero's) never cuts it. Unlayered, like `.home-section-link`, because the
+   global unlayered `a:hover { opacity }` rule would otherwise dim them;
+   `(hover: hover)` covers its `(pointer: fine)` case. */
+.home-link-label {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+.home-link:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.home-link:focus-visible .home-link-label {
+  text-decoration-color: hsl(var(--border-strong));
+}
+@media (hover: hover) {
+  .home-link:hover {
+    opacity: 1;
+  }
+  .home-link:hover .home-link-label {
+    text-decoration-color: hsl(var(--border-strong));
   }
 }
 
 /* ── Tactile button ────────────────────────────────────────────────────────
    Every CTA's look: components/ui/button.tsx gives its `default`,
    `secondary` and `outline` variants the class `btn-tactile`, and the paint
-   lives here. The labelled stack pills (StackIcon, `chip-tactile`) share it.
+   lives here. The labelled stack pills (StackIcon, `chip-tactile`) and Say
+   hi's link cards (`card-tactile`) share it.
 
    The "surface" recipe Shashwat picked on 2026-12-07 (spec
    docs/superpowers/specs/2026-12-07-surface-cta-paint-design.md): one input,
@@ -1201,7 +2210,9 @@ table {
    Reduced motion needs nothing here: the global reduce rule drops the
    transform transition, so the 1px press becomes an instant step. */
 .btn-tactile,
-.chip-tactile {
+.chip-tactile,
+.card-tactile,
+.say-hi-links {
   --surface-fill: hsl(var(--secondary));
   --surface-top: color-mix(in oklch, var(--surface-fill) 62%, hsl(var(--background)));
   --surface-bottom: color-mix(in oklch, var(--surface-fill) 94%, hsl(var(--foreground)));
@@ -1211,7 +2222,7 @@ table {
   --surface-shadow-sm: color-mix(in oklch, hsl(var(--foreground)) 10%, transparent);
   --surface-shadow-lg: color-mix(in oklch, hsl(var(--foreground)) 8%, transparent);
 }
-:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile) {
+:is(.dark, body:has([data-bare])) :is(.btn-tactile, .chip-tactile, .card-tactile, .say-hi-links) {
   --surface-top: color-mix(in oklch, var(--surface-fill) 92%, hsl(var(--foreground)));
   --surface-bottom: color-mix(in oklch, var(--surface-fill) 86%, hsl(var(--background)));
   --surface-highlight: color-mix(in oklch, hsl(var(--foreground)) 14%, transparent);
@@ -1253,6 +2264,10 @@ table {
   transition:
     filter var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
+}
+/* `xl` (Say hi): a larger face takes a larger radius, as in the mockup. */
+.btn-tactile[data-size="xl"] {
+  border-radius: 11px;
 }
 /* The solid button. The paste only defined the soft surface; this is the
    same recipe on a dark fill, as previewed and picked. */
@@ -1317,6 +2332,9 @@ table {
   box-shadow: 0 0 0 2px hsl(var(--ring));
   pointer-events: none;
 }
+.btn-tactile[data-size="xl"]:focus-visible::after {
+  border-radius: 15px; /* 11px plus the 4px gap */
+}
 
 /* The labelled stack pills (StackIcon): the same surface on the card colour,
    painted on the pill itself (no ::before; it is not a control, so no press
@@ -1335,90 +2353,521 @@ table {
     0 1px 2px var(--surface-shadow-sm);
 }
 
-/* ── Hero goggles ───────────────────────────────────────────────────────
-   Slide onto the portrait on hover (AvatarHover + Goggles). Placed in percent
-   of the photo, measured from its glasses: lens centres 32/180 apart at
-   y 74/180, midpoint x 92.5/180. In the 200 x 176 drawing the lens centres
-   are 76 apart at y 134, which gives the width, left and top below. At rest
-   they sit above the frame and the photo's overflow-hidden hides them.
-   `translate`, not `transform`, so nothing stacks with a Tailwind translate.
-   Hover only where hover is real, so a tap on a phone never leaves them stuck. */
-@layer components {
-  .goggles {
-    position: absolute;
-    left: 28%;
-    top: 9.7%;
-    width: 46.8%;
-    aspect-ratio: 200 / 176;
-    pointer-events: none;
-    translate: 0 -130%;
-    transition: translate var(--duration-goggles-off) var(--ease-goggles-off);
+/* Say hi's link cards (components/home/SayHi.tsx): the whole card is a link
+   to a profile, painted with the button's surface (face on ::before, so the
+   hover's brightness never touches the text), pressed 1px like a button.
+   The arrow (`.card-tactile-arrow`) nudges 3px up and right on hover and
+   comes up from muted to full ink. Same
+   reasons as the button for being unlayered: it is an `<a>`. Layout (the
+   grid of icon, arrow, name and handle) is Tailwind on the element. */
+.card-tactile {
+  position: relative;
+  isolation: isolate;
+  min-height: 168px;
+  padding: 18px;
+  border-radius: 14px;
+  color: hsl(var(--foreground));
+  opacity: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+/* The card's face, and the grouped link card's below (one recipe). */
+.card-tactile::before,
+.say-hi-links::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    inset 0 -1px 0 var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 2px var(--surface-shadow-sm),
+    0 3px 8px -2px var(--surface-shadow-lg);
+  transition:
+    filter var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.card-tactile-arrow {
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .card-tactile:hover {
+    opacity: 1;
   }
-  .goggles-glint {
-    translate: -90px 0;
+  .card-tactile:hover::before {
+    filter: brightness(0.985);
   }
-  @keyframes goggles-glint {
-    to { translate: 230px 0; }
+  .card-tactile:hover .card-tactile-arrow {
+    transform: translate(3px, -3px);
+    color: hsl(var(--foreground));
   }
-  @media (hover: hover) {
-    .group:hover .goggles {
-      translate: 0 0;
-      transition: translate var(--duration-goggles-on) var(--ease-goggles-on);
-    }
-    .group:hover .goggles .goggles-glint {
-      animation: goggles-glint var(--duration-goggles-glint) var(--ease-out) var(--duration-goggles-on) forwards;
-    }
+}
+.card-tactile:active {
+  transform: translateY(1px);
+}
+.card-tactile:active::before {
+  box-shadow:
+    inset 0 1px 2px var(--surface-lip),
+    0 0 0 1px var(--surface-ring),
+    0 1px 1px var(--surface-shadow-sm);
+}
+.card-tactile:focus-visible {
+  outline: 2px solid transparent;
+}
+.card-tactile:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px; /* 14px plus the 4px gap */
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+  pointer-events: none;
+}
+
+/* Say hi's links in a narrow content cell (the phone column, below the
+   30rem the cards need; SayHi.tsx): one grouped card instead of three. The
+   list carries the surface (its face is the card's ::before rule above,
+   shown only here: a wide cell has no grouped card), each
+   link is a plain row on it, at least --phone-link-row tall (52px or more),
+   with a --line-soft rule between rows. Rows keep the 1px press and the
+   arrow's nudge, and draw their focus ring inside the card. Unlayered, like
+   the card it reshapes. */
+@container (width < 30rem) {
+  .say-hi-links {
+    position: relative;
+    isolation: isolate;
+    border-radius: 12px;
   }
-  /* Reduced motion: no slide and no glint, the goggles just fade on and off. */
-  @media (prefers-reduced-motion: reduce) {
-    .goggles {
-      translate: none;
-      opacity: 0;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-    .group:hover .goggles {
-      translate: none;
-      opacity: 1;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-    .goggles-glint {
-      display: none;
-    }
+  .say-hi-links .card-tactile {
+    min-height: var(--phone-link-row);
+    padding: 0 var(--s-2);
+    border-radius: 0;
+  }
+  .say-hi-links .card-tactile::before {
+    display: none;
+  }
+  .say-hi-links li + li .card-tactile {
+    border-top: 1px solid var(--line-soft);
+  }
+  .say-hi-links .card-tactile:focus-visible::after {
+    inset: 2px;
+    border-radius: 8px;
+  }
+}
+@container (width >= 30rem) {
+  .say-hi-links::before {
+    content: none;
   }
 }
 
-
 /* ---------- Starter pack badge (components/starter-pack) ----------
-   Page-level boxes only; the badge styles itself in StarterPack.module.css.
-   Desktop only (from 1280px, keep in step with VARIANT_QUERY): a full-width
-   box at the top of the page, so the badge hangs in the header's top-right
-   corner, takes no layout space, and only the badge takes the pointer.
-   Tablets and phones get no badge: it is decoration, and their GPUs pay too
-   much for its 3D layers. */
-.starter-pack-hang {
+   Page-level box only; the badge styles itself in StarterPack.module.css.
+   Desktop only (from 1280px, keep in step with VARIANT_QUERY): a layer over
+   the whole hero (components/home/Hero.tsx), so the badge hangs in the
+   identity cell (`data-badge-cell`) from the page's top edge, right-hung
+   against L1 and clear of the name block and buttons (`data-badge-clear`),
+   takes no layout space, is clipped only by the first screen (the hero's
+   overflow), and only the badge takes the pointer. Tablets and
+   phones get no badge: it is decoration, and their GPUs pay too much for its
+   3D layers. */
+.home-badge {
+  display: none;
+  position: absolute;
+  inset: 0;
+  /* Above the hero's cells; below the dock and its scrim (39, 40), the chat
+     bubble and modals (50) and the command palette (60). */
+  z-index: 38;
+  pointer-events: none;
   -webkit-user-select: none;
   user-select: none;
 }
-.starter-pack-hang {
-  display: none;
-  position: absolute;
-  top: 0;
-  /* Full width, so the swinging card is only ever clipped by the screen
-     edge, never by a narrow box around it. */
-  left: 0;
-  right: 0;
-  height: 900px;
-  /* Above everything in the header; below the dock and its scrim (39, 40),
-     the launch nudge (40), the chat bubble and modals (50) and the command
-     palette (60). */
-  z-index: 38;
-  pointer-events: none;
-  overflow-x: clip;
+@media (width >= 1280px) {
+  .home-badge { display: block; }
 }
-@media (min-width: 1280px) {
-  .starter-pack-hang { display: block; }
+/* ── Site footer ────────────────────────────────────────────────────────────
+   components/Footer.tsx, on every route. From 1024px four cells on its own
+   fractions (30.3%, the hero's L1, then three equal columns, as the hero's
+   own, pinned by lib/homepage/grid.test.ts), a --line rule on top and hairlines between the cells (each cell's right
+   border, but the last's), then the bar across the full width with its own rule. Below
+   1024px (spec "Phones", "Footer"): the rule on top runs the full width and
+   is the only one; inside it the phone column (--phone-max, centred) holds
+   the identity across, Site | Elsewhere side by side, Extras inline across,
+   then the bar. Every link there is at least 36px tall. The bar's `pb-28`
+   (Footer.tsx) keeps its last line clear of the dock; under 768px, where the
+   homepage's chat bubble sits above the dock, it clears the bubble too. */
+@layer components {
+  .site-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .site-footer-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
+    min-width: 0;
+  }
+  .site-footer-label {
+    @apply mb-1 font-mono text-meta text-subtle;
+  }
+  /* A label with its mono value on the right; the value drops under the
+     label rather than overflow a narrow cell. */
+  .site-footer-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--s-2);
+    max-width: 100%;
+    @apply text-ui text-foreground;
+  }
+  .site-footer-lockup {
+    font-size: 28px;
+    line-height: 1;
+    @apply font-semibold tracking-wordmark text-foreground;
+  }
+  .site-footer-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-2);
+    padding: var(--s-2) var(--phone-side) 0;
+    @apply font-mono text-meta text-subtle;
+  }
+
+  @media (width < 1024px) {
+    .site-footer {
+      padding-inline: max(0px, (100% - var(--phone-max)) / 2);
+    }
+    .site-footer-cell {
+      padding: var(--s-3) var(--s-1) var(--s-3) var(--phone-side);
+    }
+    .site-footer-cell:is([data-cell="identity"], [data-cell="extras"]) {
+      grid-column: 1 / -1;
+    }
+    /* Every right edge stops at --phone-side, as on the left; Site's right
+       side is the middle of the footer, so it only keeps --s-1 from it.
+       Elsewhere's longest line, the address in mono, fits at 320px (about
+       108px of 111px). */
+    .site-footer-cell:is([data-cell="identity"], [data-cell="elsewhere"], [data-cell="extras"]) {
+      padding-right: var(--phone-side);
+    }
+    .site-footer-cell[data-cell="extras"] {
+      padding-top: 0;
+    }
+    .site-footer-lockup {
+      font-size: calc(26 * var(--kpx));
+    }
+    /* Centred in its 36px with the value on the label's baseline: the link
+       wraps, so align-content centres its line. */
+    .site-footer-link {
+      min-height: 36px;
+      align-content: center;
+      justify-content: flex-start;
+      column-gap: var(--s-1);
+    }
+    /* Half the width is too narrow to keep a handle beside its name, so
+       every Elsewhere link puts it underneath, the same in every row. */
+    .site-footer-cell[data-cell="elsewhere"] .site-footer-link {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .site-footer-bar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .site-footer {
+      grid-template-columns: 30.3% repeat(3, minmax(0, 1fr));
+    }
+    .site-footer-cell {
+      padding: calc(var(--pad) * 1.5) var(--pad) calc(var(--pad) * 2.5);
+    }
+    /* Each line is the right border of the cell before it, as in the hero
+       and the sections, so L1, L2 and L4 run on from them without a jog. */
+    .site-footer-cell:not([data-cell="extras"]) {
+      border-right: 1px solid var(--line);
+    }
+    .site-footer-bar {
+      border-top: 1px solid var(--line);
+      padding-inline: var(--pad);
+    }
+  }
 }
 /* A card thrown past the screen edge must never widen the page. */
+#top {
+  overflow-x: clip;
+}
 .site-footer {
   overflow-x: clip;
+}
+
+/* The 1600px sheet (app/layout.tsx): the page and the footer each sit on
+   one, stacked with no gap so the side hairlines run on. Above the cap the
+   paper continues and each side gets a hairline; the dock is outside both. */
+.sheet {
+  max-width: var(--sheet-max);
+  margin-inline: auto;
+}
+@media (width > 1600px) {
+  .sheet {
+    border-inline: 1px solid var(--line);
+  }
+}
+
+@layer components {
+  .sponsor-invite {
+    display: none;
+  }
+  .home-hero > .sponsor-invite {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    grid-area: 4 / 1 / 5 / 2;
+    align-self: end;
+    margin: var(--pad);
+    padding: 15px;
+    background: hsl(var(--background) / 0.9);
+    backdrop-filter: blur(14px);
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--foreground) / 0.16);
+    border-radius: 14px;
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+  }
+  .sponsor-invite .coffee-brand {
+    position: relative;
+    width: 42px;
+    aspect-ratio: 1;
+  }
+  .coffee-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask: url("/brand-mark.png") center/contain no-repeat;
+  }
+  .sponsor-invite .cup {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 22px;
+    padding: 3px;
+    border-radius: 7px;
+    background: hsl(var(--background));
+    color: var(--signal);
+  }
+  .sponsor-invite strong {
+    display: block;
+    font-size: 15px;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .sponsor-invite small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: hsl(var(--foreground) / 0.73);
+    text-wrap: pretty;
+  }
+  .sponsor-invite .send {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    border-radius: 50%;
+    color: var(--signal);
+    background: color-mix(in srgb, var(--signal) 10%, transparent);
+  }
+  .home-hero > .sponsor-invite:is(:hover, :focus-visible) {
+    border-color: var(--signal);
+  }
+  .sponsor-invite:is(:hover, :focus-visible) .send {
+    background: var(--signal);
+    color: hsl(var(--background));
+  }
+  @media (max-width: 1023px) {
+    .home-hero > .sponsor-invite {
+      display: none;
+    }
+  }
+  @media (max-width: 1150px) {
+    .home-hero > .sponsor-invite {
+      padding: 12px;
+      gap: 10px;
+    }
+    .sponsor-invite .coffee-brand {
+      width: 34px;
+    }
+  }
+  .home-hero:has(> [data-cell="timeline"]:hover) > .lens {
+    display: none;
+  }
+  .home-hero .pulse {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(14px, 1.3vw, 22px);
+    overflow: clip;
+    .segment {
+      position: relative;
+      isolation: isolate;
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(8px, 1.6vh, 20px);
+    }
+    .year-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .year-backdrop {
+      position: absolute;
+      inset: auto 0 -0.18em;
+      height: 1em;
+      z-index: -1;
+      pointer-events: none;
+      user-select: none;
+      font-size: min(84cqw, 17vh);
+      line-height: 1;
+      font-weight: 650;
+      letter-spacing: -0.085em;
+      color: hsl(var(--foreground) / 0.095);
+    }
+    .year-backdrop span {
+      position: absolute;
+      inset: 0;
+      text-align: center;
+      padding-right: 0.085em;
+    }
+    .year-backdrop span:first-child {
+      mask-image: linear-gradient(black 41%, transparent 56%);
+    }
+    .year-backdrop span:nth-child(2) {
+      filter: blur(0.012em);
+      mask-image: linear-gradient(transparent 41%, black 56%, transparent 69%);
+    }
+    .year-backdrop span:nth-child(3) {
+      filter: blur(0.028em);
+      mask-image: linear-gradient(transparent 56%, black 69%, transparent 82%);
+    }
+    .year-backdrop span:last-child {
+      filter: blur(0.055em);
+      mask-image: linear-gradient(transparent 69%, black 82%);
+    }
+    .dark & .year-backdrop {
+      color: hsl(var(--foreground) / 0.12);
+    }
+    .marks {
+      --icon: clamp(18px, 1.4vw, 21px);
+      --overlap: 4px;
+      display: flex;
+      align-items: center;
+      isolation: isolate;
+    }
+    .marks button + button {
+      margin-inline-start: calc(-1 * var(--overlap));
+    }
+    .marks button:is(:hover, :focus-visible) {
+      z-index: 1;
+    }
+    .marks button {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      border: none;
+      width: var(--icon);
+      height: 28px;
+      border-radius: 7px;
+    }
+    .marks button img,
+    .marks button svg {
+      width: var(--icon);
+      height: var(--icon);
+      background: #fff;
+      box-shadow:
+        0 0 0 1.5px hsl(var(--background)),
+        0 0 0 2px hsl(var(--foreground) / 0.1);
+      object-fit: cover;
+      border-radius: 6px;
+      transition: transform 0.16s;
+    }
+    .marks button svg {
+      color: #087068;
+      padding: 3px;
+    }
+    .marks button:is(:hover, :focus-visible) :is(img, svg) {
+      transform: translateY(-2px);
+    }
+    .marks button:focus-visible {
+      outline: 2px solid var(--signal);
+    }
+    .ticks {
+      display: flex;
+      height: clamp(42px, 6vh, 70px);
+      align-items: center;
+      justify-content: space-between;
+      color: hsl(var(--foreground) / 0.28);
+    }
+    .ticks i {
+      width: 3px;
+      height: 7px;
+      border-radius: 8px;
+      background: currentColor;
+    }
+    .ticks .busy {
+      max-height: 100%;
+      background: hsl(var(--foreground) / 0.47);
+    }
+    .segment:last-child .year-backdrop,
+    .segment:has(.active) .year-backdrop {
+      color: color-mix(in srgb, var(--signal) 17%, transparent);
+    }
+    .segment:last-child .busy,
+    .segment .busy.active {
+      background: var(--signal);
+    }
+    &:has(.active) .busy:not(.active) {
+      background: hsl(var(--foreground) / 0.34);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marks button :is(img, svg) {
+        transition: none;
+        transform: none !important;
+      }
+    }
+  }
+  .pulse-tip {
+    position: fixed;
+    z-index: 2147483647;
+    pointer-events: none;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+    padding: 9px 13px;
+    border-radius: 10px;
+    box-shadow: 0 5px 22px #0002;
+    max-width: min(300px, 92vw);
+  }
 }

@@ -10,11 +10,11 @@ import {
   renderPlaylist,
   type TrackEntry,
   validTracks,
-} from "@/lib/gta6/playlistFile";
+} from "@/lib/vice-hunt/playlistFile";
 
 /**
  * Dev only: "Create update PR on GitHub" on `/dev/radio`. Opens a pull
- * request that changes only `components/gta6/track.ts` to the given list,
+ * request that changes only `components/vice-hunt/track.ts` to the given list,
  * without touching your checkout: it works in a temporary git worktree on a
  * fresh `radio/playlist-<time>` branch cut from origin's `master` (or, while
  * track.ts is not on master yet, from the branch you are on), commits, pushes
@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 const run = promisify(execFile);
 const ROOT = process.cwd();
-const FILE = "components/gta6/track.ts";
+const FILE = "components/vice-hunt/track.ts";
 
 const git = (args: string[], cwd = ROOT) => run("git", args, { cwd }).then((r) => r.stdout.trim());
 const exists = (ref: string) => git(["cat-file", "-e", `${ref}:${FILE}`]).then(() => true, () => false);
@@ -34,7 +34,7 @@ function describe(ch: PlaylistChanges): string {
   const name = (t: TrackEntry) => `${t.title} (${t.artist || "unknown"}), https://youtu.be/${t.id}`;
   const part = (head: string, list: TrackEntry[]) => (list.length ? [`**${head}**`, ...list.map((t) => `- ${name(t)}`), ""] : []);
   return [
-    "Playlist update from the dev editor (`/dev/radio`). Only `components/gta6/track.ts` changes.",
+    "Playlist update from the dev editor (`/dev/radio`). Only `components/vice-hunt/track.ts` changes.",
     "",
     ...(ch.theme ? [`**New theme song:** ${name(ch.theme)}`, ""] : []),
     ...part("Added", ch.added),

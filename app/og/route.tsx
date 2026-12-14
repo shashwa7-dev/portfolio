@@ -399,7 +399,7 @@ export async function GET(request: Request) {
               }}
             >
               <span style={{ color: INK, fontWeight: 600 }}>Shashwat Tripathi</span>
-              <Eyebrow>{meta || "Frontend Engineer"}</Eyebrow>
+              <Eyebrow>{meta || "Design Engineer"}</Eyebrow>
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -22,14 +22,23 @@ describe("the badge carries the socials", () => {
     expect(read("components", "starter-pack", "useStarterPackSim.ts")).toContain("[data-card-link]");
   });
 
-  it("is the only home of the socials in the hero", () => {
-    expect(read("components", "About.tsx")).not.toContain("socialLinks");
+  // components/home/ now holds the sections below the hero too; Say hi, the
+  // page's last section, lists the profiles as link cards by design (spec
+  // docs/superpowers/specs/2026-12-10-homepage-grid-design.md), and since
+  // 2026-12-12 (Shashwat's pick) the hero's Get in touch block puts the same
+  // profiles beside Copy email (lib/homepage/elsewhere.test.ts).
+  // Every other file there must not list them.
+  it("lists the socials only in the badge, Get in touch and Say hi", () => {
+    for (const file of readdirSync(join("components", "home")).filter((f) => f !== "SayHi.tsx" && f !== "GetInTouch.tsx")) {
+      expect(read("components", "home", file), file).not.toContain("socialLinks");
+    }
   });
 
   it("shows them as bare icons in the badge's top-right corner", () => {
     const css = read("components", "starter-pack", "StarterPack.module.css");
     const rule = (name: string) => css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))![1];
     expect(rule("social")).not.toMatch(/background|box-shadow/);
+    expect(css).toMatch(/\.social::before\s*\{[^}]*border-radius:\s*50%/);
     expect(rule("socials")).toMatch(/top:/);
     expect(rule("socials")).toMatch(/right:/);
   });
@@ -47,14 +56,14 @@ describe("the badge carries the socials", () => {
 
   // Calming the badge anywhere on it killed every throw: the pointer is still
   // on the card when a drag is released, so CALM took over the very next step.
-  // Calm only while the pointer or keyboard focus is on a link or the toggle.
-  it("steadies only for the links and the toggle, never on entering the badge", () => {
+  // Calm only while the pointer or keyboard focus is on a link.
+  it("steadies only for the links, never on entering the badge", () => {
     const hook = read("components", "starter-pack", "useStarterPackSim.ts");
     expect(hook).not.toMatch(/addEventListener\("pointerenter"/);
     expect(hook).toMatch(/CALM_TARGET/);
     for (const event of ["pointerover", "pointerout", "focusin", "focusout"]) {
       expect(hook).toContain(`addEventListener("${event}"`);
     }
-    expect(read("lib", "starter-pack", "lanyard.ts")).toContain('CALM_TARGET = "[data-card-link], [data-tray-button]"');
+    expect(read("lib", "starter-pack", "lanyard.ts")).toContain('CALM_TARGET = "[data-card-link]"');
   });
 });

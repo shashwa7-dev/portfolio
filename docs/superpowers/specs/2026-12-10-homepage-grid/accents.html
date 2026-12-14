@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accent colour: mint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=IBM+Plex+Mono:wght@400;500&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e7e3; color: #1e1c19; font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .sub { margin: 0 0 22px; color: hsl(35 5% 40%); font-size: 14.5px; max-width: 92ch; text-wrap: pretty; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 18px; }
+  .opt { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 0 0 1px hsl(35 10% 86%); cursor: pointer; transition: box-shadow 160ms; }
+  .opt:hover { box-shadow: 0 0 0 2px #1e1c19; }
+  .opt.sel { box-shadow: 0 0 0 2px #1e1c19, 0 8px 20px -10px rgb(0 0 0 / .4); }
+  .head { display: flex; align-items: baseline; gap: 10px; margin: 2px 4px 12px; }
+  .head b { font-size: 16px; font-weight: 600; }
+  .head span { font-size: 13.5px; color: hsl(35 5% 40%); }
+  .head .rec { margin-left: auto; font: 11px "IBM Plex Mono", monospace; color: #fff; background: #1e1c19; border-radius: 999px; padding: 3px 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .t { border-radius: 10px; padding: 16px 16px 14px; position: relative; overflow: hidden; }
+  .t.light { background: hsl(40 33% 98.5%); color: hsl(35 9% 11%); box-shadow: inset 0 0 0 1px hsl(35 10% 88%); --mut: hsl(35 5% 40%); --unlit: hsl(35 10% 86%); --span: #a8a29e; --ink: #1e1c19; }
+  .t.dark { background: hsl(30 7% 5%); color: hsl(35 6% 94%); --mut: hsl(35 6% 63%); --unlit: hsl(30 6% 18%); --span: #6b665f; --ink: #ebe9e6; }
+  .wm { font: 600 40px/1 "DM Sans"; letter-spacing: -0.045em; }
+  .wm em { font: italic 300 15px "DM Sans"; letter-spacing: 0; color: var(--mut); margin-left: 6px; }
+  .live { margin-top: 12px; font: 11.5px "IBM Plex Mono", monospace; color: var(--mut); }
+  .live b { font-weight: 400; color: var(--acc); background: var(--fill, transparent); border-radius: 999px; padding: var(--pp, 0); }
+  .live i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); margin-right: 5px; vertical-align: 1px; animation: p 1.8s ease-in-out infinite; }
+  @keyframes p { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
+  .mx { margin-top: 14px; display: grid; grid-template-columns: repeat(24, 8px); grid-auto-rows: 8px; gap: 1px; }
+  .mx span { width: 8px; height: 8px; display: grid; place-items: center; }
+  .mx span::after { content: ""; width: 2px; height: 2px; border-radius: 50%; background: var(--unlit); }
+  .mx span.w::after, .mx span.s::after, .mx span.g::after, .mx span.n::after { width: 5px; height: 5px; }
+  .mx span.w::after { background: var(--ink); } .mx span.s::after { background: var(--acc); } .mx span.g::after { width: 4px; height: 4px; background: var(--span); } .mx span.n::after { background: var(--acc); }
+  .row2 { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .num { font: 900 28px/0.9 "Doto"; }
+  .lnk { font-size: 13px; text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  .ring { width: 22px; height: 22px; border-radius: 6px; box-shadow: 0 0 0 2px var(--acc); margin-left: auto; }
+  .holo { width: 46px; height: 22px; border-radius: 5px; background: conic-gradient(from 210deg, #a7b6f4, #c4a9f3, #f2a7e3, #f6eea4, #bdf1ac, #92ecd9, #9ccaf5, #a7b6f4); filter: blur(.3px); opacity: .9; }
+  .cr { position: absolute; right: 10px; top: 10px; font: 10.5px "IBM Plex Mono", monospace; color: var(--mut); }
+  .why { margin: 12px 4px 2px; font-size: 13.5px; color: hsl(35 5% 36%); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mint, three ways</h1>
+  <p class="sub">The accent is used in only a few places: the dot in "offcod8.", the live "Open to work" signal, the side-project dots and the "now" dot in the timeline, link underlines and the focus ring. Every option below clears 4.5:1 for small text on both themes and stays clearly apart from the ink dots for colour-blind readers (checked with the dataviz validator). Click the one you want.</p>
+  <div class="opts" id="opts"></div>
+</div>
+<script>
+const OPTS = [
+  { id: 'mint', name: 'Mint', note: 'Fresh, true green-mint', l: '#047a5a', d: '#2fd99a', rec: true,
+    why: 'A clean mint that still reads on paper. On dark it glows like a status light, which suits "Open to work" and the now dot. Clearly apart from the ink and from the hologram pastels.' },
+  { id: 'spearmint', name: 'Spearmint', note: 'Cooler, a touch of blue', l: '#087068', d: '#22c7ad',
+    why: 'Mint leaning to teal: cooler and a little more grown-up. On dark it sits closer to the hologram aqua band, so the two feel related.' },
+  { id: 'duo', name: 'Mint duo', note: 'Deep mint text, pale mint surface', l: '#0f5f47', d: '#2fd99a', fl: '#d4f5e6', fd: '#0f2a22',
+    why: 'Two tones: a deep mint for text and dots, and a pale mint surface for the few things that sit on colour (the Open to work pill, text selection, the now halo). The most "premium stationery" of the three.' },
+  { id: 'amber', name: 'Amber (today)', note: 'For comparison', l: '#b45309', d: '#fcd34d',
+    why: 'What the site uses now.' },
+];
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const Lm = c => { const [r, g, b] = c.map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const cr = (a, b) => { const x = Lm(a), y = Lm(b); return ((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(1); };
+const PAPER = [0.989, 0.983, 0.973], DARK = [0.0535, 0.0497, 0.0465];
+// a strip of the timeline: 24 months x 4 rows. w = work, s = side, g = where I was, n = now
+const lit = { '2,1': 's', '5,2': 'w', '8,2': 'w', '11,1': 's', '12,2': 'w', '12,1': 's', '17,1': 's', '20,1': 's', '20,0': 's' };
+const grid = () => { let h = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 24; c++) { let k = lit[c + ',' + r] || ''; if (r === 3) k = c === 23 ? 'n' : c < 22 ? 'g' : ''; h += `<span class="${k}"></span>`; } return h; };
+const panel = (cls, acc, ratio, fill) => `<div class="t ${cls}" style="--acc:${acc};${fill ? `--fill:${fill};--pp:3px 9px 3px 7px;` : ''}"><span class="cr">${ratio}:1</span>
+  <div class="wm">offcod8<span style="color:${acc}">.</span><em>/ creatives</em></div>
+  <div class="live">10:42 IST · <b><i></i>Open to work</b></div>
+  <div class="mx">${grid()}</div>
+  <div class="row2"><span class="num">12+</span><span class="lnk">All projects</span><span class="holo"></span><span class="ring"></span></div></div>`;
+document.getElementById('opts').innerHTML = OPTS.map(o => `<div class="opt" data-choice="${o.id}" role="button" tabindex="0">
+  <div class="head"><b>${o.name}</b><span>${o.note} · ${o.l} / ${o.d}</span>${o.rec ? '<span class="rec">my pick</span>' : ''}</div>
+  <div class="pair">${panel('light', o.l, cr(hx(o.l), PAPER), o.fl)}${panel('dark', o.d, cr(hx(o.d), DARK), o.fd)}</div>
+  <p class="why">${o.why}</p></div>`).join('');
+document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => { document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === el)); }));
+</script>
+</body>
+</html>

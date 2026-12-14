@@ -55,7 +55,7 @@ export default function Book({
       className="group relative block aspect-2/3 w-full overflow-hidden rounded-md border border-border bg-card"
     >
       {isDone && (
-        /* Same verified-badge idiom as About.tsx and BookListItem. Inset from
+        /* A verified badge for a finished book. Inset from
            the corner rather than flush, so it reads as placed on the cover
            rather than clipped by it. */
         <span className="absolute right-1.5 top-1.5 z-10 grid h-6 w-6 place-items-center rounded-full bg-foreground text-background ring-2 ring-card">

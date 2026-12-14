@@ -5,6 +5,7 @@ export type TProject = {
   id: string;
   slug: string;
   title: string;
+  partners?: string[];
   shortTitle?: string;
   isActive?: boolean;
   featured?: boolean;
@@ -66,7 +67,7 @@ export type TOrganization = {
    * Products built under this org, shown as an icon row on the homepage
    * Experience entry. Each needs its own square mark in /public/images.
    */
-  products?: { name: string; logo: string; link?: string }[];
+  products?: { date?: string; name: string; logo: string; link?: string }[];
   projects: TProject[];
 };
 
@@ -100,7 +101,7 @@ export const organizations: TOrganization[] = [
       "ShopOS: an AI workspace where brands run agents for marketing, creative, storefront and GEO. Its enterprise review is used by Celio, Bear House and Holy Drip.",
     ],
     products: [
-      { name: "Sloosh", logo: "/images/sloosh.png", link: "https://sloosh.ai/" },
+      { name: "Sloosh", date: "Sep 2026", logo: "/images/sloosh.png", link: "https://sloosh.ai/" },
       { name: "Spacelab", logo: "/images/spacelab.svg" },
       { name: "ShopOS", logo: "/images/shopos.jpeg", link: "https://app.shopos.ai/" },
     ],
@@ -197,6 +198,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x4",
         slug: "coinbase-polygon-nft",
+        partners: ["Coinbase", "Polygon"],
         title: "Coinbase × Polygon NFT",
         shortTitle: "CB × Polygon NFT",
         featured: true,
@@ -223,6 +225,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0xPolygonCopilot",
         slug: "polygon-copilot",
+        partners: ["Polygon"],
         title: "Polygon Copilot",
         shortTitle: "Polygon Copilot",
         description:

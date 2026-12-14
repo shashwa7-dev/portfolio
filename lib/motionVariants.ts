@@ -18,10 +18,6 @@ export const ease = {
    * this file is that no ease-out can describe an arc that comes back down.
    */
   throw: [0.33, 0.02, 0.62, 1] as const,
-  /** Scene curve for the Diwali show. Not a UI curve: a symmetric ease-in-out for objects travelling across the scene. */
-  diwaliFlight: [0.65, 0, 0.35, 1] as const,
-  /** Scene curve for the Diwali show. Not a UI curve: an overshooting drop that settles hard. */
-  diwaliDrop: [0.3, 1.4, 0.5, 1] as const,
 } as const;
 
 export const duration = {
@@ -55,97 +51,48 @@ export const duration = {
    */
   throw: 0.7,
   /**
-   * The intro stats ticker: one full loop, in seconds. A drift, not a
-   * transition, so it is far outside the UI budget on purpose. It pauses on
-   * hover and does not run under reduced motion.
+   * The phone strip's loop, in seconds per run of its phrases (CSS multiplies
+   * by the number of runs a sequence holds). A drift, far outside the UI
+   * budget on purpose. It pauses on hover and does not run under reduced
+   * motion. Derived so the phone drift stays at about 21px/s: since the
+   * strip was halved (2026-12-12) its words are 13.4px (28px x 0.48) and a
+   * run is about 47em, 632px, so 632px / 30s is 21px/s (at 60s, the number
+   * before the halving, it fell to 10.5px/s). Its only reader is
+   * `--duration-ticker` on phones (the desktop strip uses `strip`).
    */
-  ticker: 40,
+  ticker: 30,
+  /** Homepage grid: the caption/strip text swap. */
+  swap: 0.16,
   /**
-   * The intro headline's phrase cycle, in seconds: the wait after the intro
-   * comes into view before the first swap, and how long each phrase holds.
-   * Ambient like the ticker, not a response to input, so outside the budget.
+   * The strip's loop, in seconds per run. A drift, far outside the UI budget
+   * on purpose. Halved with the strip (2026-12-12): a run is about 47em of
+   * words at 0.0525 x 0.48 of the hero's height, 1066px at 1440 x 900, so
+   * 75s keeps it near 14px/s on any desktop screen.
    */
-  phraseStart: 1.5,
-  phraseHold: 3.5,
-  /**
-   * The hero goggles (AvatarHover). They slide on with a small overshoot and
-   * off faster, accelerating out of frame. Mirrored as --duration-goggles-*.
-   */
-  gogglesOn: 0.42,
-  gogglesOff: 0.24,
-  /** The one glint across the goggles' lenses after they land. */
-  gogglesGlint: 0.65,
-  /**
-   * Diwali scene (lib/diwali). Mirrored as --duration-diwali-* in globals.css.
-   */
-  /** The hero fuse burning: the flame up the rope's tail and once round the ring, before the show opens. */
-  diwaliFuse: 2,
-  /** How long the burnt fuse waits for the show's code before giving up. */
-  diwaliShowWait: 4,
-  /** The show's blackout fading in (and the song's fade, the chakri's fade at the finale, the finale card's fade-in); also the toran's and Skip's entrance delays. */
-  diwaliBlackout: 0.8,
-  /** The photo's flight from the hero to the centre of the screen as it turns into the chakri. */
-  diwaliFlight: 1.1,
-  /** The flyer's half-turn between the photo face and the chakri face, both ways. */
-  diwaliFlip: 0.9,
-  /** How long the chakri spins at the centre after arriving, before it moves to the corner. */
-  diwaliCentreHold: 5,
-  /** The chakri's move from the centre to the bottom right corner. */
-  diwaliCorner: 1.1,
-  /** The toran (door garland) dropping in from the top edge with its bounce. */
-  diwaliToranDrop: 1.4,
-  /** Each finale entrance rising in (title, divider, blessing, prasad button, hint), and the plate's वाह!. */
-  diwaliRise: 0.9,
-  /** The Lakshmi and Ganesh image rising in at the finale (slower than the words). */
-  diwaliIdols: 1.4,
-  /** The laddoo plate and its heading rising in after the prasad button. */
-  diwaliPlateRise: 0.6,
-  /** The picked laddoo floating from the plate to the middle of the screen, and the plate dimming. */
-  diwaliFloat: 0.7,
-  /** From the pick to the bite: when the laddoo swaps to the bitten image, crunches and drops crumbs. */
-  diwaliBiteAt: 0.9,
-  /** From the pick to the way home: how long the bitten laddoo and वाह! stay before the show returns. */
-  diwaliPicked: 3,
-  /** The way home: the chakri flying back into the hero photo while the card and plate fade and the blackout eases to a dim. */
-  diwaliReturn: 1.15,
-  /** After the landing: the page stays dimmed with the landed photo above it, before the dim lifts (over diwaliBlackout). */
-  diwaliReturnHold: 1.5,
-  /** The bitten laddoo's squash at the bite. */
-  diwaliSquash: 0.18,
-  /** One sway of the toran's hanging strings. */
-  diwaliSway: 4,
-  /** One flicker of a diya flame (toran and finale diyas). */
-  diwaliFlicker: 1.1,
-  /** One breath of a diya's glow, and of the glow behind the idols. */
-  diwaliGlow: 4,
-  /** One cycle of the shine sweeping across the prasad button. */
-  diwaliShine: 3.2,
-  /** One ring pulse round the Skip button (three times) and the prasad button (looping). */
-  diwaliPulse: 2.4,
-  /** Finale entrance offsets, from the finale appearing: the idols. */
-  diwaliAtIdols: 0.4,
-  /** Finale entrance offset: the शुभ दीपावली title. */
-  diwaliAtTitle: 1,
-  /** Finale entrance offset: the lotus divider. */
-  diwaliAtDivider: 1.3,
-  /** Finale entrance offset: the blessing, English line and signature. */
-  diwaliAtBlessing: 1.6,
-  /** Finale entrance offset: the prasad button (focus moves to it once its entrance has finished). */
-  diwaliAtCta: 2.4,
-  /** Finale entrance offset: the hint under the prasad button. */
-  diwaliAtHint: 2.8,
-  /** The gap between one finale diya lighting and the next. */
-  diwaliDiyaStep: 0.18,
-  /** The song's volume rising from silence once it starts playing, while the chakri's spin sound ducks under it. */
-  diwaliSongFadeIn: 3,
+  strip: 75,
+  /** One dot of the matrix boot: its fade-in. */
+  dotBoot: 0.24,
+  /** One dot of a stat clip: its fade-in. */
+  clipDot: 0.24,
+  /** The clip's spearmint dot pulse loop, in seconds. */
+  clipPulse: 2.4,
 } as const;
+
+/** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
+export const DOT_BOOT_STEP_MS = 11;
+
+/** A stat clip starts this long after the intro, in ms (mirrors `--clip-lead`). */
+export const CLIP_LEAD_MS = 300;
+/** Gap between one stat clip's start and the next's, in ms (mirrors `--clip-gap`). */
+export const CLIP_GAP_MS = 260;
+
+/** How long a copy button shows its tick before it reverts, in ms (defined in lib/motion/copy.ts). */
+export { COPY_HOLD_MS } from "@/lib/motion/copy";
 
 /** Per-item stagger offsets (seconds). Use instead of literal `i * 0.05`. */
 export const stagger = {
   /** Tight lists: chips, palette rows. */
   tight: 0.04,
-  /** Default list/grid stagger. */
-  base: 0.06,
   /** Card grids, nav cards. */
   loose: 0.08,
 } as const;
@@ -248,24 +195,6 @@ export const blurSwapVariants: Variants = {
     transition: { duration: duration.fast, ease: ease.out },
   },
 };
-
-/**
- * The intro headline's phrase swap, word by word. The container only
- * orchestrates: each word runs `blurSwapVariants`, `stagger.base` apart, out
- * and in. The two phrases overlap (HeroPhrase uses AnimatePresence's
- * `popLayout`), and the incoming words wait one stagger step so the first old
- * word is already blurring before the first new one appears. That reads as one
- * phrase morphing into the next. It used to run out, then width, then in, and
- * the slot stood empty for about a third of a second in the middle.
- */
-export const phraseSwapVariants: Variants = {
-  hidden: {},
-  visible: { transition: { delayChildren: stagger.base, staggerChildren: stagger.base } },
-  exit: { transition: { staggerChildren: stagger.base } },
-};
-
-/** One word of the intro phrase. See `phraseSwapVariants`. */
-export const phraseWordVariants: Variants = blurSwapVariants;
 
 // ──────────────────────────────────────────────────────────────────────
 // Dice cube (CubeDice) — a real `preserve-3d` cube rather than a flat

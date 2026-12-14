@@ -103,6 +103,8 @@ const config: Config = {
         mono: ["var(--font-mono)", ...MONO],
         // Labels: dot-matrix Doto, pinned heavy so the dots read at 10px. Code stays mono.
         label: [["var(--font-label)", ...MONO].join(", "), { fontVariationSettings: '"wght" 900, "ROND" 100' }],
+        // Homepage grid: Doto 900 for stat numerals and section titles, no ROND.
+        dot: [["var(--font-label)", ...MONO].join(", "), { fontVariationSettings: '"wght" 900' }],
       },
       fontSize: {
         '2xs': ['0.625rem',  { lineHeight: '1.4' }],   // 10px, mono labels
@@ -114,12 +116,20 @@ const config: Config = {
         '2xl': ['1.5rem',    { lineHeight: '1.25' }],  // 24px
         '3xl': ['1.875rem',  { lineHeight: '1.15' }],  // 30px
         '4xl': ['2.25rem',   { lineHeight: '1.08' }],  // 36px
+        // Homepage grid scale: phones clamp with the screen, desktop is fixed (app/globals.css).
+        meta:    ['var(--fs-meta)',    { lineHeight: '1.4' }],
+        ui:      ['var(--fs-ui)',      { lineHeight: '1.4' }],
+        body:    ['var(--fs-body)',    { lineHeight: '1.5' }],
+        row:     ['var(--fs-row)',     { lineHeight: '1.3' }],
+        title:   ['var(--fs-title)',   { lineHeight: '1' }],
+        numeral: ['var(--fs-numeral)', { lineHeight: '1' }],
       },
       letterSpacing: {
         label:   '0.1em',
         normal:  '0',
         tight:   '-0.02em',
         tighter: '-0.03em',
+        wordmark: '-0.045em',
       },
       transitionTimingFunction: {
         // Overrides Tailwind's stock `ease-out` on purpose: this curve is
@@ -145,11 +155,12 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
-        /* The only default-palette colours in use, pinned to their Tailwind 3
-           values. v4 redrew its palette in oklch, which moved the margin
-           notes' amber and the availability dot's green a few points. */
-        amber: { 300: "#fcd34d", 700: "#b45309" },
+        /* The only default-palette colour in use, pinned to its Tailwind 3
+           values. v4 redrew its palette in oklch, which moved the
+           availability dot's green a few points. */
         emerald: { 400: "#34d399", 500: "#10b981" },
+        signal: "var(--signal)",
+        line: { DEFAULT: "var(--line)", soft: "var(--line-soft)" },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

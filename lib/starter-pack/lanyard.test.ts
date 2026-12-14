@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { breeze, CALM, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
+import { breeze, breezeScale, CALM, cardPose, carryLanyard, createLanyard, ENTRANCE, entranceY, lanyardAtRest, LANYARD, setAnchor, stepLanyard, toLocal } from "./lanyard";
+import { CARD, reachAt } from "./layout";
 import { STEP } from "./loop";
 
 const run = (s: ReturnType<typeof createLanyard>, n: number, drag: { x: number; y: number } | null = null) => {
@@ -95,16 +96,19 @@ describe("natural dangling", () => {
     let lastVy = 0;
     for (let i = 0; i < 120 * 3; i++) {
       t += STEP;
-      if (t <= ENTRANCE.seconds + STEP) carryLanyard(s, 0, entranceY(t, restY) - s.anchor.y, STEP);
+      const armY = s.arm.y;
+      if (t <= ENTRANCE.seconds + STEP) carryLanyard(s, 0, entranceY(t, restY) - s.anchor.y);
       stepLanyard(s, STEP, null);
+      // The arm's speed, the carry's move included.
+      const vy = (s.arm.y - armY) / STEP;
       let len = 0;
       for (let k = 0; k < s.points.length - 1; k++) {
         len += Math.hypot(s.points[k + 1].x - s.points[k].x, s.points[k + 1].y - s.points[k].y);
       }
       maxStretch = Math.max(maxStretch, Math.abs(len / strap - 1));
       // From the second step: the first only picks up the starting speed.
-      if (i > 0) maxJerk = Math.max(maxJerk, Math.abs(s.vel.y - lastVy));
-      lastVy = s.vel.y;
+      if (i > 0) maxJerk = Math.max(maxJerk, Math.abs(vy - lastVy));
+      lastVy = vy;
     }
     expect(s.anchor.y).toBeCloseTo(restY, 5);
     expect(maxStretch).toBeLessThan(0.01);
@@ -128,5 +132,80 @@ describe("natural dangling", () => {
     };
     expect(sway(LANYARD)).toBeGreaterThan(20);
     expect(sway(CALM)).toBeLessThan(8);
+  });
+
+  it("settles a longer strap hanging from the page's top edge at its full length", () => {
+    const p = { ...LANYARD, segLen: 40 };
+    const s = createLanyard({ x: 100, y: 0 }, 0, p);
+    for (let i = 0; i < 2400; i++) stepLanyard(s, STEP, null, p);
+    const { clip } = cardPose(s);
+    expect(Math.abs(clip.y - p.segments * p.segLen)).toBeLessThan(1);
+    for (let i = 0; i < p.segments; i++) {
+      const a = s.points[i];
+      const b = s.points[i + 1];
+      expect(Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - p.segLen)).toBeLessThan(1);
+    }
+  });
+
+  /** The card centre's peak-to-peak sway in the breeze alone, sampled from 5 s to 30 s, as the 4b review measured it. */
+  const peakToPeak = (segLen: number, force: (t: number) => number = (t) => breeze(t, segLen)) => {
+    const p = { ...LANYARD, segLen };
+    const s = createLanyard({ x: 200, y: 0 }, 0, p);
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < Math.round(30 / STEP); i++) {
+      stepLanyard(s, STEP, null, p, force(i * STEP));
+      if (i * STEP >= 5) {
+        lo = Math.min(lo, s.arm.x);
+        hi = Math.max(hi, s.arm.x);
+      }
+    }
+    return hi - lo;
+  };
+
+  /** The card's furthest sideways reach past its rest edges, corners included (tilt), card units, breeze alone, 5 s to 120 s. */
+  const reach = (segLen: number) => {
+    const p = { ...LANYARD, segLen };
+    const s = createLanyard({ x: 200, y: 0 }, 0, p);
+    const left = 200 - CARD.w / 2;
+    const right = 200 + CARD.w / 2;
+    let out = 0;
+    for (let i = 0; i < Math.round(120 / STEP); i++) {
+      stepLanyard(s, STEP, null, p, breeze(i * STEP, segLen));
+      if (i * STEP < 5) continue;
+      const { angle } = cardPose(s);
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const x = s.arm.x + (dx * CARD.w) / 2 * Math.cos(angle) - (dy * CARD.h) / 2 * Math.sin(angle);
+        out = Math.max(out, left - x, x - right);
+      }
+    }
+    return out;
+  };
+
+  it("keeps the default strap's breeze, and halves it on the real, longer straps", () => {
+    expect(breezeScale(LANYARD.segLen)).toBe(1);
+    expect(breeze(1.3, LANYARD.segLen)).toBe(breeze(1.3));
+    // The old scale (22 / segLen) swung 71 to 81 units peak to peak here; now about half.
+    for (const segLen of [30, 35, 40, 45, 50, 55]) {
+      const old = peakToPeak(segLen, (t) => breeze(t, LANYARD.segLen) * Math.min(1, LANYARD.segLen / segLen));
+      const now = peakToPeak(segLen);
+      expect(now / old).toBeGreaterThan(0.4);
+      expect(now / old).toBeLessThan(0.6);
+    }
+    // Never stronger as the strap lengthens, and continuous from the default.
+    let last = 1;
+    for (let s = 22; s <= 120; s += 2) {
+      expect(breezeScale(s)).toBeLessThanOrEqual(last + 1e-9);
+      last = breezeScale(s);
+    }
+    expect(breezeScale(22.5)).toBeGreaterThan(0.9);
+  });
+
+  it("REACH covers the measured reach, corners and tilt included, at every strap length and not by a wide margin", () => {
+    for (const segLen of [22, 24, 26, 30, 33, 35, 40, 44, 47, 50, 55, 60, 65, 70, 80, 100, 120]) {
+      const measured = reach(segLen);
+      const used = reachAt(segLen);
+      expect(used).toBeGreaterThanOrEqual(measured);
+      expect(used).toBeLessThan(measured * 1.3 + 2);
+    }
   });
 });

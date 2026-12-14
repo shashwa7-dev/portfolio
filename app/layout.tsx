@@ -50,21 +50,21 @@ export const metadata: Metadata = {
     default: "Whats Good?",
     template: "%s | offcod8",
   },
-  description: "Frontend Engineer | Expert in Crafting Quality Interfaces",
+  description: "Design Engineer | Expert in Crafting Quality Interfaces",
   authors: [{ name: "Shashwat Tripathi" }],
   openGraph: {
     title: "S7.dev",
-    description: "Frontend Engineer | Expert in Crafting Quality Interfaces",
+    description: "Design Engineer | Expert in Crafting Quality Interfaces",
     url: baseUrl,
     siteName: "S7.dev",
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: ogUrl({ title: "Shashwat Tripathi", subtitle: "Frontend Engineer · Crafting quality interfaces", type: "home" }),
+        url: ogUrl({ title: "Shashwat Tripathi", subtitle: "Design Engineer · Crafting quality interfaces", type: "home" }),
         width: 1200,
         height: 630,
-        alt: "Shashwat Tripathi, Frontend Engineer",
+        alt: "Shashwat Tripathi, Design Engineer",
       },
     ],
   },
@@ -72,8 +72,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "S7.dev",
     description:
-      "Frontend Engineer | Crafting sleek, responsive interfaces with great design and seamless UX.",
-    images: [ogUrl({ title: "Shashwat Tripathi", subtitle: "Frontend Engineer · Crafting quality interfaces", type: "home" })],
+      "Design Engineer | Crafting sleek, responsive interfaces with great design and seamless UX.",
+    images: [ogUrl({ title: "Shashwat Tripathi", subtitle: "Design Engineer · Crafting quality interfaces", type: "home" })],
   },
   icons: {
     /**
@@ -133,18 +133,21 @@ export default function RootLayout({
       >
         <NoScript />
         <MotionConfig reducedMotion="user">
-          {/* Navbar, page and footer share one wrapper. */}
-          <div className="relative">
+          {/* Navbar, page and footer share one wrapper. Its id is the
+              footer's "Back to top" target. */}
+          <div id="top" className="relative">
             <div className="relative z-10">
               <TooltipProvider delayDuration={150} skipDelayDuration={0}>
                 <Navbar />
-                {children}
+                <div className="sheet">{children}</div>
                 <GlobalOverlays />
               </TooltipProvider>
               <Analytics />
               <UmamiAnalytics />
             </div>
-            <Footer />
+            <div className="sheet">
+              <Footer />
+            </div>
           </div>
         </MotionConfig>
       </body>

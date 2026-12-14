@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { TrackEntry } from "@/lib/gta6/playlistFile";
+import type { TrackEntry } from "@/lib/vice-hunt/playlistFile";
 
 const API = "/api/dev/playlist";
 
@@ -75,7 +75,7 @@ export default function RadioEditor() {
       else {
         setSaved(body);
         setList(body);
-        setNote("Saved to components/gta6/track.ts. Commit it when you are happy.");
+        setNote("Saved to components/vice-hunt/track.ts. Commit it when you are happy.");
       }
     } finally {
       setBusy(false);

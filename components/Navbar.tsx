@@ -110,7 +110,7 @@ export default function Navbar() {
           aria-current={current ? "page" : undefined}
           className={`dock-btn ${page === HOME ? "dock-home" : ""} ${current ? "is-on" : ""}`}
         >
-          <I aria-hidden weight={current ? "fill" : "regular"} className="h-4 w-4" />
+          <I aria-hidden weight={current ? "fill" : "regular"} className="h-5 w-5" />
         </Link>
       </Tip>
     );
@@ -173,7 +173,7 @@ export default function Navbar() {
                           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                           className="dock-btn"
                         >
-                          <I aria-hidden className="h-4 w-4" />
+                          <I aria-hidden className="h-5 w-5" />
                         </a>
                       </Tip>
                     ))}
@@ -190,7 +190,7 @@ export default function Navbar() {
               aria-controls="dock-drawer"
               className="dock-btn dock-toggle"
             >
-              <CaretUp aria-hidden weight="bold" className="h-4 w-4" />
+              <CaretUp aria-hidden weight="bold" className="h-5 w-5" />
             </button>
 
             <Tip label={themeName}>
@@ -202,7 +202,7 @@ export default function Navbar() {
               >
                 {/* The cowl of the theme the click leads to: white in dark,
                     black in light. Both are rendered and crossfade. */}
-                <span aria-hidden className="relative block h-5 w-3.5">
+                <span aria-hidden className="relative block h-[25px] w-[18px]">
                   {(["black", "white"] as const).map((cowl) => (
                     <Image
                       key={cowl}
@@ -210,7 +210,7 @@ export default function Navbar() {
                       alt=""
                       width={88}
                       height={128}
-                      className={`absolute inset-0 h-5 w-auto drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-base ease-out ${
+                      className={`absolute inset-0 h-[25px] w-auto drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-base ease-out ${
                         toggleCowl(theme) === cowl ? "scale-100 opacity-100" : "scale-90 opacity-0"
                       }`}
                     />

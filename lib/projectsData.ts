@@ -53,6 +53,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "swoopy",
     slug: "swoopy",
+    icon: "/swoopy/icons/swoopy.svg",
     route: "/swoopy",
     title: "Swoopy",
     isRecent: true,
@@ -73,6 +74,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "santul",
     slug: "santul",
+    icon: "/projects/santul-icon.webp",
     title: "Santul",
     isRecent: true,
     tagline: "Meals, workouts and weight, kept in balance.",

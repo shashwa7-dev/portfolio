@@ -3,6 +3,8 @@ import { clients } from "@/lib/clients";
 import { formatPeriod, formatTenure, isCurrent } from "@/lib/tenure";
 import { baseUrl } from "@/app/sitemap";
 import { markdownResponse } from "@/lib/markdownResponse";
+import { stats } from "@/lib/stats";
+import { LEDE, ROLE, STRIP_PHRASES } from "@/lib/homepage/content";
 
 /**
  * Homepage rendered as `text/markdown`. The root middleware rewrites
@@ -20,21 +22,21 @@ export function GET() {
 function composeHomepageMarkdown(): string {
   const lines: string[] = [];
 
-  // Header + bio
-  lines.push("# Shashwat Tripathi, Frontend Engineer");
+  // Header + bio: the same positioning as the homepage's first screen.
+  lines.push("# Shashwat Tripathi, Design engineer");
   lines.push("");
-  lines.push(
-    "> Frontend engineer building AI-first product surfaces. At ShopOS, an AI-native commerce platform, I build its AI products end to end: Sloosh for creators, the ShopOS app for brands, and Spacelab, the node canvas for AI content pipelines that both run on. Across 12+ production products with top AI and Web3 teams."
-  );
+  lines.push(`> ${LEDE}`);
+  lines.push("");
+  lines.push(`${ROLE}. ${STRIP_PHRASES[0]}.`);
   lines.push("");
 
-  // At-a-glance stats
+  // At-a-glance stats, from lib/stats.ts, with the brands behind each number.
   lines.push("## At a glance");
   lines.push("");
-  lines.push("- **1M+** users reached at Coinbase × Polygon NFT");
-  lines.push("- **12+** products shipped across ShopOS & Dehidden");
-  lines.push("- **30+** AI models shipped, in Spacelab");
-  lines.push("- **5+ years** building web apps");
+  for (const s of stats) {
+    const by = s.orgs ? ` (${s.orgs.map((o) => o.name).join(", ")})` : "";
+    lines.push(`- **${s.n}** ${s.c}${by}`);
+  }
   lines.push("");
 
   // Currently building
@@ -91,8 +93,8 @@ function composeHomepageMarkdown(): string {
   lines.push(`- Blog posts: ${baseUrl}blogs`);
   lines.push(`- Side projects: ${baseUrl}projects`);
   lines.push(`- Reading list: ${baseUrl}books`);
-  lines.push(`- Public Claude Code skills: ${baseUrl}skills`);
-  lines.push(`- Design system: ${baseUrl}design`);
+  lines.push(`- Shelf: ${baseUrl}shelf`);
+  lines.push(`- CV: ${baseUrl}cv`);
   lines.push(`- Agent index: ${baseUrl}.well-known/llms.txt`);
   lines.push("");
 

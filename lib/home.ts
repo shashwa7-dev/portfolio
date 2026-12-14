@@ -1,16 +1,4 @@
-import type { Book } from "./books";
 import type { TSideProject } from "./projectsData";
-
-/**
- * The books the homepage "Reading" row names, in order. Chosen by hand rather
- * than "every unfinished book", because more than one sits half-read and the
- * row should say what is actually on the nightstand.
- */
-export const READING_SLUGS = ["advanced-react", "cant-hurt-me"] as const;
-
-export function readingNow(list: Book[]): Book[] {
-  return READING_SLUGS.flatMap((slug) => list.filter((b) => b.slug === slug));
-}
 
 /**
  * The side projects the homepage names, in order, newest first. The full list

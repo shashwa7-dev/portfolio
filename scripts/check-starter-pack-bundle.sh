@@ -6,8 +6,8 @@
 set -euo pipefail
 html=.next/server/app/index.html
 # Strings that survive minification and exist only in the badge's chunk:
-# its asset paths, the clack's file and the toggle's label.
-pattern='/starter-pack/logos/|clack\.mp3|mascot\.webp|mascot-frost\.webp|mascot-blur-|Show what I shipped'
+# its two photo paths and the social links' marker.
+pattern='mascot\.webp|mascot-frost\.webp|data-card-link'
 css_pattern='StarterPack-module__'
 hits=0
 for c in $(grep -oE '/_next/static/chunks/[^"]+\.js' "$html" | sort -u); do

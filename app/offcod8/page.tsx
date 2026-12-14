@@ -10,18 +10,17 @@ export const metadata: Metadata = {
   title: "A small note",
   description: "Thanks for dropping by.",
   alternates: { canonical: `${baseUrl}offcod8` },
-  /** Unlisted. One link in, from the hero avatar, and no search result. */
+  /** Unlisted. No link in from the site, and no search result. */
   robots: { index: false, follow: false },
 };
 
 /**
  * An unlisted letter, with a song behind it.
  *
- * One way in, and it is not signposted: the avatar in the homepage hero. Not
- * `navLinks`, not `footerLinks`, not the sitemap, and `robots` stays noindex
- * even though the page is now linked, because a search result would give it
- * away and the point is that you find it by poking at the one thing on the
- * homepage that looks like a person rather than a control.
+ * No way in from the site: the hero avatar that once led here is gone, and it
+ * is not in `navLinks`, the footer's lists or the sitemap. It is reached only
+ * by its address, shared by hand. `robots` stays noindex, because a search
+ * result would give it away.
  *
  * The only route with no chrome: no navbar, no footer, no rails, no page band.
  * A letter arrives on its own, and a reader who has to get past a nav bar and

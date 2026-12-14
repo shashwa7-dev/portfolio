@@ -1,13 +1,16 @@
 import { marginNotes } from "@/lib/marginNotes";
 
 /**
- * A handwritten aside beside a homepage row. In the right margin, rotated, from
- * `lg` (1024px). The note is 96px wide plus a 16px gap (112px), which fits the
- * ~124px margin left at 1024px even with a classic scrollbar; the few words
- * wrap to two or three lines. Inline under the row, upright, below `lg`.
+ * A handwritten aside beside a homepage row, in spearmint (`--signal`). Its
+ * place follows the room in the section's content cell (an `@container`,
+ * HomeSection.tsx), not the screen: from a 55rem cell, which holds the
+ * measure plus the 96px note and its 16px gap, it sits in the right margin
+ * beside the row, rotated; the few words wrap to two or three lines. In a
+ * narrower cell it sits inline under the row, upright.
  *
- * `indent` lines the inline (mobile) note up under a row's name when the row
- * starts with a logo; rows without one pass `indent={false}`.
+ * `indent` lines the inline note up under a row's title when the row starts
+ * with a logo (32px plus the row's gap); rows without one pass
+ * `indent={false}`.
  *
  * Caveat comes from `--font-hand`, which the root layout already sets on
  * <body> for the visitor card. Real content, read after the row it annotates.
@@ -17,7 +20,7 @@ export default function MarginNote({ id, indent = true }: { id: string; indent?:
   if (!note) return null;
   return (
     <p
-      className={`pb-1 ${indent ? "pl-10" : ""} text-lg leading-none text-amber-700 dark:text-amber-300/90 lg:absolute lg:left-full lg:top-2 lg:ml-4 lg:w-24 lg:pb-0 lg:pl-0 lg:transform-[rotate(var(--note-rotate))]`}
+      className={`pt-(--s-1) ${indent ? "pl-[calc(2rem+var(--s-2))]" : ""} text-lg leading-none text-signal @min-[55rem]:absolute @min-[55rem]:left-full @min-[55rem]:top-2 @min-[55rem]:ml-4 @min-[55rem]:w-24 @min-[55rem]:pt-0 @min-[55rem]:pl-0 @min-[55rem]:transform-[rotate(var(--note-rotate))]`}
       style={{ fontFamily: "var(--font-hand), cursive", ["--note-rotate" as string]: `${note.rotate}deg` }}
     >
       {note.text}

@@ -91,9 +91,18 @@ count C20 "no band gutters or tick"      0 grep -rEoh "band-gutters|band-tick|--
 absent C21 "PageBand gone"               components/layout/PageBand.tsx
 absent C21 "Band gone"                   components/layout/Band.tsx
 absent C21 "BandLabel gone"              components/layout/BandLabel.tsx
-count C22 "Diwali flag defined once"      1 grep -rEoh "export const DIWALI_ENABLED = (true|false);" lib/diwali.ts
-count C23 "GTA6 flag defined once"        1 grep -rEoh "export const GTA6_ENABLED = (true|false);" lib/gta6.ts
-count C24 "Vice Hunt flag defined once"   1 grep -rEoh "export const VICE_HUNT_ENABLED = (true|false);" lib/gta6.ts
+# C22: the Diwali avatar is deleted (2026-12-10, homepage rebuild phase 1).
+absent C22 "Diwali components gone"     components/diwali
+absent C22 "Diwali lib gone"            lib/diwali
+absent C22 "Diwali flag gone"           lib/diwali.ts
+count C22 "no Diwali references"        0 grep -rEoh "DIWALI_ENABLED|diwali" --include=*.tsx --include=*.ts --include=*.css app components lib
+# C23: GTA 6 mode is deleted (2026-12-10); Vice Hunt lives on at /vice-hunt.
+absent C23 "GTA6 components gone"       components/gta6
+absent C23 "GTA6 lib gone"              lib/gta6
+absent C23 "GTA6 flag gone"             lib/gta6.ts
+count C23 "no GTA6 mode references"     0 grep -rEoh "GTA6_ENABLED|VICE_HUNT_ENABLED|GtaMode|FooterPalm|data-mod|wanted-meter|components/gta6|lib/gta6" --include=*.tsx --include=*.ts --include=*.css app components lib games
+# C24: Vice Hunt survives the GTA 6 removal.
+count C24 "Vice Hunt route kept"        1 grep -l "ViceHuntRoute" app/vice-hunt/page.tsx
 echo ""
 echo "Button"
 # C26: the CTA look lives in components/ui/button.tsx and the .btn-tactile
@@ -103,7 +112,7 @@ count C26 "no arbitrary values in Button" 0 grep -rEoh "text-\[|rounded-\[|scale
 count C26 "shadcn CLI not on lucide"      0 grep -rEoh '"iconLibrary": "lucide"' components.json
 # C27: every CTA listed in the tactile button spec renders through the Button,
 # and no caller squeezes its height back out with h-fit.
-CTA_FILES=(components/About.tsx components/Closing.tsx components/CardNudge.tsx app/swoopy/page.tsx app/cv/page.tsx components/common/CopyMarkdown.tsx app/not-found.tsx)
+CTA_FILES=(components/home/SayHi.tsx app/swoopy/page.tsx app/cv/page.tsx components/common/CopyMarkdown.tsx app/not-found.tsx components/home/GetInTouch.tsx)
 count C27 "CTAs use the Button"           0 grep -L "components/ui/button" "${CTA_FILES[@]}"
 count C27 "no size overrides on LinkCTA"  0 grep -rEoh "<LinkCTA[^>]*h-fit" --include=*.tsx app components
 # C28: the CTAs and stack pills are painted by the --surface-* recipe; the
@@ -117,12 +126,66 @@ count C29 "no backdrop references"       0 grep -rEoh "BrandBackdrop|brand-backd
 # (the --dock-edge colour token stays, so a match must not follow a hyphen).
 count C30 "the notch dock is gone"       0 grep -rEoh "dock-layer|(^|[^-])dock-edge" --include=*.tsx --include=*.ts --include=*.css app components lib
 
-if grep -q "DIWALI_ENABLED = true" lib/diwali.ts && grep -q "GTA6_ENABLED = true" lib/gta6.ts; then
-  FAILED=1
-  printf '  \033[31mFAIL\033[0m  C25  Diwali and GTA6 not both on\n'
-else
-  printf '  \033[32mPASS\033[0m  C25  Diwali and GTA6 not both on\n'
-fi
+# C31: the spinning hero photo is deleted (2026-12-10, homepage rebuild phase 1).
+absent C31 "SpinAvatar gone"            components/common/SpinAvatar.tsx
+absent C31 "spin sound gone"            components/common/spinSound.ts
+absent C31 "Goggles gone"               components/common/Goggles.tsx
+absent C31 "AvatarHover gone"           components/AvatarHover.tsx
+absent C31 "spin clip gone"             public/video/spin-me-round.webm
+absent C31 "spin clip mp4 gone"         public/video/spin-me-round.mp4
+absent C31 "scold audio gone"           public/audio/mat-kar-lala.mp3
+count C31 "no spinner references"       0 grep -rEoh "SpinAvatar|spinSound|Goggles|AvatarHover|status-ring|spin-clip|goggles|Spin the photo" --include=*.tsx --include=*.ts --include=*.css app components lib
+
+# C32: the hero phrase cycle is deleted (2026-12-10, homepage rebuild phase 1).
+absent C32 "HeroPhrase gone"            components/common/HeroPhrase.tsx
+absent C32 "hero phrases gone"          lib/heroPhrases.ts
+count C32 "no phrase cycle references"  0 grep -rEoh "HeroPhrase|HERO_PHRASES|phraseSwapVariants|phraseWordVariants|phraseStart|phraseHold|duration-phrase" --include=*.tsx --include=*.ts --include=*.css app components lib
+
+# C33: the old hero and its satellites are deleted (2026-12-10, homepage rebuild
+# phase 2); the grid hero in components/home/ replaced them.
+absent C33 "About gone"                 components/About.tsx
+absent C33 "StatsTicker gone"           components/common/StatsTicker.tsx
+absent C33 "LocalTime gone"             components/LocalTime.tsx
+absent C33 "LaunchNudge gone"           components/LaunchNudge.tsx
+absent C33 "CardNudge gone"             components/CardNudge.tsx
+absent C33 "Closing gone"               components/Closing.tsx
+count C33 "no old hero references"      0 grep -rEoh "data-badge-line|starter-pack-hang|tickerStats" --include=*.tsx --include=*.ts --include=*.css app components lib
+
+# C34: the homepage and the footer use spearmint (--signal), not amber.
+count C34 "spearmint on the homepage"   0 grep -rEoh "amber-|#b45309|--amber" components/home components/Footer.tsx components/common/MarginNote.tsx components/starter-pack app/page.tsx
+
+# C35: the grid stays on the homepage. Outside components/home/ and
+# app/page.tsx, no .tsx or .ts file uses the hero or row classes or names a
+# module in components/home/ (the footer reads lib/homepage/content.ts
+# instead). Matched on the quoted module specifier itself, so it catches
+# `from "..."`, a side-effect `import "..."`, `import("...")`, a specifier on
+# its own line in a multi-line import, and `@/components/home` with or
+# without the slash. A specifier has no spaces, so a comment that names
+# those files (as components/starter-pack/StarterPack.tsx does), even after
+# an apostrophe, does not trip it.
+c35() {
+  grep -rlE --include='*.tsx' --include='*.ts' \
+    -e 'home-hero|home-row' \
+    -e "[\"']([^\"'[:space:]]*components/home|(\\.\\.?/)+home)[/\"']" \
+    app components | grep -vE '^(components/home/|app/page\.tsx$)'
+}
+count C35 "grid stays on the homepage"  0 c35
+
+# C36: the homepage hologram and its baked foil are deleted (2026-12-12, intro
+# plan Task 7). lib/starter-pack/holo.ts, the badge's foil, stays: none of the
+# pattern's names matches it. Two tests and this file spell the removed names
+# (to assert them gone), so only they are left out of the grep.
+absent C36 "Hologram gone"              components/home/Hologram.tsx
+absent C36 "lib/holo gone"              lib/holo.ts
+absent C36 "lib/holo test gone"         lib/holo.test.ts
+absent C36 "lib/holoSoft gone"          lib/holoSoft.ts
+absent C36 "lib/holoSoft test gone"     lib/holoSoft.test.ts
+absent C36 "holo render script gone"    scripts/render-holo-soft.ts
+absent C36 "baked foil gone"            public/home/holo-soft.webp
+count C36 "no hologram references"      0 grep -rnE --exclude=tokens.test.ts --exclude=grid.test.ts --exclude=verify-simplification.sh "Hologram|holoSoft|holo-soft|home-holo|home-contact-link|holo-drift|holoDrift|ease\.drift|--ease-drift|render-holo-soft" app components lib scripts package.json
+
+# C37: the first screen's old cells and rule cells stay gone (the intro plan).
+count C37 "no old cells or rule cells"  0 grep -rnE --exclude=grid.test.ts "data-rule|data-cell=\"(contact|tag|gap-left|gap-mid|stats)\"" app components lib
 
 echo ""
 if [ "$FAILED" = 0 ]; then
