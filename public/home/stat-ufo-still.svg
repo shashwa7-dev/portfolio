@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<style>
+.passenger { opacity: 0; }
+.rim-light .bulb-halo { opacity: 0; }
+.rim-light:first-child .bulb-halo { opacity: .9; }
+.rim-light:first-child .bulb { fill: #ffc36e; }
+</style>
+<defs>
+  <linearGradient id="beam" x2="0" y2="1">
+    <stop stop-color="#a6e9d8" stop-opacity=".98"/>
+    <stop offset=".5" stop-color="#73b6aa" stop-opacity=".54"/>
+    <stop offset="1" stop-color="#73b6aa" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="rim" x2="0" y2="1">
+    <stop stop-color="#686868"/>
+    <stop offset=".37" stop-color="#bebebe"/>
+    <stop offset=".58" stop-color="#e2e2e2"/>
+    <stop offset="1" stop-color="#494949"/>
+  </linearGradient>
+  <linearGradient id="dome" x1=".15" y1=".2" x2=".68" y2="1">
+    <stop stop-color="#979797"/>
+    <stop offset=".57" stop-color="#4f4f4f"/>
+    <stop offset="1" stop-color="#242424"/>
+  </linearGradient>
+  <radialGradient id="emitter">
+    <stop stop-color="#effff9"/>
+    <stop offset=".63" stop-color="#a6e9d8"/>
+    <stop offset="1" stop-color="#73b6aa"/>
+  </radialGradient>
+  <radialGradient id="amber-glow">
+    <stop stop-color="#fff0b0"/>
+    <stop offset=".24" stop-color="#ffb64d" stop-opacity=".96"/>
+    <stop offset=".54" stop-color="#ff8a25" stop-opacity=".58"/>
+    <stop offset="1" stop-color="#ff8a25" stop-opacity="0"/>
+  </radialGradient>
+  <ellipse id="rim-halo" rx="23" ry="15" fill="url(#amber-glow)"/>
+  <circle id="rim-bulb" r="3.1"/>
+  <g id="package" stroke-linejoin="round">
+    <path d="m-19-7 20-10 19 10L0 4Z" fill="#eeeeee" stroke="#555" stroke-width="1.6"/>
+    <path d="M0 4 20-7v23L0 27Z" fill="#777" stroke="#555" stroke-width="1.6"/>
+    <path d="M-19-7 0 4v23l-19-11Z" fill="#b9b9b9" stroke="#555" stroke-width="1.6"/>
+    <path d="m-12-11 19 11 5-3-19-10ZM7 0l5-3v9L7 9Z" fill="#555"/>
+    <path d="m-16 3 10 6v7l-10-6Z" fill="#eee"/>
+    <path d="m-14 7 6 4m-6-1 6 4" stroke="#666" stroke-width=".8"/>
+  </g>
+</defs>
+<!-- Wide pool of light and a brighter core aligned with the emitter -->
+<path d="M100 86 137 79 188 222Q143 240 86 223Z" fill="url(#beam)"/>
+<path d="M109 87 128 83 161 218Q138 226 112 221Z" fill="url(#beam)" opacity=".65"/>
+<!-- An occasional passenger floats up the left side of the beam. -->
+<g class="passenger" fill="#414141" stroke="#414141" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="-2" cy="-14" r="3.7" stroke="none"/>
+  <path d="M-5-9Q-2-11 2-8L5 4Q3 8-2 6L-6-4Z" stroke="none"/>
+  <path d="m-4-7-7-4-3-8M1-7l8 6 2 6M-2 4l-5 9 4 7m6-15 4 9-3 9" fill="none" stroke-width="3.4"/>
+  <path d="m-3 20 3 1m4 2 3 1" fill="none" stroke-width="2.8"/>
+</g>
+<use class="parcel parcel-next" href="#package" transform="translate(122 139) scale(.58)"/>
+<use class="parcel" href="#package" transform="translate(136 188) scale(.96)"/>
+<g class="saucer">
+<g transform="rotate(-13 117 70)" stroke-linejoin="round">
+  <!-- Lower chassis, ring and emitter -->
+  <path d="M54 70H180l-6 18q-12 15-57 15T60 88Z" fill="#393939" stroke="#555" stroke-width="2"/>
+  <ellipse cx="117" cy="89" rx="51" ry="15" fill="#222" stroke="#898989" stroke-width="1.5"/>
+  <ellipse cx="117" cy="91" rx="34" ry="10.5" fill="url(#emitter)" stroke="#666" stroke-width="2"/>
+  <path d="M72 89q1 4 7 6m8 4 5 1m49 0 5-1m9-4q6-2 7-6" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Broad spun-metal rim -->
+  <ellipse cx="117" cy="64" rx="99" ry="25" fill="url(#rim)" stroke="#626262" stroke-width="1.6"/>
+  <path d="M20 64q9 16 97 17t97-17" fill="none" stroke="#ededed" stroke-opacity=".75" stroke-width="1.4"/>
+  <path d="M62 48q-18 11-15 26m37-33q-13 14-11 38m79-37q13 14 11 37m16-31q18 11 15 26" stroke="#535353" stroke-opacity=".55" fill="none" stroke-width="1.3"/>
+  <!-- Cockpit dome and glazing -->
+  <path d="M72 54q5-34 45-36 38 2 45 36-45 15-90 0Z" fill="url(#dome)" stroke="#545454" stroke-width="2"/>
+  <path d="M80 45q7-18 33-22 23 0 34 14-28-9-67 8Z" fill="#d2d2d2" opacity=".42"/>
+  <path d="M92 51q8-4 20-4v8l-20 3Zm24-4q13 0 24 3v7l-24-2Z" fill="#252525" stroke="#888" stroke-width="1"/>
+  <path d="M73 54q45 13 88 0" fill="none" stroke="#e0e0e0" stroke-opacity=".65" stroke-width="1.4"/>
+  <g fill="#fafafa" stroke="#6d6d6d" stroke-width="1">
+    <g class="rim-light" transform="translate(36 66)" style="--blink-delay: -.32s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(55 71)" style="--blink-delay: .08s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(78 75)" style="--blink-delay: .48s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(103 77)" style="--blink-delay: .88s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(131 77)" style="--blink-delay: 1.28s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(156 75)" style="--blink-delay: 1.68s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(179 71)" style="--blink-delay: 2.08s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+    <g class="rim-light" transform="translate(198 66)" style="--blink-delay: 2.48s">
+      <use class="bulb-halo" href="#rim-halo" stroke="none"/><use class="bulb" href="#rim-bulb"/>
+    </g>
+  </g>
+</g>
+</g>
+</svg>

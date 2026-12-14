@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import CurrentlySection from "@/components/home/CurrentlySection";
 import Hero from "@/components/home/Hero";
 import ProjectsSection from "@/components/home/ProjectsSection";
@@ -7,6 +8,11 @@ import WorkSection from "@/components/home/WorkSection";
 import WritingSection from "@/components/home/WritingSection";
 import ChatBotMount from "@/components/ChatBotMount";
 import { profilePageLd } from "@/lib/seo";
+import { baseUrl } from "./sitemap";
+
+export const metadata: Metadata = {
+  alternates: { canonical: baseUrl },
+};
 
 /* Static, regenerated once a day: the hero's timeline reads "now" at render
    time, so a new month (or year) shows up without a deploy. */

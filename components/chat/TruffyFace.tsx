@@ -16,9 +16,7 @@ import {
 
 /**
  * Truffy's face, drawn as an SVG so each eye and the smile can move on their
- * own. It is only the features: the white head is whatever it sits in (the
- * launcher button, the chat header's avatar), so the face stays ink on white
- * in every theme and the container owns the ring, outline and shadow.
+ * own. The launcher and chat header supply the surface behind the features.
  *
  * Behaviour lives in `lib/truffyFace.ts`. This file listens (pointer, scroll,
  * keys, tab visibility), keeps the latest readings in refs so a pointermove
