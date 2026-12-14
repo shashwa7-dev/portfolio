@@ -1617,6 +1617,7 @@ table {
        three profile buttons share the second, the copy button taking the
        room the icons leave. */
     .hero-ctas > .hero-cta-row { flex-basis: 100%; }
+    .hero-cta-row { display: none; }
     .hero-cta-row > :first-child { flex-grow: 1; }
     /* The wordmark row, fitted by its own CSS (.home-mark-row) between the
        cell's content edges: the cell's container is its inline size, the
