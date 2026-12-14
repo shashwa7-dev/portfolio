@@ -17,25 +17,7 @@ const CARD_OG = ogUrl({
   label: "Card",
 });
 
-/**
- * The link preview names the edition someone actually pulled.
- *
- * A post saying "I pulled an Inverted card" used to carry the same generic
- * page card as every other share, so the one number worth showing off was
- * missing from the only place strangers would see it. `?issue=` selects one
- * of five images rendered from the real drawTicket by
- * `scripts/render-issue-og.ts`.
- *
- * The param is an enum, not content. `issueFromParam` resolves it against
- * the five real keys and anything else falls straight back to the generic
- * card, so the query string can name one of five committed files and nothing
- * else: no text from a URL ever reaches a renderer, because nothing renders
- * at request time.
- *
- * The canonical URL stays parameterless. Five URLs for one page is a
- * duplicate-content problem, and the param changes only what a crawler is
- * told to preview, never what the page is.
- */
+// Share the selected edition while keeping the canonical URL parameterless.
 export async function generateMetadata(
   props: {
     searchParams: Promise<{ issue?: string | string[] }>;
@@ -43,7 +25,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const searchParams = await props.searchParams;
   const issue = issueFromParam(searchParams.issue);
-  const image = issue ? `${baseUrl}og/issue-${issue.key}.png` : CARD_OG;
+  const image = issue
+    ? ogUrl({ title: issue.name, subtitle: `Souvenir card · ${issue.label} per roll` })
+    : CARD_OG;
   const title = issue
     ? `${indefiniteArticle(issue.name) === "an" ? "An" : "A"} ${issue.name} souvenir card`
     : "Mint your souvenir card";

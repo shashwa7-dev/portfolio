@@ -28,7 +28,6 @@ export async function generateMetadata({ params }: { params: Promise<{ org: stri
     subtitle: org.role,
     type: "project",
     label: "Experience",
-    logo: org.slug,
     meta: formatPeriod(org.period),
   });
 

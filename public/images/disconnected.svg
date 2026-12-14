@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 210">
+  <defs>
+    <path id="cord" d="M-16 60C65 60 33 164 120 145M475 69C562 51 534 150 616 150"/>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#f4fafa"/>
+      <stop offset="1" stop-color="#aab8bb"/>
+    </linearGradient>
+    <g id="boot" stroke="#233338" stroke-linejoin="round">
+      <path fill="#47565a" d="M-46-7l12-7h38v26l-12 7h-26l-12-6z"/>
+      <path fill="#879499" d="M-46-7l12-7H4L-8-7z"/>
+      <path fill="none" stroke-width="3" d="M-39 14V-6l11-6m-2 28V-6l11-6m-2 28V-6l11-6"/>
+    </g>
+    <g id="housing" stroke="#26373b" stroke-linejoin="round">
+      <path fill="var(--side)" d="M-3-20Q-3-24 2-24H75V26H2Q-3 26-3 21Z"/>
+      <path fill="var(--top)" d="M-2-22L28-40Q30-41 34-41H103L75-24H2Z"/>
+      <path d="M1-22H74L102-39" fill="none" stroke="#efffff" stroke-opacity=".8" stroke-width="2"/>
+      <path fill="var(--end)" d="M74-24L103-41Q106-42 106-38V4Q106 8 102 10L75 26Q73 27 73 23V-20Z"/>
+      <path fill="none" d="M8 25V-21L39-40M13 25V-21L44-40" opacity=".55"/>
+      <path stroke="#fff" opacity=".4" d="M15 24V-20"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <use href="#cord" stroke="#27383e" stroke-width="17"/>
+    <use href="#cord" stroke="#526268" stroke-width="14" y="-1"/>
+    <use href="#cord" stroke="#92a2a6" stroke-width="4" y="-5"/>
+  </g>
+  <g transform="translate(148 136) rotate(-12)">
+    <use href="#boot"/>
+    <use href="#housing" style="--top:#8a9a9f;--side:#48565c;--end:#283438"/>
+    <g stroke="#304247" stroke-linejoin="round">
+      <path fill="#a5b2b5" d="M82-16l17-10h39V3l-17 10H82Z"/>
+      <path fill="url(#metal)" d="M82-16h39v29H82Z"/>
+      <path fill="#edf4f4" d="M82-16l17-10h39l-17 10Z"/>
+      <path fill="#536065" d="M121-16l17-10V3l-17 10Z"/>
+      <path fill="#223034" d="M124-14l11-7V1l-11 7Z"/>
+      <path stroke="#75d6c5" stroke-width="3" d="M128-15V4"/>
+      <path fill="#47555b" d="M101-11h9v6h-9zm0 12h9v6h-9z"/>
+    </g>
+    <g stroke="#d4e1e1" stroke-width="2" fill="none">
+      <path d="M30 1h28M34 1l8-9h5M41 1l6 9h5"/>
+      <path fill="#d4e1e1" d="M57-2l5 3-5 3ZM47-10h4v4h-4Z"/>
+      <circle cx="29" cy="1" r="2" fill="#d4e1e1"/>
+      <circle cx="53" cy="10" r="1.5" fill="#d4e1e1"/>
+    </g>
+  </g>
+  <g transform="translate(442 73) rotate(-12) scale(-1 1)">
+    <use href="#boot"/>
+    <use href="#housing" style="--top:#99d6cb;--side:#5aa799;--end:#377269"/>
+    <path d="M79-19L101-32V3L79 16Z" fill="#1e292b" stroke="#b5e8dc" stroke-width="2"/>
+    <path d="M95-23V2L88 6V-19Z" fill="#90a7a9"/>
+    <path d="M30-4h28v10H30Z" fill="#316960" stroke="#89ccbf"/>
+    <path d="M34 1h11" stroke="#ccfff3" stroke-width="3"/>
+  </g>
+  <g fill="none" stroke="#28b39f" stroke-width="4" stroke-linecap="square" transform="translate(303 101) rotate(-12)">
+    <path d="M0-36v-23M-17-31l-10-15M17-31l10-15M0 36v23M-17 31l-10 15M17 31l10 15"/>
+  </g>
+</svg>

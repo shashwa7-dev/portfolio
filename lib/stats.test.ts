@@ -17,7 +17,7 @@ describe("heroStats", () => {
   it("gives every hero stat evidence", () => {
     for (const s of heroStats) expect(s.evidence).toBeDefined();
   });
-  it("keeps the OG card's first three stats stable", () => {
+  it("keeps the first three portfolio stats stable", () => {
     expect(stats.slice(0, 3).map((s) => s.n)).toEqual(["1M+", "12+", "30+"]);
   });
   it("describes the years as building web apps", () => {

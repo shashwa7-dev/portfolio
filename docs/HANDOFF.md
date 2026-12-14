@@ -1,5 +1,58 @@
 # Handoff
 
+## Start here · 2026-12-13 · Intro implemented locally
+
+The approved month calendar, A1 illustrations, liquid wordmark and full-intro glass are implemented on `homepage-grid`. The January ShopOS start is a milestone only. The September Sloosh build is one of ten dated work entries, with two undated ShopOS products. The closed chat launcher waits for the dock to avoid covering the calendar. Review locally before deployment. No push or PR.
+
+644 tests pass after retiring the old matrix and clip assertions. TypeScript, simplification checks and production build pass. Lint has 16 warnings and no errors. First-load JS measured 267854 gzipped bytes before glass and 270680 after (limit 274185).
+
+Chromium and Playwright WebKit checked both themes at the requested sizes, keyboard year changes, long-title overflow, scroll sync and reset, touch, reduced motion and no-JS phone rendering. Firefox failed to find its profile even with an explicit directory. Native Safari and OS reduced transparency still need verification. The lens uses a temporary inert DOM sample during hover. Check it on actual hardware.
+
+## Earlier design brief · 2026-12-13 · Approved intro redesign
+
+**Next task is implementation on `homepage-grid`.** Shashwat approved the glass effect across the whole intro after selecting the Liquid wave wordmark, A1 stats, desktop month grid A and mobile month grid C. The approved designs are still prototypes. No further design selection is pending.
+
+**[Open the standalone interactive reference](superpowers/reference/2026-12-13-intro.html)** in a browser. It embeds the fonts, images, styles and mock data and works without the companion server. Use **Mobile** for the phone calendar, **Dark theme** for contrast and **Replay glass** for the demonstration. The three size presets pair 1024×640, 1440×900 and 1920×1080 with 320, 390 and 430px phones. The demo controls, automatic sweep, static example data and iframe scaffolding belong only to the reference.
+
+### Workspace and source of truth
+
+- HEAD at handoff is `61b3315`, on `homepage-grid` stacked on `homepage-removal`. Local changes are uncommitted. No push or PR. Run `git status --short` and inspect the diff before editing. Keep the existing partner data, client lookups, source icons and generated logo assets where useful.
+- The app still has the earlier drift row, torn wordmark, old stat clips and sideways phone timeline. The 2026-12-13 torn-wordmark spec and plan, the drift exception in CLAUDE.md and older “Next” sections below describe earlier decisions. This section supersedes them. Update the relevant docs and tests as the new UI lands.
+- The original companion files are under `.superpowers/brainstorm/16626-1797162875/content/` (git-ignored). `intro-glass.html` shows the final hover effect. `month-grouped.html` has an extra **Overflow example** control. `mobile-grouped.html` shows the calendar alone. `stat-refined.html` includes the selected A1 and rejected alternatives.
+
+### Build in this order
+
+1. **Milestone data.** Start in `lib/homepage/timeline.ts`, `lib/workData.ts`, `lib/projectsData.ts`, `lib/clients.ts` and `lib/stats.ts`. Derive years and calendar months from real dates in the existing time zone. Keep multiple entries in one month distinct. Preserve the reach evidence, work counts and screen-reader list. Exclude future releases and leave undated work accessible. Add Sloosh from ShopOS in **September 2026** using `public/images/sloosh.png` and `scripts/home-logos.mjs`. The date is its build month per `data/agent-memory.md`. January 2026 marks the start at ShopOS. Avoid counting Sloosh twice among the three ShopOS products. Keep the existing Coinbase and Polygon pairing and the Swoopy and Santul icons.
+2. **Calendar.** Replace the old matrix drawing, leader, logo drift and phone scroller in `components/home/Matrix.tsx`, `HeroInteractions.tsx` and `app/globals.css`. Preserve the hero height, spine, photo, lede and LED strip. Rows are years and columns are January through December. Default to the current year, highlight the selected row in spearmint and support keyboard selection. Keep work and side-project dots and the approved logos. Include accessible month and project names, especially where the visible grid groups projects.
+   - **From 1024px**, keep “2022 to now” and the two dot kinds left of the spine. The grid spans two content columns and the project list occupies the rightmost column. Show each month once and vertically stack the names, one per line, with right-aligned logos. January has ShopOS, PlayAI Hub and PaperNoise. September has Sloosh and Ganapati. October has separate Swoopy and Santul rows. Keep the year and organisation header visible. Wrap long titles, including unbroken strings. Scroll only the list when needed, expose keyboard scrolling and up/down controls, disable at the ends and reset to the top when changing years.
+   - **Below 1024px**, show the key and calendar only, with single-letter month headings and tappable years. No visible project list or horizontal scrolling. Keep the calendar inside the viewport at 320px.
+3. **A1 stats.** Replace the abstract 7×7 clips in `components/home/Stats.tsx`, `StatClip.tsx` and `lib/homepage/clips.ts`. See `illustration(i,v)` in the reference with `v='A1'` for the shaded dot crowd, taped package and hourglass with spearmint accents. Labels are “1M+ Users reached”, “12+ Products shipped” and “5+ Years of experience”. Keep evidence accessible. Doto weight 800, tracking −0.05em, size `clamp(35px,min(3.45vw,5.35vh),60px)` on desktop and `clamp(26px,7.35vw,32px)` on phones. Place the illustration to the left on desktop and centred above on phones. Align the numerals even when a caption wraps.
+4. **Wordmark and glass.** Preserve the fitted first-paint wordmark, spearmint period and “/ creatives” baseline. Replace the torn layers in `Wordmark.tsx` and `TearFilter.tsx` with D’s resting Liquid wave. The mock uses one octave, seed 7, displacement 0.042 in bounding-box units and noise frequencies 0.002/0.015 on desktop, 0.004/0.03 on phones. The full-intro lens supersedes the looping letter animation and wordmark-only lens.
+   - See `glass(f)` in the reference. Use one pointer-transparent circular lens clipped to the intro. Refraction is strongest on the photo and wordmark, moderate on stats, smaller and softer on copy and controls. Keep the center readable, frost the rim and move the highlight with the cursor. Preserve scrolling, text selection and click targets. Fade out on exit and stop work when settled, offscreen or hidden. Keep touch, reduced motion and reduced transparency static.
+   - **Prototype limitation.** The demo samples an inert copy of the intro because Chrome repeated parts of letters with a direct SVG backdrop filter. Profile before adopting that approach. Avoid duplicating interactive components, IDs, observers or accessibility output. Check the lens alignment after changing years, scrolling, resizing and switching themes. Do not ship a second React hero. Keep motion values in the existing tokens.
+
+### Verification and remaining risks
+
+Companion checks covered 216 stat layout measurements, 140 desktop timeline cases, phone widths 320/390/430 and Chrome lens alignment, year selection and scroll synchronisation. Those checks used prototype data. The live application has not been verified against this design.
+
+- Test both themes, keyboard and touch, reduced motion/transparency, no JS, 1024×640, 1024×1366, 1280×720, 1440×640, 1440×900, 1920×1080, 2560×640 and 320/390/430px phones. Include a year rollover, an empty year, multiple projects per month, long unbroken names and a full year. Verify the last item is reachable and the strip stays in view. Check glass rendering in Safari and Firefox as well as Chrome.
+- Update obsolete CSS assertions and add data, grouping, selection and overflow regression tests. Run `npm test`, `npx tsc --noEmit`, `npm run lint`, `bash scripts/verify-simplification.sh`, `npm run build` and `bash scripts/home-first-load.sh`. The JS ceiling is **274185 gzipped bytes**. Prior build was 269050, leaving about 5 KB. Check the size before and after glass integration.
+- Prior app snapshot had 680 tests passing and 16 lint warnings. The build needed access to Google Fonts and Next.js workers. The latest companion changes were design work only. Keep deployment separate.
+
+---
+
+## Historical handoffs
+
+## Earlier implementation, 2026-12-13
+
+Implemented the timeline logos, desktop drift and static C1 wordmark on homepage-grid. See docs/superpowers/plans/2026-12-13-timeline-logos-and-torn-wordmark.md. The older design handoff below is historical. Regenerate resized images with `node scripts/home-logos.mjs`.
+
+680 tests passed, types clean, lint 0 errors and 16 existing warnings, simplification checks and production build passed. First-load JS 269050 bytes (limit 274185). Local HTML contained six SVG images and two logo runs. Chrome light preview checked at 1440x900 before a small mask adjustment.
+
+Still review both themes at 1024x640, 1440x900, 1920x1080, the wordmark at 2560, phones at 320 and 390 (scroll and tap the logos), strip pause, hover and reduced motion. No push or PR.
+
+## Previous handoff
+
 Updated 2026-12-13 (tenth session: the intro plan finished, then a design session for timeline logos and a torn wordmark). Read "Next: timeline logos and the torn wordmark" first, then "Now (tenth session)"; the sections below them are history.
 
 ## Next: timeline logos and the torn wordmark (designed 2026-12-13, not built)

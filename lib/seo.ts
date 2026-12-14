@@ -23,22 +23,15 @@ export function ogUrl(p: {
   subtitle?: string;
   type?: string;
   label?: string;
-  /** Footer-right line: reading time, date, stack. Kept short, it is set in caps. */
+  /** Reading time, date or project details for the byline. */
   meta?: string;
-  /**
-   * Organisation slug whose avatar heads the card. A slug, not a path: the OG
-   * route resolves it against the org list, so the query string cannot name a
-   * file for the server to read and inline.
-   */
-  logo?: string;
 }) {
-  const q = new URLSearchParams();
+  const q = new URLSearchParams({ v: "7" });
   q.set("title", p.title);
   if (p.subtitle) q.set("subtitle", p.subtitle);
   if (p.type) q.set("type", p.type);
   if (p.label) q.set("label", p.label);
   if (p.meta) q.set("meta", p.meta);
-  if (p.logo) q.set("logo", p.logo);
   return `${baseUrl}og?${q.toString()}`;
 }
 
