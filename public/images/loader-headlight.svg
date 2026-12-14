@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+  <defs>
+    <linearGradient id="paint" x2="0" y2="1">
+      <stop stop-color="#858587"/>
+      <stop offset=".32" stop-color="#444447"/>
+      <stop offset="1" stop-color="#151517"/>
+    </linearGradient>
+    <linearGradient id="beam">
+      <stop stop-color="#fffff4" stop-opacity=".85"/>
+      <stop offset=".25" stop-color="#fffcdc" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#fffce3" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffff3"/>
+      <stop offset=".32" stop-color="#fffad0" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#fff3bc" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <!-- Side profile of the raised housing, hinged at the hood line. -->
+  <path d="M805 160L862 129Q866 127 870 129L879 132L875 191L864 192Z" fill="url(#paint)" stroke="#080809" stroke-width="3"/>
+  <path d="M807 159L863 129L878 132" stroke="#d5d5d6" stroke-width="2.5" fill="none"/>
+  <path d="M867 130L880 132L876 192L864 192Z" fill="#121214" stroke="#7b7773" stroke-width="1.6"/>
+  <path d="M877 138L1415 55V315L874 185Z" fill="url(#beam)" filter="url(#soft)"/>
+  <ellipse cx="880" cy="162" rx="69" ry="58" fill="url(#glow)"/>
+  <path d="M875 140L872 182" stroke="#fffde5" stroke-width="13" stroke-linecap="round"/>
+  <path d="M878 140L875 182" stroke="white" stroke-width="7" stroke-linecap="round"/>
+</svg>

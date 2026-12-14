@@ -5,6 +5,12 @@ import Label from "@/components/layout/Label";
 import ProjectsIndex from "@/components/ProjectsIndex";
 import { ogUrl } from "@/lib/seo";
 
+const PROJECTS_OG = ogUrl({
+  title: "Projects",
+  subtitle: "Apps, tools and visual experiments",
+  label: "Projects",
+});
+
 export const metadata = {
   title: "Projects",
   description: "Personal projects and experiments I've built.",
@@ -12,13 +18,13 @@ export const metadata = {
   openGraph: {
     title: "Projects",
     description: "Personal projects and experiments I've built.",
-    images: [{ url: ogUrl({ title: "Projects", subtitle: "Things I've built", type: "generic", label: "Work" }) }],
+    images: [{ url: PROJECTS_OG }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Projects",
     description: "Personal projects and experiments I've built.",
-    images: [ogUrl({ title: "Projects", subtitle: "Things I've built", type: "generic", label: "Work" })],
+    images: [PROJECTS_OG],
   },
 };
 

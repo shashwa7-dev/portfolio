@@ -3,6 +3,7 @@ import { DM_Sans, Doto } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import "./globals.css";
 import { baseUrl } from "./sitemap";
+import { LEDE, ROLE } from "@/lib/homepage/content";
 import { ogUrl, personLd, websiteLd } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -44,24 +45,27 @@ const doto = Doto({
  */
 const plexMono = cardMono;
 
+const homeImage = ogUrl({ title: "Shashwat Tripathi", subtitle: ROLE, type: "home" });
+const socialTitle = "Shashwat Tripathi · Design Engineer";
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
     default: "Whats Good?",
     template: "%s | offcod8",
   },
-  description: "Design Engineer | Expert in Crafting Quality Interfaces",
+  description: LEDE,
   authors: [{ name: "Shashwat Tripathi" }],
   openGraph: {
-    title: "S7.dev",
-    description: "Design Engineer | Expert in Crafting Quality Interfaces",
+    title: socialTitle,
+    description: LEDE,
     url: baseUrl,
-    siteName: "S7.dev",
+    siteName: "offcod8",
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: ogUrl({ title: "Shashwat Tripathi", subtitle: "Design Engineer · Crafting quality interfaces", type: "home" }),
+        url: homeImage,
         width: 1200,
         height: 630,
         alt: "Shashwat Tripathi, Design Engineer",
@@ -70,10 +74,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "S7.dev",
-    description:
-      "Design Engineer | Crafting sleek, responsive interfaces with great design and seamless UX.",
-    images: [ogUrl({ title: "Shashwat Tripathi", subtitle: "Design Engineer · Crafting quality interfaces", type: "home" })],
+    // Next fills these fields from each page’s Open Graph metadata.
   },
   icons: {
     /**

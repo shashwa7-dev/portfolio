@@ -15,7 +15,7 @@ import { ogUrl, breadcrumbLd } from "@/lib/seo";
 
 const SHELF_OG = ogUrl({
   title: "Shelf",
-  subtitle: "Coffee I drink, the gear that got me here, and links worth keeping.",
+  subtitle: "Coffee, gear and links worth keeping.",
   type: "generic",
   label: "Shelf",
 });

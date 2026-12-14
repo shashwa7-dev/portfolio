@@ -1376,6 +1376,62 @@ table {
   .home-hero > [data-cell="wordmark"] { overflow: clip; }
   .mark-clean { display:block; filter:url(#wave); }
   @media(width < 1024px){ .mark-clean { filter:url(#wave-phone); } }
+
+  .loader-scene {
+    background-color: hsl(var(--background));
+  }
+  .loader-scene::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    width: 100%;
+    aspect-ratio: 730 / 156;
+    background: hsl(var(--foreground) / 0.08);
+    mask: url(/images/intro-wordmark-mask.webp) center / contain no-repeat;
+    pointer-events: none;
+  }
+  @media (orientation: portrait) {
+    .loader-scene::after {
+      width: 100svh;
+      rotate: -90deg;
+    }
+  }
+  .loader-scene::before {
+    z-index: -1;
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(/images/loader-grain.svg);
+    opacity: 0.24;
+    pointer-events: none;
+  }
+
+  /* The mask captures the intro at 1440 × 900 after displacement. Scaling that
+     silhouette preserves the wave even when the door is only 60px wide. */
+  .car-wordmark {
+    position: absolute;
+    left: 48%;
+    top: 58%;
+    translate: -50% -50%;
+    width: 38%;
+    aspect-ratio: 730 / 156;
+    mask: url(/images/intro-wordmark-mask.webp) center / contain no-repeat;
+    background: linear-gradient(to right, #acacac 95%, #59ab9f 95%);
+    mix-blend-mode: color-dodge;
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .car-wordmark::before {
+      content: "";
+      position: absolute;
+      inset: 0 5% 0 0;
+      background: linear-gradient(110deg, transparent 40%, #d2ffef55 46%, white 50%, #d2ffef55 54%, transparent 60%) 100% 0 / 260% 100%;
+      animation: paint-shimmer calc(2 * var(--duration-sweep)) infinite;
+    }
+  }
+  @keyframes paint-shimmer {
+    0% { background-position: 100% 0; }
+    75%, 100% { background-position: 0 0; }
+  }
   .home-mark-word {
     position: relative;
     font-size: var(--mark);

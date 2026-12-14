@@ -1,33 +1,20 @@
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-50 flex min-h-screen flex-col items-center justify-center gap-8 bg-background">
-      <div className="relative flex flex-col items-center gap-6">
-        {/* Favicon with subtle pulse */}
-        <div className="relative">
-          <div
-            className="absolute inset-0 animate-pulse rounded-2xl bg-muted blur-xl"
-            aria-hidden
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element -- A plain <img>
-              is correct here: this renders during a route transition, so a raw
-              tag avoids pulling the image component into the loading boundary
-              to move four kilobytes. The 96px PNG is the smallest icon that
-              still draws cleanly at 56px. */}
-          <img
-            src="/favicon-96x96.png"
-            alt=""
-            width={56}
-            height={56}
-            className="relative size-14 animate-pulse object-contain"
-          />
-        </div>
-
-        {/* Loading bar */}
-        <div className="flex w-48 flex-col items-center gap-2">
-          <div className="h-0.5 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-1/2 animate-loading-bar rounded-full bg-foreground" />
+    <div
+      role="status"
+      aria-label="Loading"
+      className="loader-scene fixed inset-0 z-50 grid place-items-center overflow-hidden"
+    >
+      <div
+        aria-hidden
+        className="relative isolate aspect-[3/1] w-[min(88vw,68svh,32rem)] bg-[url(/images/loading-f40.webp)] bg-contain bg-no-repeat"
+      >
+        <span className="car-wordmark" />
+        <span className="absolute inset-y-0 left-0 hidden w-[150%] bg-[url(/images/loader-headlight.svg)] bg-contain bg-no-repeat dark:block" />
+        <div className="absolute top-[79.4%] left-[31%] h-[3.2%] w-[34%] -translate-y-1/2 rounded-full bg-black/60">
+          <div className="h-full overflow-hidden rounded-full [filter:drop-shadow(0_0_2px_#27eab9)_drop-shadow(0_0_5px_#27eab9)]">
+            <div className="h-full w-1/3 animate-loading-bar rounded-full bg-[radial-gradient(ellipse_at_center,#fff_8%,#83ffe0_32%,#15c59e_55%,transparent_75%)] [animation-timing-function:linear] motion-reduce:mx-auto motion-reduce:animate-none" />
           </div>
-          <p className="text-xs text-muted-foreground">Loading</p>
         </div>
       </div>
     </div>
