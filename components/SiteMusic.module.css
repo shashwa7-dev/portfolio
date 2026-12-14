@@ -10,15 +10,15 @@
   overflow: hidden;
   border-radius: 12px;
   background: #21161c var(--music-cover) center / cover;
-  box-shadow: inset 0 0 0 1px #ffffff38, 0 0 12px #12101430;
+  box-shadow: var(--pill-rim, 0 0 transparent), 0 0 12px #12101430;
 }
 .pill:is(:hover, :has(:focus-visible)) {
   --lens-clear: 44%;
   --lens-rim: 53%;
 }
-.pill:has(:focus-visible) { --pill-size: 168px; --video-scale: .84; border-radius: 19px; }
+.pill:has(:focus-visible) { --pill-size: 168px; --video-scale: .84; --pill-rim: inset 0 0 0 1px #ffffff38; --lens-rim-shadow: inset 0 0 0 1px #b4ddcb42; border-radius: 19px; }
 @media (hover: hover) {
-  .pill:hover { --pill-size: 168px; --video-scale: .84; border-radius: 19px; }
+  .pill:hover { --pill-size: 168px; --video-scale: .84; --pill-rim: inset 0 0 0 1px #ffffff38; --lens-rim-shadow: inset 0 0 0 1px #b4ddcb42; border-radius: 19px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pill { transition: width 200ms ease, height 200ms ease, border-radius 200ms ease; }
@@ -90,7 +90,7 @@
     radial-gradient(circle at 26% 28%, #96d9b929, transparent 48%),
     radial-gradient(circle at 70% 40%, #e9a5572e, transparent 57%),
     radial-gradient(circle at 50% 46%, transparent var(--lens-clear), #4bb9a652 var(--lens-rim), #0d2929d4 65%, #101417fb 79%);
-  box-shadow: inset 0 0 0 1px #b4ddcb42;
+  box-shadow: var(--lens-rim-shadow, none);
 }
 .pill[data-playing] .play { opacity: 0; }
 .pill[data-playing]:is(:hover, :has(:focus-visible)) .play { opacity: 1; }
@@ -162,6 +162,8 @@
     --video-scale: .84;
     --lens-clear: 44%;
     --lens-rim: 53%;
+    --pill-rim: inset 0 0 0 1px #ffffff38;
+    --lens-rim-shadow: inset 0 0 0 1px #b4ddcb42;
     border-radius: 19px;
   }
   .pill:focus-within .track { display: block; }
