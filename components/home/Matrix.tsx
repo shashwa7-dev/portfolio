@@ -58,7 +58,33 @@ export default function Matrix({
       {years.map(({ year, months }) => {
         const groups = groupMilestones(months);
         return (
-          <div key={year} className="segment">
+          <div
+            key={year}
+            className="segment"
+            onPointerMove={(event) => {
+              if (event.pointerType !== "mouse" || groups.length === 0) return;
+              const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".marks button")];
+              const x = event.clientX;
+              const button = buttons.reduce((nearest, candidate) => {
+                const a = nearest.getBoundingClientRect();
+                const b = candidate.getBoundingClientRect();
+                return Math.abs(b.left + b.width / 2 - x) < Math.abs(a.left + a.width / 2 - x) ? candidate : nearest;
+              });
+              const rect = button.getBoundingClientRect();
+              const name = button.dataset.name!;
+              const months = button.dataset.months!.split(",").map(Number);
+              const label = button.getAttribute("aria-label")!;
+              setActive((current) => current?.year === year && current.name === name ? current : {
+                year, name, months, label,
+                x: rect.left + rect.width / 2,
+                top: rect.top,
+                bottom: rect.bottom,
+              });
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse") setActive(null);
+            }}
+          >
             <div className="year-label">
               <span className="year-backdrop" aria-hidden="true">
                 {[0, 1, 2, 3].map((i) => (
@@ -95,6 +121,8 @@ export default function Matrix({
                     <button
                       type="button"
                       key={name}
+                      data-name={name}
+                      data-months={items.map((item) => item.month).join(",")}
                       aria-label={label}
                       onPointerEnter={(e) => {
                         if (e.pointerType === "mouse") open(e.currentTarget);
