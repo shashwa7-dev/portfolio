@@ -2022,8 +2022,8 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
     @media (width < 1024px) {
       & > [data-stat] {
         align-items: flex-end;
-        min-height: 128px;
-        padding: 10px;
+        min-height: 148px;
+        padding: 12px 10px;
       }
       .metric {
         min-height: 63px;
@@ -2033,19 +2033,19 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
         mask-image: linear-gradient(45deg, transparent 10%, black 60%);
       }
       [data-stat="reach"] .symbol {
-        width: min(75%, 90px);
-        right: -4%;
-        top: 35%;
-      }
-      [data-stat="ship"] .symbol {
-        width: min(65%, 80px);
-        right: 0;
+        width: min(68%, 80px);
+        right: 2%;
         top: 28%;
       }
+      [data-stat="ship"] .symbol {
+        width: min(63%, 74px);
+        right: 3%;
+        top: 25%;
+      }
       [data-stat="years"] .symbol {
-        width: min(74%, 90px);
-        right: -3%;
-        top: 30%;
+        width: min(68%, 80px);
+        right: 2%;
+        top: 26%;
       }
       @media (width <= 360px) {
         & > [data-stat] { padding: 6px; }
