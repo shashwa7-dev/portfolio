@@ -92,6 +92,23 @@
     radial-gradient(circle at 50% 46%, transparent var(--lens-clear), #4bb9a652 var(--lens-rim), #0d2929d4 65%, #101417fb 79%);
   box-shadow: var(--lens-rim-shadow, none);
 }
+.coverButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 84% 43% at 31% 1%, #f2fffb65, #cffff220 53%, transparent 100%),
+    linear-gradient(155deg, #d6fff51f, transparent 48%, #10252b38);
+  opacity: .82;
+}
+.play,
+.track { z-index: 1; }
+.pill:has(:focus-visible) .coverButton::after { opacity: .26; }
+@media (hover: hover) {
+  .pill:hover .coverButton::after { opacity: .26; }
+}
 .pill[data-playing] .play { opacity: 0; }
 .pill[data-playing]:is(:hover, :has(:focus-visible)) .play { opacity: 1; }
 .volumeControl {
@@ -168,5 +185,6 @@
   }
   .pill:focus-within .track { display: block; }
   .pill:focus-within .play { --play-disc: #181218d9; }
+  .pill:focus-within .coverButton::after { opacity: .26; }
   .pill:focus-within .volumeControl { opacity: 1; pointer-events: auto; }
 }
