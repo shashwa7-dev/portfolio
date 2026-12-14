@@ -1347,6 +1347,7 @@ table {
     position: absolute;
     inset: -6px;
     z-index: -1;
+    opacity: 0.65;
     filter: blur(clamp(1.25px, 0.16vw, 2.5px));
     background:
       linear-gradient(180deg, transparent, rgb(1 10 16 / 60%) 50%, rgb(1 10 16 / 90%)),
@@ -2118,6 +2119,39 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
   }
 }
 
+@layer components {
+  .truffy-glass {
+    background:
+      radial-gradient(ellipse 42% 24% at 35% 13%, white, transparent),
+      radial-gradient(circle at 63% 76%, rgb(142 224 207 / 35%), transparent 54%),
+      linear-gradient(145deg, #ffffffed, #d6e4e3a6 60%, #ffffffcf);
+    -webkit-backdrop-filter: blur(12px) saturate(170%);
+    backdrop-filter: blur(12px) saturate(170%);
+    box-shadow:
+      inset 0 1px 1px 1px white,
+      inset 0 -2px 3px rgb(255 255 255 / 85%),
+      inset 0 -5px 9px rgb(36 88 83 / 26%),
+      0 0 0 1px rgb(29 63 61 / 18%),
+      0 3px 6px rgb(0 0 0 / 12%),
+      0 10px 24px -6px rgb(0 0 0 / 24%);
+  }
+  .truffy-glass::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: inherit;
+    box-shadow: inset -1px -1px 1px rgb(255 255 255 / 75%);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .truffy-glass {
+      background: white;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
 /* ── Homepage sections ──────────────────────────────────────────────────────
    The sections below the first screen (components/home/HomeSection.tsx).
    From 1024px each is a two-cell row on the hero's L1 (HERO.spine, held
@@ -2133,6 +2167,9 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
    titles. */
 @layer components {
   .home-section {
+    --fs-meta: 0.75rem;
+    --fs-body: 1rem;
+    --fs-row: clamp(1.125rem, 5vw, 1.25rem);
     border-top: 1px solid var(--line);
   }
   .home-section-label {
@@ -2140,11 +2177,11 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
     flex-direction: column;
     justify-content: space-between;
     gap: var(--s-2);
-    padding: var(--s-4) var(--phone-side) 0;
+    padding: var(--s-5) var(--phone-side) 0;
   }
   .home-section-body {
     min-width: 0;
-    padding: var(--s-3) var(--phone-side) var(--s-6);
+    padding: var(--s-4) var(--phone-side) var(--s-6);
   }
   /* The section's number: metadata, so mono at the meta size, not the dot face. */
   .section-no-mono {
@@ -2171,17 +2208,21 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
 
   @media (width >= 1024px) {
     .home-section {
+      --fs-meta: 0.8125rem;
+      --fs-row: clamp(1.25rem, 1rem + 0.45vw, 1.5rem);
+      --fs-body: clamp(1rem, 0.875rem + 0.22vw, 1.125rem);
+      --section-inset: clamp(var(--s-5), 4vw, var(--s-6));
       display: grid;
       grid-template-columns: 30.3% minmax(0, 1fr);
     }
     .home-section-label {
       min-height: 220px;
       gap: var(--s-5);
-      padding: var(--s-4) var(--pad) var(--s-6);
+      padding: var(--section-inset) var(--pad);
       border-right: 1px solid var(--line);
     }
     .home-section-body {
-      padding: var(--s-4) var(--s-5) var(--s-6);
+      padding: var(--section-inset) var(--s-5);
     }
   }
 }

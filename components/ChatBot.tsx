@@ -408,13 +408,8 @@ const S7Bot = () => {
             ref={fabRef}
             onClick={() => setIsOpen(true)}
             aria-label="Chat with Truffy"
-            className="group fixed bottom-4 right-4 max-md:bottom-[4.5rem] max-md:right-2.5 h-14 w-14 rounded-full bg-white p-1 shadow-lg ring-2 ring-foreground/30 ring-offset-2 ring-offset-background transition-shadow duration-base ease-out hover:ring-foreground/60"
+            className="truffy-glass fixed bottom-4 right-4 max-md:bottom-[4.5rem] max-md:right-2.5 size-14 rounded-full p-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
           >
-            {/* Truffy's face, alive: it watches the cursor, blinks, squints
-                when you come close and dozes off if you leave it alone. The
-                head is this button, white in every theme so the ink face
-                reads on a dark page too; the ring holds it off the page the
-                way it held the old app tile. Decorative: the label names it. */}
             <TruffyFace chat="closed" />
           </motion.button>
         )}

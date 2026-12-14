@@ -26,13 +26,13 @@ function StackRow({ group, label, idPrefix = "stack" }: { group: StackGroup; lab
       aria-labelledby={id}
       className="grid items-start gap-(--s-1) lg:grid-cols-[6rem_minmax(0,1fr)] lg:gap-(--s-2)"
     >
-      {/* pt-1.5 sets the label on the 30px chips' text line. */}
+      {/* pt-1.5 sets the label on the 32px chips' text line. */}
       <span id={id} className="font-mono text-meta text-subtle lg:pt-1.5">
         {label}
       </span>
-      <div className="flex flex-wrap gap-(--s-1)">
+      <div className="flex flex-wrap gap-2.5">
         {currently.stack[group].map((name) => (
-          <StackIcon key={name} name={name} size={12} className="h-7.5" />
+          <StackIcon key={name} name={name} size={14} className="h-8 text-sm" />
         ))}
       </div>
     </div>
@@ -54,7 +54,7 @@ export default function CurrentlySection() {
     <HomeSection id="currently" title="Currently" count={`${total} tools`}>
       {/* A flex gap, not space-y: the rows hidden on either side of 1024px
           must leave no margin behind. */}
-      <div className="flex flex-col gap-(--s-3)">
+      <div className="flex flex-col gap-(--s-4)">
         {GROUPS.map(({ group, label }) => (
           <div key={group} className={FOLDED.includes(group) ? "max-lg:hidden" : undefined}>
             <StackRow group={group} label={label} />
