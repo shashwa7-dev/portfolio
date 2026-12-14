@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 const css = readFileSync("app/globals.css", "utf8");
 const photo = css.match(/\[data-cell="lede"\]::before\s*\{([^}]+)\}/)![1];
 
-it("keeps the race image behind the intro copy only", () => {
+it("keeps the race photo behind the intro copy only", () => {
   expect(photo).toContain('url("/home/backdrop-race.webp")');
   expect(existsSync("public/home/backdrop-race.webp")).toBe(true);
   expect(css.match(/backdrop-race\.webp/g)).toHaveLength(1);

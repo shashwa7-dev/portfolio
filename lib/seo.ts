@@ -26,7 +26,7 @@ export function ogUrl(p: {
   /** Reading time, date or project details for the byline. */
   meta?: string;
 }) {
-  const q = new URLSearchParams({ v: "7" });
+  const q = new URLSearchParams({ v: "8" });
   q.set("title", p.title);
   if (p.subtitle) q.set("subtitle", p.subtitle);
   if (p.type) q.set("type", p.type);
