@@ -141,6 +141,16 @@ export default function SiteMusic({ onActivate }: { onActivate: () => void }) {
               <small>{state === "error" ? "Unavailable · Retry" : artist}</small>
             </span>
           </button>
+          {state === "error" && (
+            <a
+              href={`https://www.youtube.com/watch?v=${videoId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-2 text-xs text-white hover:underline"
+            >
+              Open on YouTube
+            </a>
+          )}
           <label className={styles.volumeControl} data-stop={volumeStep}>
             <span className={styles.volumeRuler}>
               <span className={styles.volumeTicks} aria-hidden>
