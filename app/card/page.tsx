@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Container from "@/components/layout/Container";
@@ -86,7 +87,8 @@ export default async function CardPage() {
   const origin = city && country ? `${city}, ${country}` : country;
 
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
+    <main className="py-page">
+      <Breadcrumbs trail={[{ name: "Souvenir card", path: "card" }]} />
       <Container width="reading">
         {/* The fan sits with the title rather than above or below it, so the
             page opens by showing what it is offering instead of only naming
@@ -94,7 +96,7 @@ export default async function CardPage() {
             two lines and the fan drops beneath it rather than squeezing the
             words into three. */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <h1 className="text-3xl font-semibold tracking-tighter text-foreground">
+          <h1 className="text-foreground text-lg font-semibold">
             Mint your souvenir card
           </h1>
           <CardFan w={26} />

@@ -19,11 +19,8 @@ export default function Container({
     <Tag
       id={id}
       className={cn(
-        "mx-auto w-full px-6",
-        // Through the token, not a literal: the measure lives in one place
-        // (`--measure` in app/globals.css), so every reading column and the
-        // band gutters derived from it stay in step.
-        width === "reading" ? "max-w-(--measure)" : "max-w-[1080px]",
+        "mx-auto w-full px-gutter",
+        width === "reading" ? "max-w-reading" : "max-w-[1080px]",
         className
       )}
     >

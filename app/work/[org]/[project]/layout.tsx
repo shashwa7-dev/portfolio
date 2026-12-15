@@ -1,10 +1,9 @@
 import { getOrganization, getProjectFromOrg } from "@/lib/workData";
-import { breadcrumbLd, ogUrl } from "@/lib/seo";
+import { ogUrl } from "@/lib/seo";
 import { baseUrl } from "@/app/sitemap";
 
 /**
- * Carries this route's server-only metadata: the breadcrumb JSON-LD, and the
- * page metadata including its OG card.
+ * Carries this route's server-only metadata: the page title and OG card.
  *
  * It predates the page becoming a server component: the page used to be a
  * client one, which cannot export `generateMetadata`. The page could carry
@@ -44,39 +43,6 @@ export async function generateMetadata(
   };
 }
 
-export default async function WorkProjectLayout(
-  props: {
-    children: React.ReactNode;
-    params: Promise<{ org: string; project: string }>;
-  }
-) {
-  const params = await props.params;
-
-  const {
-    children
-  } = props;
-
-  const org = getOrganization(params.org);
-  const project = getProjectFromOrg(params.org, params.project);
-
-  return (
-    <>
-      {org && project && (
-        <script
-          type="application/ld+json"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
-              breadcrumbLd([
-                { name: "Home", path: "" },
-                { name: org.name, path: `work/${org.slug}` },
-                { name: project.title, path: `work/${org.slug}/${project.slug}` },
-              ])
-            ),
-          }}
-        />
-      )}
-      {children}
-    </>
-  );
+export default function WorkProjectLayout({ children }: { children: React.ReactNode }) {
+  return children;
 }

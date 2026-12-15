@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -373,7 +374,13 @@ function ComparisonTable() {
 
 export default function SwoopyPage() {
   return (
-    <main className="pt-8 pb-8 md:pt-12 md:pb-12">
+    <main className="py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Projects", path: "projects" },
+          { name: "Swoopy", path: "swoopy" },
+        ]}
+      />
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -391,7 +398,7 @@ export default function SwoopyPage() {
           className="mx-auto mb-5 rounded-2xl border border-border bg-card p-2"
         />
         <Label>Free Chrome extension</Label>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tighter text-foreground md:text-4xl">
+        <h1 className="mt-caption text-foreground text-lg font-semibold">
           Swoopy fetches the images Chrome won&apos;t.
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
@@ -449,12 +456,12 @@ export default function SwoopyPage() {
 
       {/* Extras */}
       <Section label="What else it does" title="A full image toolkit, one right-click away">
-        <div className="space-y-12">
+        <div className="space-y-section">
           {features.map((f, i) => (
             <div key={f.title} className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
               <div className={i % 2 === 1 ? "md:order-2" : undefined}>
                 <f.icon size={24} className="text-foreground" aria-hidden />
-                <h3 className="mt-3 text-xl font-semibold text-foreground">{f.title}</h3>
+                <h3 className="mt-3 text-foreground text-base font-medium">{f.title}</h3>
                 <p className="mt-2 text-muted-foreground">{f.body}</p>
               </div>
               <div className="flex justify-center rounded-lg border border-border bg-muted px-6 pt-6">
@@ -479,7 +486,7 @@ export default function SwoopyPage() {
         action={<Link href="/swoopy/changelog" className={`text-sm ${linkClass}`}>Version history</Link>}
       >
         <p className="-mt-4 mb-4 text-muted-foreground">{releases[0].summary}</p>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground marker:text-subtle">
+        <ul className="list-disc space-y-1.5 pl-5 text-base text-muted-foreground marker:text-subtle">
           {releases[0].groups[0].items.slice(0, 5).map((it) => (
             <li key={it}>{it}</li>
           ))}

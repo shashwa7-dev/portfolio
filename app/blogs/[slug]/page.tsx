@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { tocFromMdx } from "@/lib/toc";
 import { readingTime } from "@/lib/readingTime";
 import { formatDate, getBlogPosts } from "../utils";
 import { baseUrl } from "@/app/sitemap";
-import { ogUrl, blogPostingLd, breadcrumbLd } from "@/lib/seo";
+import { ogUrl, blogPostingLd } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
 import Container from "@/components/layout/Container";
 import CopyMarkdown from "@/components/common/CopyMarkdown";
@@ -96,32 +97,21 @@ export default async function Blog(props: any) {
   const toc = tocFromMdx(post.content);
 
   return (
-    <>
-      <Container
-        as="section"
-        width="reading"
-        className="relative pt-8 pb-8 md:pt-12 md:pb-12"
-      >
+    <main className="py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Blog", path: "blogs" },
+          { name: post.metadata.title, path: `blogs/${post.slug}` },
+        ]}
+      />
+      <Container width="reading" className="relative">
         <script
           type="application/ld+json"
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLd(post)) }}
         />
-        <script
-          type="application/ld+json"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
-              breadcrumbLd([
-                { name: "Home", path: "" },
-                { name: "Blog", path: "blogs" },
-                { name: post.metadata.title, path: `blogs/${post.slug}` },
-              ])
-            ),
-          }}
-        />
-        <h1 className="title  text-2xl font-sans">{post.metadata.title}</h1>
-        <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+        <h1 className="text-lg font-semibold text-balance">{post.metadata.title}</h1>
+        <div className="mt-caption flex items-center gap-2 font-sans text-xs text-muted-foreground">
           <span>{formatDate(post.metadata.publishedAt)}</span>
           <span aria-hidden className="text-border-strong">
             ·
@@ -136,22 +126,6 @@ export default async function Blog(props: any) {
           ))}
         </div>
 
-        {/* The header image, on the same 16/9 box the blog index draws it in, so
-            a post shows the reader the same crop twice rather than two different
-            framings of one picture.
-
-            `fill` inside a fixed ratio rather than intrinsic width and height,
-            because those would have to be hardcoded here and every future post's
-            art would then have to match this one's dimensions.
-
-            `priority`: on a post that has one, this is the largest thing above
-            the fold, so it is the LCP element and should not wait for the lazy
-            observer.
-
-            `alt=""`: the picture illustrates the title it sits under and adds
-            nothing a screen reader needs, and the alternative is inventing
-            description for someone else's artwork. Decorative is the honest
-            value. */}
         {post.metadata.image && (
           <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-lg border border-border bg-elevated">
             <Image
@@ -159,11 +133,7 @@ export default async function Blog(props: any) {
               alt=""
               fill
               priority
-              /* The reading container is max-w-[760px] with px-6, so the real
-                 content box is 712px, and below that breakpoint it is the
-                 viewport less the same 48px of gutter. Overstating this makes
-                 next/image serve the next bucket up for no benefit. */
-              sizes="(max-width: 760px) calc(100vw - 48px), 712px"
+              sizes="(max-width: 704px) calc(100vw - 36px), 660px"
               className="object-cover grayscale transition-[filter] duration-base ease-out hover:grayscale-0"
             />
           </div>
@@ -172,7 +142,7 @@ export default async function Blog(props: any) {
             rendered and costs no layout pass. It returns null on a post with no
             headings, which is why there is no guard here. */}
         <StickyScrollSpyTOC sections={toc} />
-        <article className="prose">
+        <article className="prose mt-heading">
           <CustomMDX source={post.content} />
         </article>
 
@@ -184,14 +154,14 @@ export default async function Blog(props: any) {
         {(newer || older) && (
           <nav
             aria-label="More posts"
-            className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
+            className="mt-section grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
           >
             {newer ? (
               <Link
                 href={`/blogs/${newer.slug}`}
                 className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 transition-colors duration-base ease-out hover:border-border-strong"
               >
-                <span className="flex items-center gap-1.5 font-label text-2xs uppercase tracking-label text-subtle">
+                <span className="flex items-center gap-1.5 font-sans text-xs text-subtle">
                   <ArrowLeft className="h-3 w-3" /> Newer
                 </span>
                 <span className="text-sm text-foreground">
@@ -207,7 +177,7 @@ export default async function Blog(props: any) {
                 href={`/blogs/${older.slug}`}
                 className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 text-right transition-colors duration-base ease-out hover:border-border-strong sm:col-start-2"
               >
-                <span className="flex items-center justify-end gap-1.5 font-label text-2xs uppercase tracking-label text-subtle">
+                <span className="flex items-center justify-end gap-1.5 font-sans text-xs text-subtle">
                   Older <ArrowRight className="h-3 w-3" />
                 </span>
                 <span className="text-sm text-foreground">
@@ -218,6 +188,6 @@ export default async function Blog(props: any) {
           </nav>
         )}
       </Container>
-    </>
+    </main>
   );
 }

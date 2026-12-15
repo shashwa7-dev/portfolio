@@ -1,8 +1,7 @@
-import Image from "next/image";
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
-import Section from "@/components/layout/Section";
 import RoasterPicker from "@/components/shelf/RoasterPicker";
 import GearTimeline from "@/components/shelf/GearTimeline";
 import { bookmarks } from "@/lib/bookmarks";
@@ -11,11 +10,11 @@ import OnRepeat from "@/components/shelf/OnRepeat";
 import { SpecList, SpecRow } from "@/components/shelf/SpecList";
 import { setup, scents } from "@/lib/everyday";
 import { baseUrl } from "@/app/sitemap";
-import { ogUrl, breadcrumbLd } from "@/lib/seo";
+import { ogUrl } from "@/lib/seo";
 
 const SHELF_OG = ogUrl({
   title: "Shelf",
-  subtitle: "Coffee, gear and links worth keeping.",
+  subtitle: "Coffee, gear and music.",
   type: "generic",
   label: "Shelf",
 });
@@ -23,12 +22,12 @@ const SHELF_OG = ogUrl({
 export const metadata = {
   title: "Shelf",
   description:
-    "Coffee I drink, the gear that got me here, and links worth keeping.",
+    "My coffee ratings, brewing gear, everyday setup and playlist.",
   alternates: { canonical: `${baseUrl}shelf` },
   openGraph: {
     title: "Shelf",
     description:
-      "Coffee I drink, the gear that got me here, and links worth keeping.",
+      "My coffee ratings, brewing gear, everyday setup and playlist.",
     url: `${baseUrl}shelf`,
     images: [{ url: SHELF_OG }],
   },
@@ -38,339 +37,105 @@ export const metadata = {
     card: "summary_large_image",
     title: "Shelf",
     description:
-      "Coffee I drink, the gear that got me here, and links worth keeping.",
+      "My coffee ratings, brewing gear, everyday setup and playlist.",
     images: [SHELF_OG],
   },
 };
 
-/**
- * The fan behind the roast link: light, medium, dark, tilted outward from the
- * middle so the group reads as a cluster rather than a row. Negative margins
- * overlap them; the middle one sits highest.
- */
-const BACKDROP_BEANS = [
-  { src: "/coffee/beans/light.webp", transform: "rotate(-14deg) translateY(6px)", overlap: 0 },
-  { src: "/coffee/beans/medium.webp", transform: "rotate(2deg) translateY(-4px)", overlap: -18 },
-  { src: "/coffee/beans/dark.webp", transform: "rotate(16deg) translateY(8px)", overlap: -18 },
-];
-
-/**
- * Bookmarks are parked while the list is rethought.
- *
- * A flag rather than a comment block or a deletion. Commented-out JSX stops
- * being type-checked and quietly rots against every refactor around it, and
- * deleting it means writing the section again. This keeps it compiling.
- */
 const SHOW_BOOKMARKS = false;
 
 export default async function ShelfPage() {
   const tracks = await getPlaylist();
 
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: "Shelf", path: "shelf" },
-            ])
-          ),
-        }}
-      />
+    <main className="py-page">
+      <Breadcrumbs trail={[{ name: "Shelf", path: "shelf" }]} />
 
-      {/* The page header. No bottom padding of its own: the first Section's
-          top padding is the gap, so the header sits one spacing step above
-          Coffee, the same step as between every section here and on the
-          homepage.
+      <Container width="reading">
+        <header className="mb-heading">
+          <h1 className="text-lg font-semibold">Shelf</h1>
+        </header>
 
-          The display size is the one in `docs/design-system.md`, matching
-          /blogs and /projects. */}
-      <Container width="reading" className="space-y-4">
-        <h1 className="text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight">
-          Things I&apos;m into
-        </h1>
-        <p className="max-w-[62ch] text-muted-foreground">
-          Coffee I drink, the gear that got me here, and what is on while I
-          work. Updated whenever there is something to add, which is the only
-          honest promise a page like this can make.
-        </p>
-      </Container>
-
-      <Section label="Coffee" title="What I drink" width="reading">
-        {/* The taste note sits above the picker, not below it. Underneath, it
-            moved every time someone switched to a roaster with a different
-            number of beans, which is a layout shift caused by nothing the
-            reader did on purpose. */}
-        <div className="mb-6 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            <span className="font-semibold text-foreground">
-              Where my taste sits.
-            </span>{" "}
-            Dark and medium-dark, chocolate and nut over fruit. I am not into
-            citrusy, high-acid profiles, so a light roast rarely makes it past
-            one bag. Read the dots against that rather than against a cupping
-            score: three means <em>not for me</em>, not <em>bad coffee</em>.
+        <section>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Coffee</h2>
+            <span className="inline-flex items-center gap-1.5 text-xs text-subtle">
+              <span aria-hidden className="size-1 rounded-full bg-signal" />
+              In rotation
+            </span>
+          </div>
+          <p className="mt-caption text-muted-foreground">
+            I like dark, chocolatey roasts with nutty notes. The ratings reflect my taste.
           </p>
-        </div>
+          <RoasterPicker />
+          <div className="mt-heading flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/coffee#roast-picker" className="home-link inline-flex items-center gap-1">
+              <span className="home-link-label">Pick a roast</span>
+              <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
+            </Link>
+            <Link href="/coffee" className="home-link inline-flex items-center gap-1">
+              <span className="home-link-label">How I got into coffee</span>
+              <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
+            </Link>
+          </div>
+        </section>
 
-        <p className="mb-6 max-w-[62ch] text-sm text-muted-foreground">
-          Pick one to see what I have had. A dot underneath means it is in
-          rotation right now.
-        </p>
+        <section className="mt-section">
+          <h2 className="mb-heading font-semibold">Coffee gear</h2>
+          <GearTimeline />
+        </section>
 
-        <RoasterPicker />
-
-        {/* The ratings above are mine, which is only useful once you know what
-            the roast words mean. This is the one thing on the coffee page a
-            reader can use rather than read, so it gets a link of its own rather
-            than being left at the bottom of a 3,000 word article. */}
-        <Link
-          href="/coffee#roast-picker"
-          className="group relative mt-6 block overflow-hidden rounded-2xl border border-border bg-card p-5 transition-colors duration-base ease-out hover:border-border-strong"
-        >
-          {/* The three beans as a backdrop, fanned light to dark left to
-              right, which is the same order the slider runs in. Held well back
-              so it reads as a texture on the card rather than as content: it is
-              decoration, and the sentence over it is the thing being sold.
-
-              Bled off the right edge on purpose: fully inside the card they
-              looked like three product shots that had been placed there rather
-              than a backdrop.
-
-              The arrow moved inline after the heading to make room. Parked at
-              the card's right edge it fought the fan for the same corner, and
-              moving the beans only changed which one it landed on.
-
-              Hidden below `sm`, where the sentence uses the full width and
-              there is no room for anything behind it. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -right-8 top-1/2 hidden -translate-y-1/2 items-center opacity-30 transition-opacity duration-base ease-out group-hover:opacity-40 sm:flex"
-          >
-            {BACKDROP_BEANS.map((b) => (
-              <Image
-                key={b.src}
-                src={b.src}
-                alt=""
-                width={240}
-                height={240}
-                sizes="88px"
-                className="h-20 w-20 object-contain md:h-[88px] md:w-[88px]"
-                style={{ transform: b.transform, marginLeft: b.overlap }}
-              />
+        <section className="mt-section">
+          <h2 className="mb-heading font-semibold">Everyday</h2>
+          <SpecList>
+            {setup.map((item) => (
+              <SpecRow key={item.name} label={item.role}>
+                {item.name}
+                {item.note && <p className="mt-caption text-muted-foreground">{item.note}</p>}
+              </SpecRow>
             ))}
-          </span>
+            {scents.map((scent) => (
+              <SpecRow key={scent.name} label="Scent">
+                {scent.name} <span className="text-muted-foreground">by {scent.house}</span>
+                <p className="mt-caption text-muted-foreground">{scent.note}</p>
+              </SpecRow>
+            ))}
+          </SpecList>
+        </section>
 
-          {/* `block`, because `max-width` does nothing on an inline box and the
-              description was running the full width of the card and straight
-              under the beans. */}
-          <span className="relative block max-w-[46ch]">
-            <span className="font-label text-2xs uppercase tracking-label text-subtle">
-              Not sure what to buy
-            </span>
-            <span className="mt-2 flex items-center gap-2 font-medium text-foreground">
-              Pick a roast, see what to brew with it
-              <ArrowRight
-                aria-hidden
-                className="h-4 w-4 shrink-0 text-subtle transition-transform duration-base ease-out group-hover:translate-x-0.5"
-              />
-            </span>
-            <span className="mt-1 block text-sm text-muted-foreground">
-              A slider from light to dark. Each one tells you how it tastes and
-              which methods suit it, including the ones to avoid.
-            </span>
-          </span>
-        </Link>
-
-        {/* A subheading rather than a section of its own. The roasters, the
-            gear and the long read are one subject, and giving each its own
-            numbered section spent three lots of section padding saying so. */}
-        <h3 className="mt-10 font-label text-2xs uppercase tracking-label text-subtle">
-          Gear, in the order I bought it
-        </h3>
-        <p className="mb-4 mt-1.5 max-w-[62ch] text-sm text-muted-foreground">
-          Each one solved the problem the last one left me with.
-        </p>
-        <GearTimeline />
-
-        <div className="mt-8">
-          <Link
-            href="/coffee"
-            className="group relative block overflow-hidden rounded-2xl border border-border bg-card"
-          >
-            <Image
-              src="/shelf/coffee-backdrop.webp"
-              alt=""
-              width={1600}
-              height={1067}
-              /* Without `sizes`, next/image builds an x-descriptor srcset off the
-                 `width` prop, so a 1x screen downloads the 1600w variant for a
-                 slot that never exceeds the reading container's 712px. */
-              sizes="(max-width: 760px) 100vw, 712px"
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 w-full select-none object-cover opacity-[0.13] grayscale transition-opacity duration-med ease-out group-hover:opacity-[0.2] dark:opacity-[0.08] dark:group-hover:opacity-[0.14]"
-            />
-            {/* The top padding is what makes this card tall, and it is doing a
-                job: the backdrop is anchored to the bottom edge, so the type has
-                to start far enough down to leave the drawing somewhere to be. A
-                phone has nothing like the width that illustration needs, though,
-                so holding a desktop-sized gap there spends most of the screen on
-                a picture nobody can make out. The gap scales with the viewport
-                instead of jumping at one breakpoint. */}
-            <div className="relative flex items-end justify-between gap-4 p-5 pt-10 sm:gap-6 sm:p-6 sm:pt-16 md:p-8 md:pt-24">
-              <div>
-                <p className="font-label text-2xs uppercase tracking-label text-subtle">
-                  Longer version
-                </p>
-                {/* Steps down on a phone rather than holding `text-xl`. At 20px
-                    this headline wrapped to three lines on a narrow screen, and
-                    three lines of heading over two lines of description reads as
-                    a paragraph with a large first sentence. */}
-                <p className="mt-1.5 text-lg font-semibold tracking-tight text-foreground sm:mt-2 sm:text-xl">
-                  How I got into coffee, and what I learnt
-                </p>
-                {/* The last clause goes on wider screens only. It is the joke,
-                    and a joke is the first thing to cut when the card has to fit
-                    in a phone. */}
-                <p className="mt-1 max-w-[46ch] text-sm text-muted-foreground sm:mt-1.5">
-                  Roast levels, grind size, portafilters, why a lever press works
-                  <span className="hidden sm:inline">
-                    , and why there is nothing wrong with instant
-                  </span>
-                  .
-                </p>
-              </div>
-              <ArrowRight className="mb-0.5 h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-base ease-out group-hover:translate-x-0.5 sm:mb-1" />
-            </div>
-          </Link>
-        </div>
-      </Section>
-
-
-
-      {/* Desk, scent and sound are one section, not three.
-
-          Three rows, two rows, and a strip of album art each used to carry a
-          band, a title and `py-10 md:py-14` of their own, which is roughly
-          200px of apparatus around 80px of content. Merged into a spec sheet
-          the labels survive as the key column, and the page stops clearing its
-          throat between every short list. */}
-      <Section
-        label="Everyday"
-        title="Desk, scent, sound"
-        width="reading"
-      >
-        <p className="mb-6 max-w-[62ch] text-sm text-muted-foreground">
-          What I work on, what I wear, and what is playing while I do. No
-          shopping links on any of it, on purpose.
-        </p>
-
-        <SpecList>
-          {setup.map((item) => (
-            <SpecRow key={item.name} label={item.role}>
-              <span className="block font-medium text-foreground">{item.name}</span>
-              {item.note && (
-                <span className="mt-1 block max-w-[58ch] text-sm text-muted-foreground">
-                  {item.note}
-                </span>
-              )}
-            </SpecRow>
-          ))}
-
-          {scents.map((s) => (
-            <SpecRow key={s.name} label="Scent">
-              <span className="block font-medium text-foreground">
-                {s.name}
-                <span className="ml-2 font-label text-2xs uppercase tracking-label text-subtle">
-                  {s.house}
-                </span>
-              </span>
-              <span className="mt-1 block max-w-[58ch] text-sm text-muted-foreground">
-                {s.note}
-              </span>
-            </SpecRow>
-          ))}
-
-          {/* Still conditional on the feed. YouTube is a third party, and a
-              playlist that is unreachable, emptied or made private should take
-              its row with it rather than leave a label over nothing. It is a
-              row now rather than a section, so losing it costs the page one
-              entry instead of a whole numbered part. */}
-          {tracks.length > 0 && (
-            <SpecRow label="On repeat">
-              <p className="mb-3 max-w-[58ch] text-sm text-muted-foreground">
-                What I have had on while working, cooking, or walking somewhere.
-                Press a sleeve for fifteen seconds of one.
-              </p>
-              <OnRepeat tracks={tracks} />
-              <a
-                href={PLAYLIST_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 font-label text-2xs uppercase tracking-label text-subtle transition-colors duration-fast ease-out hover:text-foreground"
-              >
-                The whole playlist
-                <ArrowUpRight className="h-3 w-3" />
+        {tracks.length > 0 && (
+          <section className="mt-section">
+            <div className="mb-heading flex items-baseline justify-between gap-3">
+              <h2 className="font-semibold">On repeat</h2>
+              <a href={PLAYLIST_URL} target="_blank" rel="noopener noreferrer" className="home-link inline-flex items-center gap-1 text-sm">
+                <span className="home-link-label">Full playlist</span>
+                <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
               </a>
-            </SpecRow>
-          )}
-        </SpecList>
-      </Section>
+            </div>
+            <OnRepeat tracks={tracks} />
+          </section>
+        )}
 
-      {/* Parked, not deleted. Flip SHOW_BOOKMARKS at the top of this file to
-          bring it back. It sits last so that hiding it leaves 01 to 04 running
-          in order, and restoring it appends 05 rather than reopening a gap in
-          the middle of the page. */}
-      {SHOW_BOOKMARKS && (
-        <Section label="Bookmarks" title="Worth keeping" width="reading">
-          <p className="mb-6 max-w-[62ch] text-sm text-muted-foreground">
-            Links I come back to. Every one carries a reason, or it does not go in.
-          </p>
+        {SHOW_BOOKMARKS && (
+          <section className="mt-section">
+            <h2 className="mb-heading font-semibold">Bookmarks</h2>
+            <ul className="space-y-entry">
+              {bookmarks.map((b) => (
+                <li key={b.url}>
+                  <a href={b.url} target="_blank" rel="noopener noreferrer" className="home-link inline-flex items-center gap-1">
+                    <span className="home-link-label">{b.title}</span>
+                    <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
+                  </a>
+                  <p className="mt-caption text-muted-foreground">{b.why}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-          {/* Plain text. A chip and a card around every link made three
-              bookmarks look like a product grid; the reason is the content, so
-              the reason gets the space. */}
-          {/* Twelve rows and thirteen rules, on a list whose every entry is a
-              bold link over a paragraph of prose. Whitespace was always doing
-              this job; the lines were just louder. */}
-          <ul className="space-y-6">
-            {bookmarks.map((b) => (
-              <li key={b.url}>
-                <a
-                  href={b.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-baseline gap-1.5 font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
-                >
-                  {b.title}
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 self-center text-subtle transition-transform duration-base ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
-                <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">
-                  {b.why}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      <Container width="reading" className="pt-12 md:pt-[3.65rem]">
-        <Link
-          href="/books"
-          className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5"
-        >
-          <span>
-            <span className="block font-label text-2xs uppercase tracking-label text-subtle">
-              Also on the shelf
-            </span>
-            <span className="mt-1.5 block font-medium text-foreground">
-              Books I&apos;m reading
-            </span>
-          </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-base ease-out group-hover:translate-x-0.5" />
+        <Link href="/books" className="home-link mt-section inline-flex items-center gap-1">
+          <span className="home-link-label">Books I’m reading</span>
+          <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
         </Link>
       </Container>
     </main>

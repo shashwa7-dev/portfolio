@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import CurrentlySection from "@/components/home/CurrentlySection";
-import Hero from "@/components/home/Hero";
-import ProjectsSection from "@/components/home/ProjectsSection";
-import QuestionsSection from "@/components/home/QuestionsSection";
-import SayHi from "@/components/home/SayHi";
-import WorkSection from "@/components/home/WorkSection";
-import WritingSection from "@/components/home/WritingSection";
+import ReadingHome from "@/components/home/ReadingHome";
 import ChatBotMount from "@/components/ChatBotMount";
 import { profilePageLd } from "@/lib/seo";
 import { baseUrl } from "./sitemap";
@@ -32,13 +26,7 @@ export default function Home() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageLd()) }}
       />
-      <Hero />
-      <WorkSection />
-      <WritingSection />
-      <CurrentlySection />
-      <ProjectsSection />
-      <QuestionsSection />
-      <SayHi />
+      <ReadingHome />
       <ChatBotMount />
     </main>
   );

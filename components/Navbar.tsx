@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import SiteMusic from "./SiteMusic";
 import { usePathname } from "next/navigation";
 import {
   EnvelopeSimple,
@@ -30,7 +31,7 @@ import { contactEmail, socialLinks } from "@/lib/siteLinks";
  * a phone, where there is no hover, a chevron button raises a card just above the
  * dock that lists them by name.
  *
- * Below 1280px, a page with chapters narrows this same dock to Home and an open
+ * Below 1280px, a page with chapters narrows this same dock to Home, music and an open
  * space on its left, where `MobileChapters` lays the chapter button. It stays
  * mounted across navigation, so the change is a real width transition rather
  * than a swap. The rules key off `.chapter-dock` in `app/globals.css`.
@@ -79,6 +80,7 @@ export default function Navbar() {
   const upcoming = nextTheme(theme);
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
 
   // The drawer closes on Escape, on a tap outside the dock, and on navigation.
@@ -127,7 +129,18 @@ export default function Navbar() {
             <span key={i} />
           ))}
         </div>
-        <div ref={dockRef} className="dock">
+        <div
+          ref={dockRef}
+          className="dock"
+          data-expanded={expanded || undefined}
+          onPointerOver={(event) => {
+            // Keep the player under the pointer when approached directly.
+            if (event.pointerType === "mouse" && (event.target as Element).closest(".dock-home, .dock-rest")) {
+              setExpanded(true);
+            }
+          }}
+          onPointerLeave={() => setExpanded(false)}
+        >
           {/* Phones and touch screens: a card raised just above the dock. */}
           <div id="dock-drawer" className="dock-drawer" inert={!drawerOpen}>
             <ul>
@@ -220,6 +233,7 @@ export default function Navbar() {
             </Tip>
               </div>
             </div>
+            <SiteMusic onActivate={() => setDrawerOpen(false)} />
           </nav>
         </div>
       </div>

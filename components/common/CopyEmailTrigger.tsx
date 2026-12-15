@@ -24,7 +24,11 @@ const ANNOUNCE_DELAY_MS = 50;
  * later copy works, so they can read it off the button. The accessible name is fixed and includes the
  * visible label (the address, or "Copy email"); the icons are decoration.
  */
-export default function CopyEmailTrigger({ children, ...slot }: Omit<ComponentProps<"button">, "onClick" | "type">) {
+export default function CopyEmailTrigger({
+  children,
+  showAddressOnFailure = true,
+  ...slot
+}: Omit<ComponentProps<"button">, "onClick" | "type"> & { showAddressOnFailure?: boolean }) {
   const [copied, setCopied] = useState(false);
   const [refused, setRefused] = useState(false);
   const [message, setMessage] = useState("");
@@ -65,7 +69,7 @@ export default function CopyEmailTrigger({ children, ...slot }: Omit<ComponentPr
   return (
     <>
       <button {...slot} type="button" onClick={onCopy} aria-label={`Copy email address ${contactEmail}`}>
-        {refused ? <span className="font-mono text-meta">{contactEmail}</span> : children}
+        {refused && showAddressOnFailure ? <span className="font-mono text-meta">{contactEmail}</span> : children}
         <IconSwap swapped={copied} from={<Copy aria-hidden />} to={<Check aria-hidden />} />
       </button>
       <span role="status" className="sr-only">

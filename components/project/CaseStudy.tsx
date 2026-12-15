@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import { ActiveBadge } from "@/components/common/ActiveBadge";
 import StackIcon, { type StackName } from "@/components/common/StackIcon";
@@ -10,7 +9,6 @@ import ProjectMedia from "@/components/project/ProjectMedia";
 export type CaseStudySection = { heading: string; body: string | string[] };
 
 type Props = {
-  back: { href: string; label: string };
   title: string;
   lede?: string;
   /** Work projects: the org, linked to its page. */
@@ -32,11 +30,10 @@ const toList = (body: string | string[]) => (Array.isArray(body) ? body : body ?
 
 /**
  * The one layout for a project page, shared by `/work/<org>/<project>` and
- * `/project/<slug>` so the two cannot drift apart: back link, title, lede, one
+ * `/project/<slug>` so the two cannot drift apart: title, lede, one
  * meta line, the media, then single-column sections and the stack.
  */
 export default function CaseStudy({
-  back,
   title,
   lede,
   org,
@@ -72,27 +69,19 @@ export default function CaseStudy({
   ];
 
   return (
-    <Container width="reading" className="space-y-8">
-      <Link href={back.href} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        <span>
-          <span className="sr-only">Back to </span>
-          {back.label}
-        </span>
-      </Link>
-
-      <header className="space-y-4">
-        <h1 className="text-[clamp(2.2rem,5vw,3rem)] font-medium leading-[1.03] tracking-tight">{title}</h1>
-        {lede && <p className="text-lg text-muted-foreground">{lede}</p>}
+    <Container width="reading" className="space-y-heading">
+      <header className="space-y-entry">
+        <h1 className="text-lg font-semibold">{title}</h1>
+        {lede && <p className="text-base text-muted-foreground">{lede}</p>}
         <MetaLine items={meta} />
       </header>
 
       <ProjectMedia thumbnail={media.thumbnail} preview={media.preview} title={title} />
 
-      <div className="space-y-9">
+      <div className="space-y-section">
         {filled.map((s) => (
           <section key={s.heading} className="space-y-3">
-            <h2 className="text-xl font-medium tracking-tight">{s.heading}</h2>
+            <h2 className="font-sans text-base font-semibold">{s.heading}</h2>
             {s.lines.length > 1 ? (
               <ul className="space-y-1.5">
                 {s.lines.map((line, i) => (
@@ -109,12 +98,12 @@ export default function CaseStudy({
         ))}
 
         {hasResults && results && (
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium tracking-tight">Results</h2>
+          <section className="space-y-heading">
+            <h2 className="font-sans text-base font-semibold">Results</h2>
             <div className="flex flex-wrap gap-x-10 gap-y-4">
               {results.map((r, i) => (
                 <div key={i}>
-                  <div className="text-2xl font-semibold text-foreground">{r.value}</div>
+                  <div className="text-lg font-semibold text-foreground">{r.value}</div>
                   <div className="text-xs text-subtle">{r.caption}</div>
                 </div>
               ))}
@@ -123,7 +112,7 @@ export default function CaseStudy({
         )}
 
         {filled.length === 0 && !hasResults && longDescription && (
-          <div className="space-y-4">
+          <div className="space-y-entry">
             {longDescription.split("\n\n").map((p, i) => (
               <p key={i} className="text-base text-muted-foreground">
                 {p}
@@ -134,7 +123,7 @@ export default function CaseStudy({
 
         {stack.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="font-label text-xs uppercase tracking-label text-subtle">Built with</span>
+            <span className="font-sans text-xs text-subtle">Built with</span>
             {/* Marks only, each named by a tooltip (and by its aria-label for screen readers). */}
             <div className="flex flex-wrap items-center gap-3">
               {stack.map((t) => (

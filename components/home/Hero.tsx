@@ -3,7 +3,7 @@ import HeroIndex from "@/components/home/HeroIndex";
 import HeroInteractions from "@/components/home/HeroInteractions";
 import Identity from "@/components/home/Identity";
 import Matrix from "@/components/home/Matrix";
-import Stats from "@/components/home/Stats";
+import Stats, { type StatsLayout } from "@/components/home/Stats";
 import Strip from "@/components/home/Strip";
 import Wordmark from "@/components/home/Wordmark";
 import { LEDE } from "@/lib/homepage/content";
@@ -13,7 +13,13 @@ import { location } from "@/lib/siteLinks";
 
 import { organizations } from "@/lib/workData";
 
-export default function Hero() {
+export default function Hero({
+  statsLayout,
+  localSectionLinks,
+}: {
+  statsLayout?: StatsLayout;
+  localSectionLinks?: boolean;
+} = {}) {
   // "Now" is the render time: the homepage is static and regenerated daily
   // (`revalidate` in app/page.tsx), so the matrix rolls over within a day.
   const timeline = buildTimeline({
@@ -22,27 +28,26 @@ export default function Hero() {
     now: new Date(),
     timeZone: location.timeZone,
   });
+  const minimal = statsLayout === "inline";
+  const Container = minimal ? "section" : HeroInteractions;
   return (
-    <HeroInteractions data-hero aria-label="Introduction" className="home-hero">
-      {/* The kitchen photo behind the whole first screen: decorative, masked
-          and placed by CSS from 1024px, under every cell. Four copies
-          stacked, blurriest at the bottom and the sharp one on top, so the
-          fading edges melt into soft focus (CSS masks crossfade them; the
-          copies are baked by npm run home:backdrop-blur). */}
-      <div aria-hidden className="home-backdrop">
-        {["-b3", "-b2", "-b1", ""].map((suffix) => (
-          // eslint-disable-next-line @next/next/no-img-element -- decorative CSS-masked backdrop, off the LCP path
-          <img
-            key={suffix}
-            src={`/home/backdrop-kitchen${suffix}.webp`}
-            alt=""
-            width={900}
-            height={1029}
-            loading="lazy"
-            decoding="async"
-          />
-        ))}
-      </div>
+    <Container data-hero aria-label="Introduction" className="home-hero">
+      {!minimal && (
+        <div aria-hidden className="home-backdrop">
+          {["-b3", "-b2", "-b1", ""].map((suffix) => (
+            // eslint-disable-next-line @next/next/no-img-element -- decorative CSS-masked backdrop, off the LCP path
+            <img
+              key={suffix}
+              src={`/home/backdrop-kitchen${suffix}.webp`}
+              alt=""
+              width={900}
+              height={1029}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+      )}
       <div data-cell="identity" data-badge-cell className="home-cell">
         <Identity />
       </div>
@@ -51,19 +56,22 @@ export default function Hero() {
         <p className="home-statement">{LEDE}</p>
       </div>
       <div data-cell="index" className="home-cell">
-        <HeroIndex />
+        <HeroIndex localSectionLinks={localSectionLinks} />
       </div>
 
-      <div data-cell="key" aria-hidden className="home-cell" />
+      {!minimal && <div data-cell="key" aria-hidden className="home-cell" />}
       <div data-cell="timeline" className="home-cell">
         <Matrix timeline={timeline} />
       </div>
-      <Stats timeline={timeline} />
-      <CoffeeInvite />
-
-      <div data-cell="strip" className="home-cell">
-        <Strip />
-      </div>
+      <Stats timeline={timeline} layout={statsLayout} />
+      {!minimal && (
+        <>
+          <CoffeeInvite />
+          <div data-cell="strip" className="home-cell">
+            <Strip />
+          </div>
+        </>
+      )}
 
       {/* Hides the global dock until the visitor is past 85% of this screen. */}
       <DockAway />
@@ -73,7 +81,7 @@ export default function Hero() {
           it back, mount it here, last, so its links follow the hero's in
           tab order: <div className="home-badge"><StarterPackMount
           variant="hang" /></div>. */}
-    </HeroInteractions>
+    </Container>
   );
 }
 

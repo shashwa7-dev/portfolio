@@ -55,14 +55,12 @@ export const metadata: Metadata = {
  */
 export default function Offcod8Page() {
   return (
-    // Not the `pt-8 md:pt-12 pb-8 md:pb-12` every other route carries: this
-    // page runs bare, with no navbar above it, so it sets its own padding.
-    <main data-bare className="py-10 md:py-16">
+    <main data-bare className="py-page">
       {/* No panel behind the letter. The words sit on the dimmed video the
           same way they would sit on the page, which is the version that still
           reads as a letter rather than as a card about one. The contrast it
           was providing moved to the scrim in `NowPlaying`. */}
-      <Container width="reading" className="space-y-12 md:space-y-16">
+      <Container width="reading" className="space-y-section">
         {/* The header.
 
             An AVIF source at 5504x3072, which is the first one on this page
@@ -132,11 +130,11 @@ export default function Offcod8Page() {
           <NowPlaying />
         </div>
 
-        <article className="space-y-6 text-lg leading-relaxed text-muted-foreground">
+        <article className="space-y-entry text-base leading-relaxed text-muted-foreground">
           {/* The greeting is the h1, and the letter says it again at the foot.
               That bookend is the writer's own move and the reason the heading
               is a sentence rather than a title. */}
-          <h1 className="text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight text-foreground">
+          <h1 className="text-foreground text-lg font-semibold">
             Thanks for dropping by.
           </h1>
 
@@ -165,7 +163,7 @@ export default function Offcod8Page() {
               sections below. They take the largest size on the page after the
               greeting, above even a section heading, because they are the
               sentences the paragraphs around them exist to arrive at. */}
-          <p className="py-2 text-2xl font-medium leading-snug tracking-tight text-foreground md:text-3xl">
+          <p className="py-2 text-lg font-medium text-foreground">
             What am I actually doing with my life?
           </p>
 
@@ -191,8 +189,8 @@ export default function Offcod8Page() {
               that the moment it is borrowed for emphasis. `space-y-6` on the
               article supplies the air above the rule, `pt-10` the air below,
               so the heading never needs to out-specify the stack it sits in. */}
-          <section className="space-y-6 border-t border-border pt-10">
-            <h2 className="text-xl font-medium tracking-tight text-foreground md:text-2xl">
+          <section className="space-y-entry pt-heading">
+            <h2 className="text-foreground font-dot text-base font-semibold">
               Before software, there was music.
             </h2>
 
@@ -254,7 +252,7 @@ export default function Offcod8Page() {
             {/* The sentence the section exists to arrive at, so it takes the
                 page's pivot size rather than the `<strong>` the draft put on
                 it. At this size the bold would be doing the same job twice. */}
-            <p className="py-2 text-2xl font-medium leading-snug tracking-tight text-foreground md:text-3xl">
+            <p className="py-2 text-lg font-medium text-foreground">
               It was being around people who cared deeply about something.
             </p>
 
@@ -292,8 +290,8 @@ export default function Offcod8Page() {
             </p>
           </section>
 
-          <section className="space-y-6 border-t border-border pt-10">
-            <h2 className="text-xl font-medium tracking-tight text-foreground md:text-2xl">
+          <section className="space-y-entry pt-heading">
+            <h2 className="text-foreground font-dot text-base font-semibold">
               Then came tech.
             </h2>
 
@@ -338,8 +336,8 @@ export default function Offcod8Page() {
             <p>And I&apos;m genuinely grateful for that chapter.</p>
           </section>
 
-          <section className="space-y-6 border-t border-border pt-10">
-            <h2 className="text-xl font-medium tracking-tight text-foreground md:text-2xl">
+          <section className="space-y-entry pt-heading">
+            <h2 className="text-foreground font-dot text-base font-semibold">
               But lately, I&apos;ve been thinking again.
             </h2>
 
@@ -397,8 +395,8 @@ export default function Offcod8Page() {
             </p>
           </section>
 
-          <section className="space-y-6 border-t border-border pt-10">
-            <h2 className="text-xl font-medium tracking-tight text-foreground md:text-2xl">
+          <section className="space-y-entry pt-heading">
+            <h2 className="text-foreground font-dot text-base font-semibold">
               And maybe that&apos;s what life is.
             </h2>
 
@@ -430,7 +428,7 @@ export default function Offcod8Page() {
 
             <p>Maybe those aren&apos;t just things happening along the way.</p>
 
-            <p className="py-2 text-2xl font-medium leading-snug tracking-tight text-foreground md:text-3xl">
+            <p className="py-2 text-lg font-medium text-foreground">
               Maybe they are the way.
             </p>
 
@@ -465,7 +463,7 @@ export default function Offcod8Page() {
               difficult life becomes,
             </p>
 
-            <p className="py-2 text-2xl font-medium leading-snug tracking-tight text-foreground md:text-3xl">
+            <p className="py-2 text-lg font-medium text-foreground">
               I&apos;m going to rise.
             </p>
 
@@ -478,10 +476,10 @@ export default function Offcod8Page() {
             <p>But I&apos;ll rise.</p>
           </section>
 
-          <section className="space-y-6 border-t border-border pt-10">
+          <section className="space-y-entry pt-heading">
             {/* The draft ended this heading on an em dash. A comma carries the
                 same lean into the line under it. */}
-            <h2 className="text-xl font-medium tracking-tight text-foreground md:text-2xl">
+            <h2 className="text-foreground font-dot text-base font-semibold">
               And for everything that has brought me here,
             </h2>
 
@@ -519,7 +517,7 @@ export default function Offcod8Page() {
             </p>
           </section>
 
-          <section className="space-y-6 border-t border-border pt-10">
+          <section className="space-y-entry pt-heading">
             <p>So, I don&apos;t really know what&apos;s next.</p>
 
             <p>
@@ -557,7 +555,7 @@ export default function Offcod8Page() {
                 rather than following a sentence. Sized in `em` for the same
                 reason the line is sized in two steps, so it grows with the
                 type at `md` without a second class to keep in sync. */}
-            <p className="py-2 text-2xl font-medium leading-snug tracking-tight text-foreground md:text-3xl">
+            <p className="py-2 text-lg font-medium text-foreground">
               I&apos;m excited to find out.{" "}
               <Smiley
                 aria-hidden="true"

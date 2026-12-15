@@ -7,17 +7,6 @@ import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 import { roasters, roasterInitials, type Bean } from "@/lib/coffee";
 
-/**
- * Roaster chips over a list of what I drank from whichever one is selected.
- *
- * The chips are a horizontally scrolling row rather than a grid of cards. A
- * grid grows a new row for every roaster added, and on a phone that pushed the
- * rest of the page down each time the list got longer. A row stays one row tall
- * at four roasters or fourteen, and scrolls sideways instead.
- *
- * This is the only interactive piece on the shelf, so it is the only client
- * component. Everything else on the route stays a server component.
- */
 export default function RoasterPicker() {
   const [active, setActive] = useState(roasters[0].slug);
   const current = roasters.find((r) => r.slug === active) ?? roasters[0];
@@ -43,14 +32,8 @@ export default function RoasterPicker() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* `-mx-6 px-6` lets the row bleed to the container edge while it scrolls,
-          so a chip is never visually clipped mid-way by the page gutter. */}
-      <div
-        role="tablist"
-        aria-label="Roasters"
-        className="-mx-6 flex gap-6 overflow-x-auto px-6 pb-3 pt-2 scrollbar-none [&::-webkit-scrollbar]:hidden"
-      >
+    <div className="mt-entry space-y-entry">
+      <div role="tablist" aria-label="Roasters" className="grid max-w-sm grid-cols-4 gap-1 sm:gap-4">
         {roasters.map((r, i) => {
           const selected = r.slug === active;
           return (
@@ -66,52 +49,19 @@ export default function RoasterPicker() {
               tabIndex={selected ? 0 : -1}
               onKeyDown={(e) => onKeyDown(e, i)}
               onClick={() => setActive(r.slug)}
-              className="flex w-20 shrink-0 flex-col items-center gap-2 text-center sm:w-24"
+              className="flex min-w-0 flex-col items-center gap-1 rounded-md pb-1 text-center"
             >
-              {/* A bag rather than a disc, because that is the thing you
-                  actually pick up in a shop. The pouch is one shared PNG with
-                  the roaster's mark printed onto its front face.
-
-                  The box matches the source file's ratio exactly. Any other
-                  ratio letterboxes the art, and every percentage below then
-                  stops describing the place on the bag it was measured
-                  against.
-
-                  Selection lives on this wrapper rather than on the bag and its
-                  printed mark separately, because the two have to move as one
-                  object: scaling the pouch while the logo held its size would
-                  break the registration those percentages exist to hold.
-
-                  The unselected bags step back to 0.95 rather than fading to
-                  0.4. At 0.4 they read as disabled, as though the other
-                  roasters were unavailable rather than simply not the one on
-                  show, and a row of four bags where three look switched off is
-                  a worse shelf than a row where three sit slightly further
-                  back.
-
-                  Scale, but only downward, and only on the inactive ones. This
-                  row is an `overflow-x-auto` scroller, so it clips in the block
-                  direction too: a chip that grew past its natural box got its
-                  top shaved, which is why selecting one has never lifted it.
-                  Shrinking the other three buys the same contrast and stays
-                  inside the box.
-
-                  The 0.95 opacity is doing almost nothing on its own, and is
-                  not meant to. The scale carries the state, and under it the
-                  label goes semibold and up to `text-foreground`, which is the
-                  part that still reads at a glance, at a distance, and with
-                  motion turned off. */}
               <span
                 className={cn(
-                  "relative block aspect-400/489 w-full transition-[opacity,transform] duration-base ease-out",
-                  selected ? "scale-100 opacity-100" : "scale-95 opacity-95"
+                  "relative block aspect-400/489 w-full max-w-16 transition-[opacity,transform] duration-base ease-out",
+                  selected ? "scale-100 opacity-100" : "scale-95 opacity-75 hover:opacity-100"
                 )}
               >
                 <Image
                   src="/shelf/pouch-flat.webp"
                   alt=""
                   fill
-                  sizes="(min-width: 640px) 96px, 80px"
+                  sizes="64px"
                   className="object-contain"
                 />
                 {/* Centred, because this bag is shot straight on rather than
@@ -156,7 +106,7 @@ export default function RoasterPicker() {
                          stays black in both. `text-background dark:text-foreground`
                          is the pair that means "near-white either way" in
                          these tokens. */
-                      className="font-label text-2xs text-background opacity-95 dark:text-foreground"
+                      className="text-xs text-background opacity-95 dark:text-foreground"
                     >
                       {roasterInitials(r.name)}
                     </span>
@@ -165,7 +115,7 @@ export default function RoasterPicker() {
               </span>
               <span
                 className={cn(
-                  "max-w-full truncate text-2xs",
+                  "text-xs",
                   selected ? "font-semibold text-foreground" : "text-subtle"
                 )}
               >
@@ -173,9 +123,10 @@ export default function RoasterPicker() {
               </span>
               {r.inRotation && (
                 <span
+                  role="img"
                   aria-label="In rotation"
                   title="In rotation"
-                  className="h-1 w-1 rounded-full bg-foreground"
+                  className="size-1 rounded-full bg-signal"
                 />
               )}
             </button>
@@ -191,35 +142,35 @@ export default function RoasterPicker() {
         role="tabpanel"
         aria-labelledby={`roaster-tab-${current.slug}`}
         tabIndex={0}
-        className="overflow-hidden rounded-2xl border border-border"
+        className="space-y-entry"
       >
-        {current.beans.map((bean, i) => (
-          <BeanRow key={bean.name} bean={bean} first={i === 0} />
+        {current.beans.map((bean) => (
+          <BeanRow key={bean.name} bean={bean} />
         ))}
       </div>
     </div>
   );
 }
 
-function BeanRow({ bean, first }: { bean: Bean; first: boolean }) {
+function BeanRow({ bean }: { bean: Bean }) {
   return (
-    <div className={cn("bg-card p-5", !first && "border-t border-border")}>
+    <div>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium text-foreground">{bean.name}</p>
-          <p className="mt-0.5 font-label text-2xs uppercase tracking-label text-subtle">
+          <p className="mt-caption text-xs text-subtle">
             {[bean.roast, bean.origin].filter(Boolean).join("  ·  ")}
           </p>
         </div>
         {bean.rating ? (
           <Rating value={bean.rating} />
         ) : (
-          <span className="shrink-0 pt-1 font-label text-2xs text-border-strong">
+          <span className="shrink-0 pt-1 text-xs text-subtle">
             not yet
           </span>
         )}
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">{bean.note}</p>
+      <p className="mt-caption text-base text-muted-foreground">{bean.note}</p>
       {bean.link && (
         <Link
           href={bean.link.href}

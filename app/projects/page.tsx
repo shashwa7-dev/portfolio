@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { sideProjects } from "@/lib/projectsData";
 import { baseUrl } from "@/app/sitemap";
 import Container from "@/components/layout/Container";
@@ -30,11 +31,12 @@ export const metadata = {
 
 export default function ProjectsPage() {
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
-      <Container width="reading" className="space-y-8">
-        <div className="space-y-2">
+    <main className="py-page">
+      <Breadcrumbs trail={[{ name: "Projects", path: "projects" }]} />
+      <Container width="reading" className="space-y-heading">
+        <div className="space-y-caption">
           <Label>Projects</Label>
-          <h1 className="text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight">
+          <h1 className="text-lg font-semibold">
             Everything I&apos;ve shipped
           </h1>
         </div>

@@ -167,7 +167,7 @@ export default function StackIcon({
         )}
       >
         {glyph || (
-          <span className="font-label text-2xs uppercase tracking-label">
+          <span className="font-sans text-xs">
             {label}
           </span>
         )}

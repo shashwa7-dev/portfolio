@@ -102,7 +102,7 @@ export default function RadioEditor() {
   return (
     <div>
       <p className="font-label text-2xs uppercase tracking-label text-subtle">Dev only</p>
-      <h1 className="mt-2 text-2xl font-semibold text-foreground">Vice FM editor</h1>
+      <h1 className="mt-2 text-foreground text-lg font-semibold">Vice FM editor</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         The first song is the theme and always plays first; the rest are shuffled. Changes are only written to
         track.ts when you press Save.

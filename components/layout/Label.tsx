@@ -10,7 +10,7 @@ export default function Label({
   return (
     <span
       className={cn(
-        "font-label text-xs uppercase tracking-label text-subtle",
+        "font-sans text-base font-normal text-muted-foreground",
         className
       )}
     >

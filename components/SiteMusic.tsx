@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play } from "@phosphor-icons/react/ssr";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createPlayer, primeYouTube, type YouTubePlayer } from "./common/youtube";
 
@@ -15,7 +16,10 @@ const coverStyle = {
   "--music-cover": `url(https://i.ytimg.com/vi/${videoId}/mqdefault.jpg)`,
 } as CSSProperties;
 
-export default function SiteMusic() {
+export default function SiteMusic({ onActivate }: { onActivate: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<YouTubePlayer | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
@@ -25,6 +29,24 @@ export default function SiteMusic() {
   const label = `${active ? "Pause" : "Play"} ${track}`;
 
   useEffect(() => () => player.current?.destroy(), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (root.current?.contains(document.activeElement)) trigger.current?.focus();
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (state !== "loading") return;
@@ -72,62 +94,77 @@ export default function SiteMusic() {
     }
   }
 
+  const Icon = active ? Pause : Play;
+  const action = state === "error" ? "Retry music playback" : label;
+
   return (
-    <div className="site-music fixed top-[calc(1rem+env(safe-area-inset-top))] z-40 print:hidden">
-      <div
-        className={styles.pill}
-        style={coverStyle}
-        data-show-video={state === "playing" ? "" : undefined}
-        data-playing={state === "playing" ? "" : undefined}
+    <div
+      ref={root}
+      className="site-music relative shrink-0 print:hidden"
+      style={coverStyle}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && !root.current?.matches(":has(:focus-visible)")) setOpen(false);
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className="dock-btn"
+        aria-label={action}
+        aria-expanded={open}
+        aria-controls="dock-player"
+        onClick={() => {
+          onActivate();
+          setOpen(true);
+          toggle();
+        }}
       >
-        <div ref={host} aria-hidden />
-        <button
-          type="button"
-          className={styles.coverButton}
-          aria-label={state === "error" ? "Retry music playback" : label}
-          title={state === "error" ? "Music unavailable. Try again" : undefined}
-          onClick={(event) => {
-            if (window.matchMedia("(hover: none)").matches) event.currentTarget.focus();
-            toggle();
-          }}
-        >
-          <span className={styles.play} aria-hidden>
-            <svg viewBox="0 0 16 16">
-              {active ? (
-                <path d="M3 3h3v10H3zm7 0h3v10h-3z" />
-              ) : (
-                <path d="M4 2.8a.8.8 0 0 1 1.2-.7l8 5.1a.9.9 0 0 1 0 1.6l-8 5.1a.8.8 0 0 1-1.2-.7z" />
-              )}
-            </svg>
-          </span>
-          <span className={styles.track}>
-            <strong>{title}</strong>
-            <small>{artist}</small>
-          </span>
-        </button>
-        <label className={styles.volumeControl} data-stop={volumeStep}>
-          <span className={styles.volumeRuler}>
-            <span className={styles.volumeTicks} aria-hidden>
-              {ticks.map((tick) => <i key={tick} />)}
+        <span className={styles.disc}>
+          <Icon aria-hidden weight="fill" className="size-3.5" />
+        </span>
+      </button>
+      <div id="dock-player" className={styles.panel} inert={!open}>
+        <div className={styles.pill} data-show-video={state === "playing" ? "" : undefined}>
+          <div ref={host} aria-hidden />
+          <button type="button" className={styles.coverButton} aria-label={action} onClick={toggle}>
+            <span className={styles.play}>
+              <Icon aria-hidden weight="fill" className="size-3.5" />
             </span>
-            <input
-              type="range"
-              min={0}
-              max={volumeLevels.length - 1}
-              step={1}
-              value={volumeStep}
-              aria-label="Playback volume"
-              aria-valuetext={`${volumeLevels[volumeStep]} percent`}
-              onChange={(event) => {
-                const step = event.currentTarget.valueAsNumber;
-                volume.current = volumeLevels[step];
-                setVolumeStep(step);
-                player.current?.setVolume(volume.current);
-              }}
-            />
-          </span>
-          <span className={styles.volumeValue} aria-hidden>{volumeLevels[volumeStep]}%</span>
-        </label>
+            <span className={styles.track}>
+              <strong>{title}</strong>
+              <small>{state === "error" ? "Unavailable · Retry" : artist}</small>
+            </span>
+          </button>
+          <label className={styles.volumeControl} data-stop={volumeStep}>
+            <span className={styles.volumeRuler}>
+              <span className={styles.volumeTicks} aria-hidden>
+                {ticks.map((tick) => <i key={tick} />)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={volumeLevels.length - 1}
+                step={1}
+                value={volumeStep}
+                aria-label="Playback volume"
+                aria-valuetext={`${volumeLevels[volumeStep]} percent`}
+                onChange={(event) => {
+                  const step = event.currentTarget.valueAsNumber;
+                  volume.current = volumeLevels[step];
+                  setVolumeStep(step);
+                  player.current?.setVolume(volume.current);
+                }}
+              />
+            </span>
+            <span className={styles.volumeValue} aria-hidden>{volumeLevels[volumeStep]}%</span>
+          </label>
+        </div>
       </div>
     </div>
   );

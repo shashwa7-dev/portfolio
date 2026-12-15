@@ -91,7 +91,7 @@ export default function StickyScrollSpyTOC({
                 )}
               >
                 {/* The expanded width is capped to the gutter, not to the
-                    label. Both routes that use this set a 760px column, so at
+                    label. Both routes that use this set a 704px column, so at
                     the xl breakpoint there are 236px between the column and the
                     right edge; a wider panel would open on top of the text it
                     is indexing. 2xl has room for the whole label, so it gets

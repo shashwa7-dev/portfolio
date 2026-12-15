@@ -120,7 +120,7 @@ export const organizations: TOrganization[] = [
     // from the role title.
     skills: ["React", "TypeScript", "wagmi", "React Query", "Tailwind CSS", "Framer Motion"],
     workMode: "remote",
-    summary: "Sole frontend engineer on 9 AI and Web3 products for Coinbase, Polygon and Play AI.",
+    summary: "Built 9 AI and Web3 frontends.",
     description:
       "Four years building AI and Web3 products at Dehidden: the PlayAI product line, NFT launches with Coinbase × Polygon, Polygon Copilot, NFT Wrapped 2022 and Dehidden Quest at Web3Conf.",
     link: "https://x.com/playAInetwork",

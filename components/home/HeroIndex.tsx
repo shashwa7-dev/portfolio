@@ -10,7 +10,7 @@ import { organizations } from "@/lib/workData";
  * phone scale k, in the smaller sans step (the "Homepage grid" block in
  * app/globals.css lays it); from 1024px a column of 28–42px rows.
  */
-export default function HeroIndex() {
+export default function HeroIndex({ localSectionLinks }: { localSectionLinks?: boolean }) {
   const items = heroIndex({
     orgs: organizations.length,
     projects: sideProjects.length,
@@ -22,7 +22,7 @@ export default function HeroIndex() {
         {items.map((item) => (
           <li key={item.href}>
             <Link
-              href={item.href}
+              href={localSectionLinks && item.href.startsWith("/#") ? item.href.slice(1) : item.href}
               className="home-link flex items-center justify-between gap-(--s-2) text-ui lg:text-body"
             >
               <span className="home-link-label">{item.label}</span>

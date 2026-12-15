@@ -1,6 +1,5 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { baseUrl } from "@/app/sitemap";
 import Container from "@/components/layout/Container";
 import Label from "@/components/layout/Label";
@@ -23,21 +22,24 @@ export const metadata: Metadata = {
 
 export default function SwoopyChangelog() {
   return (
-    <main className="pt-8 pb-8 md:pt-12 md:pb-12">
+    <main className="py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Projects", path: "projects" },
+          { name: "Swoopy", path: "swoopy" },
+          { name: "Version history", path: "swoopy/changelog" },
+        ]}
+      />
       <Container width="reading">
-        <Link href="/swoopy" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground">
-          <ArrowLeft size={14} aria-hidden />
-          Swoopy
-        </Link>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tighter text-foreground md:text-4xl">Version history</h1>
+        <h1 className="text-foreground text-lg font-semibold">Version history</h1>
         <p className="mt-3 text-muted-foreground">{DESCRIPTION}</p>
 
-        <ol className="mt-10 space-y-12">
+        <ol className="mt-section space-y-section">
           {releases.map((r) => (
             <li key={r.version} id={`v${r.version}`} className="scroll-mt-16 md:grid md:grid-cols-[9rem_1fr] md:gap-8">
               <div className="mb-3 md:mb-0">
                 <p className="font-mono text-lg font-medium text-foreground">v{r.version}</p>
-                <p className="text-sm text-muted-foreground">{r.date}</p>
+                <p className="font-mono text-xs text-muted-foreground">{r.date}</p>
                 {r.status === "In review" && (
                   <span className="mt-2 inline-block rounded-sm border border-border px-2 py-0.5 font-mono text-2xs uppercase tracking-label text-subtle">
                     In review
@@ -49,7 +51,7 @@ export default function SwoopyChangelog() {
                 {r.groups.map((g) => (
                   <div key={g.title} className="mt-5">
                     <Label>{g.title}</Label>
-                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground marker:text-subtle">
+                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base text-muted-foreground marker:text-subtle">
                       {g.items.map((it) => (
                         <li key={it}>{it}</li>
                       ))}
