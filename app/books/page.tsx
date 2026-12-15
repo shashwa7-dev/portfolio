@@ -42,7 +42,7 @@ export default function BooksPage() {
           { name: "Books", path: "books" },
         ]}
       />
-      <Container width="reading" className="space-y-heading">
+      <Container width="reading" className="space-y-8">
         <div className="space-y-caption">
           <h1 className="text-lg font-semibold">Book Shelf</h1>
           <p className="text-muted-foreground">

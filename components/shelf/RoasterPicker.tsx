@@ -88,17 +88,7 @@ export default function RoasterPicker() {
                          so an SVG logo renders as nothing at all. Vector art
                          has nothing to gain from resizing anyway. */
                       unoptimized={r.logo.endsWith(".svg")}
-                      /* Flattened then inverted, which is how one colour gets
-                         printed on a dark bag. Greyscale first because
-                         inverting a colour logo reads as a photographic
-                         negative; taking the colour out leaves a clean white
-                         mark. The white bag wanted `brightness-0` for the
-                         mirror image of this reason. */
-                      /* A flat 95%, not a selection signal. It was never
-                         standing for state: a mark printed at full white on a
-                         near-black bag looks stuck on rather than printed.
-                         The wrapper above carries the state for both. */
-                      className="h-full w-full object-contain opacity-95 grayscale invert"
+                      className="h-full w-full rounded-sm bg-white object-contain"
                     />
                   ) : (
                     <span

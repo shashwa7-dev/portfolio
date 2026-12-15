@@ -1,3 +1,5 @@
+import BuiltWith from "@/components/common/BuiltWith";
+import { getSideProject } from "@/lib/projectsData";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -37,7 +39,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { siGooglechrome } from "simple-icons";
+import { siGooglechrome, siPeerlist } from "simple-icons";
 import { faqLd, ogUrl } from "@/lib/seo";
 import { releases } from "./releases";
 
@@ -404,6 +406,9 @@ export default function SwoopyPage() {
         <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
           That Instagram post. That Pinterest pin. That logo hiding in the code. If it&apos;s on your screen, right-click and Swoopy saves it, lets you export a lighter WebP, or breaks it down into colors you can use. Hover anything to see its font, or capture part of the page as a tidy image.
         </p>
+        <div className="mt-after-heading flex justify-center">
+          <BuiltWith stack={getSideProject("swoopy")?.stack.fe} />
+        </div>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <InstallButton />
           <Button asChild variant="outline">
@@ -426,7 +431,7 @@ export default function SwoopyPage() {
 
       {/* Why Swoopy */}
       <Section label="Why Swoopy" title={"\u201cSave image as\u201d only works on plain images"}>
-        <p className="-mt-4 mb-6 text-muted-foreground">
+        <p className="mb-5 text-reading text-muted-foreground">
           Chrome&apos;s menu only appears when you right-click a simple image file. Most images on modern sites aren&apos;t that simple.
         </p>
         <ComparisonTable />
@@ -434,7 +439,7 @@ export default function SwoopyPage() {
 
       {/* Real moments */}
       <Section id="moments" label="Real life, real saves" title="Moments where Swoopy just works">
-        <p className="-mt-4 mb-6 text-muted-foreground">
+        <p className="mb-5 text-reading text-muted-foreground">
           Eight times you&apos;d normally give up, take a blurry screenshot, or go digging in developer tools.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -456,7 +461,7 @@ export default function SwoopyPage() {
 
       {/* Extras */}
       <Section label="What else it does" title="A full image toolkit, one right-click away">
-        <div className="space-y-section">
+        <div className="space-y-article">
           {features.map((f, i) => (
             <div key={f.title} className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
               <div className={i % 2 === 1 ? "md:order-2" : undefined}>
@@ -485,7 +490,7 @@ export default function SwoopyPage() {
         title={`Version ${releases[0].version}`}
         action={<Link href="/swoopy/changelog" className={`text-sm ${linkClass}`}>Version history</Link>}
       >
-        <p className="-mt-4 mb-4 text-muted-foreground">{releases[0].summary}</p>
+        <p className="mb-5 text-reading text-muted-foreground">{releases[0].summary}</p>
         <ul className="list-disc space-y-1.5 pl-5 text-base text-muted-foreground marker:text-subtle">
           {releases[0].groups[0].items.slice(0, 5).map((it) => (
             <li key={it}>{it}</li>
@@ -571,14 +576,17 @@ export default function SwoopyPage() {
               className="h-10 w-auto"
             />
           </a>
-          <a href="https://peerlist.io/shashwa7/project/swoopy" target="_blank" rel="noopener noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://peerlist.io/api/v1/projects/embed/PRJH7B86QMJ8PB9AKIRMDPBDK6JLEL?showUpvote=true&theme=light"
-              alt="Swoopy on Peerlist"
-              height={40}
-              className="h-10 w-auto"
-            />
+          <a
+            href="https://peerlist.io/shashwa7/project/swoopy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-strong bg-card px-3 text-sm font-semibold"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current">
+              <path d={siPeerlist.path} />
+            </svg>
+            Peerlist
+            <ArrowUpRight size={14} aria-hidden />
           </a>
         </div>
       </Section>

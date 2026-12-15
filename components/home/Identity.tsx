@@ -23,7 +23,7 @@ export default function Identity() {
             width={18}
             height={18}
             loading="eager"
-            className="mr-2 inline-block size-4.5 rounded-full object-cover align-[-3px] ring-1 ring-line grayscale"
+            className="mr-2 inline-block size-4.5 rounded-full object-cover align-[-3px] ring-1 ring-line"
           />
           Shashwat Tripathi
         </h1>

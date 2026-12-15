@@ -107,7 +107,7 @@ export default async function BookPage(props: Props) {
           { name: book.name, path: `books/${book.slug}` },
         ]}
       />
-      <Container width="reading" className="space-y-section">
+      <Container width="reading" className="space-y-article">
         <header className="flex flex-col gap-6 md:flex-row md:items-start">
           <div className="relative aspect-2/3 w-28 shrink-0 overflow-hidden rounded-lg bg-elevated outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
             <Image src={book.cover} alt={book.name} fill className="object-cover" priority sizes="112px" />
@@ -116,7 +116,7 @@ export default async function BookPage(props: Props) {
           <div className="min-w-0 flex-1 space-y-3">
             <h1 className="text-foreground text-lg font-semibold">{book.name}</h1>
             {book.description && (
-              <p className="text-base leading-relaxed text-muted-foreground">{book.description}</p>
+              <p className="text-reading text-muted-foreground">{book.description}</p>
             )}
             <MetaLine
               items={[
@@ -134,8 +134,8 @@ export default async function BookPage(props: Props) {
         </header>
 
         {total > 0 && (
-          <section className="space-y-heading">
-            <h2 className="font-dot text-base font-semibold">Chapters</h2>
+          <section className="space-y-after-heading">
+            <h2 className="article-heading">Chapters</h2>
             <ol>
               {book.chapters.map((chapter, index) => (
                 <li key={chapter.id} className="flex items-baseline gap-3.5 py-1.5 text-base">

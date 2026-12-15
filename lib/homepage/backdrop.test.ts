@@ -24,11 +24,11 @@ function rule(selector: string): string {
 describe("the first screen's kitchen backdrop", () => {
   const sel = ".home-hero .home-backdrop {";
 
-  it("is drawn only from 1024px, static and grayscale", () => {
+  it("is drawn only from 1024px, static and in colour", () => {
     const r = rule(sel);
     const media = css.slice(0, css.indexOf(sel)).match(/@media [^{]+/g)!.at(-1);
     expect(media).toBe("@media (width >= 1024px) ");
-    expect(r).toContain("grayscale(1)");
+    expect(r).not.toContain("grayscale(");
     expect(r).toContain("mask-image");
     expect(r).toContain("pointer-events: none");
     expect(r).not.toMatch(/blur/);

@@ -171,7 +171,7 @@ export const diaries: TOrgDiary[] = [
           "Retention: a minting experience that lifted user retention by 50%.",
           "Partnership: shipped alongside the Coinbase and Polygon teams.",
         ],
-        impact: "1M+ users reached and 100K NFTs minted in the first 24 hours.",
+        impact: "1M+ users reached and 100K+ claims in the first 24 hours.",
         stack: ["react", "styledComponents", "wagmi"],
       },
       {

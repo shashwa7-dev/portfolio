@@ -41,7 +41,7 @@ export default function Page() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogLd(posts)) }}
       />
-      <Container width="reading" className="space-y-heading">
+      <Container width="reading" className="space-y-8">
         <h1 className="text-lg font-semibold">Blog</h1>
         <BlogPosts posts={posts} />
       </Container>

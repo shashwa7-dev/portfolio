@@ -590,28 +590,49 @@ a {
   @apply font-medium;
 }
 
-.prose img {
-  @apply m-0;
+/* Only siblings create space. The article wrapper sets its own gap from the header. */
+.prose {
+  @apply text-reading text-pretty text-foreground;
+}
+.prose > * + * {
+  @apply mt-paragraph;
+}
+.prose > * + :is(h1, h2) {
+  @apply mt-article;
+}
+.prose > * + :is(h3, h4) {
+  @apply mt-7;
+}
+.prose > :is(h1, h2, h3, h4) + * {
+  @apply mt-after-heading;
+}
+.prose > :is(h1, h2, h3, h4) {
+  @apply relative scroll-mt-20 font-sans text-reading font-semibold;
+}
+.prose > :is(ul, ol) > li + li {
+  @apply mt-1.5;
+}
+.prose > * + :is(pre, .table-scroll, blockquote),
+.prose > :is(pre, .table-scroll, blockquote) + p {
+  @apply mt-5;
+}
+.prose > * + :is(img, figure, video, p:has(> img:only-child)),
+.prose > :is(img, figure, video, p:has(> img:only-child)) + p {
+  @apply mt-8;
+}
+.prose > :is(h2, h3, h4) + :is(pre, .table-scroll, img, figure, video, p:has(> img:only-child)) {
+  @apply mt-4;
 }
 
-.prose p {
-  @apply my-entry text-foreground;
+@utility article-heading {
+  @apply flex items-center gap-4 text-reading font-semibold;
+  &::after {
+    content: "";
+    @apply h-px flex-1 bg-border;
+  }
 }
-
-.prose h1 {
-  @apply text-lg font-semibold mt-section mb-heading text-foreground;
-}
-
-.prose h2 {
-  @apply font-sans text-base font-semibold mt-section mb-heading text-foreground;
-}
-
-.prose h3 {
-  @apply text-base font-semibold mt-heading mb-caption text-foreground;
-}
-
-.prose h4 {
-  @apply text-base font-semibold mt-heading mb-caption text-foreground;
+.prose > h2 {
+  @apply article-heading;
 }
 
 .prose strong {
@@ -626,43 +647,22 @@ a {
   @apply list-decimal pl-6 text-foreground;
 }
 
-/* Tables in posts.
- *
- * These had no styling because GFM was never enabled on the blog MDX pipeline,
- * so a pipe table rendered as a run-on paragraph and no post ever contained
- * one. With `remark-gfm` wired up in `components/common/mdx.tsx`, real table
- * markup arrives here and needs rules.
- *
- * The wrapper scrolls rather than the page: a three-column table of numbers is
- * fine on a phone, but a wide one would otherwise push the whole article
- * sideways. `text-left` because every table here starts with a label column. */
-/* No margin here: the scroll wrapper owns it. `overflow-x` makes that wrapper
- * a block formatting context, so a margin on the table cannot collapse through
- * it and the two would stack to twice the block step. */
-.prose table {
-  @apply w-full border-collapse text-sm;
-}
-
-/* The scroll container the table used to be. */
+/* Keep wide tables inside the reading column on phones. */
 .prose .table-scroll {
-  @apply my-6 overflow-x-auto;
+  @apply overflow-x-auto;
 }
-
+.prose table {
+  @apply w-full border-collapse tabular-nums;
+}
+.prose :is(th, td) {
+  @apply border-b border-border py-2 pr-4 text-left align-top last:pr-0;
+}
 .prose th {
-  @apply border-b border-border py-2 pr-6 text-left font-semibold text-foreground;
-}
-
-.prose td {
-  @apply border-b border-border py-2 pr-6 text-left text-foreground;
+  @apply font-medium text-muted-foreground;
 }
 
 .prose tr:last-child td {
   @apply border-b-0;
-}
-
-.prose > :first-child {
-  margin-top: 1.25em !important;
-  margin-bottom: 1.25em !important;
 }
 
 pre::-webkit-scrollbar {
@@ -1442,7 +1442,7 @@ table {
        spine and the cell lines freely. z-index -1 inside the hero's own
        stacking context (isolation) puts it under every cell's content,
        hairline and the badge layer, and above nothing of the page's.
-       Grayscale, static, no live blur (the soft edges are baked copies,
+       Static, no live blur (the soft edges are baked copies,
        below). Three masks intersect: an ellipse strong
        around him that melts away up and to the right, a sideways fade that
        eases it to 30% once past the spine (L1, the --l1 variable: the stats and the
@@ -1460,7 +1460,6 @@ table {
       height: calc(var(--hero-h) * 0.9475);
       width: calc(var(--hero-h) * 0.9475 * 900 / 1029);
       aspect-ratio: 900 / 1029;
-      filter: grayscale(1);
       opacity: 0.9;
       pointer-events: none;
       -webkit-mask-image:

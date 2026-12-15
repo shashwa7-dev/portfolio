@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play } from "@phosphor-icons/react/ssr";
 import { useEffect, useRef, useState } from "react";
 
 export default function WorkPreviewVideo({
@@ -54,16 +55,12 @@ export default function WorkPreviewVideo({
     else void video.play().catch(() => {});
   }
 
+  const Icon = playing ? Pause : Play;
   return (
-    <button
-      type="button"
-      className="home-work-video block w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal"
-      aria-label={`${playing ? "Pause" : "Play"} ${title} preview`}
-      onClick={togglePlayback}
-    >
+    <>
       <video
         ref={videoRef}
-        className="block aspect-video w-full rounded-lg object-cover"
+        className="home-work-video block aspect-video w-full rounded-lg object-cover"
         src={src}
         poster={poster}
         aria-hidden
@@ -74,6 +71,14 @@ export default function WorkPreviewVideo({
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-    </button>
+      <button
+        type="button"
+        className="absolute bottom-2 left-2 z-10 grid size-7 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-signal"
+        aria-label={`${playing ? "Pause" : "Play"} ${title} preview`}
+        onClick={togglePlayback}
+      >
+        <Icon aria-hidden weight="fill" className="size-3.5" />
+      </button>
+    </>
   );
 }

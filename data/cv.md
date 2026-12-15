@@ -54,7 +54,7 @@ Sole frontend engineer for AI and Web3 products. Delivered for **Coinbase**,
 - **Owned frontend architecture and delivery for 9 production applications**,
   working directly with partner teams.
 - Engineered a [high-scale NFT minting platform](https://x.com/baseapp/status/1542327195174965248) with **Coinbase and Polygon** that
-  reached **1M+ users** and processed **100K mints in the first 24 hours**, with
+  reached **1M+ users** and processed **100K+ claims in the first 24 hours**, with
   a **50% increase in user retention** during minting.
 - Built [**Polygon Copilot**](https://polygon.technology/blog/introducing-copilot-your-ai-powered-guide-to-polygon-and-web3), a GPT-powered assistant for Web3 developers
   in the zkEVM ecosystem, with multi-persona sessions and in-chat minting.

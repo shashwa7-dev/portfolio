@@ -115,8 +115,13 @@ const config: Config = {
         heading: "clamp(22px, 2vw, 28px)",
         entry: "clamp(18px, 2vw, 24px)",
         caption: "2px",
+        // Long-form pages keep a tighter rhythm than homepage sections.
+        article: "2.5rem",
+        paragraph: "0.875rem",
+        "after-heading": "0.75rem",
       },
       fontSize: {
+        reading: ['0.875rem', { lineHeight: '1.5rem' }],
         '2xs': ['0.625rem',  { lineHeight: '1.4' }],   // 10px, mono labels
         xs:    ['0.75rem', { lineHeight: '1.45' }],    // 12px
         sm:    ['0.8125rem', { lineHeight: '1.55' }],  // 13px

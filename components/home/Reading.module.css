@@ -70,7 +70,6 @@
   min-height: clamp(136px, 44vw, 220px);
   background: url("/home/backdrop-kitchen.webp") center 69% / cover no-repeat;
   border-radius: 6px;
-  filter: saturate(0.7);
 }
 
 .base :global(.home-hero > [data-cell="lede"]) {
@@ -619,18 +618,6 @@
   aspect-ratio: 8 / 5;
   object-fit: cover;
   border-radius: 7px;
-}
-
-.base.reading .minimalSections :global(.home-work-video) {
-  display: block;
-  width: 100%;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.base.reading .minimalSections :global(.home-work-video:focus-visible) {
-  outline: 2px solid var(--signal);
-  outline-offset: 1px;
 }
 
 .base.reading .minimalSections :global(.home-work-previews .home-link-label) {

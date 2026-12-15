@@ -65,20 +65,8 @@ export const metadata = {
  * from the reference material, section headings inside each part, and a
  * subheading for the two places a section needs to break in half.
  *
- * All of it runs on one vertical scale, and every value below comes from it:
- *
- *   16  mt-4   between paragraphs
- *   24  my-6   a block set into the prose: aside, figure, table, list
- *   32  mt-8   a subheading, and the two blocks heavy enough to need the room
- *   48  mt-12  a section heading
- *   96  mt-16 + pt-8 over a rule, a part
- *
- * It was previously nine values between 16 and 112 with no relationship
- * between them, which is what made the gaps read as arbitrary: a section
- * heading sat at 56 and a subheading at 40, close enough that the two levels
- * looked like the same break rendered inconsistently, while both were large
- * enough to strand the text above them. The ladder here roughly doubles at
- * each step, so a reader can tell the levels apart by the space alone.
+ * Use the shared article spacing for prose and reserve the larger breaks
+ * with a top border for the parts of the guide.
  */
 /**
  * A drawn illustration, as opposed to the SVG diagrams in `CoffeeFigures`.
@@ -146,7 +134,7 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <h2
       id={id}
-      className="mt-section mb-heading scroll-mt-24 text-foreground font-dot text-base font-semibold"
+      className="article-heading mt-article mb-after-heading scroll-mt-24"
     >
       {children}
     </h2>
@@ -155,14 +143,14 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
 
 function H3({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mt-heading text-foreground text-base font-medium">
+    <h3 className="mt-7 text-foreground text-reading font-medium">
       {children}
     </h3>
   );
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="my-entry leading-relaxed text-foreground">{children}</p>;
+  return <p className="mt-paragraph text-reading text-foreground">{children}</p>;
 }
 
 function Strong({ children }: { children: React.ReactNode }) {
@@ -198,7 +186,7 @@ function GearLink({ slug, children }: { slug: string; children?: React.ReactNode
 function Aside({ children }: { children: React.ReactNode }) {
   return (
     <div className="my-6 border-l-2 border-border-strong pl-6">
-      <p className="text-base leading-relaxed text-muted-foreground">{children}</p>
+      <p className="text-reading text-muted-foreground">{children}</p>
     </div>
   );
 }
@@ -220,7 +208,7 @@ function Def({ term, children }: { term: React.ReactNode; children: React.ReactN
   return (
     <div className="border-b border-border py-4">
       <dt className="font-semibold tracking-tight text-foreground">{term}</dt>
-      <dd className="mt-1 text-base leading-relaxed text-muted-foreground">
+      <dd className="mt-1 text-reading text-muted-foreground">
         {children}
       </dd>
     </div>
@@ -306,13 +294,13 @@ export default function CoffeePage() {
 
       {/* The first heading after a part header sits at the block step, not the
           section step. The rule and the part title have already announced the
-          break, so a section heading adding its own 48 on top left the part
+          break, so a section heading adding its own 40 on top left the part
           label stranded above a gap it had just created. */}
-      <Container width="reading" className="[&>[data-part]+h2]:mt-6">
+      <Container width="reading" className="[&>[data-part]+h2]:mt-6 [&>h2+p]:mt-after-heading [&>h3+p]:mt-after-heading">
         <h1 className="text-lg font-semibold">
           How I got into coffee
         </h1>
-        <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-muted-foreground">
+        <p className="mt-after-heading text-reading text-muted-foreground">
           I drank instant coffee for most of my life and thought nothing of it.
           Café coffee always tasted different to mine, and I could never work
           out why. This is what happened when I went looking, and the handful of
@@ -1343,7 +1331,7 @@ export default function CoffeePage() {
         </div>
 
         <div className="mt-12 rounded-2xl border border-border bg-card p-6">
-          <p className="text-base leading-relaxed text-muted-foreground">
+          <p className="text-reading text-muted-foreground">
             Nearly all of this I picked up from{" "}
             <A href="https://www.youtube.com/@jameshoffmann">James Hoffmann</A>,
             who explains it far better and with actual measurements. If any of it

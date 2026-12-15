@@ -247,10 +247,6 @@ export default function OnRepeat({ tracks }: { tracks: Track[] }) {
 /**
  * The sleeve itself.
  *
- * Greyscale at rest like every other image on the site, and in full colour
- * while it is playing, which makes the row that is making noise the only
- * coloured thing on the page.
- *
  * It turns while it plays. That is a loop, which this site otherwise avoids,
  * and it earns the exception by reporting a state rather than decorating one:
  * it starts on a press, it stops fifteen seconds later, and it is the only
@@ -265,10 +261,7 @@ function Sleeve({ track, spinning }: { track: Track; spinning: boolean }) {
       alt=""
       fill
       sizes="44px"
-      className={cn(
-        "object-cover transition-[filter] duration-base ease-out",
-        spinning ? "animate-spin-record grayscale-0" : "grayscale"
-      )}
+      className={cn("object-cover", spinning && "animate-spin-record")}
     />
   );
 }

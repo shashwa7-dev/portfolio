@@ -127,7 +127,7 @@ export const organizations: TOrganization[] = [
     highlights: [
       "Led frontend development for 9+ production Web3 applications",
       "Built real-time AI chat streaming with DeFi workflow integrations",
-      "Engineered NFT platform handling 1M+ users, 100K mints day one",
+      "Engineered NFT platform handling 1M+ users, 100K+ claims day one",
       "Partnered with Coinbase, Polygon & Sentient on high-profile launches",
       "Created gamified onboarding engaging 2,000+ conference attendees",
     ],
@@ -202,12 +202,12 @@ export const organizations: TOrganization[] = [
         title: "Coinbase × Polygon NFT",
         shortTitle: "CB × Polygon NFT",
         featured: true,
-        metric: "100K mints · day one",
+        metric: "100K+ claims · day one",
         description:
-          "High-scale NFT minting platform for user onboarding to Web3. Collaboration with Coinbase, Polygon, and partners achieving 100K mints on day one.",
+          "High-scale NFT minting platform for user onboarding to Web3. Collaboration with Coinbase, Polygon, and partners achieving 100K+ claims on day one.",
         highlights: [
           "Engineered platform handling 1M+ users",
-          "100K NFTs minted in first 24 hours",
+          "100K+ claims in first 24 hours",
           "50% increase in user retention during minting",
           "Partnership with Coinbase and Polygon teams",
         ],

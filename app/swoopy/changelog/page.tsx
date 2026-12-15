@@ -34,7 +34,7 @@ export default function SwoopyChangelog() {
         <h1 className="text-foreground text-lg font-semibold">Version history</h1>
         <p className="mt-3 text-muted-foreground">{DESCRIPTION}</p>
 
-        <ol className="mt-section space-y-section">
+        <ol className="mt-article space-y-article">
           {releases.map((r) => (
             <li key={r.version} id={`v${r.version}`} className="scroll-mt-16 md:grid md:grid-cols-[9rem_1fr] md:gap-8">
               <div className="mb-3 md:mb-0">
@@ -47,11 +47,11 @@ export default function SwoopyChangelog() {
                 )}
               </div>
               <div>
-                <p className="text-base text-foreground">{r.summary}</p>
+                <p className="text-reading text-foreground">{r.summary}</p>
                 {r.groups.map((g) => (
                   <div key={g.title} className="mt-5">
                     <Label>{g.title}</Label>
-                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base text-muted-foreground marker:text-subtle">
+                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-reading text-muted-foreground marker:text-subtle">
                       {g.items.map((it) => (
                         <li key={it}>{it}</li>
                       ))}

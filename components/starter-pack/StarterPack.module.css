@@ -177,10 +177,6 @@
   position: absolute;
   top: 0;
   max-width: none;
-  /* The photo is black and white: the sharp figure and the strip's frosted
-     copy. The paper, veil and foil around it keep their
-     colour. Static, so it is drawn once, not every frame. */
-  filter: grayscale(1);
 }
 .tint,
 .foil,

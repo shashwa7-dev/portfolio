@@ -59,12 +59,12 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
           { name: org.name, path: `work/${org.slug}` },
         ]}
       />
-      <Container width="reading" className="space-y-section">
+      <Container width="reading" className="space-y-article">
         {/* ── Header ─────────────────────────────────────────────────
             Name, the intro, one meta line. The intro names the org's
             products, and each name links to its entry below, so the page
             needs no separate index (spec 2026-12-09-org-page-trim). */}
-        <header className="space-y-4">
+        <header className="space-y-after-heading">
           <div className="flex items-center gap-3">
             <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-elevated ring-1 ring-border">
               <Image src={org.logo} alt="" fill sizes="40px" className="object-cover" />
@@ -72,7 +72,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
             <h1 className="text-lg font-semibold">{org.name}</h1>
           </div>
           {org.description && (
-            <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground">
+            <p className="text-reading text-muted-foreground">
               {splitMentions(org.description, mentions).map((seg, i) =>
                 typeof seg === "string" ? (
                   seg
@@ -95,12 +95,12 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* Without a diary, the org's highlights, as plain text. */}
         {!diary && org.highlights.length > 0 && (
-          <section className="space-y-heading">
-            <h2 className="font-sans text-base font-semibold">Highlights</h2>
+          <section className="space-y-after-heading">
+            <h2 className="article-heading">Highlights</h2>
             <ul className="space-y-1.5">
               {org.highlights.map((h, i) => (
-                <li key={i} className="flex gap-2.5 text-base text-muted-foreground">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                <li key={i} className="flex gap-2.5 text-reading text-muted-foreground">
+                  <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
                   {h}
                 </li>
               ))}
@@ -110,9 +110,9 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* ── Projects ───────────────────────────────────────────────── */}
         {org.projects.length > 0 && (
-          <section className="space-y-heading">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-sans text-base font-semibold">Projects</h2>
+          <section className="space-y-after-heading">
+            <div className="flex items-center gap-4">
+              <h2 className="article-heading flex-1">Projects</h2>
               <span className="font-sans text-xs text-subtle">
                 {org.projects.length} shipped
               </span>
@@ -127,7 +127,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* ── Diary entries: each title is the entry's h2. ───────────── */}
         {diary && (
-          <ol id="diary" className="scroll-mt-16 space-y-section">
+          <ol id="diary" className="scroll-mt-16 space-y-article">
             {diary.featured.map((entry) => (
               <li key={entry.id} id={entry.id} className="scroll-mt-20">
                 <DiaryEntry entry={entry} />

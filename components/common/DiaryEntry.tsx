@@ -1,5 +1,5 @@
 import Image from "next/image";
-import StackIcon from "@/components/common/StackIcon";
+import BuiltWith from "./BuiltWith";
 import ProductMark from "@/components/common/ProductMark";
 import Label from "@/components/layout/Label";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
@@ -19,32 +19,26 @@ import type { TDiaryEntry, TDiaryMedia } from "@/lib/diaryData";
  */
 export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
   return (
-    <article className="space-y-entry">
-      <header className="space-y-caption">
+    <article className="space-y-paragraph">
+      <header className="space-y-after-heading">
         <div className="flex items-center gap-3">
           {entry.logo && <ProductMark src={entry.logo} size={32} />}
           <h2 className="text-foreground font-sans text-base font-semibold">{entry.title}</h2>
         </div>
-        <p className="text-base leading-relaxed text-muted-foreground">{entry.summary}</p>
+        <p className="text-reading text-muted-foreground">{entry.summary}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <MetaLine
             items={[entry.date, entry.link && <MetaLink key="live" href={entry.link} label="Live" />]}
           />
-          {entry.stack && entry.stack.length > 0 && (
-            <div className="flex items-center gap-2 text-subtle">
-              {entry.stack.map((name) => (
-                <StackIcon key={name} name={name} size={16} showLabel={false} showTooltip />
-              ))}
-            </div>
-          )}
+          <BuiltWith stack={entry.stack} />
         </div>
       </header>
 
       {entry.context && (
-        <p className="text-base leading-relaxed text-muted-foreground">{entry.context}</p>
+        <p className="text-reading text-muted-foreground">{entry.context}</p>
       )}
 
-      <dl className="space-y-3">
+      <dl className="space-y-paragraph">
         {entry.contributions.map((c, i) => {
           const [term, body] = splitTerm(c);
           return (
@@ -54,7 +48,7 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
               ) : (
                 <dt className="sr-only">Detail</dt>
               )}
-              <dd className={`text-base leading-relaxed text-muted-foreground ${term ? "" : "sm:col-span-2"}`}>
+              <dd className={`text-reading text-muted-foreground ${term ? "" : "sm:col-span-2"}`}>
                 {body}
               </dd>
             </div>
@@ -67,7 +61,7 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
           <Label>Impact</Label>
           <p className="text-balance text-base font-medium text-foreground">{entry.impact}</p>
           {entry.impactDetail && (
-            <p className="text-base leading-relaxed text-muted-foreground">{entry.impactDetail}</p>
+            <p className="text-reading text-muted-foreground">{entry.impactDetail}</p>
           )}
         </div>
       )}
