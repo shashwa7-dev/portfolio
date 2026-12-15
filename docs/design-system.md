@@ -45,7 +45,7 @@ The same block holds the timeline's dot colours (`--dot-off`, `--dot-span`, and 
 ### Rules
 
 - Always use semantic tokens, never raw hex or HSL literals in components.
-- The intro portrait and gallery thumbnails stay in colour. Logos (org, client, product marks) are always in colour, in both themes.
+- Keep images, thumbnails, artwork and logos in their original colours in both themes, including before hover.
 - The theme is the `data-theme` attribute on `<html>` (`light` or `dark`), applied on load by the inline script from `lib/theme.ts` and changed by the `useTheme` hook in `app/hooks/useTheme.tsx`; `.dark` is toggled alongside it for dark. The `:root` block is Paper light; `.dark` is Paper dark.
 - For opacity variants use Tailwind's slash notation: `bg-accent/15`, `decoration-accent/50`.
 
@@ -71,8 +71,12 @@ Use the tokens in `tailwind.config.ts` for page content. The homepage reads thes
 |---|---|---|
 | Reading column and footer | `max-w-reading px-gutter` | 704px including 18–32px gutters |
 | Page edges | `py-page` | 34–70px |
-| Between sections | `pt-section` or `space-y-section` | 64–100px |
-| Below headings | `mb-heading` | 22–28px |
+| Between homepage sections | `pt-section` or `space-y-section` | 64–100px |
+| Below homepage headings | `mb-heading` | 22–28px |
+| Article body | `text-reading` | 14px with 24px line height |
+| Between article sections | `mt-article` or `space-y-article` | 40px |
+| Heading to body | `mt-after-heading` or `space-y-after-heading` | 12px |
+| Between paragraphs | `mt-paragraph` or `space-y-paragraph` | 14px |
 | Between entries | `space-y-entry` | 18–24px |
 | Title to subtitle | `mt-caption` | 2px |
 | Section heading | `font-dot text-base font-semibold` | 14–15px |
@@ -137,7 +141,7 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 
 ### Base grid
 
-Tailwind's default 4px base unit. All spacing in the system uses multiples of 4.
+Use Tailwind’s default 4px scale for layout and the reading tokens above for long-form text.
 
 ### Previous homepage grid spacing scale
 

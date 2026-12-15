@@ -20,7 +20,7 @@ export default function WorkSection({ layout }: { layout?: "gallery" | "original
           className={gallery ? "mb-heading grid grid-cols-2 gap-3.5 text-base" : "home-work-previews"}
           aria-label="Selected case studies"
         >
-          <li>
+          <li className="relative">
             <GalleryFrame enabled={gallery} slug="sloosh" title="Sloosh">
               <WorkPreviewVideo
                 src="/projects/sloosh-preview.mp4"
@@ -28,7 +28,7 @@ export default function WorkSection({ layout }: { layout?: "gallery" | "original
                 title="Sloosh"
               />
             </GalleryFrame>
-            <Link href="/work/shopos#sloosh" className="home-link">
+            <Link href="/work/shopos#sloosh" className="home-link after:absolute after:inset-0">
               <span className="home-link-label">Sloosh</span>
             </Link>
           </li>

@@ -15,17 +15,16 @@ import { useMemo, useState } from "react";
  * gained: the overlay is what makes a wall of these read as a shelf rather than a
  * list with pictures.
  *
- * Four things differ from the original, all of them separate decisions rather
+ * Three things differ from the original, all of them separate decisions rather
  * than part of that experiment:
  *
  * 1. `rounded-md` rather than `rounded-lg`, matching the radius scale's step for
  *    elements this size.
- * 2. Greyscale until hover, like every other image surface in the app.
- * 3. The progress bar's `transition-[width]` now carries duration and easing
+ * 2. The progress bar's `transition-[width]` now carries duration and easing
  *    tokens. An arbitrary-value transition utility emits only
  *    `transition-property`, so with no duration the bar was snapping rather than
  *    animating and the class did nothing at all.
- * 4. `sizes` describes the real grid. It claimed `33vw` from when this was a
+ * 3. `sizes` describes the real grid. It claimed `33vw` from when this was a
  *    fixed three-column layout; the grid is now two up, three at sm and four at
  *    md, so that was over-fetching on wide screens.
  */
@@ -75,7 +74,7 @@ export default function Book({
         src={cover}
         alt={`Cover of ${name}`}
         fill
-        className="object-cover opacity-90 grayscale transition-[filter] duration-base ease-out group-hover:grayscale-0"
+        className="object-cover"
         sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, 180px"
         priority={false}
         onLoadingComplete={() => setLoaded(true)}

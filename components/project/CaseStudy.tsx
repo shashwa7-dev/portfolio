@@ -2,11 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import { ActiveBadge } from "@/components/common/ActiveBadge";
-import StackIcon, { type StackName } from "@/components/common/StackIcon";
+import BuiltWith from "@/components/common/BuiltWith";
+import type { StackName } from "@/components/common/StackIcon";
 import Container from "@/components/layout/Container";
+import TweetEmbed from "./TweetEmbed";
 import ProjectMedia from "@/components/project/ProjectMedia";
 
-export type CaseStudySection = { heading: string; body: string | string[] };
+export type CaseStudySection = { heading: string; body: string | string[]; detail?: React.ReactNode };
 
 type Props = {
   title: string;
@@ -23,6 +25,7 @@ type Props = {
   results?: { value: string; caption: string }[];
   /** Shown only when there are no sections and no results. */
   longDescription?: string;
+  tweetUrl?: string;
   stack: StackName[];
 };
 
@@ -31,7 +34,7 @@ const toList = (body: string | string[]) => (Array.isArray(body) ? body : body ?
 /**
  * The one layout for a project page, shared by `/work/<org>/<project>` and
  * `/project/<slug>` so the two cannot drift apart: title, lede, one
- * meta line, the media, then single-column sections and the stack.
+ * meta line and stack, then the media and single-column sections.
  */
 export default function CaseStudy({
   title,
@@ -45,15 +48,15 @@ export default function CaseStudy({
   sections,
   results,
   longDescription,
+  tweetUrl,
   stack,
 }: Props) {
-  const filled = sections.map((s) => ({ heading: s.heading, lines: toList(s.body) })).filter((s) => s.lines.length > 0);
+  const filled = sections.map((s) => ({ ...s, lines: toList(s.body) })).filter((s) => s.lines.length > 0);
   const hasResults = !!results && results.length > 0;
 
   const meta = [
     org && (
       <Link key="org" href={org.href} className="group inline-flex items-center gap-1.5 text-foreground">
-        {/* Logos stay in colour; only thumbnails are greyscale. */}
         <span className="relative h-4 w-4 shrink-0 overflow-hidden rounded-sm bg-elevated">
           <Image src={org.logo} alt="" fill sizes="16px" className="object-cover" />
         </span>
@@ -69,37 +72,39 @@ export default function CaseStudy({
   ];
 
   return (
-    <Container width="reading" className="space-y-heading">
-      <header className="space-y-entry">
+    <Container width="reading" className="space-y-article">
+      <header className="space-y-after-heading">
         <h1 className="text-lg font-semibold">{title}</h1>
-        {lede && <p className="text-base text-muted-foreground">{lede}</p>}
+        {lede && <p className="text-reading text-muted-foreground">{lede}</p>}
         <MetaLine items={meta} />
+        <BuiltWith stack={stack} />
       </header>
 
       <ProjectMedia thumbnail={media.thumbnail} preview={media.preview} title={title} />
 
-      <div className="space-y-section">
+      <div className="space-y-article">
         {filled.map((s) => (
-          <section key={s.heading} className="space-y-3">
-            <h2 className="font-sans text-base font-semibold">{s.heading}</h2>
+          <section key={s.heading} className="space-y-after-heading">
+            <h2 className="article-heading">{s.heading}</h2>
             {s.lines.length > 1 ? (
               <ul className="space-y-1.5">
                 {s.lines.map((line, i) => (
-                  <li key={i} className="flex gap-2.5 text-base text-muted-foreground">
-                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                  <li key={i} className="flex gap-2.5 text-reading text-muted-foreground">
+                    <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
                     {line}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="max-w-[62ch] text-base text-muted-foreground">{s.lines[0]}</p>
+              <p className="text-reading text-muted-foreground">{s.lines[0]}</p>
             )}
+            {s.detail}
           </section>
         ))}
 
         {hasResults && results && (
-          <section className="space-y-heading">
-            <h2 className="font-sans text-base font-semibold">Results</h2>
+          <section className="space-y-after-heading">
+            <h2 className="article-heading">Results</h2>
             <div className="flex flex-wrap gap-x-10 gap-y-4">
               {results.map((r, i) => (
                 <div key={i}>
@@ -112,26 +117,16 @@ export default function CaseStudy({
         )}
 
         {filled.length === 0 && !hasResults && longDescription && (
-          <div className="space-y-entry">
+          <div className="space-y-paragraph">
             {longDescription.split("\n\n").map((p, i) => (
-              <p key={i} className="text-base text-muted-foreground">
+              <p key={i} className="text-reading text-muted-foreground">
                 {p}
               </p>
             ))}
           </div>
         )}
 
-        {stack.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="font-sans text-xs text-subtle">Built with</span>
-            {/* Marks only, each named by a tooltip (and by its aria-label for screen readers). */}
-            <div className="flex flex-wrap items-center gap-3">
-              {stack.map((t) => (
-                <StackIcon key={t} name={t} size={18} showLabel={false} showTooltip />
-              ))}
-            </div>
-          </div>
-        )}
+        {tweetUrl && <TweetEmbed url={tweetUrl} />}
       </div>
     </Container>
   );

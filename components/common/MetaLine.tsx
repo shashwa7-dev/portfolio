@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
 /**
@@ -11,17 +11,14 @@ export function MetaLine({ items, className }: { items: ReactNode[]; className?:
   if (shown.length === 0) return null;
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground${className ? ` ${className}` : ""}`}
+      className={`flex flex-wrap items-center gap-x-5 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-sm text-muted-foreground${className ? ` ${className}` : ""}`}
     >
       {shown.map((item, i) => (
-        <Fragment key={i}>
-          {i > 0 && (
-            <span aria-hidden className="text-border-strong">
-              ·
-            </span>
-          )}
+        <span key={i} className="relative inline-flex items-center">
+          {/* A separator sits in the gap, so it disappears at the start of a wrapped line. */}
+          {i > 0 && <span aria-hidden className="absolute -left-2.5 -translate-x-1/2 text-border-strong">·</span>}
           {item}
-        </Fragment>
+        </span>
       ))}
     </div>
   );

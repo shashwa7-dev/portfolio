@@ -8,7 +8,7 @@ import { extendTailwindMerge } from "tailwind-merge"
  * one. Listed rather than imported, so the config stays out of the client
  * bundle; `lib/utils.test.ts` fails if a size in the config is missing here.
  */
-export const CUSTOM_TEXT_SIZES = ["meta", "ui", "body", "row", "title", "numeral"] as const
+export const CUSTOM_TEXT_SIZES = ["meta", "ui", "body", "reading", "row", "title", "numeral"] as const
 
 const twMerge = extendTailwindMerge({
   extend: { theme: { text: [...CUSTOM_TEXT_SIZES] } },

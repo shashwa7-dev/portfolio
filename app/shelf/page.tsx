@@ -52,7 +52,7 @@ export default async function ShelfPage() {
       <Breadcrumbs trail={[{ name: "Shelf", path: "shelf" }]} />
 
       <Container width="reading">
-        <header className="mb-heading">
+        <header className="mb-8">
           <h1 className="text-lg font-semibold">Shelf</h1>
         </header>
 
@@ -64,7 +64,7 @@ export default async function ShelfPage() {
               In rotation
             </span>
           </div>
-          <p className="mt-caption text-muted-foreground">
+          <p className="mt-after-heading text-reading text-muted-foreground">
             I like dark, chocolatey roasts with nutty notes. The ratings reflect my taste.
           </p>
           <RoasterPicker />
@@ -80,13 +80,13 @@ export default async function ShelfPage() {
           </div>
         </section>
 
-        <section className="mt-section">
-          <h2 className="mb-heading font-semibold">Coffee gear</h2>
+        <section className="mt-article">
+          <h2 className="mb-after-heading font-semibold">Coffee gear</h2>
           <GearTimeline />
         </section>
 
-        <section className="mt-section">
-          <h2 className="mb-heading font-semibold">Everyday</h2>
+        <section className="mt-article">
+          <h2 className="mb-after-heading font-semibold">Everyday</h2>
           <SpecList>
             {setup.map((item) => (
               <SpecRow key={item.name} label={item.role}>
@@ -104,8 +104,8 @@ export default async function ShelfPage() {
         </section>
 
         {tracks.length > 0 && (
-          <section className="mt-section">
-            <div className="mb-heading flex items-baseline justify-between gap-3">
+          <section className="mt-article">
+            <div className="mb-after-heading flex items-baseline justify-between gap-3">
               <h2 className="font-semibold">On repeat</h2>
               <a href={PLAYLIST_URL} target="_blank" rel="noopener noreferrer" className="home-link inline-flex items-center gap-1 text-sm">
                 <span className="home-link-label">Full playlist</span>
@@ -117,9 +117,9 @@ export default async function ShelfPage() {
         )}
 
         {SHOW_BOOKMARKS && (
-          <section className="mt-section">
-            <h2 className="mb-heading font-semibold">Bookmarks</h2>
-            <ul className="space-y-entry">
+          <section className="mt-article">
+            <h2 className="mb-after-heading font-semibold">Bookmarks</h2>
+            <ul className="space-y-paragraph">
               {bookmarks.map((b) => (
                 <li key={b.url}>
                   <a href={b.url} target="_blank" rel="noopener noreferrer" className="home-link inline-flex items-center gap-1">
@@ -133,7 +133,7 @@ export default async function ShelfPage() {
           </section>
         )}
 
-        <Link href="/books" className="home-link mt-section inline-flex items-center gap-1">
+        <Link href="/books" className="home-link mt-article inline-flex items-center gap-1">
           <span className="home-link-label">Books I’m reading</span>
           <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
         </Link>

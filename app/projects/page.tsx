@@ -33,7 +33,7 @@ export default function ProjectsPage() {
   return (
     <main className="py-page">
       <Breadcrumbs trail={[{ name: "Projects", path: "projects" }]} />
-      <Container width="reading" className="space-y-heading">
+      <Container width="reading" className="space-y-8">
         <div className="space-y-caption">
           <Label>Projects</Label>
           <h1 className="text-lg font-semibold">

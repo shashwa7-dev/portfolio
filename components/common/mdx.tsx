@@ -63,8 +63,7 @@ function CustomLink(props: CustomLinkProps) {
 type RoundedImageProps = ImageProps;
 
 /**
- * Images inside a post. Greyscale at rest and colour on hover, matching every
- * other image surface in the app.
+ * Images inside a post.
  *
  * `alt` is spread from the MDX author's own attributes rather than defaulted
  * here, which is why the eslint rule flags this line: an image in a post is
@@ -79,7 +78,7 @@ function RoundedImage(props: RoundedImageProps) {
     // directly above the element it suppresses, so it goes last.
     // eslint-disable-next-line jsx-a11y/alt-text
     <Image
-      className="rounded-lg grayscale transition-[filter] duration-base ease-out hover:grayscale-0"
+      className="rounded-lg"
       {...props}
     />
   );

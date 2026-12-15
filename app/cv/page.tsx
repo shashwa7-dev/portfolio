@@ -173,7 +173,7 @@ function Block({ block }: { block: CvBlock }) {
       return (
         // The site's section label row (glyph, dot label, dotted leader,
         // number), so the CV's heads match the homepage's.
-        <SectionLabel label={block.text} className="cv-section mt-section mb-heading" />
+        <SectionLabel label={block.text} className="cv-section mt-article mb-after-heading" />
       );
     case "role":
       return (

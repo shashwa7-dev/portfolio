@@ -98,7 +98,7 @@ and Dehidden Quest at Web3Conf.
 
 ### Most notable Dehidden ships
 
-- **Coinbase × Polygon NFT** (Jun 2022), 1M+ users, 100K mints on day one
+- **Coinbase × Polygon NFT** (Jun 2022), 1M+ users, 100K+ claims on day one
 - **PlayAI Hub**, an AI × DeFi platform with real-time chat streaming and workflow-preset sessions
 - **MadRims by PlayAI**, a voice-command AI glasses landing + e-commerce
 - Plus 6+ other DeFi / NFT / AI platforms
@@ -121,7 +121,7 @@ The homepage's first screen shows three of these: 1M+ users reached, 12+ product
 - **1M+** users reached, Coinbase × Polygon NFT
 - **12+** production products shipped, across ShopOS (Sloosh, Spacelab, the ShopOS app) & Dehidden (9)
 - **30+** AI models shipped, in Spacelab (quoted on the share card, not on the homepage)
-- **100K** day-one mints, Coinbase × Polygon NFT (on the Dehidden page, not the homepage)
+- **100K+** day-one claims, Coinbase × Polygon NFT (on the Dehidden page, not the homepage)
 - **5+ yrs** building web apps
 
 ## Tech stack

@@ -92,7 +92,6 @@ export async function GET(request: Request) {
           height: 630,
           backgroundImage: `url(${flightSrc})`,
           backgroundSize: "cover",
-          filter: "grayscale(100%)",
         }} />
         <div style={{
           position: "absolute",

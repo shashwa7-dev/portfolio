@@ -1,6 +1,7 @@
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { getOrganization, getProjectFromOrg } from "@/lib/workData";
+import { coinbaseSections } from "@/components/project/CoinbaseStudy";
 import CaseStudy from "@/components/project/CaseStudy";
 
 const LINKS = [
@@ -22,8 +23,12 @@ export default async function WorkProjectPage(props: { params: Promise<{ org: st
   const project = getProjectFromOrg(params.org, params.project);
   if (!org || !project) return notFound();
 
+  const isCoinbase = project.slug === "coinbase-polygon-nft";
   const stack = [...(project.stack.fe || []), ...(project.stack.be || [])];
-  const links = LINKS.flatMap(([key, label]) => (project.links?.[key] ? [{ label, href: project.links[key]! }] : []));
+  const links = LINKS.flatMap(([key, label]) => {
+    const href = project.links?.[key];
+    return href ? [{ label: isCoinbase && key === "web" ? "Launch post" : label, href }] : [];
+  });
 
   return (
     <main className="py-page">
@@ -36,13 +41,16 @@ export default async function WorkProjectPage(props: { params: Promise<{ org: st
       />
       <CaseStudy
         title={project.title}
-        lede={project.metric}
+        lede={isCoinbase ? "I helped design the minting experience and built the frontend for Coinbase Wallet’s free NFT drop." : project.metric}
         org={{ name: org.name, href: `/work/${org.slug}`, logo: org.logo }}
         date={project.date}
         isActive={project.isActive}
         links={links}
-        media={{ thumbnail: project.thumbnail, preview: project.preview }}
-        sections={[
+        media={{
+          thumbnail: isCoinbase ? "/projects/coinbase-polygon/desktop-mobile.webp" : project.thumbnail,
+          preview: project.preview,
+        }}
+        sections={isCoinbase ? coinbaseSections : [
           { heading: "Overview", body: project.description },
           { heading: "Highlights", body: project.highlights ?? [] },
         ]}

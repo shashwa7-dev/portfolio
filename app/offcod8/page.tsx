@@ -60,7 +60,7 @@ export default function Offcod8Page() {
           same way they would sit on the page, which is the version that still
           reads as a letter rather than as a card about one. The contrast it
           was providing moved to the scrim in `NowPlaying`. */}
-      <Container width="reading" className="space-y-section">
+      <Container width="reading" className="space-y-article">
         {/* The header.
 
             An AVIF source at 5504x3072, which is the first one on this page
@@ -130,7 +130,7 @@ export default function Offcod8Page() {
           <NowPlaying />
         </div>
 
-        <article className="space-y-entry text-base leading-relaxed text-muted-foreground">
+        <article className="space-y-paragraph text-reading text-muted-foreground">
           {/* The greeting is the h1, and the letter says it again at the foot.
               That bookend is the writer's own move and the reason the heading
               is a sentence rather than a title. */}
@@ -183,14 +183,8 @@ export default function Offcod8Page() {
 
           <p>We&apos;re not supposed to know everything, all the time.</p>
 
-          {/* Each part opens on the hairline the sign-off uses, standing in for
-              the rule the draft wrote as `---`. No `Band`: a band means a
-              labelled division of the page starts there, and it stops meaning
-              that the moment it is borrowed for emphasis. `space-y-6` on the
-              article supplies the air above the rule, `pt-10` the air below,
-              so the heading never needs to out-specify the stack it sits in. */}
-          <section className="space-y-entry pt-heading">
-            <h2 className="text-foreground font-dot text-base font-semibold">
+          <section className="mt-article space-y-paragraph">
+            <h2 className="article-heading text-foreground">
               Before software, there was music.
             </h2>
 
@@ -290,8 +284,8 @@ export default function Offcod8Page() {
             </p>
           </section>
 
-          <section className="space-y-entry pt-heading">
-            <h2 className="text-foreground font-dot text-base font-semibold">
+          <section className="mt-article space-y-paragraph">
+            <h2 className="article-heading text-foreground">
               Then came tech.
             </h2>
 
@@ -336,8 +330,8 @@ export default function Offcod8Page() {
             <p>And I&apos;m genuinely grateful for that chapter.</p>
           </section>
 
-          <section className="space-y-entry pt-heading">
-            <h2 className="text-foreground font-dot text-base font-semibold">
+          <section className="mt-article space-y-paragraph">
+            <h2 className="article-heading text-foreground">
               But lately, I&apos;ve been thinking again.
             </h2>
 
@@ -395,8 +389,8 @@ export default function Offcod8Page() {
             </p>
           </section>
 
-          <section className="space-y-entry pt-heading">
-            <h2 className="text-foreground font-dot text-base font-semibold">
+          <section className="mt-article space-y-paragraph">
+            <h2 className="article-heading text-foreground">
               And maybe that&apos;s what life is.
             </h2>
 
@@ -476,10 +470,10 @@ export default function Offcod8Page() {
             <p>But I&apos;ll rise.</p>
           </section>
 
-          <section className="space-y-entry pt-heading">
+          <section className="mt-article space-y-paragraph">
             {/* The draft ended this heading on an em dash. A comma carries the
                 same lean into the line under it. */}
-            <h2 className="text-foreground font-dot text-base font-semibold">
+            <h2 className="article-heading text-foreground">
               And for everything that has brought me here,
             </h2>
 
@@ -517,7 +511,7 @@ export default function Offcod8Page() {
             </p>
           </section>
 
-          <section className="space-y-entry pt-heading">
+          <section className="mt-article space-y-paragraph">
             <p>So, I don&apos;t really know what&apos;s next.</p>
 
             <p>

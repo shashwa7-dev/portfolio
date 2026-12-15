@@ -6,7 +6,7 @@
 > for creators, the ShopOS app for brands, and Spacelab, the node canvas for
 > AI content pipelines that both run on. Across 12+ production products with
 > top AI and Web3 teams. Before that, led frontend at Dehidden across AI x
-> DeFi platforms, NFT minting (1M+ users, 100K mints day one), and launches
+> DeFi platforms, NFT minting (1M+ users, 100K+ claims day one), and launches
 > with Coinbase, Polygon, and Sentient.
 
 ## Quick links

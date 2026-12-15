@@ -89,6 +89,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
         sections={sections}
         results={cs.results}
         longDescription={project.longDescription}
+        tweetUrl={project.slug === "kiryoku" ? l?.twitter : undefined}
         stack={stack}
       />
     </main>

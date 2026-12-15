@@ -111,7 +111,7 @@ export default async function Blog(props: any) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLd(post)) }}
         />
         <h1 className="text-lg font-semibold text-balance">{post.metadata.title}</h1>
-        <div className="mt-caption flex items-center gap-2 font-sans text-xs text-muted-foreground">
+        <div className="mt-1 flex items-center gap-2 font-sans text-xs text-muted-foreground">
           <span>{formatDate(post.metadata.publishedAt)}</span>
           <span aria-hidden className="text-border-strong">
             ·
@@ -127,14 +127,14 @@ export default async function Blog(props: any) {
         </div>
 
         {post.metadata.image && (
-          <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-lg border border-border bg-elevated">
+          <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-lg border border-border bg-elevated">
             <Image
               src={post.metadata.image}
               alt=""
               fill
               priority
               sizes="(max-width: 704px) calc(100vw - 36px), 660px"
-              className="object-cover grayscale transition-[filter] duration-base ease-out hover:grayscale-0"
+              className="object-cover"
             />
           </div>
         )}
@@ -142,7 +142,7 @@ export default async function Blog(props: any) {
             rendered and costs no layout pass. It returns null on a post with no
             headings, which is why there is no guard here. */}
         <StickyScrollSpyTOC sections={toc} />
-        <article className="prose mt-heading">
+        <article className="prose mt-8">
           <CustomMDX source={post.content} />
         </article>
 
@@ -154,7 +154,7 @@ export default async function Blog(props: any) {
         {(newer || older) && (
           <nav
             aria-label="More posts"
-            className="mt-section grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
+            className="mt-article grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
           >
             {newer ? (
               <Link
