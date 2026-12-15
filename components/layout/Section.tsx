@@ -15,20 +15,20 @@ type Props = {
 
 /**
  * A homepage-style section: the shared label row (SectionLabel), an optional
- * title, then the content. Top padding only (`pt-9 md:pt-11`, 36px and 44px), so the gap between
+ * title, then the content. Top padding only (`pt-section`), so the gap between
  * two sections is one step, the same as the gap under the intro. With padding
  * on both sides it was two steps, and the page read as looser below the hero.
  */
 export default function Section({ id, label, title, action, width = "reading", className, children }: Props) {
   return (
     <section id={id} className={className}>
-      <Container width={width} className="scroll-mt-16 pt-9 md:pt-11">
+      <Container width={width} className="scroll-mt-16 pt-section">
         {label ? (
-          <SectionLabel label={label} as={title ? "p" : "h2"} action={action} className={title ? "mb-2" : "mb-3"} />
+          <SectionLabel label={label} as={title ? "p" : "h2"} action={action} className={title ? "mb-caption" : "mb-heading"} />
         ) : (
           action && <div className="mb-2 flex justify-end">{action}</div>
         )}
-        {title && <h2 className="mb-5 text-xl font-medium tracking-tight text-foreground md:text-2xl">{title}</h2>}
+        {title && <h2 className="mb-heading text-lg font-semibold text-foreground">{title}</h2>}
         {children}
       </Container>
     </section>

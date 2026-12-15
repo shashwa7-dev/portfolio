@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function RadioEditorPage() {
   if (process.env.NODE_ENV !== "development") notFound();
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
+    <main className="py-page">
       <Container width="wide">
         <RadioEditor />
       </Container>

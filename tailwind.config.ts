@@ -106,12 +106,22 @@ const config: Config = {
         // Homepage grid: Doto 900 for stat numerals and section titles, no ROND.
         dot: [["var(--font-label)", ...MONO].join(", "), { fontVariationSettings: '"wght" 900' }],
       },
+      // Shared by the Reading homepage, content routes and MDX.
+      maxWidth: { reading: "704px" },
+      spacing: {
+        gutter: "clamp(18px, 3vw, 32px)",
+        page: "clamp(34px, 4.9vw, 70px)",
+        section: "clamp(64px, 7.4vw, 100px)",
+        heading: "clamp(22px, 2vw, 28px)",
+        entry: "clamp(18px, 2vw, 24px)",
+        caption: "2px",
+      },
       fontSize: {
         '2xs': ['0.625rem',  { lineHeight: '1.4' }],   // 10px, mono labels
-        xs:    ['0.6875rem', { lineHeight: '1.45' }],  // 11px
+        xs:    ['0.75rem', { lineHeight: '1.45' }],    // 12px
         sm:    ['0.8125rem', { lineHeight: '1.55' }],  // 13px
-        base:  ['0.9375rem', { lineHeight: '1.65' }],  // 15px
-        lg:    ['1.0625rem', { lineHeight: '1.5' }],   // 17px
+        base:  ['clamp(0.875rem, 1.1vw, 0.9375rem)', { lineHeight: '1.45' }],
+        lg:    ['clamp(0.9375rem, 1.3vw, 1.0625rem)', { lineHeight: '1.55' }],
         xl:    ['1.25rem',   { lineHeight: '1.4' }],   // 20px
         '2xl': ['1.5rem',    { lineHeight: '1.25' }],  // 24px
         '3xl': ['1.875rem',  { lineHeight: '1.15' }],  // 30px

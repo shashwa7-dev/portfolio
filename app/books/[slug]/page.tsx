@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { books, type Book } from "@/lib/books";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -5,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Check } from "@phosphor-icons/react/ssr";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import { baseUrl } from "@/app/sitemap";
-import { ogUrl, breadcrumbLd } from "@/lib/seo";
+import { ogUrl } from "@/lib/seo";
 import Container from "@/components/layout/Container";
 
 type Props = {
@@ -98,28 +99,22 @@ export default async function BookPage(props: Props) {
   const { read, total, finished } = readProgress(book);
 
   return (
-    <main className="pt-8 md:pt-12 min-h-screen pb-8 md:pb-12">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: "Books", path: "books" },
-              { name: book.name, path: `books/${book.slug}` },
-            ])
-          ),
-        }}
+    <main className="min-h-screen py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Shelf", path: "shelf" },
+          { name: "Books", path: "books" },
+          { name: book.name, path: `books/${book.slug}` },
+        ]}
       />
-      <Container width="reading" className="space-y-10">
+      <Container width="reading" className="space-y-section">
         <header className="flex flex-col gap-6 md:flex-row md:items-start">
           <div className="relative aspect-2/3 w-28 shrink-0 overflow-hidden rounded-lg bg-elevated outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
             <Image src={book.cover} alt={book.name} fill className="object-cover" priority sizes="112px" />
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
-            <h1 className="text-3xl font-medium tracking-tight text-foreground">{book.name}</h1>
+            <h1 className="text-foreground text-lg font-semibold">{book.name}</h1>
             {book.description && (
               <p className="text-base leading-relaxed text-muted-foreground">{book.description}</p>
             )}
@@ -139,8 +134,8 @@ export default async function BookPage(props: Props) {
         </header>
 
         {total > 0 && (
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium tracking-tight">Chapters</h2>
+          <section className="space-y-heading">
+            <h2 className="font-dot text-base font-semibold">Chapters</h2>
             <ol>
               {book.chapters.map((chapter, index) => (
                 <li key={chapter.id} className="flex items-baseline gap-3.5 py-1.5 text-base">

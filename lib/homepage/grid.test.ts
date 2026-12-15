@@ -232,18 +232,16 @@ describe("grid maths", () => {
       });
     });
 
-    it("keeps the footer's cells and the one gutter", () => {
-      // The site footer's four cells (Footer.tsx): the spine, then three equal columns, as the hero.
-      // Elsewhere's longest line ("Email" + the address, about 188px) fits a third at 1024px (207px inside the padding).
-      expect(css).toContain(`grid-template-columns: ${pct(HERO.spine)} repeat(3, minmax(0, 1fr));`);
-      expect(css).not.toContain("30.3% 17.7% 26.5% 25.5%");
-      // Its lines are each cell's right border, as in the hero and the sections, so
-      // they continue them with no 1px jog (a next cell's left border would not).
-      expect(css).toMatch(/\.site-footer-cell:not\(\[data-cell="extras"\]\) \{\s*border-right: 1px solid var\(--line\);/);
-      expect(css).not.toMatch(/\.site-footer-cell \+ \.site-footer-cell/);
-      // One gutter, declared once for the first screen, the sections and the footer.
+    it("aligns the footer with the shared reading column", () => {
+      const footer = readFileSync("components/Footer.tsx", "utf8");
+      expect(footer).toContain('<Container as="footer"');
+      expect(footer).toContain('data-chat-home');
+      expect(footer).toContain('href="#top"');
+    });
+
+    it("keeps the grid gutter shared by hero and sections", () => {
       expect(css).toMatch(
-        new RegExp(`\\.home-hero,\\s*\\.home-section,\\s*\\.site-footer \\{\\s*--pad: min\\(${HERO.pad * 100}vw, ${HERO.padMax}px\\);`),
+        new RegExp(`\\.home-hero,\\s*\\.home-section \\{\\s*--pad: min\\(${HERO.pad * 100}vw, ${HERO.padMax}px\\);`),
       );
       expect(css.match(/--pad:/g)).toHaveLength(1);
     });
@@ -267,14 +265,11 @@ describe("the 1600px sheet (spec 2026-12-11-intro-two-column, Max width)", () =>
     expect(HERO.pad * 1600).toBe(HERO.padMax);
   });
 
-  it("centres .sheet at the cap, with side hairlines only above it", () => {
+  it("centres .sheet without side borders at any width", () => {
     const sheet = body(".sheet");
     expect(sheet).toContain("max-width: var(--sheet-max);");
     expect(sheet).toContain("margin-inline: auto;");
-    expect(sheet).not.toContain("border-inline");
-    const above = css.indexOf("@media (width > 1600px)");
-    expect(above).toBeGreaterThan(-1);
-    expect(body(".sheet", above)).toContain("border-inline: 1px solid var(--line);");
+    expect(css).not.toMatch(/\.sheet\s*\{[^}]*\bborder(?:-inline|-left|-right)?\s*:/);
   });
 
   it("wraps the page and the footer in a sheet each, the dock in neither", () => {

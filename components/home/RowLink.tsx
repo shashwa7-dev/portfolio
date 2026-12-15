@@ -28,14 +28,14 @@ type Props = {
  */
 export default function RowLink({ href, title, meta, description, media, noteId, noteIndent = media !== undefined }: Props) {
   return (
-    <li className="max-lg:pb-(--s-4) max-lg:last:pb-0 lg:border-b lg:border-line-soft lg:py-(--s-4) lg:first:pt-0 lg:last:border-b-0 lg:last:pb-0">
+    <li className="home-section-entry max-lg:pb-(--s-4) max-lg:last:pb-0 lg:border-b lg:border-line-soft lg:py-(--s-4) lg:first:pt-0 lg:last:border-b-0 lg:last:pb-0">
       {/* The note's absolute position is measured from this box, not the li,
           so it lines up with the title whatever the row's padding. */}
       <div className="relative">
         <Link href={href} className="home-link flex items-start gap-(--s-2)">
           {media}
           <span className="min-w-0 flex-1">
-            <span className="flex flex-col gap-(--phone-tight) lg:flex-row lg:items-baseline lg:justify-between lg:gap-(--s-2)">
+            <span className="home-entry-heading flex flex-col gap-(--phone-tight) lg:flex-row lg:items-baseline lg:justify-between lg:gap-(--s-2)">
               <span className="home-link-label text-row font-medium tracking-tight text-pretty text-foreground">{title}</span>
               {meta && <span className="shrink-0 font-mono text-meta tabular-nums text-subtle">{meta}</span>}
             </span>

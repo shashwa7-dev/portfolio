@@ -45,7 +45,7 @@ The same block holds the timeline's dot colours (`--dot-off`, `--dot-span`, and 
 ### Rules
 
 - Always use semantic tokens, never raw hex or HSL literals in components.
-- Paper keeps thumbnails and photography greyscale until hover. Logos (org, client, product marks) are always in colour, in both themes.
+- The intro portrait and gallery thumbnails stay in colour. Logos (org, client, product marks) are always in colour, in both themes.
 - The theme is the `data-theme` attribute on `<html>` (`light` or `dark`), applied on load by the inline script from `lib/theme.ts` and changed by the `useTheme` hook in `app/hooks/useTheme.tsx`; `.dark` is toggled alongside it for dark. The `:root` block is Paper light; `.dark` is Paper dark.
 - For opacity variants use Tailwind's slash notation: `bg-accent/15`, `decoration-accent/50`.
 
@@ -63,7 +63,22 @@ The same block holds the timeline's dot colours (`--dot-off`, `--dot-span`, and 
 
 Fonts are loaded via Next.js font optimization (`next/font/google`) in `app/layout.tsx`. `font-display: swap` is implicit. There is no serif family and no `font-serif` Tailwind key: in Paper and dark, headings use `font-sans` like everything else, distinguished by weight and size, not typeface.
 
-### Three faces on the homepage and footer
+### Reading typography and spacing
+
+Use the tokens in `tailwind.config.ts` for page content. The homepage reads these same values through the theme references in `app/globals.css`. The previous grid scale below remains for the development variants and specialized hero elements.
+
+| Context | Tailwind | Size |
+|---|---|---|
+| Reading column and footer | `max-w-reading px-gutter` | 704px including 18–32px gutters |
+| Page edges | `py-page` | 34–70px |
+| Between sections | `pt-section` or `space-y-section` | 64–100px |
+| Below headings | `mb-heading` | 22–28px |
+| Between entries | `space-y-entry` | 18–24px |
+| Title to subtitle | `mt-caption` | 2px |
+| Section heading | `font-dot text-base font-semibold` | 14–15px |
+| Metadata | `font-mono text-xs` | 12px |
+
+### Previous homepage grid
 
 The homepage and the footer use three faces and nothing else, each with one job:
 
@@ -84,7 +99,7 @@ Their sizes are the six homepage keys in `tailwind.config.ts`, each reading a `-
 | `text-title` | `--fs-title` | `clamp(2.5rem, 1rem + 3.1vw, 4rem)` | `clamp(30px, 9.744vw, 41.8px)` |
 | `text-numeral` | `--fs-numeral` | 52px | `clamp(32.8px, 10.256vw, 44px)` |
 
-All heading elements (`h1`-`h6`) default to the sans stack via the global base styles in `globals.css` (`font-weight: 600`, `line-height: 1.1`, `letter-spacing: -0.02em`).
+All heading elements (`h1`-`h6`) default to the sans stack via the global base styles in `globals.css` (`font-weight: 600`, `line-height: 1.45`, normal tracking).
 
 ### Type scale
 
@@ -93,10 +108,10 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 | Tailwind class | Size | Line height | Typical use |
 |---|---|---|---|
 | `text-2xs` | 10px | 1.4 | Mono labels |
-| `text-xs` | 11px | 1.45 | Eyebrows, fine print |
+| `text-xs` | 12px | 1.45 | Eyebrows, fine print |
 | `text-sm` | 13px | 1.55 | Captions, helper text, timestamps |
-| `text-base` | 15px | 1.65 | Body copy (default) |
-| `text-lg` | 17px | 1.5 | Lede / intro paragraphs |
+| `text-base` | 14–15px | 1.45 | Body copy (default) |
+| `text-lg` | 15–17px | 1.55 | Page titles and lede / intro paragraphs |
 | `text-xl` | 20px | 1.4 | Sub-section headers (H3) |
 | `text-2xl` | 24px | 1.25 | Section titles (H2) |
 | `text-3xl` | 30px | 1.15 | Large headings |
@@ -111,10 +126,10 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 
 ### Global typography settings
 
-- `line-height: 1.65` on `body`
+- `text-base` on `body`
 - `-webkit-font-smoothing: antialiased`
 - `text-rendering: optimizeLegibility`
-- Headings (`h1`-`h6`): `font-weight: 600`, `line-height: 1.1`, `letter-spacing: -0.02em`
+- Headings (`h1`-`h6`): `font-weight: 600`, `line-height: 1.45`, normal tracking
 
 ---
 
@@ -124,17 +139,17 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 
 Tailwind's default 4px base unit. All spacing in the system uses multiples of 4.
 
-### Homepage spacing scale
+### Previous homepage grid spacing scale
 
 The homepage and the footer space on one scale, 8, 16, 24, 32, 48 and 64px, as `--s-1` to `--s-6` in `app/globals.css` (Tailwind: `gap-(--s-2)`, `p-(--s-3)` and so on). From 1024px they are those fixed values. Below 1024px they scale with the screen by k = clamp(0.82, width / 390, 1.1), through `--kpx` (k as a length, `clamp(0.82px, 0.25641vw, 1.1px)`): `--s-1` is `calc(8 * var(--kpx))`, and so on. The phone-only sizes derive from `--kpx` too (`--m`, the 20k margin; `--phone-side`, `--phone-pitch`, `--phone-strip`, `--phone-arrow`, `--phone-link-row`, `--phone-tight`), with `--phone-max` (473px) as the phone column's cap. No component repeats the k clamp. The desktop grid is padded by `--pad` (`min(1.25vw, 20px)`), declared once for the first screen, the sections and the footer. The reading measure is `--measure`; never write `760px`.
 
 ### The sheet
 
-The site is capped at a 1600px sheet (`--sheet-max`, `.sheet` in `app/globals.css`): `app/layout.tsx` wraps the page and the footer in one each, stacked with no gap so the side hairlines run on, and the dock sits outside both. Up to 1600px the sheet is the viewport. Above it the paper continues and each sheet gets a 1px `--line` hairline on each side. The gutter is capped to match (`--pad` is 20px at 1600px) and the hero's L1 is `0.303 x min(100vw, --sheet-max)`, so nothing on the first screen drifts past the cap.
+The page and footer share a centered 1600px maximum width (`--sheet-max`). The background continues without side borders on wider displays.
 
 ### Section vertical rhythm
 
-Sections use `py-10 md:py-14` (~40px / 56px). This is baked into the `Section` component.
+The shared `Section` applies `pt-section` once between sections.
 
 ### Common gap values
 
@@ -204,7 +219,7 @@ All primitives live in `components/layout/` and are server-safe (no hooks).
 ```tsx
 import Container from "@/components/layout/Container";
 
-<Container width="reading">  {/* max-w-[var(--measure)], 760px, centered */}
+<Container width="reading">  {/* max-w-reading, 704px, centered */}
 <Container width="wide">     {/* max-w-[1080px], centered */}
 ```
 
@@ -236,7 +251,7 @@ import Section from "@/components/layout/Section";
 
 - No header row: `Band`, `BandLabel` and `PageBand` are deleted. A route opens
   directly with its own heading.
-- Every secondary route's `<main>` carries `pt-8 md:pt-12 pb-8 md:pb-12`.
+- Content routes use `py-page` on the main element or reading container.
 
 ### MarginNote
 

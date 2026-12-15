@@ -1,8 +1,9 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { notFound, redirect } from "next/navigation";
 import { getSideProject, getProjectPageProjects } from "@/lib/projectsData";
 import { baseUrl } from "@/app/sitemap";
 import CaseStudy from "@/components/project/CaseStudy";
-import { softwareAppLd, ogUrl, breadcrumbLd } from "@/lib/seo";
+import { softwareAppLd, ogUrl } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getProjectPageProjects().map((p) => ({ slug: p.slug }));
@@ -66,27 +67,19 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   ].filter((x): x is { label: string; href: string } => !!x);
 
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
+    <main className="py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Projects", path: "projects" },
+          { name: project.title, path: `project/${project.slug}` },
+        ]}
+      />
       <script
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareAppLd(project)) }}
       />
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: "Projects", path: "projects" },
-              { name: project.title, path: `project/${project.slug}` },
-            ])
-          ),
-        }}
-      />
       <CaseStudy
-        back={{ href: "/projects", label: "Projects" }}
         title={project.title}
         lede={project.tagline}
         role={cs.role}

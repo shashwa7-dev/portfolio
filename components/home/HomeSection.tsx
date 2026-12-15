@@ -5,7 +5,7 @@ type Props = {
   id: string;
   title: string;
   /** A short mono count from the data: "3 roles", "3 latest", "3 of 6". */
-  count: string;
+  count?: string;
   children: React.ReactNode;
 } & (
   | {
@@ -51,8 +51,12 @@ export default function HomeSection({ id, title, count, href, linkLabel, childre
       <div className="flex items-center gap-(--s-1) lg:gap-3">
         <SectionGlyph label={title} />
         <span aria-hidden className="section-no section-no-mono" />
-        <span aria-hidden className="section-leader min-w-6 flex-1" />
-        <span className="shrink-0 font-mono text-meta tabular-nums text-subtle">{count}</span>
+        {count && (
+          <>
+            <span aria-hidden className="section-leader min-w-6 flex-1" />
+            <span className="section-count shrink-0 font-mono text-meta tabular-nums text-subtle">{count}</span>
+          </>
+        )}
       </div>
       {/* An 8px gap: at 1024px with a classic scrollbar the label cell has
           about 279px inside, and "Projects" (Doto, 4.8em at 47.7px) plus the
@@ -64,7 +68,7 @@ export default function HomeSection({ id, title, count, href, linkLabel, childre
     </>
   );
   return (
-    <section id={id} className="home-section">
+    <section id={id} className="home-section scroll-mt-6">
       {href ? (
         <Link href={href} aria-label={linkLabel} className="section-head home-section-label home-section-link">
           {head}

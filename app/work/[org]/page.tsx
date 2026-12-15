@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { organizations, getOrganization } from "@/lib/workData";
@@ -12,7 +13,7 @@ import CollapsibleGrid from "@/components/common/CollapsibleGrid";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import { engagementLabel, orgLinks, splitMentions } from "@/lib/orgIntro";
 import { formatPeriod, formatTenure } from "@/lib/tenure";
-import { breadcrumbLd, ogUrl } from "@/lib/seo";
+import { ogUrl } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return organizations.map((org) => ({ org: org.slug }));
@@ -51,20 +52,14 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
   const logos = new Map(linked.map((e) => [e.id, e.logo]));
 
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: org.name, path: `work/${org.slug}` },
-            ])
-          ),
-        }}
+    <main className="py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Work", path: "#experience" },
+          { name: org.name, path: `work/${org.slug}` },
+        ]}
       />
-      <Container width="reading" className="space-y-10">
+      <Container width="reading" className="space-y-section">
         {/* ── Header ─────────────────────────────────────────────────
             Name, the intro, one meta line. The intro names the org's
             products, and each name links to its entry below, so the page
@@ -74,7 +69,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
             <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-elevated ring-1 ring-border">
               <Image src={org.logo} alt="" fill sizes="40px" className="object-cover" />
             </span>
-            <h1 className="text-3xl font-medium tracking-tight">{org.name}</h1>
+            <h1 className="text-lg font-semibold">{org.name}</h1>
           </div>
           {org.description && (
             <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground">
@@ -100,8 +95,8 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* Without a diary, the org's highlights, as plain text. */}
         {!diary && org.highlights.length > 0 && (
-          <section className="space-y-3">
-            <h2 className="text-2xl font-medium tracking-tight">Highlights</h2>
+          <section className="space-y-heading">
+            <h2 className="font-sans text-base font-semibold">Highlights</h2>
             <ul className="space-y-1.5">
               {org.highlights.map((h, i) => (
                 <li key={i} className="flex gap-2.5 text-base text-muted-foreground">
@@ -115,16 +110,16 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* ── Projects ───────────────────────────────────────────────── */}
         {org.projects.length > 0 && (
-          <section className="space-y-4">
+          <section className="space-y-heading">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-2xl font-medium tracking-tight">Projects</h2>
-              <span className="font-label text-xs uppercase tracking-label text-subtle">
+              <h2 className="font-sans text-base font-semibold">Projects</h2>
+              <span className="font-sans text-xs text-subtle">
                 {org.projects.length} shipped
               </span>
             </div>
             <CollapsibleGrid visible={4}>
-              {org.projects.map((p) => (
-                <ProjectShowcaseCard key={p.id} project={workProjectToCard(org.slug, p)} />
+              {org.projects.map((p, index) => (
+                <ProjectShowcaseCard key={p.id} index={index} project={workProjectToCard(org.slug, p)} />
               ))}
             </CollapsibleGrid>
           </section>
@@ -132,9 +127,9 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
 
         {/* ── Diary entries: each title is the entry's h2. ───────────── */}
         {diary && (
-          <ol id="diary" className="scroll-mt-16 divide-y divide-border">
+          <ol id="diary" className="scroll-mt-16 space-y-section">
             {diary.featured.map((entry) => (
-              <li key={entry.id} id={entry.id} className="scroll-mt-20 py-10 first:pt-0 last:pb-0">
+              <li key={entry.id} id={entry.id} className="scroll-mt-20">
                 <DiaryEntry entry={entry} />
               </li>
             ))}

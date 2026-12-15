@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import SectionLabel from "@/components/layout/SectionLabel";
 import fs from "fs";
 import path from "path";
@@ -6,7 +7,7 @@ import { DownloadSimple } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { baseUrl } from "@/app/sitemap";
-import { ogUrl, breadcrumbLd } from "@/lib/seo";
+import { ogUrl } from "@/lib/seo";
 import { parseCv, inlineHtml, displayName, dotSeparated, headerFacts, type CvBlock } from "@/lib/cv";
 
 const PDF = "/shashwat-tripathi-cv.pdf";
@@ -54,19 +55,8 @@ export default function CvPage() {
   const pdfKb = Math.round(fs.statSync(path.join(process.cwd(), "public", PDF)).size / 1024);
 
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: "CV", path: "cv" },
-            ])
-          ),
-        }}
-      />
+    <main className="py-page">
+      <Breadcrumbs trail={[{ name: "CV", path: "cv" }]} />
 
       <Container width="reading">
         {/* The page header, the same shape as /shelf and /blogs: a display
@@ -75,7 +65,7 @@ export default function CvPage() {
             rather than floating above the document. */}
         <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
           <div className="space-y-3">
-            <h1 className="text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight">CV</h1>
+            <h1 className="text-lg font-semibold">CV</h1>
             <p className="max-w-[52ch] text-muted-foreground">
               Five years of frontend for AI and Web3 products, from ShopOS back to
               Dehidden. Read it here, or take the one-page PDF.
@@ -108,7 +98,7 @@ export default function CvPage() {
           <header className="flex items-start justify-between gap-4 sm:gap-6">
             <div className="min-w-0">
               {/* An h2: the page's h1 is "CV" in the header above. */}
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+              <h2 className="text-foreground font-dot text-base font-semibold">
                 {displayName(cv.name)}
               </h2>
               <Facts line={cv.title} className="mt-1 text-sm text-muted-foreground md:text-base" />
@@ -183,7 +173,7 @@ function Block({ block }: { block: CvBlock }) {
       return (
         // The site's section label row (glyph, dot label, dotted leader,
         // number), so the CV's heads match the homepage's.
-        <SectionLabel label={block.text} className="cv-section mt-10" />
+        <SectionLabel label={block.text} className="cv-section mt-section mb-heading" />
       );
     case "role":
       return (

@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import Book from "@/components/common/Book";
 import { books } from "@/lib/books";
 import Container from "@/components/layout/Container";
@@ -34,10 +35,16 @@ export const metadata = {
 
 export default function BooksPage() {
   return (
-    <main className="pt-8 md:pt-12 min-h-screen pb-8 md:pb-12">
-      <Container width="reading" className="space-y-8">
-        <div className="space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight">Book Shelf</h1>
+    <main className="min-h-screen py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Shelf", path: "shelf" },
+          { name: "Books", path: "books" },
+        ]}
+      />
+      <Container width="reading" className="space-y-heading">
+        <div className="space-y-caption">
+          <h1 className="text-lg font-semibold">Book Shelf</h1>
           <p className="text-muted-foreground">
             Books I've read and am currently reading.
           </p>
@@ -46,7 +53,7 @@ export default function BooksPage() {
         {/* Two columns on a phone, not three. At 375px a three-up grid of 2:3
             covers leaves each one about 100px wide, which is smaller than the
             thumbnails in the Activity list. */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-entry sm:grid-cols-3 md:grid-cols-4">
           {/* Copy before sorting. `Array.prototype.sort` is in place, so sorting
               the imported array directly reorders the module's own `books` export
               for every other consumer. */}

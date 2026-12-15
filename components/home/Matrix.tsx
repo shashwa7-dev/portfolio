@@ -21,6 +21,34 @@ export default function Matrix({
   timeline: Timeline;
 }) {
   const [active, setActive] = useState<Selection | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+
+    // Stay at the newest year on resize unless the reader scrolled back.
+    let atEnd = true;
+    const updateEdges = () => {
+      const remaining = el.scrollWidth - el.clientWidth - el.scrollLeft;
+      atEnd = remaining <= 1;
+      el.toggleAttribute("data-fade-left", el.scrollLeft > 1);
+      el.toggleAttribute("data-fade-right", !atEnd);
+    };
+    const resize = () => {
+      if (atEnd) el.scrollLeft = el.scrollWidth;
+      updateEdges();
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(el);
+    for (const segment of el.children) observer.observe(segment);
+    el.addEventListener("scroll", updateEdges);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", updateEdges);
+    };
+  }, []);
+
   const tooltip = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const tip = tooltip.current;
@@ -54,7 +82,7 @@ export default function Matrix({
     };
   }, [active]);
   return (
-    <div className="pulse" role="group" aria-label="Project timeline">
+    <div ref={strip} className="pulse" role="group" aria-label="Project timeline">
       {years.map(({ year, months }) => {
         const groups = groupMilestones(months);
         return (

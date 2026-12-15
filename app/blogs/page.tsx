@@ -1,9 +1,9 @@
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { BlogPosts } from "../../components/BlogPosts";
 import Container from "@/components/layout/Container";
-import Label from "@/components/layout/Label";
 import { getBlogPosts } from "@/app/blogs/utils";
 import { baseUrl } from "@/app/sitemap";
-import { blogLd, breadcrumbLd, ogUrl } from "@/lib/seo";
+import { blogLd, ogUrl } from "@/lib/seo";
 
 const BLOG_OG = ogUrl({
   title: "Blog",
@@ -34,37 +34,16 @@ export default function Page() {
   );
 
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
+    <main className="py-page">
+      <Breadcrumbs trail={[{ name: "Blog", path: "blogs" }]} />
       <script
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogLd(posts)) }}
       />
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: "Blog", path: "blogs" },
-            ])
-          ),
-        }}
-      />
-      <Container width="reading" className="space-y-8">
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>Writing</Label>
-            <h1 className="text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight">
-              Blog
-            </h1>
-            <p className="text-muted-foreground">
-              Thoughts, learnings, and things I find interesting.
-            </p>
-          </div>
-        </div>
-        <BlogPosts />
+      <Container width="reading" className="space-y-heading">
+        <h1 className="text-lg font-semibold">Blog</h1>
+        <BlogPosts posts={posts} />
       </Container>
     </main>
   );

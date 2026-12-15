@@ -1,8 +1,10 @@
+import Label from "@/components/layout/Label";
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import Image from "next/image";
 import Container from "@/components/layout/Container";
 import { cn } from "@/lib/utils";
 import { baseUrl } from "@/app/sitemap";
-import { ogUrl, breadcrumbLd } from "@/lib/seo";
+import { ogUrl } from "@/lib/seo";
 import { communities } from "@/lib/coffee";
 import { gear } from "@/lib/gear";
 import {
@@ -131,10 +133,8 @@ function Part({
       data-part
       className={cn("border-t border-border pt-8", first ? "mt-8" : "mt-14")}
     >
-      <p className="font-label text-2xs uppercase tracking-label text-subtle">
-        {label}
-      </p>
-      <p className="mt-2 text-lg font-semibold tracking-tight text-foreground">
+      <Label className="block">{label}</Label>
+      <p className="mt-caption text-lg font-semibold tracking-tight text-foreground">
         {title}
       </p>
     </div>
@@ -146,7 +146,7 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <h2
       id={id}
-      className="mt-10 scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground"
+      className="mt-section mb-heading scroll-mt-24 text-foreground font-dot text-base font-semibold"
     >
       {children}
     </h2>
@@ -155,14 +155,14 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
 
 function H3({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mt-6 text-lg font-semibold tracking-tight text-foreground">
+    <h3 className="mt-heading text-foreground text-base font-medium">
       {children}
     </h3>
   );
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="my-4 leading-relaxed text-foreground">{children}</p>;
+  return <p className="my-entry leading-relaxed text-foreground">{children}</p>;
 }
 
 function Strong({ children }: { children: React.ReactNode }) {
@@ -295,27 +295,21 @@ const SIZES = [
 
 export default function CoffeePage() {
   return (
-    <main className="pt-8 md:pt-12 pb-8 md:pb-12">
-      <StickyScrollSpyTOC sections={TOC} />
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbLd([
-              { name: "Home", path: "" },
-              { name: "Coffee", path: "coffee" },
-            ])
-          ),
-        }}
+    <main className="py-page">
+      <Breadcrumbs
+        trail={[
+          { name: "Shelf", path: "shelf" },
+          { name: "Coffee", path: "coffee" },
+        ]}
       />
+      <StickyScrollSpyTOC sections={TOC} />
 
       {/* The first heading after a part header sits at the block step, not the
           section step. The rule and the part title have already announced the
           break, so a section heading adding its own 48 on top left the part
           label stranded above a gap it had just created. */}
       <Container width="reading" className="[&>[data-part]+h2]:mt-6">
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+        <h1 className="text-lg font-semibold">
           How I got into coffee
         </h1>
         <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-muted-foreground">
@@ -568,7 +562,7 @@ export default function CoffeePage() {
           <p className="font-label text-2xs uppercase tracking-label text-subtle">
             If you remember one thing from this page
           </p>
-          <p className="mt-3 text-lg leading-snug text-foreground md:text-xl">
+          <p className="mt-caption text-base text-foreground">
             <Strong>Your grinder matters more than your machine.</Strong> A
             modest brewer and a good grinder will beat an expensive machine and a
             bad one, every time, and it is not close.

@@ -14,14 +14,15 @@ export default function ProjectsIndex({ projects }: { projects: TSideProject[] }
   const shown = active === "all" ? projects : projects.filter((p) => (p.tags || []).includes(active));
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-heading">
       {filters.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {[{ tag: "all", count: projects.length }, ...filters].map((f) => (
             <button
               key={f.tag}
+              aria-pressed={active === f.tag}
               onClick={() => setActive(f.tag)}
-              className={`rounded-md border px-3 py-1.5 font-label text-xs uppercase tracking-label
+              className={`rounded-md border px-3 py-1.5 font-sans text-xs
                 transition-[color,background-color,border-color,transform]
                 duration-fast ease-out active:scale-[0.97] ${
                 active === f.tag
@@ -35,18 +36,18 @@ export default function ProjectsIndex({ projects }: { projects: TSideProject[] }
         </div>
       )}
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div
+        <motion.ol
           key={active}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast, ease: ease.out }}
-          className="grid grid-cols-1 gap-5 md:grid-cols-2"
+          className="space-y-2"
         >
-          {shown.map((p) => (
-            <ProjectShowcaseCard key={p.id} project={sideProjectToCard(p)} />
+          {shown.map((p, index) => (
+            <ProjectShowcaseCard key={p.id} index={index} project={sideProjectToCard(p)} />
           ))}
-        </motion.div>
+        </motion.ol>
       </AnimatePresence>
     </div>
   );

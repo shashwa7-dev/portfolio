@@ -19,11 +19,11 @@ import type { TDiaryEntry, TDiaryMedia } from "@/lib/diaryData";
  */
 export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
   return (
-    <article className="space-y-5">
-      <header className="space-y-2">
+    <article className="space-y-entry">
+      <header className="space-y-caption">
         <div className="flex items-center gap-3">
           {entry.logo && <ProductMark src={entry.logo} size={32} />}
-          <h2 className="text-2xl font-medium tracking-tight text-foreground">{entry.title}</h2>
+          <h2 className="text-foreground font-sans text-base font-semibold">{entry.title}</h2>
         </div>
         <p className="text-base leading-relaxed text-muted-foreground">{entry.summary}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -54,7 +54,7 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
               ) : (
                 <dt className="sr-only">Detail</dt>
               )}
-              <dd className={`text-sm leading-relaxed text-muted-foreground ${term ? "" : "sm:col-span-2"}`}>
+              <dd className={`text-base leading-relaxed text-muted-foreground ${term ? "" : "sm:col-span-2"}`}>
                 {body}
               </dd>
             </div>
@@ -65,9 +65,9 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
       {entry.impact && (
         <div className="space-y-1 pt-2">
           <Label>Impact</Label>
-          <p className="text-balance text-lg font-medium text-foreground">{entry.impact}</p>
+          <p className="text-balance text-base font-medium text-foreground">{entry.impact}</p>
           {entry.impactDetail && (
-            <p className="text-sm leading-relaxed text-muted-foreground">{entry.impactDetail}</p>
+            <p className="text-base leading-relaxed text-muted-foreground">{entry.impactDetail}</p>
           )}
         </div>
       )}
@@ -103,7 +103,7 @@ function DiaryMediaGrid({ media }: { media?: TDiaryMedia[] }) {
         <figure key={i} className={slots.length % 2 === 1 && i === 0 ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"}>
           <div className="relative aspect-16/10 overflow-hidden rounded-lg bg-muted ring-1 ring-border">
             {!m.src ? (
-              <div className="flex h-full items-center justify-center border border-dashed border-border-strong p-4 text-center font-label text-2xs uppercase tracking-label text-subtle">
+              <div className="flex h-full items-center justify-center border border-dashed border-border-strong p-4 text-center font-sans text-xs text-subtle">
                 {m.kind} slot
               </div>
             ) : m.kind === "video" ? (
