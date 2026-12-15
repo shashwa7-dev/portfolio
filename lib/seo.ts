@@ -26,8 +26,8 @@ export function ogUrl(p: {
   /** Reading time, date or project details for the byline. */
   meta?: string;
 }) {
-  // Bump when the card artwork changes so crawlers fetch a fresh image.
-  const q = new URLSearchParams({ v: "9" });
+  // OG images are cached as immutable. Bump the affected card version when artwork changes.
+  const q = new URLSearchParams({ v: p.type === "home" ? "10" : "9" });
   q.set("title", p.title);
   if (p.subtitle) q.set("subtitle", p.subtitle);
   if (p.type) q.set("type", p.type);
