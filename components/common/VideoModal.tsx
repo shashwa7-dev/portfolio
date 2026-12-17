@@ -37,14 +37,15 @@ export default function VideoModal({
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
+          {/* Backdrop. `m-0` here and on the modal: a parent's `space-y-*` puts a
+              margin on fixed children too, which left the dock uncovered. */}
           <motion.div
             variants={backdropFadeVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-background/90 backdrop-blur-xs z-50"
+            className="fixed inset-0 m-0 bg-background/90 backdrop-blur-xs z-50"
           />
 
           {/* Modal — enter is deliberate, exit is snappy */}
@@ -53,7 +54,7 @@ export default function VideoModal({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="fixed inset-4 md:inset-12 lg:inset-20 z-50 flex items-center justify-center"
+            className="fixed inset-4 md:inset-12 lg:inset-20 m-0 z-50 flex items-center justify-center"
           >
             <div className="relative w-full h-full max-w-5xl mx-auto flex flex-col">
               {/* Header */}
