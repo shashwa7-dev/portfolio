@@ -32,7 +32,7 @@ export default function RoasterPicker() {
 
   return (
     <>
-      <div role="tablist" aria-label="Roasters" className="flex flex-wrap gap-x-5 text-sm">
+      <div role="tablist" aria-label="Roasters" className="mt-paragraph flex flex-wrap gap-x-5 text-sm">
         {roasters.map((r, i) => {
           const selected = r.slug === active;
           return (
@@ -59,7 +59,7 @@ export default function RoasterPicker() {
         })}
       </div>
 
-      <div id="roaster-panel" role="tabpanel" aria-labelledby={`roaster-tab-${current.slug}`} className="mt-2">
+      <div id="roaster-panel" role="tabpanel" aria-labelledby={`roaster-tab-${current.slug}`} className="mt-after-heading">
         {current.beans.map((bean) => (
           <ShelfRow
             key={bean.name}

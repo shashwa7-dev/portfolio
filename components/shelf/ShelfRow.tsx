@@ -61,7 +61,7 @@ export function ProductShot({ src }: { src: string }) {
 export function ShelfSection({ title, link, children }: { title: string; link?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="mt-article">
-      <div className="mb-caption flex items-baseline justify-between gap-3">
+      <div className="mb-after-heading flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">{title}</h2>
         {link}
       </div>
