@@ -96,7 +96,7 @@ export const organizations: TOrganization[] = [
     // Experience row shows the first three. The detail lives on /work/shopos
     // and its case studies, in lib/caseStudies/.
     highlights: [
-      "Sloosh: helped spin ShopOS's creative tools out into a simpler app for creators, opening on real work instead of a blank chat.",
+      "Sloosh: the generative side of ShopOS, as a product of its own, opening on real work to recreate.",
       "Spacelab: a node canvas that replaced hand-built Space forms, checked before publishing, so anyone can build a Space.",
       "ShopOS: one subscription across an enterprise customer's brands, frontend tests on every merge, and nudges.",
     ],

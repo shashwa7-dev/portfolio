@@ -78,5 +78,5 @@ export const homeCompare: TStillCompare = {
     },
   },
   caption:
-    "Before, the ShopOS home: a greeting, a chat box and a lot of white space. After, the Sloosh home: real outputs to recreate, and a prompt bar for your own idea.",
+    "Before, the ShopOS home: a simple, open page with a greeting and a chat box. After, the Sloosh home: real outputs to recreate, and a prompt bar for your own idea.",
 };

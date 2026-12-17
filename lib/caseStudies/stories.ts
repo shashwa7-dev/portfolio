@@ -12,7 +12,7 @@ export const caseStudies: TCaseStudy[] = [
     slug: "sloosh",
     org: "shopos",
     productId: "sloosh",
-    title: "Why we pulled Sloosh out of ShopOS",
+    title: "Why we made Sloosh its own product",
     kind: "Product thinking and frontend",
     date: "Sep 2026",
     notes: [],
