@@ -1,8 +1,9 @@
-# Shashwat Tripathi, Design engineer
+# Shashwat Tripathi, Frontend / design engineer
 
 > I build interfaces that scale to millions and still feel hand-made.
-> Design engineer in Bengaluru, working worldwide, open to work. At ShopOS,
-> an AI-native commerce platform, I built the UI for Sloosh, Spacelab and the
+> Frontend / design engineer in Bengaluru, working worldwide, open to senior
+> frontend, design engineer and full-stack roles, plus freelance and consulting.
+> At ShopOS, an AI-native commerce platform, I built the UI for Sloosh, Spacelab and the
 > ShopOS app, wired it to the backend, and took on the product work behind it.
 > Across 12+ production products with top AI and Web3 teams. Before that, led
 > frontend at Dehidden across AI x DeFi platforms, NFT minting (1M+ users,

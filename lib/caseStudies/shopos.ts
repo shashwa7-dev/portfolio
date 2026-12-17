@@ -95,7 +95,7 @@ export const shoposStory: TOrgStory = {
       name: "ShopOS app",
       logo: "/images/shopos.jpeg",
       date: "Since Jan 2026",
-      link: "https://app.shopos.ai/",
+      link: "https://shopos.ai/",
       blurb:
         "The brand workspace, where teams chat with agents that read their store and ad data, make content and ship changes.",
       did: [

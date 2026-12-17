@@ -324,7 +324,7 @@
   width: clamp(44px, 6vw, 56px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url("/home/backdrop-kitchen.webp") 14% 34% / 175% auto no-repeat;
+  background: url("/home/backdrop-kitchen.webp") 13% 39.5% / 340% auto no-repeat;
 }
 
 .base.minimal :global([data-cell="identity"] h1 img) {

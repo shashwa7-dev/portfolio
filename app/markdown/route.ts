@@ -23,7 +23,7 @@ function composeHomepageMarkdown(): string {
   const lines: string[] = [];
 
   // Header + bio: the same positioning as the homepage's first screen.
-  lines.push("# Shashwat Tripathi, Design engineer");
+  lines.push("# Shashwat Tripathi, Frontend / design engineer");
   lines.push("");
   lines.push(`> ${LEDE}`);
   lines.push("");

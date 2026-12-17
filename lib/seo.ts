@@ -55,7 +55,7 @@ export function personLd() {
     "@id": JSON_LD_ID.person,
     name: "Shashwat Tripathi",
     url: baseUrl,
-    jobTitle: "Design Engineer",
+    jobTitle: "Frontend / Design Engineer",
     email: "mailto:contact@shashwa7.in",
     sameAs: [
       "https://github.com/shashwa7-dev",

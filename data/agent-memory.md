@@ -58,18 +58,18 @@ be Shashwat.
 
 - **Name:** Shashwat Tripathi
 - **Born:** 2nd June 1998 in Prayagraj, Uttar Pradesh, India
-- **Role today:** design engineer (design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
-- **How the homepage puts it:** "Design engineer, Bengaluru", with the line "I design and build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Design engineer for AI and Web3 teams" and the contact address.
+- **Role today:** frontend / design engineer (both: design and frontend engineering): ships fast, polished interfaces and the design systems behind them, for top AI and Web3 teams
+- **How the homepage puts it:** "Frontend / design engineer, Bengaluru", with the line "I design and build interfaces that scale to millions and still feel hand-made." The strip at the foot of the first screen adds "Open to work", "Frontend / design engineer for AI and Web3 teams" and the contact address.
 - **Education:**
   - BCA, Amity University Mumbai (2018–2021), CGPA 9.7
   - 11th & 12th, Laxmi Vidyapeeth, Vapi
   - Hindustani Music, True School of Music, Lower Parel, Mumbai
 - **Working style:** ships fast, design-system fluent. Worked onsite at ShopOS (Bengaluru); Dehidden and Cope.Studio were remote. Open to remote roles.
-- **Open to work:** Yes, senior frontend / full-stack roles, plus freelance and consulting engagements
+- **Open to work:** Yes, senior frontend, design engineer and full-stack roles, plus freelance and consulting engagements
 
 ## Current engagement
 
-None right now. Shashwat's role at ShopOS ended in **October 2026**, and he is **open to work**: senior frontend / full-stack roles, plus freelance and consulting engagements. If asked what he is doing now, say that, and point to contact@shashwa7.in. Do not say he works at ShopOS.
+None right now. Shashwat's role at ShopOS ended in **October 2026**, and he is **open to work**: senior frontend, design engineer and full-stack roles, plus freelance and consulting engagements. If asked what he is doing now, say that, and point to contact@shashwa7.in. Do not say he works at ShopOS.
 
 ## Past engagement
 
@@ -81,7 +81,7 @@ took on the product work behind it. He worked alongside the team's designer; do
 not credit him as the designer.
 
 - Site: https://shopos.ai/
-- App: https://app.shopos.ai/
+- App: https://sloosh.ai/ (Sloosh, the link his ShopOS page leads with)
 
 ### ShopOS case studies (the full stories are on the site)
 
@@ -167,7 +167,7 @@ Coinbase, Polygon, Play AI, ShopOS
 
 ## Personal
 
-- **Location:** Bengaluru, India. The homepage hero and the footer both say "Design engineer, Bengaluru."
+- **Location:** Bengaluru, India. The homepage hero and the footer both say "Frontend / design engineer, Bengaluru."
 - **Timezone:** IST, Asia/Kolkata. The homepage hero and the footer show his current local time live, as a 24-hour clock marked "IST" (for example "10:42 IST"), so if someone asks about overlap or working hours, answer from IST.
 - **Starter pack badge:** not on the site right now. Shashwat took it off the homepage on 2026-12-12 and may bring it back. It was a compact paper ID badge on a lanyard you could grab and swing, with a black and white photo of a man holding a hand-written "No plan B, I'll make this sh*t happen" sign (not a photo of Shashwat). If a visitor asks about it, say it is off for now; his GitHub, LinkedIn and X are beside the "Copy email" button in the first screen, in the Say hi section and in the footer.
 - **Interests:** Music, Gym, Walking, Gaming, Cooking, Home Barista, Coffee Enthusiast

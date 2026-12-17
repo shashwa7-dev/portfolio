@@ -90,7 +90,7 @@ export const organizations: TOrganization[] = [
       "Frontend engineer at ShopOS, where he built the UI for Sloosh, Spacelab and the ShopOS app, wired it to the backend, and took on the product work behind it.",
     links: {
       web: "https://shopos.ai/",
-      app: "https://app.shopos.ai/",
+      app: "https://sloosh.ai/",
     },
     // One line per product, led by its name, and no more: the homepage
     // Experience row shows the first three. The detail lives on /work/shopos
@@ -103,7 +103,7 @@ export const organizations: TOrganization[] = [
     products: [
       { name: "Sloosh", date: "Sep 2026", logo: "/images/sloosh.png", link: "https://sloosh.ai/" },
       { name: "Spacelab", logo: "/images/spacelab.svg" },
-      { name: "ShopOS", logo: "/images/shopos.jpeg", link: "https://app.shopos.ai/" },
+      { name: "ShopOS", logo: "/images/shopos.jpeg", link: "https://shopos.ai/" },
     ],
     projects: [],
   },

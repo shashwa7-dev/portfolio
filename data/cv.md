@@ -1,5 +1,5 @@
 # SHASHWAT TRIPATHI
-Design Engineer | Frontend | 5+ Years | React, Next.js, TypeScript, Figma
+Frontend / Design Engineer | 5+ Years | React, Next.js, TypeScript, Figma
 
 Bengaluru, India | +91 96941 74289 | contact@shashwa7.in
 shashwa7.in | linkedin.com/in/shashwa7 | github.com/shashwa7-dev
