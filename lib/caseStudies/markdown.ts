@@ -35,13 +35,10 @@ function blockLines(block: TStudyBlock): string[] {
       return clipLines(block.items);
     case "compare":
       return compareLines(block.compare);
-    case "diagram":
-      return [
-        `**${block.title}**`,
-        "",
-        ...block.sides.map((s) => `- **${s.label}:** ${s.text}`),
-        ...(block.shared ? ["", block.shared] : []),
-      ];
+    case "figure": {
+      const { title, steps, caption } = block.figure;
+      return [`**${title}**`, "", ...steps.map((s, i) => `${i + 1}. ${s}`), "", caption];
+    }
     case "belief":
       return [`> ${block.text}`];
   }

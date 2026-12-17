@@ -2,8 +2,11 @@ import { Fragment } from "react";
 import CompareSlider from "@/components/case-study/CompareSlider";
 import CompareStills from "@/components/case-study/CompareStills";
 import DemoVideo from "@/components/case-study/DemoVideo";
+import ChoiceFigure from "./ChoiceFigure";
+import LoopFigure from "./LoopFigure";
 import { splitStrong } from "@/lib/caseStudies/text";
 import type { TStudyBlock } from "@/lib/caseStudies/types";
+import { drawFigure, figureLoop } from "@/lib/figures";
 import { slugify } from "@/lib/toc";
 
 /**
@@ -45,25 +48,11 @@ function Block({ block }: { block: TStudyBlock }) {
       );
     case "compare":
       return <CompareSlider compare={block.compare} />;
-    case "diagram":
-      return (
-        <figure>
-          <figcaption className="text-sm font-semibold">{block.title}</figcaption>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            {block.sides.map((side) => (
-              <div key={side.label} className="rounded-lg border border-border bg-card p-3.5 text-sm">
-                <p className="font-semibold">{side.label}</p>
-                <p className="mt-1 text-muted-foreground">{side.text}</p>
-              </div>
-            ))}
-          </div>
-          {block.shared && (
-            <p className="mt-3 border-t border-border pt-2 text-center text-xs text-muted-foreground">
-              {block.shared}
-            </p>
-          )}
-        </figure>
-      );
+    case "figure": {
+      const { figure } = block, art = drawFigure(figure.name), loop = figureLoop(figure.name);
+      if (figure.choose) return <ChoiceFigure figure={figure} art={art} choose={figure.choose} />;
+      return loop ? <LoopFigure figure={figure} art={art} loop={loop} /> : null;
+    }
     case "belief":
       return <p className="border-l-2 border-signal pl-3.5">{block.text}</p>;
   }

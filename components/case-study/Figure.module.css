@@ -1,0 +1,158 @@
+/*
+ * The case study figures. The drawing is an SVG string from lib/figures, so its
+ * classes are global names scoped under `.art`: `iso-*` and `tb-*` come from the
+ * kit (lib/iso), `f-*` from lib/figures/pen.ts.
+ *
+ * Each part stores its pose for every step (`--p0`, `--p1`, ...) and `data-step`
+ * on `.art` picks one, so stepping is one attribute and a transition.
+ */
+.art {
+  --paper: hsl(40 30% 99%);
+  --shade-0: hsl(37 12% 84%);
+  --shade-1: hsl(37 14% 88%);
+  --shade-2: hsl(38 16% 91%);
+  --shade-3: hsl(38 18% 94%);
+  --ink-hi: hsl(35 9% 22%);
+  --ink-mid: hsl(35 6% 48%);
+  --ink-lo: hsl(35 7% 66%);
+  --ink-faint: hsl(35 9% 80%);
+  --halo: hsl(35 12% 50% / 0.3);
+  --slot: hsl(35 9% 22%);
+  --print: hsl(0 0% 100%);
+  --chip: hsl(40 45% 82%);
+  --on-signal: hsl(40 33% 98%);
+}
+:global(.dark) .art {
+  --paper: hsl(30 6% 15%);
+  --shade-0: hsl(30 7% 7%);
+  --shade-1: hsl(30 7% 9%);
+  --shade-2: hsl(30 7% 10.5%);
+  --shade-3: hsl(30 7% 12%);
+  --ink-hi: hsl(35 6% 78%);
+  --ink-mid: hsl(35 5% 48%);
+  --ink-lo: hsl(35 5% 32%);
+  --ink-faint: hsl(35 5% 22%);
+  --halo: hsl(0 0% 0% / 0.8);
+  --slot: hsl(0 0% 0%);
+  --print: hsl(30 6% 20%);
+  --chip: hsl(40 25% 62%);
+  --on-signal: hsl(30 7% 8%);
+}
+
+.art {
+  :global(.iso-svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  :global(.iso-svg :is(path, circle)) { vector-effect: non-scaling-stroke; }
+  :global(.iso-fill), :global(.iso-top) { fill: var(--paper); stroke: none; }
+  :global(.iso-shade) { stroke: none; }
+  :global(.iso-shade[data-shade="0"]) { fill: var(--shade-0); }
+  :global(.iso-shade[data-shade="1"]) { fill: var(--shade-1); }
+  :global(.iso-shade[data-shade="2"]) { fill: var(--shade-2); }
+  :global(.iso-shade[data-shade="3"]) { fill: var(--shade-3); }
+  :global(.iso-halo) { fill: var(--halo); stroke: none; filter: blur(9px); transform: translateY(3px); }
+  :global(.iso-line) { fill: none; stroke: var(--ink-lo); stroke-width: 0.6px; stroke-linecap: round; stroke-linejoin: round; }
+  :global(.iso-line[data-tone="hi"]) { stroke: var(--ink-hi); }
+  :global(.iso-line[data-tone="mid"]) { stroke: var(--ink-mid); }
+  :global(.iso-line[data-tone="faint"]) { stroke: var(--ink-faint); }
+  :global(.iso-dots circle) { fill: var(--ink-hi); stroke: none; opacity: 0.45; }
+  :global(.iso-dots[data-tone="hi"] circle) { opacity: 0.85; }
+  :global(.iso-dots[data-tone="lo"] circle) { opacity: 0.22; }
+  :global(.tb-body) { fill: var(--shade-3); stroke: none; }
+  :global(.tb-shine) { fill: var(--paper); stroke: none; }
+  :global(.tb-shade) { fill: var(--shade-1); stroke: none; }
+
+  :global(.f-recess) { fill: var(--shade-2); stroke: var(--ink-lo); stroke-width: 0.6px; }
+  :global(.f-wall) { fill: var(--shade-0); stroke: none; }
+  :global(.f-floor) { fill: var(--paper); stroke: none; }
+  :global(.f-rim) { fill: none; stroke: var(--ink-mid); stroke-width: 0.6px; }
+  :global(.f-print) { fill: var(--print); stroke: var(--ink-mid); stroke-width: 0.6px; }
+  :global(.f-field) { fill: var(--paper); stroke: var(--ink-mid); stroke-width: 0.7px; }
+  :global(.f-slot) { fill: var(--slot); stroke: none; }
+  :global(.f-guess) { fill: none; stroke: var(--ink-mid); stroke-width: 1px; stroke-dasharray: 3 3; }
+  :global(.f-blank) { fill: none; stroke: var(--ink-mid); stroke-width: 0.8px; stroke-dasharray: 2 2; }
+  :global(.f-right) { fill: color-mix(in srgb, var(--signal) 22%, var(--paper)); stroke: none; }
+  :global(.f-needle) { fill: none; stroke: var(--signal); stroke-width: 1.8px; stroke-linecap: round; }
+
+  :global(.f-run[data-rest="gone"]) { opacity: 0; }
+  :global(.f-marble) { fill: var(--signal); stroke: none; }
+  :global(.f-lamp) { fill: var(--shade-0); stroke: var(--ink-mid); stroke-width: 0.6px; }
+  :global(.f-cord-edge) { fill: none; stroke: var(--paper); stroke-width: 4px; stroke-linecap: round; }
+  :global(.f-cord) { fill: none; stroke: var(--ink-hi); stroke-width: 1.5px; stroke-linecap: round; }
+  :global(.f-flag) { fill: var(--signal); stroke: none; }
+  :global(.f-stripe) { fill: var(--ink-mid); stroke: none; }
+  :global(.f-total) { fill: none; stroke: var(--signal); stroke-width: 2px; stroke-linecap: round; }
+  :global(.f-awning) { fill: var(--paper); stroke: var(--ink-mid); stroke-width: 0.6px; stroke-linejoin: round; }
+  :global(.f-awning-dark) { fill: var(--shade-0); }
+  :global(.f-card :is(.iso-shade, .iso-top)) { fill: var(--signal); }
+  :global(.f-card .iso-edge) { stroke: color-mix(in srgb, var(--signal) 60%, black); }
+  :global(.f-chip) { fill: var(--chip); stroke: none; }
+  :global(.f-chip-line) { fill: none; stroke: hsl(35 20% 40%); stroke-width: 0.7px; }
+  :global(.f-on) { fill: none; stroke: var(--on-signal); stroke-linecap: round; }
+  :global(.f-dollar) { fill: var(--on-signal); font-family: inherit; font-weight: 600; }
+
+  :global(.f-ramp) { fill: var(--shade-2); stroke: var(--ink-mid); stroke-width: 0.6px; }
+  :global(.f-missing) { fill: none; stroke: var(--ink-hi); stroke-width: 1.4px; stroke-dasharray: 4 3; }
+  :global(.f-words) { fill: var(--ink-hi); font-family: inherit; font-weight: 600; letter-spacing: -0.01em; }
+  :global(.f-alert) { fill: var(--ink-hi); stroke: none; }
+  :global(.f-alert-mark) { fill: var(--paper); font-family: inherit; font-weight: 700; }
+  :global(.f-tick) { fill: none; stroke: var(--ink-hi); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+
+  :global(.f-move) { transition: transform var(--duration-figure) var(--ease-figure); }
+  :global(.f-show) { opacity: 0; transition: opacity var(--duration-med) var(--ease-out); }
+  :global(.f-lit :is(path, circle)) { transition: fill var(--duration-med) var(--ease-out), stroke var(--duration-med) var(--ease-out); transition-delay: var(--wait, 0s); }
+}
+
+.art[data-step="0"] :global(.f-move) { transform: var(--p0); transition-delay: var(--w0, 0s); }
+.art[data-step="1"] :global(.f-move) { transform: var(--p1); transition-delay: var(--w1, 0s); }
+.art[data-step="2"] :global(.f-move) { transform: var(--p2); transition-delay: var(--w2, 0s); }
+.art[data-step="3"] :global(.f-move) { transform: var(--p3); transition-delay: var(--w3, 0s); }
+
+.art[data-step="0"] :global(.f-show[data-on~="0"]),
+.art[data-step="1"] :global(.f-show[data-on~="1"]),
+.art[data-step="2"] :global(.f-show[data-on~="2"]),
+.art[data-step="3"] :global(.f-show[data-on~="3"]),
+.art :global(.f-show[data-lit]) { opacity: 1; transition-delay: var(--wait-show, 0s); }
+
+/* Lit parts swap the kit's own tones for the accent's (red for what failed), so every tone still reads as form. */
+.art[data-step="0"] :global(.f-lit[data-on~="0"]),
+.art[data-step="1"] :global(.f-lit[data-on~="1"]),
+.art[data-step="2"] :global(.f-lit[data-on~="2"]),
+.art[data-step="3"] :global(.f-lit[data-on~="3"]),
+.art :global(.f-lit[data-lit]) {
+  --hot: var(--signal);
+  &[data-hue="bad"] { --hot: hsl(var(--destructive)); }
+  --wait: var(--wait-lit, 0s);
+  --ink-hi: var(--hot);
+  --ink-mid: var(--hot);
+  :global(.f-lamp) { fill: var(--hot); }
+  &[data-kind="tint"] {
+    --paper: color-mix(in srgb, var(--hot) 18%, var(--print));
+    --shade-0: color-mix(in srgb, var(--hot) 34%, var(--print));
+    --shade-1: color-mix(in srgb, var(--hot) 30%, var(--print));
+    --shade-2: color-mix(in srgb, var(--hot) 26%, var(--print));
+    --shade-3: color-mix(in srgb, var(--hot) 22%, var(--print));
+  }
+  &[data-kind="solid"] {
+    --paper: var(--hot);
+    --shade-0: color-mix(in srgb, var(--hot) 70%, black);
+    --shade-1: color-mix(in srgb, var(--hot) 76%, black);
+    --shade-2: color-mix(in srgb, var(--hot) 82%, black);
+    --shade-3: color-mix(in srgb, var(--hot) 88%, black);
+    --ink-hi: color-mix(in srgb, var(--hot) 55%, black);
+    --ink-mid: color-mix(in srgb, var(--hot) 55%, black);
+    --ink-lo: color-mix(in srgb, var(--hot) 60%, black);
+    --ink-faint: color-mix(in srgb, var(--hot) 60%, white);
+  }
+}
+
+/* The unpicked choice, until one is used: a ring that spreads and fades, three times. */
+.invite { animation: invite var(--duration-figure-invite) var(--ease-out) 3; }
+@keyframes invite {
+  0% { box-shadow: 0 0 0 0 var(--signal); }
+  70%, 100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite { animation: none; box-shadow: 0 0 0 2px var(--signal); }
+  .art :global(:is(.f-move, .f-show)),
+  .art :global(.f-lit :is(path, circle)) { transition: none; }
+}

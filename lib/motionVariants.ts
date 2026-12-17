@@ -18,6 +18,11 @@ export const ease = {
    * this file is that no ease-out can describe an arc that comes back down.
    */
   throw: [0.33, 0.02, 0.62, 1] as const,
+  /** A machine part in a case study figure: eases in a little, settles long. */
+  figure: [0.32, 0.72, 0, 1] as const,
+  /** A looping figure's parts: a machine's start and stop, and something dropping. */
+  figureMove: [0.45, 0.05, 0.25, 1],
+  figureFall: [0.5, 0, 0.9, 0.6],
 } as const;
 
 export const duration = {
@@ -76,6 +81,15 @@ export const duration = {
   clipDot: 0.24,
   /** The clip's spearmint dot pulse loop, in seconds. */
   clipPulse: 2.4,
+  /**
+   * Case study figures the reader drives (ChoiceFigure): a part moving between
+   * two poses, and a part travelling a route. They show a mechanism working,
+   * so they sit outside the UI budget. Looping figures keep their own clocks.
+   */
+  figure: 0.8,
+  figureRun: 1.8,
+  /** One pulse of the chip a figure invites you to press (CSS only, three times). */
+  figureInvite: 1.6,
 } as const;
 
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */

@@ -30,7 +30,7 @@ describe("a case study page", () => {
     const sloosh = render("sloosh", "Sloosh");
     expect(sloosh).toContain('alt="The ShopOS home: a greeting');
     expect(sloosh.match(/type="range"/g)).toHaveLength(3);
-    expect(sloosh).toContain("same models · same workflows · same output quality");
+    expect(sloosh).toContain("Same models, same workflows, same output quality.");
   });
   it("leaves no gap in the meta line when a story has no date", () => {
     expect(render("gallery-tiles", "ShopOS app")).not.toContain("undefined");

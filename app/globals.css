@@ -427,6 +427,11 @@
   --duration-clip-pulse: 2.4s;
   --clip-lead: 300ms;
   --clip-gap: 260ms;
+  /* Case study figures. Mirror duration.figure and ease.figure in
+     lib/motionVariants.ts. */
+  --duration-figure: 800ms;
+  --duration-figure-invite: 1600ms;
+  --ease-figure: cubic-bezier(0.32, 0.72, 0, 1);
   /* The holographic foil of the badge's strip (StarterPack.module.css). */
   --holo-foil:
     radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),

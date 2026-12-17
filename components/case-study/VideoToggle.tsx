@@ -1,6 +1,6 @@
 import { Pause, Play } from "@phosphor-icons/react/ssr";
 
-/** The round play or pause button in a video frame's bottom left corner. */
+/** The round play or pause button in the bottom left corner of a video or a looping figure. */
 export default function VideoToggle({
   playing,
   onToggle,

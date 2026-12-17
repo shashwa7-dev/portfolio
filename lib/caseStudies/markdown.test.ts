@@ -14,7 +14,8 @@ describe("studyMarkdown", () => {
     expect(md).toContain("![The ShopOS home: a greeting");
     expect(md).toContain("](https://www.shashwa7.in/work/shopos/home-shopos.jpg)");
     expect(md).toContain("- [Spaces in Sloosh](https://res.cloudinary.com/nw0ikgyw/video/upload/v1797500528/sloosh_spaces.mp4)");
-    expect(md).toContain("- **Recreate:** See something you like");
+    expect(md).toContain("**One engine, two doors**\n\n1. Recreate: see something you like");
+    expect(md).toContain("Same models, same workflows, same output quality.");
     expect(md).toContain("\n> How I think about it: give people");
     expect(md).toContain("[Why we built Spacelab](https://www.shashwa7.in/work/shopos/spacelab)");
   });

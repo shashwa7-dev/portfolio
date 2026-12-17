@@ -20,7 +20,19 @@ export type TStillCompare = {
   right: TProductTag & { still: TStill };
   caption: string;
 };
-export type TSide = { label: string; text: string };
+/** One per drawing in lib/figures. */
+export type TFigureName = "size-check" | "load-walls" | "marble-run" | "one-card" | "two-door-press" | "inspection-line";
+export type TFigure = {
+  name: TFigureName;
+  title: string;
+  /** The line under the drawing at each step. */
+  steps: string[];
+  /** Only for a figure the reader drives: the hint, and one pin per step with where its foot stands, in percent of the drawing. Without it the figure loops. */
+  choose?: { hint: string; pins: { label: string; left: number; foot: number }[] };
+  caption: string;
+  /** What the drawing shows, for anyone who can't see it. */
+  alt: string;
+};
 
 export type TStudyBlock =
   | { kind: "heading"; text: string }
@@ -28,7 +40,7 @@ export type TStudyBlock =
   | { kind: "compare-stills"; compare: TStillCompare }
   | { kind: "clips"; items: [TClip, TClip] }
   | { kind: "compare"; compare: TCompare }
-  | { kind: "diagram"; title: string; sides: [TSide, TSide]; shared?: string }
+  | { kind: "figure"; figure: TFigure }
   | { kind: "belief"; text: string };
 
 export type TCaseStudy = {
