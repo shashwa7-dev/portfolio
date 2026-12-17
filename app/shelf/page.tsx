@@ -1,13 +1,14 @@
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
-import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
+import { DeviceMobile, Laptop } from "@phosphor-icons/react/ssr";
 import Container from "@/components/layout/Container";
+import Label from "@/components/layout/Label";
 import RoasterPicker from "@/components/shelf/RoasterPicker";
 import GearTimeline from "@/components/shelf/GearTimeline";
 import { bookmarks } from "@/lib/bookmarks";
 import { getPlaylist, PLAYLIST_URL } from "@/lib/playlist";
 import OnRepeat from "@/components/shelf/OnRepeat";
-import { SpecList, SpecRow } from "@/components/shelf/SpecList";
+import ShelfRow, { ProductShot, ShelfLink, ShelfSection } from "@/components/shelf/ShelfRow";
 import { setup, scents } from "@/lib/everyday";
 import { baseUrl } from "@/app/sitemap";
 import { ogUrl } from "@/lib/seo";
@@ -52,92 +53,63 @@ export default async function ShelfPage() {
       <Breadcrumbs trail={[{ name: "Shelf", path: "shelf" }]} />
 
       <Container width="reading">
-        <header className="mb-8">
-          <h1 className="text-lg font-semibold">Shelf</h1>
+        <header className="space-y-caption">
+          <Label>Shelf</Label>
+          <h1 className="work-title">Coffee, gear and music</h1>
         </header>
 
-        <section>
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Coffee</h2>
-            <span className="inline-flex items-center gap-1.5 text-xs text-subtle">
-              <span aria-hidden className="size-1 rounded-full bg-signal" />
-              In rotation
-            </span>
-          </div>
-          <p className="mt-after-heading text-reading text-muted-foreground">
-            I like dark, chocolatey roasts with nutty notes. The ratings reflect my taste.
-          </p>
+        <ShelfSection title="Coffee" link={<ShelfLink href="/coffee">How I got into it</ShelfLink>}>
+          <p className="text-muted-foreground">I like dark, chocolatey roasts with nutty notes. The ratings reflect my taste.</p>
           <RoasterPicker />
-          <div className="mt-heading flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/coffee#roast-picker" className="home-link inline-flex items-center gap-1">
-              <span className="home-link-label">Pick a roast</span>
-              <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
-            </Link>
-            <Link href="/coffee" className="home-link inline-flex items-center gap-1">
-              <span className="home-link-label">How I got into coffee</span>
-              <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
-            </Link>
-          </div>
-        </section>
+        </ShelfSection>
 
-        <section className="mt-article">
-          <h2 className="mb-after-heading font-semibold">Coffee gear</h2>
+        <ShelfSection title="Gear">
           <GearTimeline />
-        </section>
+        </ShelfSection>
 
-        <section className="mt-article">
-          <h2 className="mb-after-heading font-semibold">Everyday</h2>
-          <SpecList>
-            {setup.map((item) => (
-              <SpecRow key={item.name} label={item.role}>
-                {item.name}
-                {item.note && <p className="mt-caption text-muted-foreground">{item.note}</p>}
-              </SpecRow>
-            ))}
-            {scents.map((scent) => (
-              <SpecRow key={scent.name} label="Scent">
-                {scent.name} <span className="text-muted-foreground">by {scent.house}</span>
-                <p className="mt-caption text-muted-foreground">{scent.note}</p>
-              </SpecRow>
-            ))}
-          </SpecList>
-        </section>
+        <ShelfSection title="Everyday">
+          {setup.map((item) => (
+            <ShelfRow key={item.name} picture={<Tile icon={item.kind === "Phone" ? DeviceMobile : Laptop} />} name={item.name} sub={item.kind} fact={item.role}>
+              <p>{item.note}</p>
+            </ShelfRow>
+          ))}
+          {scents.map((scent) => (
+            <ShelfRow key={scent.name} picture={<ProductShot src={scent.image} />} name={scent.name} sub={`by ${scent.house}`} fact="Scent">
+              <p>{scent.note}</p>
+            </ShelfRow>
+          ))}
+        </ShelfSection>
 
         {tracks.length > 0 && (
-          <section className="mt-article">
-            <div className="mb-after-heading flex items-baseline justify-between gap-3">
-              <h2 className="font-semibold">On repeat</h2>
-              <a href={PLAYLIST_URL} target="_blank" rel="noopener noreferrer" className="home-link inline-flex items-center gap-1 text-sm">
-                <span className="home-link-label">Full playlist</span>
-                <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
-              </a>
-            </div>
+          <ShelfSection title="On repeat" link={<ShelfLink href={PLAYLIST_URL}>Full playlist</ShelfLink>}>
             <OnRepeat tracks={tracks} />
-          </section>
+          </ShelfSection>
         )}
 
         {SHOW_BOOKMARKS && (
-          <section className="mt-article">
-            <h2 className="mb-after-heading font-semibold">Bookmarks</h2>
+          <ShelfSection title="Bookmarks">
             <ul className="space-y-paragraph">
               {bookmarks.map((b) => (
                 <li key={b.url}>
-                  <a href={b.url} target="_blank" rel="noopener noreferrer" className="home-link inline-flex items-center gap-1">
-                    <span className="home-link-label">{b.title}</span>
-                    <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
-                  </a>
+                  <ShelfLink href={b.url}>{b.title}</ShelfLink>
                   <p className="mt-caption text-muted-foreground">{b.why}</p>
                 </li>
               ))}
             </ul>
-          </section>
+          </ShelfSection>
         )}
 
-        <Link href="/books" className="home-link mt-article inline-flex items-center gap-1">
-          <span className="home-link-label">Books I’m reading</span>
-          <ArrowUpRight aria-hidden className="size-3.5 text-subtle" />
-        </Link>
+        <ShelfSection title="Books" link={<ShelfLink href="/books">What I’m reading</ShelfLink>} />
       </Container>
     </main>
+  );
+}
+
+/** Stands in for a picture where there isn't one. */
+function Tile({ icon: Glyph }: { icon: Icon }) {
+  return (
+    <span className="grid size-11 place-items-center rounded-lg bg-elevated text-muted-foreground">
+      <Glyph aria-hidden className="size-4.5" />
+    </span>
   );
 }

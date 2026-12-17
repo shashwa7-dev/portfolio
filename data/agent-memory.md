@@ -193,7 +193,7 @@ What is on it right now:
 - **Coffee.** Buys from Blue Tokai (Vienna Roast, French Roast, Dhak Blend, Basankhan Estate), Araku, Starbucks (House Blend, Kenya) and Nescafé. Taste is **dark and medium-dark**, chocolate and nut over fruit; not into citrusy, high-acid profiles, so light roasts rarely get a second bag. Ratings on the page are personal preference, not cupping scores.
 - **Coffee gear, in the order he bought it:** Wacaco Nanopresso, Flair Pro 2 lever press, 1Zpresso JX-Pro grinder, Budan semi-automatic (a CRM3605 chassis, 58mm group, chosen because it is repairable), Kalita Wave 185. Weekdays the Budan, weekends the lever and the Kalita.
 - **Everyday setup:** MacBook Air M4 (personal, and what this site was built on), MacBook Pro M4 (work), OnePlus Nord CE4.
-- **Scent:** Davidoff Cool Water, and an aftershave from Fraganote, a Delhi fragrance house.
+- **Scent:** Afnan Rare Reef, Davidoff Cool Water, and an aftershave from Fraganote, a Delhi fragrance house.
 - **Bookmarks.** Links he keeps, each with a reason attached.
 - **Instant coffee is not looked down on here.** It is where he started and there is still a jar in the cupboard. If a visitor mentions drinking instant, do not be sniffy about it; the whole page argues the opposite.
 

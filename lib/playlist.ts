@@ -20,7 +20,7 @@
 const FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=";
 
 /** Public, so it is not a secret, but it is configuration rather than content. */
-export const PLAYLIST_ID = "PLJhr-KnGsmsE";
+export const PLAYLIST_ID = "PLeu8lFTlScjk";
 
 export const PLAYLIST_URL = `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`;
 
@@ -167,6 +167,9 @@ const core = (s: string) => {
   return fold(s);
 };
 
+/** A karaoke or tribute version: the right title on the wrong recording, sleeve and all. */
+export const isCover = (words: string) => /karaoke|tribute|originally performed|made famous by/i.test(words);
+
 /**
  * The clip and the sleeve, from Apple's public search endpoint.
  *
@@ -203,6 +206,7 @@ async function findPreview(
     const { results } = (await res.json()) as {
       results?: {
         trackName?: string;
+        artistName?: string;
         previewUrl?: string;
         artworkUrl100?: string;
       }[];
@@ -212,7 +216,7 @@ async function findPreview(
        One combined test would take whichever result came back first, and a
        search for "The Less I Know The Better" returns a Club Edit above the
        original often enough to matter. */
-    const playable = (results ?? []).filter((r) => r.previewUrl && r.trackName);
+    const playable = (results ?? []).filter((r) => r.previewUrl && r.trackName && !isCover(`${r.artistName} ${r.trackName}`));
     const want = fold(title);
     const wantCore = core(title);
     const hit =

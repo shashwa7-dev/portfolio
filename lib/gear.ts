@@ -18,8 +18,6 @@ export type GearStep = {
   /** Where I bought it, shown as the link label. */
   vendor: string;
   url: string;
-  /** True for whatever I reach for most on a normal weekday. */
-  current?: boolean;
   /**
    * One line for the shelf, the full thing for the long read.
    *
@@ -78,7 +76,6 @@ export const gear: GearStep[] = [
     image: "/shelf/gear/budan.webp",
     vendor: "Something's Brewing",
     url: "https://somethingsbrewing.in/products/budan-espresso-machine",
-    current: true,
     short:
       "The manual workflow is lovely. It is also fifteen minutes I do not have on a Tuesday.",
     note: "Underneath it is the CRM3605, a chassis sold worldwide under a dozen names, which means 58mm parts are everywhere and the thing is genuinely repairable. The manual workflow is lovely and it is also fifteen minutes I do not have on a Tuesday.",

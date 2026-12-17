@@ -29,8 +29,6 @@ export type Roaster = {
   name: string;
   /** Sits in `public/shelf/roasters/`. Omit to fall back to initials. */
   logo?: string;
-  /** Currently in the cupboard, as opposed to tried once and moved on. */
-  inRotation?: boolean;
   beans: Bean[];
 };
 
@@ -39,7 +37,6 @@ export const roasters: Roaster[] = [
     slug: "blue-tokai",
     name: "Blue Tokai",
     logo: "/shelf/roasters/blue-tokai.webp",
-    inRotation: true,
     beans: [
       {
         name: "Vienna Roast",
@@ -72,7 +69,6 @@ export const roasters: Roaster[] = [
     slug: "araku",
     name: "Araku",
     logo: "/shelf/roasters/araku.svg",
-    inRotation: true,
     beans: [
       // Deliberately described by roast rather than by product name: Araku sell
       // several dark bags and naming the wrong one would be a worse error than
@@ -110,7 +106,6 @@ export const roasters: Roaster[] = [
     slug: "nescafe",
     name: "Nescafé",
     logo: "/shelf/roasters/nescafe.webp",
-    inRotation: true,
     beans: [
       {
         name: "Dark Roast",
