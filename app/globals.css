@@ -790,6 +790,8 @@ table {
        bottom edge (each layer above halves it). */
     --dock-blur-h: 88px;
     --dock-blur-max: 4px;
+    /* How large the bar is drawn on a phone. */
+    --dock-phone-zoom: 0.8625;
   }
   /* Touch keeps a roomier target. */
   @media (pointer: coarse) {
@@ -929,9 +931,11 @@ table {
   }
 
   @media (width < 768px) {
-    .dock-bar, .chapter-dock-row { zoom: 0.75; }
+    .dock-bar, .chapter-dock-row { zoom: var(--dock-phone-zoom); }
     /* Keep the expanded volume controls at their original size. */
-    #dock-player { zoom: calc(1 / 0.75); }
+    #dock-player { zoom: calc(1 / var(--dock-phone-zoom)); }
+    /* Clear of the chat bubble, which sits just past the bar's right end. */
+    body:has([data-chat-bubble]) #dock-player { right: 13px; }
   }
 
   .dock-bar {
