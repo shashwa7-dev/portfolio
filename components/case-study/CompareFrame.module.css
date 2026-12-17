@@ -1,0 +1,53 @@
+/* A comparison's names: a progressive blur in each top corner, no colour.
+   Each layer blurs harder under a smaller mask, so the blur grows toward the
+   corner with no edge (the dock's blur works the same way). It shrinks to the
+   name while the reader hovers, drags or uses the keys: transform only. */
+.blur {
+  position: absolute;
+  top: 0;
+  width: 38%;
+  min-width: 200px;
+  height: 32%;
+  min-height: 96px;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(farthest-side at var(--corner), #000 var(--full), transparent var(--none));
+  mask-image: radial-gradient(farthest-side at var(--corner), #000 var(--full), transparent var(--none));
+  -webkit-backdrop-filter: blur(var(--radius));
+  backdrop-filter: blur(var(--radius));
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+.side[data-corner="left"] .blur { left: 0; transform-origin: left top; --corner: left top; }
+.side[data-corner="right"] .blur { right: 0; transform-origin: right top; --corner: right top; }
+.blur:nth-child(1) { --radius: 1px; --full: 55%; --none: 100%; }
+.blur:nth-child(2) { --radius: 2px; --full: 42%; --none: 84%; }
+.blur:nth-child(3) { --radius: 5px; --full: 28%; --none: 70%; }
+.blur:nth-child(4) { --radius: 8px; --full: 12%; --none: 58%; }
+
+.frame:is([data-held], :has(:focus-visible)) .blur { transform: scale(0.8, 0.6); }
+@media (hover: hover) {
+  .frame:hover .blur { transform: scale(0.8, 0.6); }
+}
+/* One layer fewer where blur over video costs the most. */
+@media (pointer: coarse) {
+  .blur:nth-child(1) { display: none; }
+}
+
+/* The name's ink is the screen's, not the theme's: the recordings never change. */
+.name { position: absolute; top: 10px; }
+.side[data-corner="left"] .name { left: 12px; }
+.side[data-corner="right"] .name { right: 12px; }
+.side[data-screen="light"] .name { color: #17140f; --plain: #fff; }
+.side[data-screen="dark"] .name { color: #fff; --plain: #0c0b0a; }
+
+/* Without blur the name would sit on the screen's own text, so it gets a plate. */
+@media (prefers-reduced-transparency: reduce) {
+  .blur { display: none; }
+  .name { background: var(--plain); border-radius: 6px; box-shadow: 0 0 0 4px var(--plain); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .blur { display: none; }
+  .name { background: var(--plain); border-radius: 6px; box-shadow: 0 0 0 4px var(--plain); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blur { transition: none; }
+}

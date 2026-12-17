@@ -128,6 +128,19 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 | `tracking-tight` | `-0.02em` | Headings |
 | `tracking-tighter` | `-0.03em` | Display / large headings |
 
+### Work pages
+
+Every page under `/work` (orgs, projects, case studies), and the side projects that share `components/project/CaseStudy.tsx`, uses four utilities from `app/globals.css`. Layouts may differ; these do not. Levels are told apart by size and grey, never by weight, with no rules or boxes. `lib/workType.test.ts` holds it.
+
+| Utility | Phone, then from 640px | Use |
+|---|---|---|
+| `work-title` | 24px, 30px | The page's `h1` |
+| `work-name` | 20px, 24px | A product, or an entry in an org's written log |
+| `work-label` | 13px, grey | Over a list or section: "Projects", "Case studies", "Impact" |
+| `work-item` | 15px | An item's name, over or beside muted text |
+
+A story's own headings are 20px regular (`.prose.work-story > h2`). The blog keeps its ruled headings.
+
 ### Global typography settings
 
 - `text-base` on `body`

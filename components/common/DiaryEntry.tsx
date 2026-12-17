@@ -1,7 +1,6 @@
 import Image from "next/image";
 import BuiltWith from "./BuiltWith";
 import ProductMark from "@/components/common/ProductMark";
-import Label from "@/components/layout/Label";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
 import type { TDiaryEntry, TDiaryMedia } from "@/lib/diaryData";
 
@@ -19,11 +18,11 @@ import type { TDiaryEntry, TDiaryMedia } from "@/lib/diaryData";
  */
 export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
   return (
-    <article className="space-y-paragraph">
-      <header className="space-y-after-heading">
+    <article className="space-y-7">
+      <header className="space-y-2.5">
         <div className="flex items-center gap-3">
-          {entry.logo && <ProductMark src={entry.logo} size={32} />}
-          <h2 className="text-foreground font-sans text-base font-semibold">{entry.title}</h2>
+          {entry.logo && <ProductMark src={entry.logo} size={28} />}
+          <h2 className="work-name">{entry.title}</h2>
         </div>
         <p className="text-reading text-muted-foreground">{entry.summary}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -42,9 +41,9 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
         {entry.contributions.map((c, i) => {
           const [term, body] = splitTerm(c);
           return (
-            <div key={i} className="grid gap-1 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+            <div key={i} className="grid gap-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
               {term ? (
-                <dt className="text-sm font-semibold text-foreground">{term}</dt>
+                <dt className="work-item">{term}</dt>
               ) : (
                 <dt className="sr-only">Detail</dt>
               )}
@@ -57,9 +56,9 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
       </dl>
 
       {entry.impact && (
-        <div className="space-y-1 pt-2">
-          <Label>Impact</Label>
-          <p className="text-balance text-base font-medium text-foreground">{entry.impact}</p>
+        <div className="space-y-1">
+          <h3 className="work-label">Impact</h3>
+          <p className="work-item text-balance">{entry.impact}</p>
           {entry.impactDetail && (
             <p className="text-reading text-muted-foreground">{entry.impactDetail}</p>
           )}

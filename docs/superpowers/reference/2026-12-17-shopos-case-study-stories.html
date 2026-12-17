@@ -1,0 +1,240 @@
+<style>
+  .pg{max-width:760px;margin:0 auto;font-family:"DM Sans",system-ui,sans-serif;color:#1c1b19;line-height:1.6}
+  .pg .meta{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;color:#77736b;letter-spacing:.02em}
+  .pg h1{font-size:34px;letter-spacing:-.03em;margin:4px 0 6px}
+  .pg p{font-size:16px;color:#2e2b27;margin:12px 0}
+  .pg .sec{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#087068;margin:56px 0 0;padding-top:14px;border-top:1px solid #1c1b19}
+  .pg .entry{border-top:1px solid #e3dfd6;margin-top:36px;padding-top:24px}
+  .pg .sec + .entry{border-top:0;margin-top:8px}
+  .pg .entry h2{font-size:24px;letter-spacing:-.02em;margin:0;display:flex;gap:10px;align-items:baseline}
+  .pg .grp{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#77736b;margin:22px 0 6px}
+  .pg ul{margin:0;padding-left:18px}
+  .pg li{margin:7px 0;font-size:15px}
+  .pg li b,.pg p b{font-weight:600}
+  .pg .slot{border:1.5px dashed #c9c3b6;border-radius:12px;background:#f6f3ec;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#77736b;font-size:13px;aspect-ratio:1720/1080;margin:14px 0 6px;position:relative}
+  .pg .slot strong{color:#3d3a35;font-size:14px}
+  .pg .cmp:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #1c1b19}
+  .pg .cmp .h{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1c1b19;color:#fff;border-radius:99px;padding:4px 10px;font-size:12px;z-index:1}
+  .pg .cmp .l,.pg .cmp .r{position:absolute;top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;background:#fff;border:1px solid #e3dfd6;border-radius:6px;padding:2px 6px}
+  .pg .cmp .l{left:10px}.pg .cmp .r{right:10px}
+  .pg .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pg .cap{font-size:13px;color:#77736b;margin:0 0 4px}
+  .pg .q{color:#087068;font-size:11px;font-family:"IBM Plex Mono",monospace;margin-left:4px;white-space:nowrap}
+  .pg .more{color:#087068;text-decoration:underline;text-underline-offset:3px}
+  .pg .cs h3{font-size:20px;letter-spacing:-.015em;margin:0 0 2px}
+  .pg .cs .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#77736b;margin:18px 0 -4px}
+  .pg .note{background:#eef7f5;border:1px solid #bfe0da;border-radius:10px;padding:12px 16px;font-size:14px;margin:0 0 32px;color:#21433f}
+  .pg .note ol{margin:6px 0 0;padding-left:20px}
+  .pg .note li{font-size:14px;margin:2px 0}
+</style>
+
+<style>
+  .pg .diag{border:1.5px dashed #c9c3b6;border-radius:12px;background:#f6f3ec;padding:16px;margin:14px 0 6px;font-size:13px;color:#3d3a35}
+  .pg .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .pg .door{background:#fff;border:1px solid #e3dfd6;border-radius:10px;padding:10px 12px}
+  .pg .door b{display:block;font-size:14px}
+  .pg .eng{grid-column:1/-1;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#77736b;border-top:1px dashed #c9c3b6;padding-top:8px}
+  .pg .belief{border-left:3px solid #087068;padding:2px 0 2px 14px;margin:18px 0 0;font-size:16px;color:#1c1b19}
+</style>
+
+<div class="pg">
+
+
+<div class="meta">WORK · SHOPOS</div>
+<h1>ShopOS</h1>
+<div class="meta">Frontend Engineer · Full-time, onsite · Jan 2026 to Oct 2026 · shopos.ai ↗</div>
+
+<p>ShopOS is an AI workspace for e-commerce brands: agents for marketing, creative, the storefront and search, in one place. I joined as a frontend engineer and ended up owning more than the UI. I built the screens, wired them to the backend, and worked on the product problems behind them, from how new users get started to how enterprise customers pay.</p>
+
+<!-- ================= CASE STUDIES ================= -->
+<div class="entry">
+  <h2>Sloosh <span class="meta">Sep 2026 · Live ↗</span></h2>
+  <p>A creator app made from ShopOS's generation tools. Run a ready-made Space, or open the full tools.</p>
+    <div class="cs"><div class="grp" style="margin-top:4px;color:#087068">Case study</div><h3>Why we pulled Sloosh out of ShopOS</h3>
+  <div class="meta">Product thinking and frontend · Sep 2026</div>
+
+  <div class="lbl">What we saw</div>
+  <p>We had built the ShopOS home to be simple: a mostly blank page with a chat box, like ChatGPT or Claude, and a few Spaces to try. Our onboarding funnel showed that it wasn't working. Most new users left right after they landed.</p>
+  <p>In keeping it clean, we had made it bare. Everything a new user needed was already built: Spaces they could run in one click, templates to riff on, and a full studio. None of it showed on the first screen. The only examples sat below the fold. A chat box works when you already know what to ask for. Most people who came to make an image or a video didn't, so they had nothing to start from.</p>
+
+  <div class="two" style="grid-template-columns:1.12fr 1fr;align-items:start;margin-top:14px">
+    <div><img src="/work/shopos/home-shopos.jpg" alt="The ShopOS home: a greeting, a chat box and an icon-only sidebar on a mostly blank page" style="width:100%;border-radius:10px;border:1px solid #e3dfd6;display:block"><p class="cap" style="margin-top:6px">Before: the ShopOS home. A greeting, a chat box and a lot of white space.</p></div>
+    <div><img src="/work/shopos/home-sloosh.jpg" alt="The Sloosh home: a wall of example outputs, each with a Recreate button, and a prompt bar that opens in Studio" style="width:100%;border-radius:10px;border:1px solid #e3dfd6;display:block"><p class="cap" style="margin-top:6px">After: the Sloosh home. Real outputs to recreate, and a prompt bar for your own idea.</p></div>
+  </div>
+
+  <div class="lbl">What made it hard</div>
+  <p>Making it simpler couldn't mean making it weaker. ShopOS had real depth: Spacelab workflows, Creative Studio and 30+ models, and the creatives and engineers using it wanted all of that. This market is crowded too, with Higgsfield one of the big names, so an easier app with worse output wouldn't have lasted.</p>
+
+  <div class="lbl">What we did</div>
+  <p>We took the creative side out into its own app, Sloosh, and went the other way on the first screen. Instead of a blank page and a question, Sloosh opens on a wall of real outputs, the kind of work people came to make, and every tool is named in the top bar. You can see what's possible and start from it, instead of guessing what to type. There are two ways in, with the same engine under both:</p>
+
+  <div class="diag">
+    <b>Illustration (rough):</b> one engine, two doors
+    <div class="doors">
+      <div class="door"><b>Recreate</b>See something you like, hit Recreate, swap in your photo or a few words. For anyone, no setup.</div>
+      <div class="door"><b>Create your own</b>Type an idea and open it in Studio, or build on the Spacelab canvas. For creatives and engineers who want control.</div>
+      <div class="eng">same models · same workflows · same output quality</div>
+    </div>
+  </div>
+
+  <p>Because a Space is just a saved Spacelab workflow, the one-click result is as good as one built by hand. Nobody gets a watered-down version for picking the easy door.</p>
+
+  <div class="lbl">My part</div>
+  <p>I worked with our designer on the new home, Spaces and Creative Studio, and built them. I also moved them onto packages shared with ShopOS, so ShopOS kept running unchanged while Sloosh took shape.</p>
+
+  <div class="slot cmp"><span class="l">ShopOS</span><span class="r">Sloosh</span><span class="h">◀ ▶</span><strong>Spaces</strong>both videos loop at full length</div>
+  <p class="cap">Spaces in ShopOS, and in Sloosh. Drag to compare.</p>
+  <div class="slot cmp" style="aspect-ratio:1888/1080"><span class="l">ShopOS</span><span class="r">Sloosh</span><span class="h">◀ ▶</span><strong>Creative Studio</strong>both videos loop at full length</div>
+  <p class="cap">Creative Studio in ShopOS, and in Sloosh.</p>
+
+  <p class="belief">How I think about it: give people their choices up front instead of hiding them behind routes. Someone who can see what's possible decides faster than someone staring at an empty box.</p>
+</div>
+
+  <div class="grp" style="margin-top:30px;border-top:1px solid #e3dfd6;padding-top:18px">What I did, in short</div>
+<div class="grp">Frontend and design</div>
+  <ul>
+    <li><b>Home, Spaces and Creative Studio.</b> The new UI, built with our designer, opens on real outputs and templates rather than an empty prompt. <span class="q">● confirm</span></li>
+    <li><b>One codebase, two apps.</b> Anything Sloosh-only plugs in through optional hooks, so ShopOS kept working untouched.</li>
+    <li><b>Plans you can see.</b> Locked features tell you which plan opens them before you click. If the server says no, the right upgrade dialog opens, not an error.</li>
+    <li><b>Credits and upgrades.</b> Low-credit banners, a welcome-credits card for new users, and a small celebration when an upgrade goes through.</li>
+  </ul>
+  <div class="grp">Product</div>
+  <ul>
+    <li><b>Nudges.</b> Small in-app prompts that respond to what you've done: your first Space run, credits running low, credits about to expire. They're paced so nobody gets more than a few a day, and one engine runs them for both apps. <a class="more">How it works →</a></li>
+    <li><b>Notifications.</b> The notification service only knew ShopOS. I made it aware of which product a user came from, so Sloosh users get Sloosh emails and alerts.</li>
+    <li><b>Credits and trials, per app.</b> Free signup credits are given once per app, and someone who starts on Sloosh still gets the ShopOS trial if they sign up there later.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <h2>Spacelab <span class="meta">Since Jan 2026</span></h2>
+  <p>A node canvas for AI content. Connect inputs, models and tools into a graph once, then run it on one product or a whole catalog. Both ShopOS and Sloosh run on it.</p>
+  <div class="two">
+    <div><div class="slot"><strong>Execution</strong>spacelab_execution.mp4</div><p class="cap">A pipeline running, node by node.</p></div>
+    <div><div class="slot"><strong>Walkthrough</strong>spacelab_walkthrough.mp4</div><p class="cap">Building a graph.</p></div>
+  </div>
+    <div class="cs"><div class="grp" style="margin-top:4px;color:#087068">Case study</div><h3>Why we built Spacelab</h3>
+  <div class="meta">Product call · Jan 2026</div>
+
+  <div class="lbl">What we saw</div>
+  <p>Every Space in ShopOS started out as a form: upload a product photo, pick a style, get the result. Every one of those forms was built by hand. Someone on the team went into the admin side, added the fields one at a time and tied them to a generation, and the app just drew whatever it was given. It worked, but it was slow and fiddly, and only we could make Spaces. Our users could run what we gave them and nothing else.</p>
+  <p>Hand-built also meant easy to get wrong. A field set up slightly off in the admin, or a validation rule that didn't match what the app expected, and the form would break on the frontend. Those were painful to chase down. When a Space failed, it could be the generation pipeline, the run itself, or just a small slip someone made while setting up the form, and from the outside they all looked the same.</p>
+
+  <div class="lbl">What we did</div>
+  <p>We swapped the hand-built forms for a canvas, the way most AI tools work now. You drop in nodes for inputs, models and tools, and connect them. The whole Space is right there in front of you as you build it, so nobody writes a form in the backend any more.</p>
+  <p>Before anything is published, the canvas checks it with the same rules the backend uses. There is one set of validation, not one on the frontend and another on the backend that can drift apart, so a form that passes on the canvas is a form the backend accepts. If something is wrong, you're told what and where while you're still building, not later as a broken form. When you publish, the canvas writes the form out as JSON (which fields, what kind, in what order), and the app renders it. When someone runs the Space, the work goes to a background job on Trigger.dev, so a long render runs on its own and doesn't depend on the page staying open. Whoever builds a Space sees a graph. Whoever runs it sees a simple form.</p>
+
+  <div class="diag">
+    <b>Illustration (rough):</b> how a Space gets made, and who can make one
+    <div class="doors">
+      <div class="door"><b>Before</b>The team adds each field by hand in the admin → the app renders the form. Mistakes show up later, as broken forms. Spaces flow one way: from us to users.</div>
+      <div class="door"><b>After</b>Anyone builds a graph → checked before publish → form JSON → the app renders it → runs go to Trigger.dev. Spaces flow both ways.</div>
+    </div>
+  </div>
+
+  <div class="lbl">Why it was worth it</div>
+  <p>Debugging got simpler first. A form that has passed the checks is put together correctly, so when a run fails, we know to look at the pipeline, not at how the form was set up.</p>
+  <p>It was also a win for both sides. We could put out curated ShopOS and Sloosh Spaces much faster. And because the canvas is the same tool for everyone, users could build their own Spaces too, publish them and share them with others. Before, Spaces only came from us. Now the community makes them as well, and shares its own ideas and ways of working. It became a two-way street.</p>
+
+  <div class="lbl">My part</div>
+  <p>I was part of the call, alongside the rest of the team, and helped build the canvas UI. We got the first version done over a weekend and had it live the next day, so we could start testing it hard straight away.</p>
+
+  <p class="belief">How I think about it: when a team keeps doing a chore by hand, sometimes the fix is to hand the tool to everyone. Once building a Space was as easy as running one, the people using the product started adding to it.</p>
+</div>
+
+  <div class="grp" style="margin-top:30px;border-top:1px solid #e3dfd6;padding-top:18px">What I did, in short</div>
+<div class="grp">Frontend and design</div>
+  <ul>
+    <li><b>The canvas.</b> Drag, connect, group and run nodes, with the run playing out live and each node showing its own output. <span class="q">● confirm</span></li>
+    <li><b>Shared runs.</b> A link opens a run with its outputs and its graph side by side, so anyone can see what it made and remix it.</li>
+    <li><b>Publish as a Space.</b> Any canvas can become a simple form that other people run. <span class="q">● confirm</span></li>
+  </ul>
+</div>
+
+<div class="entry">
+  <h2>ShopOS app <span class="meta">Since Jan 2026 · Live ↗</span></h2>
+  <p>The brand workspace, where teams chat with agents that read their store and ad data, make content and ship changes.</p>
+    <div class="cs"><div class="grp" style="margin-top:4px;color:#087068">Case study</div><h3>One subscription for many brands, on ShopOS Enterprise</h3>
+  <div class="meta">Product and system design · Aug 2026 · end to end</div>
+
+  <div class="lbl">The problem</div>
+  <p>Some of our enterprise customers run several brands on ShopOS. Each brand needs its own workspace, with its own brand memory, assets and dashboard, but the customer wanted to pay once, not once per brand. The obvious answer was projects: one workspace with many projects inside it, each with its own roles.</p>
+
+  <div class="lbl">What made it hard</div>
+  <p>Projects would add a new layer of identity under the workspace. Login, roles, billing, credits and every service that reads a workspace would all have to learn about it. That's weeks of changes across the backend for a handful of enterprise customers, and every change is one more place for billing to go wrong.</p>
+
+  <div class="lbl">What I did</div>
+  <p>I left the workspaces alone and let them share. One workspace is the <b>payer</b>: it holds the subscription. The customer's other brands become <b>shared workspaces</b>: they use the payer's plan and credits, and every spend is still recorded against the brand that made it.</p>
+  <p>The whole link is one extra field on the login token that every request already carries. It says either "this workspace is a payer" or "this workspace shares its payer's subscription". We check it once, at the top, where a request comes in, and act on it there. Nothing further down had to change: not the asset service, the media service, Spacelab or generation.</p>
+  <p>On the frontend, a shared workspace hides the billing buttons that belong to someone else, and says where its plan comes from instead.</p>
+
+  <div class="diag">
+    <b>Illustration (rough):</b> two ways to get there
+    <div class="doors">
+      <div class="door"><b>Projects (not built)</b>Workspace → projects → roles per project. A new layer that every service down the line has to learn.</div>
+      <div class="door"><b>Payer and shared workspaces (built)</b>One field on the token, checked once at the top. Every service below stays as it is.</div>
+    </div>
+  </div>
+
+  <p class="belief">How I think about it: before building the big version, look for the smallest change that gives people what they actually asked for. Here, that was one bill, not a new layer of identity.</p>
+</div>
+
+  <div class="cs" style="margin-top:36px"><div class="grp" style="margin-top:4px;color:#087068">Case study</div><h3>Getting the gallery's loading tiles the right shape</h3>
+  <div class="meta">Product and backend · end to end</div>
+
+  <div class="lbl">The problem</div>
+  <p>The gallery shows everything you've generated in a masonry grid, a page at a time. While the next page loads, it shows placeholder tiles, and to draw those at the right shape we need each image or video's width and height before it arrives. Sometimes we had them and sometimes we didn't. Some generation runs on Trigger.dev sent the dimensions back and some didn't, and nothing in the backend checked or saved them. So the placeholders were guesses, and the grid jumped when the real images landed.</p>
+
+  <div class="lbl">What made it hard</div>
+  <p>It looks like a small UI fix, but the gap was in the data. Fixing it properly meant touching every place an asset gets saved, across several services, plus everything already in the database.</p>
+
+  <div class="lbl">What I did</div>
+  <p>I wrote a small internal Node package that reads an image or video's dimensions, using ffprobe under the hood. Before any asset is saved, whether it's a generation or an upload, we check: if it already has its width and height, we move on; if not, the package works them out and they're saved with the record. For everything already in the database, I wrote a backfill script that ran in Docker and filled in the missing sizes. Now every placeholder is the shape of what's about to load.</p>
+
+  <div class="diag">
+    <b>Illustration (rough):</b> before an asset is saved
+    <div class="doors">
+      <div class="door"><b>Has width and height?</b>Save it as it is.</div>
+      <div class="door"><b>Missing them?</b>Measure with the package → save with the sizes. Old assets: backfilled once.</div>
+    </div>
+  </div>
+
+  <p class="belief">How I think about it: a grid that jumps while it loads is a small thing, but people feel it. I'd rather take the longer route through a few services and fix it at the source than cover it up in the UI.</p>
+  </div>
+
+  <div class="cs" style="margin-top:36px"><div class="grp" style="margin-top:4px;color:#087068">Case study</div><h3>Frontend tests that run before anything reaches dev</h3>
+  <div class="meta">Frontend end-to-end tests and CI · end to end · ShopOS and Enterprise</div>
+
+  <div class="lbl">The problem</div>
+  <p>We had no end-to-end tests for the frontend. Every merge into dev was checked by hand, if it was checked at all, so a broken prompt box or a Space that stopped running could slip through, and we'd only find out after it had landed.</p>
+
+  <div class="lbl">What I did</div>
+  <p>I took it on. I wrote Playwright tests that drive the app in a real browser, through the flows people use most: running a Space, building on the Spacelab canvas, and chatting through the prompt box. A GitHub Actions workflow runs them on every merge from a feature branch into dev, for both the main ShopOS app and the enterprise side.</p>
+
+  <div class="lbl">The tricky part</div>
+  <p>Logging in. Clerk has a test mode, but we couldn't use it: our frontend ran against a hosted backend, not a local one, and that backend only trusts real users. So we made two dedicated test users, and the tests sign in as them.</p>
+
+  <div class="lbl">How it turned out</div>
+  <p>Features went out faster, and they broke less. A change that would have broken a Space or the chat got caught before it was merged.</p>
+
+  <p class="belief">How I think about it: frontend tests had sat in the backlog for a long time. I figured I could get them done, so I picked them up and finished them over a weekend.</p>
+  </div>
+
+  <div class="grp" style="margin-top:30px;border-top:1px solid #e3dfd6;padding-top:18px">What I did, in short</div>
+<div class="grp">Frontend and design</div>
+  <ul>
+    <li><b>Agent chat.</b> Replies stream in as they're written. The message box takes slash commands and skill mentions, and it stays in sync if you have two tabs open.</li>
+    <li><b>Enterprise catalog review.</b> Generate shots for a whole catalog, review them side by side, annotate and share a recap. It used to be a separate dashboard; I moved it into the app.</li>
+    <li><b>Asset library.</b> One drawer for your uploads and past outputs, the same one in chat, Creative Studio and the Assets page.</li>
+    <li><b>Frontend end-to-end tests.</b> Playwright tests for Spaces, the canvas and chat, run by GitHub Actions on every merge into dev. <a class="more">Case study ↑</a></li>
+  </ul>
+  <div class="grp">Product</div>
+  <ul>
+    <li><b>Payer and shared workspaces.</b> One subscription for an enterprise customer's many brands, from one field on the login token, checked at the top. <a class="more">Case study ↑</a></li>
+    <li><b>Asset sizes, measured on save.</b> Every image and video is saved with its width and height, so the gallery's loading tiles are the right shape. <a class="more">Case study ↑</a></li>
+    <li><b>Nudges.</b> I built the nudge engine in ShopOS first, then brought it to Sloosh: small in-app prompts that respond to what you've done, paced so they never pile up. <a class="more">How it works →</a></li>
+    <li><b>Analytics across all three apps.</b> PostHog events throughout ShopOS, Sloosh and Spacelab, so the team could see who finished onboarding, where people dropped off, and which Spaces actually got used. That funnel is what pointed us to Sloosh.</li>
+  </ul>
+</div>
+
+</div>

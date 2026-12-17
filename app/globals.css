@@ -635,6 +635,29 @@ a {
   @apply article-heading;
 }
 
+/* Work pages: every org, project and case study under /work, and the side
+   projects that share their layout. Four levels, told apart by size and grey,
+   never by weight, with no rules or boxes. The layouts may differ; these do not. */
+@utility work-title {
+  @apply text-2xl font-normal tracking-tighter text-foreground sm:text-3xl;
+}
+@utility work-name {
+  @apply text-xl font-normal tracking-tight text-foreground sm:text-2xl;
+}
+@utility work-label {
+  @apply text-sm font-normal text-subtle;
+}
+@utility work-item {
+  @apply text-base font-normal text-foreground;
+}
+/* A case study's own headings, in place of the blog's ruled ones. */
+.prose.work-story > h2 {
+  @apply block text-xl font-normal tracking-tight;
+  &::after {
+    content: none;
+  }
+}
+
 .prose strong {
   @apply font-semibold text-foreground;
 }

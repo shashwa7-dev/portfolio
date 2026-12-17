@@ -1,10 +1,13 @@
-import { organizations, getOrganization } from "@/lib/workData";
+import { baseUrl } from "@/app/sitemap";
+import { organizations, getOrganization, type TOrganization } from "@/lib/workData";
 import { getDiary, type TDiaryEntry, type TOrgDiary } from "@/lib/diaryData";
+import { getOrgStory } from "@/lib/caseStudies";
+import { orgStoryMarkdown } from "@/lib/caseStudies/markdown";
 import { markdownResponse } from "@/lib/markdownResponse";
 import { formatPeriod } from "@/lib/tenure";
 
 /**
- * Serves the org overview + diary as `text/markdown`. Reached either by
+ * Serves the org overview, with its case studies, projects or written log, as `text/markdown`. Reached either by
  * direct GET on this URL, or by the root middleware rewriting a request with
  * `Accept: text/markdown` from `/work/<org>`.
  */
@@ -20,22 +23,18 @@ export async function GET(_req: Request, props: { params: Promise<{ org: string 
   if (!org) {
     return new Response("Not found", { status: 404 });
   }
-  return markdownResponse(serializeOrg(org.name, org.role, formatPeriod(org.period), org.description, org.highlights, getDiary(params.org)));
+  const story = getOrgStory(params.org);
+  if (story) return markdownResponse(orgStoryMarkdown(org, story));
+  return markdownResponse(serializeOrg(org, getDiary(params.org)));
 }
 
-function serializeOrg(
-  name: string,
-  role: string,
-  duration: string,
-  description: string,
-  highlights: string[],
-  diary?: TOrgDiary
-): string {
+function serializeOrg(org: TOrganization, diary?: TOrgDiary): string {
+  const { name, role, description, highlights, projects } = org;
   const lines: string[] = [];
   lines.push(`# ${name}`);
   lines.push("");
   lines.push(`**Role:** ${role}`);
-  lines.push(`**Duration:** ${duration}`);
+  lines.push(`**Duration:** ${formatPeriod(org.period)}`);
   lines.push("");
   lines.push(description);
   lines.push("");
@@ -45,6 +44,19 @@ function serializeOrg(
     lines.push("");
     highlights.forEach((h) => lines.push(`- ${h}`));
     lines.push("");
+  }
+
+  if (projects.length > 0) {
+    lines.push("## Projects");
+    lines.push("");
+    for (const p of projects) {
+      lines.push(`### [${p.title}](${baseUrl}work/${org.slug}/${p.slug})`, "");
+      if (p.date) lines.push(`*${p.date}*`, "");
+      lines.push(p.description, "");
+      if (p.highlights?.length) lines.push(...p.highlights.map((h) => `- ${h}`), "");
+      const stack = [...(p.stack.fe ?? []), ...(p.stack.be ?? [])];
+      if (stack.length > 0) lines.push(`**Stack.** ${stack.join(", ")}`, "");
+    }
   }
 
   if (diary) {

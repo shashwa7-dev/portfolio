@@ -10,6 +10,8 @@ const marks: Partial<Record<string, string[]>> = {
   madrims: [playAI],
   "playai-network": [playAI],
   "node-explorer": [playAI],
+  "agent-experience": [playAI],
+  "nft-wrapped": ["/images/dehidden_logo.jpeg"],
   "dehidden-quest": ["/images/dehidden_logo.jpeg"],
   swoopy: ["/home/logos/swoopy.webp"],
   santul: ["/home/logos/santul.webp"],

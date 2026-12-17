@@ -1,0 +1,178 @@
+<style>
+  .pg{max-width:760px;margin:0 auto;font-family:"DM Sans",system-ui,sans-serif;color:#1c1b19;line-height:1.6}
+  .pg .meta{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;color:#77736b;letter-spacing:.02em}
+  .pg h1{font-size:34px;letter-spacing:-.03em;margin:4px 0 6px}
+  .pg p{font-size:16px;color:#2e2b27;margin:12px 0}
+  .pg .sec{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#087068;margin:56px 0 0;padding-top:14px;border-top:1px solid #1c1b19}
+  .pg .entry{border-top:1px solid #e3dfd6;margin-top:36px;padding-top:24px}
+  .pg .sec + .entry{border-top:0;margin-top:8px}
+  .pg .entry h2{font-size:24px;letter-spacing:-.02em;margin:0;display:flex;gap:10px;align-items:baseline}
+  .pg .grp{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#77736b;margin:22px 0 6px}
+  .pg ul{margin:0;padding-left:18px}
+  .pg li{margin:7px 0;font-size:15px}
+  .pg li b,.pg p b{font-weight:600}
+  .pg .slot{border:1.5px dashed #c9c3b6;border-radius:12px;background:#f6f3ec;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#77736b;font-size:13px;aspect-ratio:1720/1080;margin:14px 0 6px;position:relative}
+  .pg .slot strong{color:#3d3a35;font-size:14px}
+  .pg .cmp:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #1c1b19}
+  .pg .cmp .h{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1c1b19;color:#fff;border-radius:99px;padding:4px 10px;font-size:12px;z-index:1}
+  .pg .cmp .l,.pg .cmp .r{position:absolute;top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;background:#fff;border:1px solid #e3dfd6;border-radius:6px;padding:2px 6px}
+  .pg .cmp .l{left:10px}.pg .cmp .r{right:10px}
+  .pg .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pg .cap{font-size:13px;color:#77736b;margin:0 0 4px}
+  .pg .q{color:#087068;font-size:11px;font-family:"IBM Plex Mono",monospace;margin-left:4px;white-space:nowrap}
+  .pg .more{color:#087068;text-decoration:underline;text-underline-offset:3px}
+  .pg .cs h3{font-size:20px;letter-spacing:-.015em;margin:0 0 2px}
+  .pg .cs .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#77736b;margin:18px 0 -4px}
+  .pg .note{background:#eef7f5;border:1px solid #bfe0da;border-radius:10px;padding:12px 16px;font-size:14px;margin:0 0 32px;color:#21433f}
+  .pg .note ol{margin:6px 0 0;padding-left:20px}
+  .pg .note li{font-size:14px;margin:2px 0}
+</style>
+<style>
+ .pg a.card{display:flex;flex-direction:column;gap:4px;border:1px solid #e3dfd6;border-radius:12px;padding:14px 16px;margin:10px 0;text-decoration:none;color:inherit;background:#fff}
+ .pg a.card b{font-size:17px;letter-spacing:-.01em}
+ .pg a.card span{font-size:15px;color:#3d3a35}
+ .pg a.card span.meta{font-size:11px;color:#77736b}
+ .pg a.card .more{color:#087068;font-size:14px}
+ .pg a.card .url{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#a39e93}
+ .tabs{max-width:760px;margin:0 auto 18px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#21433f;background:#eef7f5;border:1px solid #bfe0da;border-radius:10px;padding:12px 16px}
+ .pagehead{max-width:760px;margin:60px auto 14px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;color:#fff;background:#1c1b19;border-radius:8px;padding:8px 12px}
+</style>
+<div class="tabs"><b>v15: split.</b> Page 1 is <b>/work/shopos</b>: each product shows its description, a demo, a card for each case study (title, a 2–3 line summary, a link), then the short lists. Page 2, <b>/work/shopos/sloosh</b>, shows what every case study page looks like: the same summary on top, then the full story.</div>
+<div class="pagehead">PAGE 1 · /work/shopos</div>
+
+<style>
+  .pg .diag{border:1.5px dashed #c9c3b6;border-radius:12px;background:#f6f3ec;padding:16px;margin:14px 0 6px;font-size:13px;color:#3d3a35}
+  .pg .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .pg .door{background:#fff;border:1px solid #e3dfd6;border-radius:10px;padding:10px 12px}
+  .pg .door b{display:block;font-size:14px}
+  .pg .eng{grid-column:1/-1;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#77736b;border-top:1px dashed #c9c3b6;padding-top:8px}
+  .pg .belief{border-left:3px solid #087068;padding:2px 0 2px 14px;margin:18px 0 0;font-size:16px;color:#1c1b19}
+</style>
+
+<div class="pg">
+
+
+<div class="meta">WORK · SHOPOS</div>
+<h1>ShopOS</h1>
+<div class="meta">Frontend Engineer · Full-time, onsite · Jan 2026 to Oct 2026 · shopos.ai ↗</div>
+
+<p>ShopOS is an AI workspace for e-commerce brands: agents for marketing, creative, the storefront and search, in one place. I joined as a frontend engineer and ended up owning more than the UI. I built the screens, wired them to the backend, and worked on the product problems behind them, from how new users get started to how enterprise customers pay.</p>
+
+<div class="entry">
+  <h2>Sloosh <span class="meta">Sep 2026 · Live ↗</span></h2>
+  <p>A creator app made from ShopOS's generation tools. Run a ready-made Space, or open the full tools.</p>
+  <div class="slot cmp"><span class="l">ShopOS</span><span class="r">Sloosh</span><span class="h">◀ ▶</span><strong>Spaces</strong>demo: one slider here, the rest on the case study</div>
+
+  <div class="grp" style="margin-top:22px">Case studies</div>
+  <a class="card" href="#"><span class="meta">Product thinking and frontend · Sep 2026</span><b>Why we pulled Sloosh out of ShopOS</b><span>New users were leaving ShopOS right after landing on a home that was mostly a chat box, with the good stuff hidden routes deep. We pulled the creative tools into their own app, Sloosh, and opened it on real work to recreate, with the full tools a click away.</span><span class="more">Read the case study →</span><span class="url">/work/shopos/sloosh</span></a>
+
+  <div class="grp" style="margin-top:30px;border-top:1px solid #e3dfd6;padding-top:18px">What I did, in short</div>
+<div class="grp">Frontend and design</div>
+  <ul>
+    <li><b>Home, Spaces and Creative Studio.</b> The new UI, built with our designer, opens on real outputs and templates rather than an empty prompt. <span class="q">● confirm</span></li>
+    <li><b>One codebase, two apps.</b> Anything Sloosh-only plugs in through optional hooks, so ShopOS kept working untouched.</li>
+    <li><b>Plans you can see.</b> Locked features tell you which plan opens them before you click. If the server says no, the right upgrade dialog opens, not an error.</li>
+    <li><b>Credits and upgrades.</b> Low-credit banners, a welcome-credits card for new users, and a small celebration when an upgrade goes through.</li>
+  </ul>
+  <div class="grp">Product</div>
+  <ul>
+    <li><b>Nudges.</b> Small in-app prompts that respond to what you've done: your first Space run, credits running low, credits about to expire. They're paced so nobody gets more than a few a day, and one engine runs them for both apps. <a class="more">How it works →</a></li>
+    <li><b>Notifications.</b> The notification service only knew ShopOS. I made it aware of which product a user came from, so Sloosh users get Sloosh emails and alerts.</li>
+    <li><b>Credits and trials, per app.</b> Free signup credits are given once per app, and someone who starts on Sloosh still gets the ShopOS trial if they sign up there later.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <h2>Spacelab <span class="meta">Since Jan 2026</span></h2>
+  <p>A node canvas for AI content. Connect inputs, models and tools into a graph once, then run it on one product or a whole catalog. Both ShopOS and Sloosh run on it.</p>
+  <div class="two">
+    <div><div class="slot"><strong>Execution</strong>spacelab_execution.mp4</div><p class="cap">A pipeline running, node by node.</p></div>
+    <div><div class="slot"><strong>Walkthrough</strong>spacelab_walkthrough.mp4</div><p class="cap">Building a graph.</p></div>
+  </div>
+
+  <div class="grp" style="margin-top:22px">Case studies</div>
+  <a class="card" href="#"><span class="meta">Product call · Jan 2026</span><b>Why we built Spacelab</b><span>Every Space was a form someone built by hand in the admin, and small slips broke them in ways that were hard to trace. We replaced the forms with a canvas that checks a Space before it is published, so the team ships Spaces faster and the community can build its own.</span><span class="more">Read the case study →</span><span class="url">/work/shopos/spacelab</span></a>
+
+  <div class="grp" style="margin-top:30px;border-top:1px solid #e3dfd6;padding-top:18px">What I did, in short</div>
+<div class="grp">Frontend and design</div>
+  <ul>
+    <li><b>The canvas.</b> Drag, connect, group and run nodes, with the run playing out live and each node showing its own output. <span class="q">● confirm</span></li>
+    <li><b>Shared runs.</b> A link opens a run with its outputs and its graph side by side, so anyone can see what it made and remix it.</li>
+    <li><b>Publish as a Space.</b> Any canvas can become a simple form that other people run. <span class="q">● confirm</span></li>
+  </ul>
+</div>
+
+<div class="entry">
+  <h2>ShopOS app <span class="meta">Since Jan 2026 · Live ↗</span></h2>
+  <p>The brand workspace, where teams chat with agents that read their store and ad data, make content and ship changes.</p>
+
+  <div class="grp" style="margin-top:22px">Case studies</div>
+  <a class="card" href="#"><span class="meta">Product and system design · Aug 2026 · end to end</span><b>One subscription for many brands, on ShopOS Enterprise</b><span>Enterprise customers with several brands wanted to pay once. Instead of adding projects through every service, one field on the login token marks a workspace as a payer or as sharing a payer's plan, checked once at the top.</span><span class="more">Read the case study →</span><span class="url">/work/shopos/shared-workspaces</span></a>
+  <a class="card" href="#"><span class="meta">Product and backend · end to end</span><b>Getting the gallery's loading tiles the right shape</b><span>The gallery's loading tiles were guesses, because some generations came back without their sizes. I measured every asset before it was saved, backfilled the old ones, and the grid stopped jumping.</span><span class="more">Read the case study →</span><span class="url">/work/shopos/gallery-tiles</span></a>
+  <a class="card" href="#"><span class="meta">Frontend end-to-end tests and CI · end to end · ShopOS and Enterprise</span><b>Frontend tests that run before anything reaches dev</b><span>Frontend end-to-end tests had sat in the backlog for a long time. Over a weekend I wrote Playwright tests for Spaces, the canvas and chat, and set GitHub Actions to run them on every merge into dev.</span><span class="more">Read the case study →</span><span class="url">/work/shopos/frontend-tests</span></a>
+
+  <div class="grp" style="margin-top:30px;border-top:1px solid #e3dfd6;padding-top:18px">What I did, in short</div>
+<div class="grp">Frontend and design</div>
+  <ul>
+    <li><b>Agent chat.</b> Replies stream in as they're written. The message box takes slash commands and skill mentions, and it stays in sync if you have two tabs open.</li>
+    <li><b>Enterprise catalog review.</b> Generate shots for a whole catalog, review them side by side, annotate and share a recap. It used to be a separate dashboard; I moved it into the app.</li>
+    <li><b>Asset library.</b> One drawer for your uploads and past outputs, the same one in chat, Creative Studio and the Assets page.</li>
+    <li><b>Frontend end-to-end tests.</b> Playwright tests for Spaces, the canvas and chat, run by GitHub Actions on every merge into dev. <a class="more">Case study →</a></li>
+  </ul>
+  <div class="grp">Product</div>
+  <ul>
+    <li><b>Payer and shared workspaces.</b> One subscription for an enterprise customer's many brands, from one field on the login token, checked at the top. <a class="more">Case study →</a></li>
+    <li><b>Asset sizes, measured on save.</b> Every image and video is saved with its width and height, so the gallery's loading tiles are the right shape. <a class="more">Case study →</a></li>
+    <li><b>Nudges.</b> I built the nudge engine in ShopOS first, then brought it to Sloosh: small in-app prompts that respond to what you've done, paced so they never pile up. <a class="more">How it works →</a></li>
+    <li><b>Analytics across all three apps.</b> PostHog events throughout ShopOS, Sloosh and Spacelab, so the team could see who finished onboarding, where people dropped off, and which Spaces actually got used. That funnel is what pointed us to Sloosh.</li>
+  </ul>
+</div>
+
+</div>
+
+<div class="pagehead">PAGE 2 · /work/shopos/sloosh</div>
+<div class="pg">
+<div class="meta">WORK · SHOPOS · CASE STUDY</div>
+<h1 style="font-size:30px">Why we pulled Sloosh out of ShopOS</h1>
+<div class="meta">ShopOS · Sloosh · Sep 2026 · Product thinking and frontend · ← Back to ShopOS</div>
+<p style="font-size:17px">New users were leaving ShopOS right after landing on a home that was mostly a chat box, with the good stuff hidden routes deep. We pulled the creative tools into their own app, Sloosh, and opened it on real work to recreate, with the full tools a click away.</p>
+<div class="cs">
+
+  <div class="lbl">What we saw</div>
+  <p>We had built the ShopOS home to be simple: a mostly blank page with a chat box, like ChatGPT or Claude, and a few Spaces to try. Our onboarding funnel showed that it wasn't working. Most new users left right after they landed.</p>
+  <p>In keeping it clean, we had made it bare. Everything a new user needed was already built: Spaces they could run in one click, templates to riff on, and a full studio. None of it showed on the first screen. The only examples sat below the fold. A chat box works when you already know what to ask for. Most people who came to make an image or a video didn't, so they had nothing to start from.</p>
+
+  <div class="two" style="grid-template-columns:1.12fr 1fr;align-items:start;margin-top:14px">
+    <div><img src="/work/shopos/home-shopos.jpg" alt="The ShopOS home: a greeting, a chat box and an icon-only sidebar on a mostly blank page" style="width:100%;border-radius:10px;border:1px solid #e3dfd6;display:block"><p class="cap" style="margin-top:6px">Before: the ShopOS home. A greeting, a chat box and a lot of white space.</p></div>
+    <div><img src="/work/shopos/home-sloosh.jpg" alt="The Sloosh home: a wall of example outputs, each with a Recreate button, and a prompt bar that opens in Studio" style="width:100%;border-radius:10px;border:1px solid #e3dfd6;display:block"><p class="cap" style="margin-top:6px">After: the Sloosh home. Real outputs to recreate, and a prompt bar for your own idea.</p></div>
+  </div>
+
+  <div class="lbl">What made it hard</div>
+  <p>Making it simpler couldn't mean making it weaker. ShopOS had real depth: Spacelab workflows, Creative Studio and 30+ models, and the creatives and engineers using it wanted all of that. This market is crowded too, with Higgsfield one of the big names, so an easier app with worse output wouldn't have lasted.</p>
+
+  <div class="lbl">What we did</div>
+  <p>We took the creative side out into its own app, Sloosh, and went the other way on the first screen. Instead of a blank page and a question, Sloosh opens on a wall of real outputs, the kind of work people came to make, and every tool is named in the top bar. You can see what's possible and start from it, instead of guessing what to type. There are two ways in, with the same engine under both:</p>
+
+  <div class="diag">
+    <b>Illustration (rough):</b> one engine, two doors
+    <div class="doors">
+      <div class="door"><b>Recreate</b>See something you like, hit Recreate, swap in your photo or a few words. For anyone, no setup.</div>
+      <div class="door"><b>Create your own</b>Type an idea and open it in Studio, or build on the Spacelab canvas. For creatives and engineers who want control.</div>
+      <div class="eng">same models · same workflows · same output quality</div>
+    </div>
+  </div>
+
+  <p>Because a Space is just a saved Spacelab workflow, the one-click result is as good as one built by hand. Nobody gets a watered-down version for picking the easy door.</p>
+
+  <div class="lbl">My part</div>
+  <p>I worked with our designer on the new home, Spaces and Creative Studio, and built them. I also moved them onto packages shared with ShopOS, so ShopOS kept running unchanged while Sloosh took shape.</p>
+
+  <div class="slot cmp"><span class="l">ShopOS</span><span class="r">Sloosh</span><span class="h">◀ ▶</span><strong>Spaces</strong>both videos loop at full length</div>
+  <p class="cap">Spaces in ShopOS, and in Sloosh. Drag to compare.</p>
+  <div class="slot cmp" style="aspect-ratio:1888/1080"><span class="l">ShopOS</span><span class="r">Sloosh</span><span class="h">◀ ▶</span><strong>Creative Studio</strong>both videos loop at full length</div>
+  <p class="cap">Creative Studio in ShopOS, and in Sloosh.</p>
+
+  <p class="belief">How I think about it: give people their choices up front instead of hiding them behind routes. Someone who can see what's possible decides faster than someone staring at an empty box.</p>
+</div>
+<div style="border-top:1px solid #e3dfd6;margin-top:36px;padding-top:16px" class="meta">NEXT CASE STUDY · Why we built Spacelab →</div>
+</div>

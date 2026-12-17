@@ -87,18 +87,18 @@ export const organizations: TOrganization[] = [
     workMode: "onsite",
     summary: "Built Sloosh, Spacelab and the ShopOS app.",
     description:
-      "Frontend engineer at ShopOS, where he built its AI products end to end: Sloosh for creators, the ShopOS app for brands, and Spacelab, the node canvas both of them run on.",
+      "Frontend engineer at ShopOS, where he built the UI for Sloosh, Spacelab and the ShopOS app, wired it to the backend, and took on the product work behind it.",
     links: {
       web: "https://shopos.ai/",
       app: "https://app.shopos.ai/",
     },
     // One line per product, led by its name, and no more: the homepage
-    // Experience row shows the first three. The detail (features, nodes,
-    // models) lives in the /work/shopos diary in lib/diaryData.ts.
+    // Experience row shows the first three. The detail lives on /work/shopos
+    // and its case studies, in lib/caseStudies/.
     highlights: [
-      "Sloosh: the creator app from ShopOS. Pick an AI space, fill in the inputs, get the image or video.",
-      "Spacelab: a node canvas chaining 30+ frontier models (Veo, Seedance, Kling, Nano Banana) into content pipelines, the engine under both apps.",
-      "ShopOS: an AI workspace where brands run agents for marketing, creative, storefront and GEO. Its enterprise review is used by Celio, Bear House and Holy Drip.",
+      "Sloosh: helped spin ShopOS's creative tools out into a simpler app for creators, opening on real work instead of a blank chat.",
+      "Spacelab: a node canvas that replaced hand-built Space forms, checked before publishing, so anyone can build a Space.",
+      "ShopOS: one subscription across an enterprise customer's brands, frontend tests on every merge, and nudges.",
     ],
     products: [
       { name: "Sloosh", date: "Sep 2026", logo: "/images/sloosh.png", link: "https://sloosh.ai/" },

@@ -1,4 +1,5 @@
 import { getOrganization, getProjectFromOrg } from "@/lib/workData";
+import { getCaseStudy } from "@/lib/caseStudies";
 import { ogUrl } from "@/lib/seo";
 import { baseUrl } from "@/app/sitemap";
 
@@ -17,29 +18,49 @@ export async function generateMetadata(
 ) {
   const params = await props.params;
   const org = getOrganization(params.org);
+  const study = getCaseStudy(params.org, params.project);
+  if (org && study) {
+    return pageMetadata({
+      title: study.title,
+      orgName: org.name,
+      description: study.summary,
+      url: `${baseUrl}work/${org.slug}/${study.slug}`,
+      meta: `${study.kind} · ${org.name}`,
+    });
+  }
+
   const project = getProjectFromOrg(params.org, params.project);
   if (!org || !project) return { title: "Not Found" };
 
-  const url = `${baseUrl}work/${org.slug}/${project.slug}`;
-  const description = project.description;
-  const image = ogUrl({
+  return pageMetadata({
     title: project.title,
-    subtitle: description,
-    type: "project",
+    orgName: org.name,
+    description: project.description,
+    url: `${baseUrl}work/${org.slug}/${project.slug}`,
     meta: project.metric || `Built at ${org.name}`,
   });
+}
 
+function pageMetadata({
+  title,
+  orgName,
+  description,
+  url,
+  meta,
+}: {
+  title: string;
+  orgName: string;
+  description: string;
+  url: string;
+  meta: string;
+}) {
+  const image = ogUrl({ title, subtitle: description, type: "project", meta });
   return {
-    title: `${project.title} · ${org.name}`,
+    title: `${title} · ${orgName}`,
     description,
     alternates: { canonical: url },
-    openGraph: { title: project.title, description, url, images: [{ url: image }] },
-    twitter: {
-      card: "summary_large_image",
-      title: project.title,
-      description,
-      images: [image],
-    },
+    openGraph: { title, description, url, images: [{ url: image }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CASE_STUDY_SLUGS } from "@/lib/caseStudies/slugs";
 
 /**
  * Content negotiation for AI agents — when a request includes
@@ -11,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 // Pre-compiled patterns to keep the per-request work cheap.
 const blogRoute = /^\/blogs\/([^/]+)\/?$/;
 const orgRoute = /^\/work\/([^/]+)\/?$/;
+const workPageRoute = /^\/work\/([^/]+)\/([^/]+)\/?$/;
 
 export function proxy(req: NextRequest) {
   const accept = req.headers.get("accept");
@@ -53,6 +55,17 @@ export function proxy(req: NextRequest) {
       res.headers.append("Vary", "Accept");
       return res;
     }
+
+    // Case studies only. A project page has no markdown version, and neither
+    // does /work/<org>/markdown itself, so rewriting those would be a 404.
+    const page = workPageRoute.exec(pathname);
+    if (page && Object.hasOwn(CASE_STUDY_SLUGS, page[1]) && CASE_STUDY_SLUGS[page[1]].includes(page[2])) {
+      const res = NextResponse.rewrite(
+        new URL(`/work/${page[1]}/${page[2]}/markdown`, req.url)
+      );
+      res.headers.append("Vary", "Accept");
+      return res;
+    }
   }
 
   // No markdown rendition (or HTML requested) — fall through, but still hint
@@ -62,7 +75,7 @@ export function proxy(req: NextRequest) {
   return res;
 }
 
-// Run on the two route families that have a markdown rendition (the path
+// Run on the route families that have a markdown rendition (the path
 // patterns admit anything under those prefixes; the per-request regex inside
 // `proxy()` filters to the exact shape we rewrite), and on the dev-only tools.
 export const config = {
