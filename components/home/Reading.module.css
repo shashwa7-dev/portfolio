@@ -495,33 +495,19 @@
   flex: 0 0 24px;
 }
 
-/* Phones: "Get in touch" shares the "Open to work" line, at its right end, so
-   the role above has the full width and stays on one line. It shrinks
-   with the screen to clear that line, and below 360px the arrow goes. */
+/* Phones: one stack beside the portrait, name, role, status, then "Get in
+   touch", all on one left edge. */
 @media (width < 480px) {
   .base.minimal :global([data-cell="identity"]) {
     grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .base.minimal :global([data-cell="identity"] > *) {
-    grid-area: 1 / 2;
+    row-gap: 0;
   }
 
   .base.minimal :global(.hero-ctas) {
-    place-self: end;
-    /* Centres the 36px button on the line. */
-    margin-bottom: calc((var(--fs-meta) * 1.4 - 36px) / 2);
-  }
-
-  .base.minimal :global(.hero-ctas > a.btn-tactile) {
-    gap: 4px;
-    font-size: min(var(--fs-ui), 13px);
-  }
-}
-
-@media (width < 360px) {
-  .base.minimal :global(.hero-ctas > a.btn-tactile svg) {
-    display: none;
+    grid-column: 2;
+    justify-self: start;
+    /* The button is 36px tall around one line of text: take back the empty part below. */
+    margin-bottom: -8px;
   }
 }
 
