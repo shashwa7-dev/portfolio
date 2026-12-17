@@ -56,7 +56,7 @@ All six tasks of `docs/superpowers/plans/2026-12-17-shopos-case-studies.md` are 
 
 - Checked: `npm test`, lint (0 errors), build, both bundle scripts, `verify-simplification.sh`, and the skill's line check on all five. In headless Chrome on the real pages: looping, pausing, the Sloosh chips, reduced motion, dark mode and phone width. Not checked: Safari, a real phone. Each page is 60 to 86 KB gzipped (40 to 56 KB in Brotli), because Next sends the drawing twice, in the HTML and in its data.
 
-**Seamless loops, same day.** He approved the belt (labelled "feature branch" and "dev branch"), the card, the marble run with its loose pipe and a visible check, and pins on the machine for Sloosh. For the gallery he asked for both ideas: the size check with dim-probe, then the guessed and measured walls as the result. Both are in the story, and the old print bench and its stepped player are deleted.
+**Seamless loops, same day.** He approved the belt (labelled "feature branch" and "dev branch"), the card, the marble run with its loose pipe and a visible check, and pins on the machine for Sloosh. For the gallery he asked for both ideas: the size check with `@shop-os/media-meta`, then the guessed and measured walls as the result. Both are in the story, and the old print bench and its stepped player are deleted.
 
 ### Homepage and shelf, same day
 

@@ -4,8 +4,8 @@ import { camera, type P3, pen, range, sheet } from "./pen";
 /**
  * "Before an asset is saved". Assets leave the "new" housing one at a time and
  * stop at the check. One already has its width and height: a flag goes up and
- * it passes the package untouched. The next has none, so dim-probe
- * closes on it, reads its size and tags it, and then it is saved too.
+ * it passes the package untouched. The next has none, so
+ * @shop-os/media-meta closes on it, reads its size and tags it, and then it is saved too.
  */
 export const CHECK_LOOP = { length: 10.6, rest: 8, lines: [0, 1.3, 4.7, 6.9] };
 
@@ -37,7 +37,7 @@ export function sizeCheck(): string {
   o.push(mask("sized", [lane], c.track(stops([[0, -260], [1, check], [2, check], [4, 260]]), asset(tall.w, tall.h, [[0, T]]))));
   o.push(mask("unsized", [lane], c.track(stops([[0, -260], [3.4, -260], [4.4, check], [5.7, check], [6.5, probe], [9.1, probe], [10.2, 260]]), asset(wide.w, wide.h, [[7.2, T]]))));
 
-  // dim-probe's frame stands open, and closes only on an asset with no size.
+  // The package's frame stands open, and closes only on an asset with no size.
   for (const side of [-1, 1]) for (const top of [0, 1]) {
     const x = probe + (side * open.w) / 2, z = foot + (top ? open.h : 0);
     const shut: P3 = [(-side * (open.w - wide.w)) / 2, 0, top ? wide.h - open.h : 0];
@@ -49,11 +49,12 @@ export function sizeCheck(): string {
   o.push(words("saved", 166, 22, 46, 14), c.cue([[3.6, 4.6], [9.8, T]], `<path class="f-lamp" d="${disc(171, 32, 3.4, 22)}"/>`));
 
   // What each stop says.
-  const sign = (x: number, name: string, says: [Span, string, boolean][]) => {
-    o.push(box(x - 44, 42, 88, 12, 0, 34, { r: 2, tone: "hi" }), words(name, x - 38, 54, 22, 9.5));
-    for (const [span, text, found] of says) o.push(c.when([span], c.cue(found ? [span] : [], words(text, x - 38, 54, 7, 12), "ink")));
+  const sign = (x: number, w: number, name: string, says: [Span, string, boolean][]) => {
+    const left = x - w / 2 + 6;
+    o.push(box(x - w / 2, 42, w, 12, 0, 34, { r: 2, tone: "hi" }), words(name, left, 54, 22, 9.5));
+    for (const [span, text, found] of says) o.push(c.when([span], c.cue(found ? [span] : [], words(text, left, 54, 7, 12), "ink")));
   };
-  sign(check, "has a size?", [[[1.3, 3.2], "1080 × 1350", true], [[4.7, 6.4], "missing", false]]);
-  sign(probe, "dim-probe", [[[2.4, 3.8], "not needed", false], [[6.6, 7.1], "reading", false], [[7.1, 9.5], "1920 × 1080", true]]);
+  sign(check, 88, "has a size?", [[[1.3, 3.2], "1080 × 1350", true], [[4.7, 6.4], "missing", false]]);
+  sign(probe, 116, "@shop-os/media-meta", [[[2.4, 3.8], "not needed", false], [[6.6, 7.1], "reading", false], [[7.1, 9.5], "1920 × 1080", true]]);
   return sheet("check", W, H, o.join(""));
 }

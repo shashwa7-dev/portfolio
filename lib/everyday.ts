@@ -48,7 +48,7 @@ export const scents: Scent[] = [
     name: "Rare Reef",
     house: "Afnan",
     image: "/shelf/scents/rare-reef.webp",
-    note: "Grapefruit, mint and blackcurrant up front, fig and dates underneath.",
+    note: "Just a fun, orangey scent with great projection. Can't go wrong.",
   },
   {
     name: "Cool Water",
