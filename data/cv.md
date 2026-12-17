@@ -1,5 +1,5 @@
 # SHASHWAT TRIPATHI
-Design Engineer | Frontend | 5+ Years | React, Next.js, TypeScript, Figma
+Frontend / Design Engineer | 5+ Years | React, Next.js, TypeScript, Figma
 
 Bengaluru, India | +91 96941 74289 | contact@shashwa7.in
 shashwa7.in | linkedin.com/in/shashwa7 | github.com/shashwa7-dev
@@ -12,18 +12,19 @@ shashwa7.in | linkedin.com/in/shashwa7 | github.com/shashwa7-dev
 Jan 2026 – Oct 2026 | shopos.ai
 
 AI-native commerce platform, [**$20M raised**](https://www.linkedin.com/posts/binnybansal_ai-commerce-entrepreneurship-share-7343988683810795522-jI9K/) from
-Binny Bansal's 3STATE Ventures. Owned the frontend for three AI products, built end
-to end: **Sloosh**, **Spacelab** and the **ShopOS app**.
+Binny Bansal's 3STATE Ventures. Owned the frontend for three AI products and took
+on the product work behind them: **Sloosh**, **Spacelab** and the **ShopOS app**.
 
 - **Spacelab:** built a node-based AI pipeline builder on **React Flow** that
   chains **30+ frontier models** (Veo, Seedance, Kling, Nano Banana, Claude)
   through brand, catalog, vision and video-finishing nodes. Ask AI drafts a
   pipeline from a prompt, and any canvas publishes as a one-click Space:
   **10K+ spaces** created so far.
-- **ShopOS app:** built the brand workspace end to end, centred on **streaming
-  agent chat** (Vercel AI SDK, ProseMirror composer) for Performance Marketing,
-  Creative Director, Store Manager and GEO agents, alongside Brand Memory,
-  Creative Studio and the asset library.
+- **ShopOS app:** built the frontend of the brand workspace and worked on the
+  product behind it, centred on **streaming agent chat** (Vercel AI SDK,
+  ProseMirror composer) for Performance Marketing, Creative Director, Store
+  Manager and GEO agents, alongside Brand Memory, Creative Studio and the asset
+  library.
 - **Enterprise catalog review:** rebuilt in-app, off a legacy iframe, with split
   view, annotations and shareable recaps. It is the review surface for
   **8 enterprise accounts** including **Celio, Bear House and Holy Drip**.

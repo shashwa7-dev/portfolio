@@ -3,15 +3,15 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { organizations, getOrganization } from "@/lib/workData";
 import { getDiary } from "@/lib/diaryData";
+import { getOrgStory, studiesFor } from "@/lib/caseStudies";
 import { baseUrl } from "@/app/sitemap";
 import Container from "@/components/layout/Container";
-import ProjectShowcaseCard from "@/components/ProjectShowcaseCard";
+import ProjectCard from "@/components/project/ProjectCard";
 import { workProjectToCard } from "@/lib/projectCards";
 import DiaryEntry from "@/components/common/DiaryEntry";
-import ProductMark from "@/components/common/ProductMark";
-import CollapsibleGrid from "@/components/common/CollapsibleGrid";
+import ProductBlock from "@/components/case-study/ProductBlock";
 import { MetaLine, MetaLink } from "@/components/common/MetaLine";
-import { engagementLabel, orgLinks, splitMentions } from "@/lib/orgIntro";
+import { engagementLabel, orgLinks } from "@/lib/orgIntro";
 import { formatPeriod, formatTenure } from "@/lib/tenure";
 import { ogUrl } from "@/lib/seo";
 
@@ -23,7 +23,9 @@ export async function generateMetadata({ params }: { params: Promise<{ org: stri
   const { org: orgSlug } = await params;
   const org = getOrganization(orgSlug);
   if (!org) return { title: "Not Found" };
-  const description = `Work, projects, and long-form contributions log at ${org.name}, ${org.role}.`;
+  const description = getOrgStory(orgSlug)
+    ? `Products and case studies from ${org.name}, ${org.role}.`
+    : `Projects and work at ${org.name}, ${org.role}.`;
   const image = ogUrl({
     title: org.name,
     subtitle: org.role,
@@ -45,11 +47,11 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
   const { org: orgSlug } = await params;
   const org = getOrganization(orgSlug);
   if (!org) notFound();
+  // Below the header an org has one thing: its story (products and case
+  // studies), its projects, or, with nothing to open, a short written log.
+  const story = getOrgStory(orgSlug);
   const diary = getDiary(orgSlug);
-  // Only a diary with several entries needs its products linked from the intro.
-  const linked = diary && diary.featured.length > 1 ? diary.featured : [];
-  const mentions = linked.flatMap((e) => (e.mention ? [{ id: e.id, phrase: e.mention }] : []));
-  const logos = new Map(linked.map((e) => [e.id, e.logo]));
+  const intro = story?.intro ?? org.description;
 
   return (
     <main className="py-page">
@@ -59,28 +61,18 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
           { name: org.name, path: `work/${org.slug}` },
         ]}
       />
-      <Container width="reading" className="space-y-article">
+      <Container width="reading" className="space-y-section">
         {/* ── Header ─────────────────────────────────────────────────
-            Name, the intro, one meta line. The intro names the org's
-            products, and each name links to its entry below, so the page
-            needs no separate index (spec 2026-12-09-org-page-trim). */}
+            Name, the intro, one meta line. */}
         <header className="space-y-after-heading">
           <div className="flex items-center gap-3">
             <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-elevated ring-1 ring-border">
               <Image src={org.logo} alt="" fill sizes="40px" className="object-cover" />
             </span>
-            <h1 className="text-lg font-semibold">{org.name}</h1>
+            <h1 className="work-title">{org.name}</h1>
           </div>
-          {org.description && (
-            <p className="text-reading text-muted-foreground">
-              {splitMentions(org.description, mentions).map((seg, i) =>
-                typeof seg === "string" ? (
-                  seg
-                ) : (
-                  <IntroLink key={i} id={seg.id} phrase={seg.phrase} logo={logos.get(seg.id)} />
-                )
-              )}
-            </p>
+          {intro && (
+            <p className="text-reading text-muted-foreground">{intro}</p>
           )}
           <MetaLine
             items={[
@@ -93,41 +85,52 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
           />
         </header>
 
-        {/* Without a diary, the org's highlights, as plain text. */}
-        {!diary && org.highlights.length > 0 && (
+        {/* With nothing else to show, the org's highlights, as plain text. */}
+        {!story && !diary && org.projects.length === 0 && org.highlights.length > 0 && (
           <section className="space-y-after-heading">
-            <h2 className="article-heading">Highlights</h2>
+            <h2 className="work-label">Highlights</h2>
             <ul className="space-y-1.5">
               {org.highlights.map((h, i) => (
-                <li key={i} className="flex gap-2.5 text-reading text-muted-foreground">
-                  <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
-                  {h}
+                <li key={i} className="work-item">{h}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* ── Projects, on the homepage's card. ────────────────────────── */}
+        {org.projects.length > 0 && (
+          <section className="space-y-after-heading">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="work-label">Projects</h2>
+              <span className="text-sm text-subtle tabular-nums">
+                {org.projects.length} shipped
+              </span>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-3.5 gap-y-heading sm:grid-cols-3">
+              {org.projects.map((p) => (
+                <li key={p.id}>
+                  <ProjectCard {...workProjectToCard(org.slug, p)} wide sizes="(max-width: 639px) 46vw, 204px" />
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        {/* ── Projects ───────────────────────────────────────────────── */}
-        {org.projects.length > 0 && (
-          <section className="space-y-after-heading">
-            <div className="flex items-center gap-4">
-              <h2 className="article-heading flex-1">Projects</h2>
-              <span className="font-sans text-xs text-subtle">
-                {org.projects.length} shipped
-              </span>
-            </div>
-            <CollapsibleGrid visible={4}>
-              {org.projects.map((p, index) => (
-                <ProjectShowcaseCard key={p.id} index={index} project={workProjectToCard(org.slug, p)} />
-              ))}
-            </CollapsibleGrid>
-          </section>
+        {/* ── Products, each with its case studies. The ids are anchors
+            other pages link to. ───────────────────────────────────────── */}
+        {story && (
+          <ol className="space-y-section">
+            {story.products.map((product) => (
+              <li key={product.id} id={product.id} className="scroll-mt-20">
+                <ProductBlock product={product} studies={studiesFor(org.slug, product.id)} />
+              </li>
+            ))}
+          </ol>
         )}
 
-        {/* ── Diary entries: each title is the entry's h2. ───────────── */}
+        {/* ── The written log: each title is the entry's h2. ───────────── */}
         {diary && (
-          <ol id="diary" className="scroll-mt-16 space-y-article">
+          <ol id="diary" className="scroll-mt-16 space-y-section">
             {diary.featured.map((entry) => (
               <li key={entry.id} id={entry.id} className="scroll-mt-20">
                 <DiaryEntry entry={entry} />
@@ -137,25 +140,5 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
         )}
       </Container>
     </main>
-  );
-}
-
-/**
- * A product named in the intro: its mark, then the name, linking to its
- * entry. The mark and the first word never part at a line break.
- */
-function IntroLink({ id, phrase, logo }: { id: string; phrase: string; logo?: string }) {
-  const [first, ...rest] = phrase.split(" ");
-  return (
-    <a
-      href={`#${id}`}
-      className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out hover:decoration-foreground"
-    >
-      <span className="whitespace-nowrap">
-        {logo && <ProductMark src={logo} size={16} className="mr-1 inline-block rounded-sm align-middle" />}
-        {first}
-      </span>
-      {rest.length > 0 && ` ${rest.join(" ")}`}
-    </a>
   );
 }

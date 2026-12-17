@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "S7.dev",
     short_name: "S7.dev",
-    description: "Design Engineer | Expert in Crafting Quality Interfaces",
+    description: "Frontend / Design Engineer | Expert in Crafting Quality Interfaces",
     start_url: "/",
     icons: [
       {

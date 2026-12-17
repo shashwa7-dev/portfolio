@@ -2,10 +2,9 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/ssr";
+import ShelfRow, { ShelfLink } from "@/components/shelf/ShelfRow";
 import { cn } from "@/lib/utils";
-import { roasters, roasterInitials, type Bean } from "@/lib/coffee";
+import { roasters, roasterInitials, type Roaster } from "@/lib/coffee";
 
 export default function RoasterPicker() {
   const [active, setActive] = useState(roasters[0].slug);
@@ -32,8 +31,8 @@ export default function RoasterPicker() {
   };
 
   return (
-    <div className="mt-entry space-y-entry">
-      <div role="tablist" aria-label="Roasters" className="grid max-w-sm grid-cols-4 gap-1 sm:gap-4">
+    <>
+      <div role="tablist" aria-label="Roasters" className="mt-paragraph flex flex-wrap gap-x-5 text-sm">
         {roasters.map((r, i) => {
           const selected = r.slug === active;
           return (
@@ -49,128 +48,62 @@ export default function RoasterPicker() {
               tabIndex={selected ? 0 : -1}
               onKeyDown={(e) => onKeyDown(e, i)}
               onClick={() => setActive(r.slug)}
-              className="flex min-w-0 flex-col items-center gap-1 rounded-md pb-1 text-center"
-            >
-              <span
-                className={cn(
-                  "relative block aspect-400/489 w-full max-w-16 transition-[opacity,transform] duration-base ease-out",
-                  selected ? "scale-100 opacity-100" : "scale-95 opacity-75 hover:opacity-100"
-                )}
-              >
-                <Image
-                  src="/shelf/pouch-flat.webp"
-                  alt=""
-                  fill
-                  sizes="64px"
-                  className="object-contain"
-                />
-                {/* Centred, because this bag is shot straight on rather than
-                    at an angle. Sat just below the middle so it lands on the
-                    flat of the face and clears the zip seal, which runs across
-                    roughly the top fifth of the artwork. */}
-                <span
-                  className="absolute flex items-center justify-center"
-                  style={{
-                    left: "32%",
-                    right: "32%",
-                    top: "45%",
-                    bottom: "35%",
-                  }}
-                >
-                  {r.logo ? (
-                    <Image
-                      src={r.logo}
-                      alt=""
-                      width={64}
-                      height={64}
-                      /* The optimizer refuses SVG unless `dangerouslyAllowSVG`
-                         is set, and it answers 400 rather than falling through,
-                         so an SVG logo renders as nothing at all. Vector art
-                         has nothing to gain from resizing anyway. */
-                      unoptimized={r.logo.endsWith(".svg")}
-                      className="h-full w-full rounded-sm bg-white object-contain"
-                    />
-                  ) : (
-                    <span
-                      /* Light in both themes, because the bag is an image and
-                         stays black in both. `text-background dark:text-foreground`
-                         is the pair that means "near-white either way" in
-                         these tokens. */
-                      className="text-xs text-background opacity-95 dark:text-foreground"
-                    >
-                      {roasterInitials(r.name)}
-                    </span>
-                  )}
-                </span>
-              </span>
-              <span
-                className={cn(
-                  "text-xs",
-                  selected ? "font-semibold text-foreground" : "text-subtle"
-                )}
-              >
-                {r.name}
-              </span>
-              {r.inRotation && (
-                <span
-                  role="img"
-                  aria-label="In rotation"
-                  title="In rotation"
-                  className="size-1 rounded-full bg-signal"
-                />
+              className={cn(
+                "min-h-9 border-b transition-colors duration-fast ease-out pointer-coarse:min-h-11",
+                selected ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
+            >
+              {r.name}
             </button>
           );
         })}
       </div>
 
-      {/* `tabIndex={0}` because three of the four panels contain no focusable
-          element, so without it a keyboard user tabbing off the chips skips
-          the content region entirely. */}
-      <div
-        id="roaster-panel"
-        role="tabpanel"
-        aria-labelledby={`roaster-tab-${current.slug}`}
-        tabIndex={0}
-        className="space-y-entry"
-      >
+      <div id="roaster-panel" role="tabpanel" aria-labelledby={`roaster-tab-${current.slug}`} className="mt-after-heading">
         {current.beans.map((bean) => (
-          <BeanRow key={bean.name} bean={bean} />
+          <ShelfRow
+            key={bean.name}
+            picture={<Bag roaster={current} />}
+            name={bean.name}
+            sub={[bean.roast, bean.origin].filter(Boolean).join(" · ")}
+            fact={bean.rating ? <Rating value={bean.rating} /> : "not yet"}
+          >
+            <p>{bean.note}</p>
+            {bean.link && <ShelfLink href={bean.link.href}>{bean.link.label}</ShelfLink>}
+          </ShelfRow>
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
-function BeanRow({ bean }: { bean: Bean }) {
+/**
+ * The roaster's bag. The logos are dark marks on nothing, so they are turned
+ * white and printed straight on the black bag, with no label behind them. The
+ * bag stays black in both themes, so the print stays white in both.
+ */
+function Bag({ roaster }: { roaster: Roaster }) {
   return (
-    <div>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-medium text-foreground">{bean.name}</p>
-          <p className="mt-caption text-xs text-subtle">
-            {[bean.roast, bean.origin].filter(Boolean).join("  ·  ")}
-          </p>
-        </div>
-        {bean.rating ? (
-          <Rating value={bean.rating} />
+    <span className="relative block aspect-400/489 w-9">
+      <Image src="/shelf/pouch-flat.webp" alt="" fill sizes="36px" className="object-contain" />
+      {/* Just below the middle: on the flat of the face, clear of the zip seal. */}
+      <span className="absolute inset-x-[24%] bottom-[28%] top-[38%] grid place-items-center">
+        {roaster.logo ? (
+          <Image
+            src={roaster.logo}
+            alt=""
+            width={64}
+            height={64}
+            /* The optimizer refuses SVG and answers 400, and vector art has
+               nothing to gain from resizing anyway. */
+            unoptimized={roaster.logo.endsWith(".svg")}
+            className="size-full object-contain opacity-90 brightness-0 invert"
+          />
         ) : (
-          <span className="shrink-0 pt-1 text-xs text-subtle">
-            not yet
-          </span>
+          <span className="text-2xs text-background dark:text-foreground">{roasterInitials(roaster.name)}</span>
         )}
-      </div>
-      <p className="mt-caption text-base text-muted-foreground">{bean.note}</p>
-      {bean.link && (
-        <Link
-          href={bean.link.href}
-          className="group mt-2.5 inline-flex items-center gap-1 text-sm text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
-        >
-          {bean.link.label}
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-base ease-out group-hover:translate-x-0.5" />
-        </Link>
-      )}
-    </div>
+      </span>
+    </span>
   );
 }
 
@@ -182,7 +115,7 @@ function BeanRow({ bean }: { bean: Bean }) {
 function Rating({ value }: { value: number }) {
   return (
     <span
-      className="flex shrink-0 gap-1 pt-1.5"
+      className="flex gap-1"
       role="img"
       aria-label={`${value} out of 5`}
     >

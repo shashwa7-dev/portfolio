@@ -90,7 +90,7 @@ The homepage and the footer use three faces and nothing else, each with one job:
 - **DM Sans** for words: desktop 14 / 16 / 18 (`text-ui`, `text-body`, `text-row`).
 - **IBM Plex Mono** for metadata (dates, counts, the clock, handles) at desktop 12 (`text-meta`), never a sentence.
 
-Exceptions: the wordmark (DM Sans 600, tracking -0.045em) and "/ creatives" (DM Sans italic, 300 only where it renders at 28px or more, else 400).
+Exceptions: the wordmark (DM Sans 600, tracking -0.045em) and "/ creatives" (DM Sans italic, 300 only where it renders at 28px or more, else 400). The tag is 0.21 of the wordmark, 0.28 on phones (`Reading.module.css`).
 
 Their sizes are the six homepage keys in `tailwind.config.ts`, each reading a `--fs-*` variable in `app/globals.css`:
 
@@ -127,6 +127,19 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 | `tracking-normal` | `0` | Default |
 | `tracking-tight` | `-0.02em` | Headings |
 | `tracking-tighter` | `-0.03em` | Display / large headings |
+
+### Work pages
+
+Every page under `/work` (orgs, projects, case studies), and the side projects that share `components/project/CaseStudy.tsx`, uses four utilities from `app/globals.css`. Layouts may differ; these do not. Levels are told apart by size and grey, never by weight, with no rules or boxes. `lib/workType.test.ts` holds it.
+
+| Utility | Phone, then from 640px | Use |
+|---|---|---|
+| `work-title` | 24px, 30px | The page's `h1` |
+| `work-name` | 20px, 24px | A product, or an entry in an org's written log |
+| `work-label` | 13px, grey | Over a list or section: "Projects", "Case studies", "Impact" |
+| `work-item` | 15px | An item's name, over or beside muted text |
+
+A story's own headings are 20px regular (`.prose.work-story > h2`). The blog keeps its ruled headings.
 
 ### Global typography settings
 
@@ -452,7 +465,7 @@ Rules: exits animate faster than enters; keyboard surfaces (command palette, sho
 | `tailwind.config.ts` | Token mapping to Tailwind classes, font families, custom screens |
 | `app/layout.tsx` | Font loading (DM Sans, IBM Plex Mono), `MotionConfig reducedMotion="user"` |
 | `components/layout/Container.tsx` | Width-constrained wrapper |
-| `components/layout/Section.tsx` | Numbered section with eyebrow + title (`/shelf`, `/swoopy`) |
+| `components/layout/Section.tsx` | Numbered section with eyebrow + title (`/swoopy`) |
 | `components/home/` | The homepage: `Hero` (the first-screen grid), `HomeSection` and `RowLink` (the sections below it) |
 | `lib/homepage/` | The homepage's copy (`content.ts`: `ROLE`, `LEDE`, the strip), grid fractions (`grid.ts`) and timeline |
 | `components/layout/Bento.tsx` | Hairline-grid card layout |
@@ -460,3 +473,13 @@ Rules: exits animate faster than enters; keyboard surfaces (command palette, sho
 | `components/common/StackIcon.tsx` | Brand icon chips (simple-icons) |
 | `lib/seo.ts` | `ogUrl()`, structured data helpers |
 | `app/sitemap.ts` | `baseUrl` export + sitemap generation |
+
+## Case study figures
+
+Isometric drawings for the ShopOS stories: most loop, and one is driven by the reader. `lib/figures/pen.ts` draws the parts (boxes, drums, pipes, sunk windows, buttons) and tags them: `pose` (a place per step), `place` (the same with no move between), `show` (there at some steps), `lit` (in the accent at some steps: `solid`, `tint` or `ink`), `travel` (moves along a route when a step begins).
+
+- Colour: the figure's surfaces and ink are mixed from the page tokens in `Figure.module.css`; the accent is `--signal`. The card's chip is the one literal exception (`--chip`).
+- Failure is red: `cue(..., "bad")` swaps the accent for `--destructive`. Only for what failed.
+- Motion: a loop's parts carry keys in seconds (`lib/figures/clock.ts`: `track`, `cue`, `when`, `ball`), eased by `ease.figureMove` and `ease.figureFall`. Let parts leave through a tunnel, a bin or a housing, so the loop has no seam. Stepped figures use `--duration-figure`, `--ease-figure` and `duration.figureRun`. Nothing moves by itself under reduced motion.
+- A figure the reader drives sets `choose`: a labelled pin on each part and a hint under the drawing; the unpicked pin's dot pulses three times (`--duration-figure-invite`).
+- Every line ends on something. Check with the anatomy skill's `lines.mjs` before shipping a change.

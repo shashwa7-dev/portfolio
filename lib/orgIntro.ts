@@ -1,35 +1,4 @@
-/**
- * Helpers for the /work/<org> header: the intro sentence with each product
- * it names linked to that product's entry, and the engagement in words.
- */
-
-export type IntroSegment = string | { id: string; phrase: string };
-
-/**
- * Splits `text` into plain runs and the given phrases, in text order. Each
- * phrase is matched at its first occurrence; one that is not in the text is
- * skipped, so the segments always join back to `text` exactly.
- */
-export function splitMentions(
-  text: string,
-  mentions: { id: string; phrase: string }[]
-): IntroSegment[] {
-  const found = mentions
-    .map((m) => ({ ...m, at: text.indexOf(m.phrase) }))
-    .filter((m) => m.phrase && m.at > -1)
-    .sort((a, b) => a.at - b.at);
-
-  const out: IntroSegment[] = [];
-  let cursor = 0;
-  for (const { id, phrase, at } of found) {
-    if (at < cursor) continue; // overlaps the previous phrase
-    if (at > cursor) out.push(text.slice(cursor, at));
-    out.push({ id, phrase });
-    cursor = at + phrase.length;
-  }
-  if (cursor < text.length) out.push(text.slice(cursor));
-  return out;
-}
+/** Helpers for the /work/<org> header: the engagement in words, and its links. */
 
 const EMPLOYMENT = { "full-time": "Full-time", contract: "Contract", internship: "Internship" } as const;
 const MODE = { onsite: "onsite", remote: "remote", hybrid: "hybrid" } as const;

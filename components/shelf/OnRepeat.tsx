@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Play, Square } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
+import { SHELF_ROW, ShelfText } from "@/components/shelf/ShelfRow";
 import type { Track } from "@/lib/playlist";
 
 /** Fifteen seconds. Long enough to place a song, short enough not to be a player. */
@@ -146,9 +147,7 @@ export default function OnRepeat({ tracks }: { tracks: Track[] }) {
           bars would sit at zero while the song plays perfectly well. */}
       <audio ref={audioRef} crossOrigin="anonymous" preload="none" hidden />
 
-      {/* Rows on air, tinted on hover. See the note in GearTimeline: a rule
-          between every row separates things that were not running together,
-          and the tint only appears where it is useful. */}
+      {/* The same row as the rest of the shelf. Only the one playing is tinted. */}
       <ul className="-mx-3">
         {tracks.map((track) => {
           const isPlaying = playing === track.url;
@@ -156,10 +155,9 @@ export default function OnRepeat({ tracks }: { tracks: Track[] }) {
             <li
               key={track.url}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-base ease-out",
-                // The playing row keeps the tint whether or not anyone is
-                // pointing at it, since it is the row making the noise.
-                isPlaying ? "bg-elevated" : "hover:bg-elevated"
+                SHELF_ROW,
+                "rounded-lg px-3 transition-colors duration-base ease-out",
+                isPlaying && "bg-elevated"
               )}
             >
               {/* The sleeve is the play button when there is something to play,
@@ -202,16 +200,9 @@ export default function OnRepeat({ tracks }: { tracks: Track[] }) {
                 href={track.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-w-0 flex-1 items-center gap-3"
+                className="group group/row flex min-w-0 flex-1 items-center gap-4"
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-foreground">
-                    {track.title}
-                  </span>
-                  <span className="block truncate text-sm text-muted-foreground">
-                    {track.artist}
-                  </span>
-                </span>
+                <ShelfText name={track.title} sub={track.artist} />
 
                 {isPlaying ? (
                   /* Driven by the analyser through refs rather than state. At

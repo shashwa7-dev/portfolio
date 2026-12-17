@@ -4,10 +4,10 @@ import { LEDE, ROLE, STRIP_PHRASES, copyAnnouncement, heroIndex } from "./conten
 describe("homepage copy", () => {
   it("holds the exact lines", () => {
     expect(LEDE).toBe("I design and build interfaces that scale to millions and still feel hand-made.");
-    expect(ROLE).toBe("Design engineer, Bengaluru");
+    expect(ROLE).toBe("Frontend / design engineer, Bengaluru");
     expect(STRIP_PHRASES).toEqual([
       "Open to work",
-      "Design engineer for AI and Web3 teams",
+      "Frontend / design engineer for AI and Web3 teams",
     ]);
   });
 

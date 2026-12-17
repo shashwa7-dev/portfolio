@@ -324,7 +324,7 @@
   width: clamp(44px, 6vw, 56px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url("/home/backdrop-kitchen.webp") 14% 34% / 175% auto no-repeat;
+  background: url("/home/backdrop-kitchen.webp") 13% 39.5% / 340% auto no-repeat;
 }
 
 .base.minimal :global([data-cell="identity"] h1 img) {
@@ -357,6 +357,20 @@
 
 .base.minimal :global(.home-mark-tag) {
   display: inline;
+}
+
+/* Phones: "/ creatives" at 0.28 of the wordmark, not 0.21, which was about
+   10px. The wider row (75%, and 3.6 + 4.975 x 0.28 px per px of size) keeps
+   "offcod8." the size it was. */
+@media (width < 768px) {
+  .base.minimal :global([data-cell="wordmark"]) {
+    width: 75%;
+  }
+
+  .base.minimal :global([data-cell="wordmark"] .home-mark-row) {
+    --fit: calc((100cqw - var(--wordmark-gap)) / 4.993);
+    --tag: calc(var(--fit) * 0.28);
+  }
 }
 
 .base.minimal :global(.home-hero > [data-cell="lede"]) {
@@ -481,14 +495,19 @@
   flex: 0 0 24px;
 }
 
-@media (width < 400px) {
+/* Phones: one stack beside the portrait, name, role, status, then "Get in
+   touch", all on one left edge. */
+@media (width < 480px) {
   .base.minimal :global([data-cell="identity"]) {
     grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0;
   }
 
   .base.minimal :global(.hero-ctas) {
     grid-column: 2;
     justify-self: start;
+    /* The button is 36px tall around one line of text: take back the empty part below. */
+    margin-bottom: -8px;
   }
 }
 

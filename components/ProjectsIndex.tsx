@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { TSideProject } from "@/lib/projectsData";
 import { deriveFilters } from "@/lib/projectFilters";
-import ProjectShowcaseCard from "./ProjectShowcaseCard";
+import ProjectCard from "@/components/project/ProjectCard";
 import { sideProjectToCard } from "@/lib/projectCards";
 import { duration, ease } from "@/lib/motionVariants";
 
@@ -36,18 +36,20 @@ export default function ProjectsIndex({ projects }: { projects: TSideProject[] }
         </div>
       )}
       <AnimatePresence mode="wait" initial={false}>
-        <motion.ol
+        <motion.ul
           key={active}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast, ease: ease.out }}
-          className="space-y-2"
+          className="grid grid-cols-2 gap-x-3.5 gap-y-heading sm:grid-cols-3"
         >
-          {shown.map((p, index) => (
-            <ProjectShowcaseCard key={p.id} index={index} project={sideProjectToCard(p)} />
+          {shown.map((p) => (
+            <li key={p.id}>
+              <ProjectCard {...sideProjectToCard(p)} sizes="(max-width: 639px) 46vw, 204px" />
+            </li>
           ))}
-        </motion.ol>
+        </motion.ul>
       </AnimatePresence>
     </div>
   );

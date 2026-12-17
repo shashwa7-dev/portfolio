@@ -13,7 +13,7 @@ import { parseCv, inlineHtml, displayName, dotSeparated, headerFacts, type CvBlo
 const PDF = "/shashwat-tripathi-cv.pdf";
 
 const DESCRIPTION =
-  "The CV of Shashwat Tripathi, design engineer. Read it here or download the PDF.";
+  "The CV of Shashwat Tripathi, frontend / design engineer. Read it here or download the PDF.";
 
 export const metadata = {
   title: "CV",
@@ -27,7 +27,7 @@ export const metadata = {
       {
         url: ogUrl({
           title: "Shashwat Tripathi",
-          subtitle: "Design engineer. Read the CV, or take the PDF.",
+          subtitle: "Frontend / design engineer. Read the CV, or take the PDF.",
           type: "generic",
           label: "CV",
           meta: "Updated 2026",

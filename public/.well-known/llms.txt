@@ -1,13 +1,13 @@
-# Shashwat Tripathi, Design engineer
+# Shashwat Tripathi, Frontend / design engineer
 
 > I build interfaces that scale to millions and still feel hand-made.
-> Design engineer in Bengaluru, working worldwide, open to work. At ShopOS,
-> an AI-native commerce platform, I built its AI products end to end: Sloosh
-> for creators, the ShopOS app for brands, and Spacelab, the node canvas for
-> AI content pipelines that both run on. Across 12+ production products with
-> top AI and Web3 teams. Before that, led frontend at Dehidden across AI x
-> DeFi platforms, NFT minting (1M+ users, 100K+ claims day one), and launches
-> with Coinbase, Polygon, and Sentient.
+> Frontend / design engineer in Bengaluru, working worldwide, open to senior
+> frontend, design engineer and full-stack roles, plus freelance and consulting.
+> At ShopOS, an AI-native commerce platform, I built the UI for Sloosh, Spacelab and the
+> ShopOS app, wired it to the backend, and took on the product work behind it.
+> Across 12+ production products with top AI and Web3 teams. Before that, led
+> frontend at Dehidden across AI x DeFi platforms, NFT minting (1M+ users,
+> 100K+ claims day one), and launches with Coinbase, Polygon, and Sentient.
 
 ## Quick links
 
@@ -29,6 +29,7 @@ Pages with markdown source return `text/markdown` when requested with
 - Homepage:    `/` (site summary)
 - Blog posts:  `/blogs/<slug>` (e.g. https://www.shashwa7.in/blogs/truffy-agent)
 - Org pages:   `/work/<org>` (includes long-form contributions log)
+- ShopOS case studies: `/work/shopos/<slug>` (e.g. https://www.shashwa7.in/work/shopos/sloosh)
 
 Other pages return their default HTML representation regardless of Accept.
 
@@ -37,6 +38,7 @@ Other pages return their default HTML representation regardless of Accept.
 - `/`: homepage. The first screen (who, proof points, a timeline of the years), then Work, Writing, Currently, Projects, Questions and Say hi.
 - `/work/<org>`: overview of a role + projects shipped + long-form contributions log.
 - `/work/<org>/<project>`: individual project case study.
+- `/work/shopos/<slug>`: five case studies on the decisions behind Sloosh, Spacelab and the ShopOS app.
 - `/blogs`: index of writing.
 - `/blogs/<slug>`: individual post.
 - `/projects`: independent / side projects.

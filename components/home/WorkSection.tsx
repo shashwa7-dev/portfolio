@@ -4,6 +4,8 @@ import Link from "next/link";
 import HomeSection from "@/components/home/HomeSection";
 import RowLink from "@/components/home/RowLink";
 import WorkPreviewVideo from "@/components/home/WorkPreviewVideo";
+import ProjectCard from "@/components/project/ProjectCard";
+import { workProjectToCard } from "@/lib/projectCards";
 import { formatPeriod } from "@/lib/tenure";
 import { getOrganization, organizations } from "@/lib/workData";
 
@@ -34,19 +36,25 @@ export default function WorkSection({ layout }: { layout?: "gallery" | "original
           </li>
           {coinbase && (
             <li>
-              <Link href={`/work/dehidden/${coinbase.slug}`} className="home-link block">
-                <GalleryFrame enabled={gallery} slug={coinbase.slug} title={coinbase.title}>
+              {gallery ? (
+                <ProjectCard
+                  {...workProjectToCard("dehidden", coinbase)}
+                  wide
+                  sizes="(max-width: 704px) 46vw, 310px"
+                />
+              ) : (
+                <Link href={`/work/dehidden/${coinbase.slug}`} className="home-link block">
                   <Image
                     src={coinbase.thumbnail}
                     alt=""
                     width={640}
                     height={400}
-                    sizes={gallery ? "(max-width: 704px) 46vw, 310px" : "(max-width: 520px) 72vw, 320px"}
+                    sizes="(max-width: 520px) 72vw, 320px"
                     className="aspect-video w-full rounded-lg object-cover"
                   />
-                </GalleryFrame>
-                <span className="home-link-label">{coinbase.shortTitle ?? coinbase.title}</span>
-              </Link>
+                  <span className="home-link-label">{coinbase.shortTitle ?? coinbase.title}</span>
+                </Link>
+              )}
             </li>
           )}
         </ul>

@@ -34,7 +34,8 @@ const toList = (body: string | string[]) => (Array.isArray(body) ? body : body ?
 /**
  * The one layout for a project page, shared by `/work/<org>/<project>` and
  * `/project/<slug>` so the two cannot drift apart: title, lede, one
- * meta line and stack, then the media and single-column sections.
+ * meta line and stack, then the media and single-column sections. Its type
+ * is the shared work styles ("Work pages" in globals.css).
  */
 export default function CaseStudy({
   title,
@@ -72,9 +73,9 @@ export default function CaseStudy({
   ];
 
   return (
-    <Container width="reading" className="space-y-article">
+    <Container width="reading" className="space-y-12">
       <header className="space-y-after-heading">
-        <h1 className="text-lg font-semibold">{title}</h1>
+        <h1 className="work-title">{title}</h1>
         {lede && <p className="text-reading text-muted-foreground">{lede}</p>}
         <MetaLine items={meta} />
         <BuiltWith stack={stack} />
@@ -82,21 +83,21 @@ export default function CaseStudy({
 
       <ProjectMedia thumbnail={media.thumbnail} preview={media.preview} title={title} />
 
-      <div className="space-y-article">
+      <div className="space-y-12">
         {filled.map((s) => (
           <section key={s.heading} className="space-y-after-heading">
-            <h2 className="article-heading">{s.heading}</h2>
+            <h2 className="work-label">{s.heading}</h2>
             {s.lines.length > 1 ? (
               <ul className="space-y-1.5">
                 {s.lines.map((line, i) => (
-                  <li key={i} className="flex gap-2.5 text-reading text-muted-foreground">
-                    <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                  <li key={i} className="flex gap-2.5 text-reading text-foreground">
+                    <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-border-strong" />
                     {line}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-reading text-muted-foreground">{s.lines[0]}</p>
+              <p className="text-reading text-foreground">{s.lines[0]}</p>
             )}
             {s.detail}
           </section>
@@ -104,11 +105,11 @@ export default function CaseStudy({
 
         {hasResults && results && (
           <section className="space-y-after-heading">
-            <h2 className="article-heading">Results</h2>
+            <h2 className="work-label">Results</h2>
             <div className="flex flex-wrap gap-x-10 gap-y-4">
               {results.map((r, i) => (
                 <div key={i}>
-                  <div className="text-lg font-semibold text-foreground">{r.value}</div>
+                  <div className="text-xl font-normal tracking-tight text-foreground">{r.value}</div>
                   <div className="text-xs text-subtle">{r.caption}</div>
                 </div>
               ))}

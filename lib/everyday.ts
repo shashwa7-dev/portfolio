@@ -10,25 +10,28 @@
 
 export type SetupItem = {
   name: string;
-  /** What it is for, in a few words. */
-  role: string;
-  note?: string;
+  kind: "Laptop" | "Phone";
+  /** What it is for, when there is more than one of its kind. */
+  role?: string;
+  note: string;
 };
 
 export const setup: SetupItem[] = [
   {
     name: "MacBook Air, M4",
+    kind: "Laptop",
     role: "Personal",
     note: "Everything on this site was built on it, the portrait engine included. Silent, and it never gets warm enough to notice.",
   },
   {
     name: "MacBook Pro, M4",
+    kind: "Laptop",
     role: "Work",
     note: "The office machine. Same keyboard, more fans.",
   },
   {
     name: "OnePlus Nord CE4",
-    role: "Phone",
+    kind: "Phone",
     note: "Does the job. I am not precious about phones.",
   },
 ];
@@ -36,18 +39,27 @@ export const setup: SetupItem[] = [
 export type Scent = {
   name: string;
   house: string;
+  image: string;
   note: string;
 };
 
 export const scents: Scent[] = [
   {
+    name: "Rare Reef",
+    house: "Afnan",
+    image: "/shelf/scents/rare-reef.webp",
+    note: "Just a fun, orangey scent with great projection. Can't go wrong.",
+  },
+  {
     name: "Cool Water",
     house: "Davidoff",
+    image: "/shelf/scents/cool-water.webp",
     note: "Older than I am and still the one I reach for. Mint and citrus over something salty. It is not subtle and it is not trying to be.",
   },
   {
     name: "Aftershave",
     house: "Fraganote",
+    image: "/shelf/scents/aftershave.webp",
     note: "A Delhi house making fragrance for Indian weather, which turns out to matter more than I expected. Lemon up front, cedarwood and sage underneath. Sits close to the skin rather than announcing itself down a corridor.",
   },
 ];

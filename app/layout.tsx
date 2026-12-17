@@ -46,7 +46,7 @@ const doto = Doto({
 const plexMono = cardMono;
 
 const homeImage = ogUrl({ title: "Shashwat Tripathi", subtitle: ROLE, type: "home" });
-const socialTitle = "Shashwat Tripathi · Design Engineer";
+const socialTitle = "Shashwat Tripathi · Frontend / Design Engineer";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
         url: homeImage,
         width: 1200,
         height: 630,
-        alt: "Shashwat Tripathi, Design Engineer",
+        alt: "Shashwat Tripathi, Frontend / Design Engineer",
       },
     ],
   },
