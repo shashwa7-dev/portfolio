@@ -12,22 +12,22 @@ export const caseStudies: TCaseStudy[] = [
     slug: "sloosh",
     org: "shopos",
     productId: "sloosh",
-    title: "Why we pulled Sloosh out of ShopOS",
+    title: "Why we made Sloosh its own product",
     kind: "Product thinking and frontend",
     date: "Sep 2026",
     notes: [],
-    line: "New users left before they found the good part, so we gave it an app of its own.",
+    line: "ShopOS is an OS, and its generative side was big enough to stand on its own.",
     summary:
-      "New users were leaving ShopOS right after landing on a home that was mostly a chat box, with the good stuff hidden routes deep. We pulled the creative tools into their own app, Sloosh, and opened it on real work to recreate, with the full tools a click away.",
+      "ShopOS is an operating system for brands, with many tools in one place: marketing agents, store tools and a full image and video suite. The generative side was big enough to be a product of its own, so we took it out and built Sloosh around it.",
     body: [
       { kind: "heading", text: "What we saw" },
-      { kind: "text", text: "We had built the ShopOS home to be simple: a mostly blank page with a chat box, like ChatGPT or Claude, and a few Spaces to try. Our onboarding funnel showed that it wasn't working. Most new users left right after they landed." },
-      { kind: "text", text: "In keeping it clean, we had made it bare. Everything a new user needed was already built: Spaces they could run in one click, templates to riff on, and a full studio. None of it showed on the first screen. The only examples sat below the fold. A chat box works when you already know what to ask for. Most people who came to make an image or a video didn't, so they had nothing to start from." },
+      { kind: "text", text: "We had kept the ShopOS home simple: a mostly blank page with a chat box, like ChatGPT or Claude, and a few Spaces to try. That suits an OS, where people arrive with all kinds of jobs. But our onboarding funnel showed that most new users left right after they landed." },
+      { kind: "text", text: "People who came to make an image or a video needed something to start from. It was all built already: Spaces they could run in one click, templates to riff on, and a full studio. It just wasn't on the first screen. A chat box works when you already know what to ask for, and most of them didn't yet." },
       { kind: "compare-stills", compare: homeCompare },
       { kind: "heading", text: "What made it hard" },
       { kind: "text", text: "Making it simpler couldn't mean making it weaker. ShopOS had real depth: Spacelab workflows, Creative Studio and 30+ models, and the creatives and engineers using it wanted all of that. This market is crowded too, with Higgsfield one of the big names, so an easier app with worse output wouldn't have lasted." },
       { kind: "heading", text: "What we did" },
-      { kind: "text", text: "We took the creative side out into its own app, Sloosh, and went the other way on the first screen. Instead of a blank page and a question, Sloosh opens on a wall of real outputs, the kind of work people came to make, and every tool is named in the top bar. You can see what's possible and start from it, instead of guessing what to type. There are two ways in, with the same engine under both:" },
+      { kind: "text", text: "ShopOS is more of an OS than a single app, and making images and videos is one of the many things it does. We thought that part could be even better as a product of its own, so we took the whole generative side out into Sloosh, and went the other way on the first screen. Instead of a blank page and a question, Sloosh opens on a wall of real outputs, the kind of work people came to make, and every tool is named in the top bar. You can see what's possible and start from it, instead of guessing what to type. There are two ways in, with the same engine under both:" },
       {
         kind: "figure",
         figure: {
@@ -47,7 +47,7 @@ export const caseStudies: TCaseStudy[] = [
       { kind: "text", text: "I worked with our designer on the new home, Spaces and Creative Studio, and built them. I also moved them onto packages shared with ShopOS, so ShopOS kept running unchanged while Sloosh took shape." },
       { kind: "compare", compare: compares.spaces },
       { kind: "compare", compare: compares.creativeStudio },
-      { kind: "belief", text: "How I think about it: give people their choices up front instead of hiding them behind routes. Someone who can see what's possible decides faster than someone staring at an empty box." },
+      { kind: "belief", text: "How I think about it: give people their choices up front. Someone who can see what's possible decides faster than someone staring at an empty box." },
     ],
   },
   {

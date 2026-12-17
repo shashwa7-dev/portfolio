@@ -18,7 +18,7 @@ export const shoposStory: TOrgStory = {
       date: "Sep 2026",
       link: "https://sloosh.ai/",
       blurb:
-        "A creator app made from ShopOS's generation tools. Run a ready-made Space, or open the full tools.",
+        "The generative side of ShopOS, as a product of its own. Make images and videos from a ready-made Space, or open the full tools.",
       demo: [slooshClip],
       did: [
         {
@@ -62,7 +62,7 @@ export const shoposStory: TOrgStory = {
       id: "spacelab",
       name: "Spacelab",
       logo: "/images/spacelab.svg",
-      date: "Since Jan 2026",
+      date: "Jan to Oct 2026",
       blurb:
         "A node canvas for AI content. Connect inputs, models and tools into a graph once, then run it on one product or a whole catalog. Both ShopOS and Sloosh run on it.",
       demo: spacelabClips,
@@ -90,7 +90,7 @@ export const shoposStory: TOrgStory = {
       id: "shopos",
       name: "ShopOS app",
       logo: "/images/shopos.jpeg",
-      date: "Since Jan 2026",
+      date: "Jan to Oct 2026",
       link: "https://shopos.ai/",
       blurb:
         "The brand workspace, where teams chat with agents that read their store and ad data, make content and ship changes.",
@@ -137,7 +137,7 @@ export const shoposStory: TOrgStory = {
             },
             {
               term: "Analytics across all three apps",
-              text: "PostHog events throughout ShopOS, Sloosh and Spacelab, so the team could see who finished onboarding, where people dropped off, and which Spaces actually got used. That funnel is what pointed us to Sloosh.",
+              text: "PostHog events throughout ShopOS, Sloosh and Spacelab, so the team could see who finished onboarding, where people dropped off, and which Spaces actually got used. That funnel also shaped how Sloosh opens.",
             },
           ],
         },

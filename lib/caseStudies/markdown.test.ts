@@ -8,8 +8,8 @@ import { orgStoryMarkdown, studyMarkdown } from "./markdown";
 describe("studyMarkdown", () => {
   const md = studyMarkdown(getCaseStudy("shopos", "sloosh")!, "ShopOS");
   it("has frontmatter, summary, headings, media and the next story", () => {
-    expect(md).toMatch(/^---\ntitle: "Why we pulled Sloosh out of ShopOS"\n/);
-    expect(md).toContain("\nNew users were leaving ShopOS right after landing");
+    expect(md).toMatch(/^---\ntitle: "Why we made Sloosh its own product"\n/);
+    expect(md).toContain("\nShopOS is an operating system for brands");
     expect(md).toContain("\n## What we saw\n");
     expect(md).toContain("![The ShopOS home: a greeting");
     expect(md).toContain("](https://www.shashwa7.in/work/shopos/home-shopos.jpg)");

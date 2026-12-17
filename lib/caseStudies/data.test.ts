@@ -11,7 +11,7 @@ const everything = JSON.stringify([caseStudies, story]);
 describe("the ShopOS case studies", () => {
   it("has the five stories in order, under the approved titles", () => {
     expect(caseStudies.map((s) => [s.productId, s.slug, s.title])).toEqual([
-      ["sloosh", "sloosh", "Why we pulled Sloosh out of ShopOS"],
+      ["sloosh", "sloosh", "Why we made Sloosh its own product"],
       ["spacelab", "spacelab", "Why we built Spacelab"],
       ["shopos", "shared-workspaces", "One subscription for many brands, on ShopOS Enterprise"],
       ["shopos", "gallery-tiles", "Getting the gallery's loading tiles the right shape"],
@@ -47,7 +47,7 @@ describe("the ShopOS case studies", () => {
     ]);
   });
   it("finds a story by org and slug only", () => {
-    expect(getCaseStudy("shopos", "sloosh")?.title).toBe("Why we pulled Sloosh out of ShopOS");
+    expect(getCaseStudy("shopos", "sloosh")?.title).toBe("Why we made Sloosh its own product");
     expect(getCaseStudy("dehidden", "sloosh")).toBeUndefined();
     expect(getCaseStudy("shopos", "nope")).toBeUndefined();
     expect(getOrgStory("dehidden")).toBeUndefined();

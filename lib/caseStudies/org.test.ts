@@ -14,8 +14,8 @@ describe("a product block", () => {
   it("runs name, blurb, demo, case study, then the two lists, open", () => {
     const html = render("sloosh");
     const order = [
-      ">Sloosh</h2>", "Run a ready-made Space", "<video", ">Case study</h3>",
-      'href="/work/shopos/sloosh"', "New users left before they found the good part",
+      ">Sloosh</h2>", "The generative side of ShopOS, as a product of its own", "<video", ">Case study</h3>",
+      'href="/work/shopos/sloosh"', "ShopOS is an OS, and its generative side was big enough to stand on its own.",
       ">Frontend and design</h3>", ">One codebase, two apps</h4>", "Anything Sloosh-only plugs in", ">Product</h3>",
     ].map((s) => html.indexOf(s));
     expect(order).not.toContain(-1);
