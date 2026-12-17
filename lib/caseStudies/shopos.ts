@@ -54,10 +54,6 @@ export const shoposStory: TOrgStory = {
               term: "Notifications",
               text: "The notification service only knew ShopOS. I made it aware of which product a user came from, so Sloosh users get Sloosh emails and alerts.",
             },
-            {
-              term: "Credits and trials, per app",
-              text: "Free signup credits are given once per app, and someone who starts on Sloosh still gets the ShopOS trial if they sign up there later.",
-            },
           ],
         },
       ],
