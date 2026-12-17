@@ -5,7 +5,6 @@ export type ProjectCardData = {
   slug: string;
   href: string;
   title: string;
-  tagline: string;
   thumbnail: string;
 };
 
@@ -14,7 +13,6 @@ export function sideProjectToCard(p: TSideProject): ProjectCardData {
     slug: p.slug,
     href: projectHref(p),
     title: p.title,
-    tagline: p.tagline,
     thumbnail: p.thumbnail,
   };
 }
@@ -24,7 +22,6 @@ export function workProjectToCard(orgSlug: string, p: TProject): ProjectCardData
     slug: p.slug,
     href: `/work/${orgSlug}/${p.slug}`,
     title: p.shortTitle || p.title,
-    tagline: p.description,
     thumbnail: p.thumbnail,
   };
 }

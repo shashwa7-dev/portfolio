@@ -5,8 +5,8 @@ import type { ProjectCardData } from "@/lib/projectCards";
 
 /**
  * The one project card: the framed picture with its partner marks, then the
- * name. The homepage's Work and Projects galleries and the org pages all use
- * it, so never draw a second one. `wide` keeps 16:9 pictures uncropped.
+ * name. The homepage's galleries, the org pages and /projects all use it,
+ * so never draw a second one. `wide` keeps 16:9 pictures uncropped.
  */
 export default function ProjectCard({
   slug,
@@ -15,7 +15,7 @@ export default function ProjectCard({
   thumbnail,
   wide = false,
   sizes = "(max-width: 704px) 30vw, 204px",
-}: Omit<ProjectCardData, "tagline"> & { wide?: boolean; sizes?: string }) {
+}: ProjectCardData & { wide?: boolean; sizes?: string }) {
   return (
     <Link href={href} className="home-link block text-base">
       <GalleryFrame enabled slug={slug} title={title}>

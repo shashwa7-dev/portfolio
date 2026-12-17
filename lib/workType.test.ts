@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GET as orgMarkdown } from "@/app/work/[org]/markdown/route";
+import ProjectsPage from "@/app/projects/page";
 import OrgPage from "@/app/work/[org]/page";
 import StudyPage from "@/components/case-study/StudyPage";
 import CaseStudy from "@/components/project/CaseStudy";
@@ -97,4 +98,13 @@ it("draws the homepage's project gallery with that same card", () => {
   for (const p of homeProjects(sideProjects)) {
     expect(html).toContain(renderToStaticMarkup(createElement(ProjectCard, sideProjectToCard(p))));
   }
+});
+
+it("shows /projects as a grid of that same card", () => {
+  const html = renderToStaticMarkup(createElement(ProjectsPage));
+  for (const p of sideProjects) {
+    const card = { ...sideProjectToCard(p), sizes: "(max-width: 639px) 46vw, 204px" };
+    expect(html).toContain(renderToStaticMarkup(createElement(ProjectCard, card)));
+  }
+  expect(classOf(html, "h1")[0]).toContain("work-title");
 });
