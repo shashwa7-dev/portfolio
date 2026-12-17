@@ -4,7 +4,7 @@ Updated 2026-12-17. Branch `feat/shopos-case-studies`, worktree `/Users/shashwa7
 
 ## Where things stand
 
-All six tasks of `docs/superpowers/plans/2026-12-17-shopos-case-studies.md` are built, plus the changes he asked for after seeing it. All of it is committed to this branch on his yes (2026-12-17). **Nothing is pushed:** ask before pushing or opening a PR.
+All six tasks of `docs/superpowers/plans/2026-12-17-shopos-case-studies.md` are built, plus the changes he asked for after seeing it. On 2026-12-17 he asked for a full review, a commit and a PR against `master`. Merging is his call.
 
 | Built | Where |
 |---|---|
@@ -33,23 +33,36 @@ All six tasks of `docs/superpowers/plans/2026-12-17-shopos-case-studies.md` are 
 
 ## Next step
 
-1. **Illustrations for the case studies**, which he asked for on 2026-12-17: use the anatomy skill wherever a drawing would explain the story better. See the next section.
-2. A fresh-eyes code review of the branch (`git diff origin/master...HEAD`), since only the author has reviewed it.
-3. Before it goes live: the trimmed `spacelab_execution` clip (see "Decisions to remember"), and Shashwat's look in dark mode, in Safari and on a real phone.
-4. Ask before pushing or opening a PR. `origin/master` had nothing new on 2026-12-17.
+1. The illustrations, homepage changes and shelf (below) are built and in the PR. A fresh-eyes review would still help: only the author has reviewed it.
+2. Before it goes live: the trimmed `spacelab_execution` clip (see "Decisions to remember"), and Shashwat's look in dark mode, in Safari and on a real phone.
+3. Ask before merging.
 
 ### Illustrations
 
-- The skill is not in the loaded skill list and not in this worktree. Read it from `/Users/shashwa7/Desktop/personal/portfolio/.agents/skills/anatomy/SKILL.md`, then `references/react.md` and `references/craft.md`. It draws detailed isometric SVG figures with small controls and a live readout. Its own estimate is up to an hour per normal-size figure, so agree on which stories get one before building all five.
-- **Show him the concept in the visual companion first**, with real copy, and build one figure before the rest. He likes quiet, minimal work that matches the rest of the site.
-- Four stories hold a boxed two-sided diagram today (`kind: "diagram"` in `lib/caseStudies/stories.ts`, drawn by `components/case-study/StudyBody.tsx`). He agreed they should be lighter. That was not done, because a figure may replace them: restyle any that stay, without the bordered boxes or bold titles.
-- Starting ideas, not yet shown to him. Strongest first:
-  - `gallery-tiles`, "Before an asset is saved": a measuring instrument that reads a picture's size before it goes into its drawer.
-  - `shared-workspaces`, "Two ways to get there": one meter feeding several separate workspaces.
-  - `spacelab`, "How a Space gets made, and who can make one": a workflow pressed into a one-button machine.
-  - `sloosh`, "One engine, two doors": one machine with two ways in.
-  - `frontend-tests` has no diagram. A gate that stops a bad part before dev could work, or leave it as text.
-- Keep true: every number and label in a figure must come from the story, with no impact numbers. Keep a text version for screen readers and for `lib/caseStudies/markdown.ts`. Load figures only when needed, keep them still under reduced motion, and check both themes.
+**Built on 2026-12-17.** Every story has an isometric figure (the gallery story has two), and the old boxed `diagram` block is gone.
+
+| Story | Figure | Drawing |
+|---|---|---|
+| `sloosh` | One engine, two doors | `lib/figures/twoDoorPress.ts` |
+| `spacelab` | How a Space gets made, and who can make one | `lib/figures/marbleRun.ts` |
+| `shared-workspaces` | One card, many brands | `lib/figures/oneCard.ts` |
+| `gallery-tiles` | Before an asset is saved | `lib/figures/sizeCheck.ts` |
+| `gallery-tiles` | The same page, guessed and measured | `lib/figures/loadWalls.ts` |
+| `frontend-tests` | Before anything reaches dev (a new block) | `lib/figures/inspectionLine.ts` |
+
+- Spec, plan and approved sketches: `docs/superpowers/specs/2026-12-17-case-study-illustrations-design.md`, `docs/superpowers/plans/2026-12-17-case-study-illustrations.md`, `docs/superpowers/reference/2026-12-17-case-study-illustrations.html`. He turned down a meter board for `shared-workspaces` and a case with a sliding panel for `spacelab`.
+- Playback: `LoopFigure.tsx` and `ChoiceFigure.tsx`, both in `components/case-study/`. Tests: `lib/figures/figures.test.ts`. Vitest has no DOM, so playback itself has no behaviour test.
+- To draw one on its own: `npx tsx .superpowers/figures/preview.ts <name>` (git-ignored). The anatomy skill is at `/Users/shashwa7/Desktop/personal/portfolio/.agents/skills/anatomy/`.
+
+- Checked: `npm test`, lint (0 errors), build, both bundle scripts, `verify-simplification.sh`, and the skill's line check on all five. In headless Chrome on the real pages: looping, pausing, the Sloosh chips, reduced motion, dark mode and phone width. Not checked: Safari, a real phone. Each page is 60 to 86 KB gzipped (40 to 56 KB in Brotli), because Next sends the drawing twice, in the HTML and in its data.
+
+**Seamless loops, same day.** He approved the belt (labelled "feature branch" and "dev branch"), the card, the marble run with its loose pipe and a visible check, and pins on the machine for Sloosh. For the gallery he asked for both ideas: the size check with dim-probe, then the guessed and measured walls as the result. Both are in the story, and the old print bench and its stepped player are deleted.
+
+### Homepage and shelf, same day
+
+- His title is "Frontend / design engineer" everywhere the site states it ("Frontend / Design Engineer" in metadata). The CV's header line says it too, and the PDF is re-rendered. The questions, Truffy's memory and llms.txt say he is open to senior frontend, design engineer and full-stack roles, plus freelance and consulting.
+- `/shelf` is one row per item (see "The shelf" in `CLAUDE.md`), with his new playlist.
+- The round portrait shows his face with his shoulders and chest; a tighter crop was too much for him (`components/home/Reading.module.css`).
 
 Servers: `npm run dev -- -p 3005`; for a phone, `npm run build` then `npx next start -p 3006`.
 

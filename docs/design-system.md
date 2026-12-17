@@ -465,7 +465,7 @@ Rules: exits animate faster than enters; keyboard surfaces (command palette, sho
 | `tailwind.config.ts` | Token mapping to Tailwind classes, font families, custom screens |
 | `app/layout.tsx` | Font loading (DM Sans, IBM Plex Mono), `MotionConfig reducedMotion="user"` |
 | `components/layout/Container.tsx` | Width-constrained wrapper |
-| `components/layout/Section.tsx` | Numbered section with eyebrow + title (`/shelf`, `/swoopy`) |
+| `components/layout/Section.tsx` | Numbered section with eyebrow + title (`/swoopy`) |
 | `components/home/` | The homepage: `Hero` (the first-screen grid), `HomeSection` and `RowLink` (the sections below it) |
 | `lib/homepage/` | The homepage's copy (`content.ts`: `ROLE`, `LEDE`, the strip), grid fractions (`grid.ts`) and timeline |
 | `components/layout/Bento.tsx` | Hairline-grid card layout |
@@ -473,3 +473,13 @@ Rules: exits animate faster than enters; keyboard surfaces (command palette, sho
 | `components/common/StackIcon.tsx` | Brand icon chips (simple-icons) |
 | `lib/seo.ts` | `ogUrl()`, structured data helpers |
 | `app/sitemap.ts` | `baseUrl` export + sitemap generation |
+
+## Case study figures
+
+Isometric drawings for the ShopOS stories: most loop, and one is driven by the reader. `lib/figures/pen.ts` draws the parts (boxes, drums, pipes, sunk windows, buttons) and tags them: `pose` (a place per step), `place` (the same with no move between), `show` (there at some steps), `lit` (in the accent at some steps: `solid`, `tint` or `ink`), `travel` (moves along a route when a step begins).
+
+- Colour: the figure's surfaces and ink are mixed from the page tokens in `Figure.module.css`; the accent is `--signal`. The card's chip is the one literal exception (`--chip`).
+- Failure is red: `cue(..., "bad")` swaps the accent for `--destructive`. Only for what failed.
+- Motion: a loop's parts carry keys in seconds (`lib/figures/clock.ts`: `track`, `cue`, `when`, `ball`), eased by `ease.figureMove` and `ease.figureFall`. Let parts leave through a tunnel, a bin or a housing, so the loop has no seam. Stepped figures use `--duration-figure`, `--ease-figure` and `duration.figureRun`. Nothing moves by itself under reduced motion.
+- A figure the reader drives sets `choose`: a labelled pin on each part and a hint under the drawing; the unpicked pin's dot pulses three times (`--duration-figure-invite`).
+- Every line ends on something. Check with the anatomy skill's `lines.mjs` before shipping a change.
