@@ -90,7 +90,7 @@ The homepage and the footer use three faces and nothing else, each with one job:
 - **DM Sans** for words: desktop 14 / 16 / 18 (`text-ui`, `text-body`, `text-row`).
 - **IBM Plex Mono** for metadata (dates, counts, the clock, handles) at desktop 12 (`text-meta`), never a sentence.
 
-Exceptions: the wordmark (DM Sans 600, tracking -0.045em) and "/ creatives" (DM Sans italic, 300 only where it renders at 28px or more, else 400).
+Exceptions: the wordmark (DM Sans 600, tracking -0.045em) and "/ creatives" (DM Sans italic, 300 only where it renders at 28px or more, else 400). The tag is 0.21 of the wordmark, 0.28 on phones (`Reading.module.css`).
 
 Their sizes are the six homepage keys in `tailwind.config.ts`, each reading a `--fs-*` variable in `app/globals.css`:
 

@@ -359,6 +359,20 @@
   display: inline;
 }
 
+/* Phones: "/ creatives" at 0.28 of the wordmark, not 0.21, which was about
+   10px. The wider row (75%, and 3.6 + 4.975 x 0.28 px per px of size) keeps
+   "offcod8." the size it was. */
+@media (width < 768px) {
+  .base.minimal :global([data-cell="wordmark"]) {
+    width: 75%;
+  }
+
+  .base.minimal :global([data-cell="wordmark"] .home-mark-row) {
+    --fit: calc((100cqw - var(--wordmark-gap)) / 4.993);
+    --tag: calc(var(--fit) * 0.28);
+  }
+}
+
 .base.minimal :global(.home-hero > [data-cell="lede"]) {
   min-height: 0;
   padding: 0;
