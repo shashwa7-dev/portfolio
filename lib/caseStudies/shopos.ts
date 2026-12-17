@@ -18,7 +18,7 @@ export const shoposStory: TOrgStory = {
       date: "Sep 2026",
       link: "https://sloosh.ai/",
       blurb:
-        "A creator app made from ShopOS's generation tools. Run a ready-made Space, or open the full tools.",
+        "The generative side of ShopOS, as a product of its own. Make images and videos from a ready-made Space, or open the full tools.",
       demo: [slooshClip],
       did: [
         {
