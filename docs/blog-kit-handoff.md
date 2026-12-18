@@ -1,6 +1,25 @@
 # Blog kit handoff
 
-Updated 2026-12-18. Branch `feat/blog-kit` (from `master` at `578eec1`), not pushed.
+Updated 2026-12-18 (Part 2). Branch `feat/blog-kit` (from `master` at `578eec1`), not pushed.
+
+## Part 2 (figures and media): done
+
+Plan `docs/superpowers/plans/2026-12-18-blog-kit-part-2-figures.md`, seven tasks, commits `2c6bdf1` to `2b7719f`.
+
+- `FIGURE_CARD` moved to `components/common/figureCard.ts` (case studies add `mt-2`); `LoopVideo`, `VideoToggle`, `useVideoLoop` moved to `components/media/`.
+- `lib/blog/figures/`: marks (`CANVAS` wide 592 / narrow 268, `TEXT` 12 and 13, mono `wrap`), `layoutProblems` (finite, at least 11px, inside the canvas), `drawInStart`, and pure `parse*` / `layout*` for Flow, Sequence, Grid, Bars.
+- `components/blog/figures/`: `FigureSvg` (the one renderer), `DrawIn` (client, plays once), `Figure` / `DrawnFigure`, the four kinds and their parts (`Step`, `Message`, `Work`, `Bar`). `components/blog/media/`: `MediaFrame`, `Still`, `Loop`, `Demo`.
+- CSS: the "Blog figures and media" block after the post code rules (counters, tones, draw-in, media frame). Tokens `duration.figureDraw` / `--duration-figure-draw` (600ms), `stagger.figure` / `--figure-step` (60ms).
+- Registered in `components/common/mdx.tsx`. `/dev/blog-kit` (dev only) renders all of it from `lib/blog/specimen.ts`.
+
+Verified: `npm test` 104 files, 844 tests pass; `npm run lint` 0 errors, the 16 old warnings; `verify-simplification.sh` all pass; `npm run build` passes; both bundle checks pass. `curl` on `/dev/blog-kit`: 200, nine `role="img"` SVGs, six captions (five `figure`, one `image`), no error; the nudge post still 200. **Not yet looked at in a browser.**
+
+Calls made (overrule any; listed in the plan): parts with string attributes instead of JS props (`blockJS` stays on); bad input fails the build; narrow `Sequence` is a transcript; a figure already on screen at load does not replay; `Compare` deferred (no post needs one, `CompareFrame` needs logos); no `Loop`/`Demo` on the specimen (no clip with a matching poster in `public/`).
+
+Next step: write the Part 3 plan (move the three posts onto the kit; the nudge post's two `text` diagrams become a `Sequence` (already written as data in `lib/blog/specimen.ts` and `sequence.test.ts`) and a `Flow` with branches; images become `Still`). Read first: this file, the spec's "Plan shape", `docs/design-system.md` "Blog posts".
+
+# Part 1 notes (kept for reference)
+
 
 ## Where things stand
 
