@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { HandTap } from "@phosphor-icons/react/ssr";
 import type { TFigure } from "@/lib/caseStudies/types";
 import { duration, ease } from "@/lib/motionVariants";
-import FigureFrame, { FIGURE_CARD } from "./FigureFrame";
+import FigureFrame from "./FigureFrame";
+import { FIGURE_CARD } from "@/components/common/figureCard";
+import { cn } from "@/lib/utils";
 import styles from "./Figure.module.css";
 
 /**
@@ -54,7 +56,7 @@ export default function ChoiceFigure({ figure, art, choose }: { figure: TFigure;
 
   return (
     <FigureFrame title={title} steps={steps} now={step} caption={caption}>
-      <div ref={card} role="group" aria-label={choose.hint} className={FIGURE_CARD}>
+      <div ref={card} role="group" aria-label={choose.hint} className={cn(FIGURE_CARD, "mt-2")}>
         <div className="relative">
           <div role="img" aria-label={alt} data-step={step} onClick={pickSide} className={`${styles.art} cursor-pointer`} dangerouslySetInnerHTML={{ __html: art }} />
           {choose.pins.map(({ label, left, foot }, i) => (

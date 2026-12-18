@@ -2,9 +2,9 @@
 
 import type { TCompare } from "@/lib/caseStudies/types";
 import CompareFrame from "./CompareFrame";
-import LoopVideo from "./LoopVideo";
-import VideoToggle from "./VideoToggle";
-import { useVideoLoop } from "./useVideoLoop";
+import LoopVideo from "@/components/media/LoopVideo";
+import VideoToggle from "@/components/media/VideoToggle";
+import { useVideoLoop } from "@/components/media/useVideoLoop";
 
 /**
  * Two recordings under one wipe handle. Both loop at their full length and
