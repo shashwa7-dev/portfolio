@@ -121,40 +121,18 @@ Simple enough on a whiteboard. Here is what actually went wrong on the way there
 
 Here is the whole round trip. One request on page load, two small ones after that.
 
-```text
-BROWSER                        BACKEND
-   |
-   |  GET /nudges/active
-   |--------------------------->|
-   |                            |  1  read the account
-   |                            |     plan, credits, milestones
-   |                            |
-   |                            |  2  who qualifies?
-   |                            |
-   |                            |  3  drop the dead ones
-   |                            |     finished / capped / in quiet period
-   |                            |
-   |                            |  4  pacing
-   |                            |     quiet window? daily cap?
-   |                            |
-   |                            |  5  sort by priority
-   |                            |
-   |  [ { id, pattern,          |
-   |      placement, routes,    |
-   |      content } ]           |
-   |<---------------------------|
-   |
-   |  keep the ones whose routes match this page
-   |  put each into the slot named by placement
-   |  draw the shape named by pattern
-   |  one per slot, highest priority wins
-   |
-   |  POST /nudges/:id/view
-   |--------------------------->|  count + 1, stop at the limit
-   |
-   |  POST /nudges/:id/dismiss
-   |--------------------------->|  quiet until now + N days
-```
+<Sequence title="The whole round trip between the browser and the backend" caption="The backend does all the deciding in one request; the browser only places what comes back." actors="Browser, Backend">
+  <Message from="Browser" to="Backend" label="GET /nudges/active" />
+  <Work on="Backend" label="read the account" note="plan, credits, milestones" />
+  <Work on="Backend" label="who qualifies?" />
+  <Work on="Backend" label="drop the dead ones" note="finished / capped / in quiet period" />
+  <Work on="Backend" label="pacing" note="quiet window? daily cap?" />
+  <Work on="Backend" label="sort by priority" />
+  <Message from="Backend" to="Browser" label="[ { id, pattern, placement, routes, content } ]" dashed />
+  <Work on="Browser" label="keep the ones whose routes match this page" note="each goes in the slot its placement names, drawn as its pattern; one per slot, highest priority wins" />
+  <Message from="Browser" to="Backend" label="POST /nudges/:id/view" note="count + 1, stop at the limit" />
+  <Message from="Browser" to="Backend" label="POST /nudges/:id/dismiss" note="quiet until now + N days" />
+</Sequence>
 
 Steps 3 and 4 are the two that took me longest to get right, and they are different jobs. Step 3 asks **is this nudge still alive at all.** Step 4 asks **is now a good moment.**
 
@@ -238,24 +216,14 @@ Notice what is missing. There is no row saying "show this user a low-credit nudg
 
 Four pieces, none of which know what any nudge means.
 
-```text
-<NudgeProvider>                one per app, inside the logged-in layout
-   |  polls /nudges/active
-   |  holds the list
-   |
-   +--> route filter           does this page match its routes?
-   |
-   +--> <NudgeSlot name="top_banner">
-   |         picks the highest priority nudge for this slot
-   |         |
-   |         +--> <NudgeRenderer>
-   |                 switch (pattern) -> Banner | Toast | Card | SlideOut
-   |                 resolves icon name -> component
-   |                 reports view / click / dismiss
-   |
-   +--> <NudgeSlot name="bottom_toast">
-   +--> <NudgeSlot name="floating">
-```
+<Flow title="The four frontend pieces a nudge passes through" caption="Data only flows one way, and adding a slot means mounting one more NudgeSlot.">
+  <Step label="NudgeProvider" note="one per app; polls /nudges/active and holds the list" />
+  <Step label="route filter" note="does this page match its routes?" />
+  <Step label="NudgeSlot" note='name="top_banner": picks the highest priority nudge' accent />
+  <Step label="NudgeSlot" note='name="bottom_toast"' branch />
+  <Step label="NudgeSlot" note='name="floating"' branch />
+  <Step label="NudgeRenderer" note="draws the pattern, resolves the icon, reports view, click and dismiss" />
+</Flow>
 
 Add a slot by mounting one more `<NudgeSlot>`. Add a nudge by writing a `NudgeDefinition` on the backend. Those are the only two moves, and only one of them touches the frontend.
 
