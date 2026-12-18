@@ -1,4 +1,4 @@
-/** FNV-1a over the string's UTF-16 code units. */
+/** FNV-1a over the first UTF-16 unit of each code point (`for...of` walks code points). */
 function fnv1a(text: string): number {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);

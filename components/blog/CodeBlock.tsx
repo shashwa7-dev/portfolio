@@ -31,7 +31,7 @@ export default function CodeBlock({ children, ...props }: ComponentPropsWithoutR
         ) : (
           <span>{title ?? languageLabel(code.className)}</span>
         )}
-        <CopyButton text={source} />
+        {source ? <CopyButton text={source} /> : null}
       </div>
       <pre {...props}>{children}</pre>
     </figure>

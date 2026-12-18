@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { placeNotes } from "@/lib/blog/placeNotes";
 
 /** Space between two margin notes when one is pushed below the other, in px. */
@@ -33,6 +33,8 @@ export default function Sidenotes() {
     const found = Array.from(items, (li, i): Note => {
       const copy = li.cloneNode(true) as HTMLLIElement;
       copy.querySelectorAll("[data-footnote-backref]").forEach((a) => a.remove());
+      // A note citing another note carries that marker's id: the copy must not repeat it.
+      copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
       copy.querySelectorAll("a, button, [tabindex]").forEach((el) => el.setAttribute("tabindex", "-1"));
       const marker = article.querySelector(`a[data-footnote-ref][href="#${CSS.escape(li.id)}"]`);
       return { id: li.id, n: marker?.textContent?.trim() || String(i + 1), html: copy.innerHTML };
@@ -42,8 +44,9 @@ export default function Sidenotes() {
     return () => article.classList.remove(HAS_SIDENOTES);
   }, []);
 
-  // Place them, and again whenever the article or the column changes size.
-  useEffect(() => {
+  // Place them before paint (no frame with every note stacked at the top),
+  // and again whenever the article or the column changes size.
+  useLayoutEffect(() => {
     const el = box.current;
     const article = el?.parentElement?.querySelector<HTMLElement>("article.post-prose");
     if (!el || !article || notes.length === 0) return;
@@ -66,11 +69,25 @@ export default function Sidenotes() {
       });
     };
 
+    /* The marker's link points into the endnotes, which are visually hidden
+       while the margin holds the notes: a click would scroll to an invisible
+       spot at the article's end. The note is already beside the marker, so a
+       pointer click stays put. Keyboard activation (detail 0) still follows
+       the link, which shows the section through :focus-within. */
+    const stay = (e: MouseEvent) => {
+      if (e.detail === 0 || el.offsetParent === null) return;
+      if ((e.target as Element | null)?.closest("a[data-footnote-ref]")) e.preventDefault();
+    };
+
     place();
     const observer = new ResizeObserver(place);
     observer.observe(article);
     observer.observe(el);
-    return () => observer.disconnect();
+    article.addEventListener("click", stay);
+    return () => {
+      observer.disconnect();
+      article.removeEventListener("click", stay);
+    };
   }, [notes]);
 
   if (notes.length === 0) return <div ref={box} hidden />;

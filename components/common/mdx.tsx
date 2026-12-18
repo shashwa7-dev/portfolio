@@ -116,10 +116,16 @@ function Code({ children, className, ...props }: CodeProps) {
 
 interface HeadingProps {
   children: React.ReactNode;
+  id?: string;
+  className?: string;
 }
 
 function createHeading(level: number) {
-  const Heading = ({ children }: HeadingProps) => {
+  const Heading = ({ children, id, className }: HeadingProps) => {
+    /* A heading that arrives with its own id is generated, not written: GFM's
+       "Footnotes" label (`sr-only`, `id="footnote-label"`, which every marker's
+       aria-describedby points at). Keep it as given, with no anchor. */
+    if (id) return React.createElement(`h${level}`, { id, className }, children);
     let slug = slugify(children as string);
     return React.createElement(
       `h${level}`,

@@ -757,6 +757,23 @@ a {
 .post-sidenote p {
   @apply m-0 inline;
 }
+.post-sidenote a {
+  @apply underline decoration-border-strong underline-offset-4 hover:text-foreground;
+}
+.post-sidenote code {
+  @apply font-mono;
+  font-size: 0.875em;
+}
+
+/* A fence is now a figure, but keeps the code gap, not the image gap.
+   The doubled class outranks the shared `.prose` rhythm rules. */
+.post-prose.prose > * + figure.code,
+.post-prose.prose > figure.code + p {
+  @apply mt-5;
+}
+.post-prose.prose > :is(h2, h3, h4) + figure.code {
+  @apply mt-4;
+}
 
 /* Code in the site's palette: ink, the one accent on keywords, comments
    receding. sugar-high reads these as whole colours (see :root). */

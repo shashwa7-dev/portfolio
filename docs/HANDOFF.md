@@ -1,5 +1,7 @@
 # Handoff
 
+**Blog kit (current work, branch `feat/blog-kit`):** see `docs/blog-kit-handoff.md`. Everything below is older history.
+
 Updated 2026-12-13 (tenth session: the intro plan finished, then a design session for timeline logos and a torn wordmark). Read "Next: timeline logos and the torn wordmark" first, then "Now (tenth session)"; the sections below them are history.
 
 ## Next: timeline logos and the torn wordmark (designed 2026-12-13, not built)
