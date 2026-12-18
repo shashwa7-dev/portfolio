@@ -18,6 +18,13 @@ export const JSON_LD_ID = {
 /** Reference to the canonical Person node rather than a restated copy of it. */
 const AUTHOR_REF = { "@id": JSON_LD_ID.person } as const;
 
+/**
+ * OG images are cached as immutable. Bump the affected card's version when its
+ * artwork changes; every type not listed here shares the default.
+ */
+const OG_VERSION: Record<string, string> = { home: "10", post: "10" };
+const OG_VERSION_DEFAULT = "9";
+
 export function ogUrl(p: {
   title: string;
   subtitle?: string;
@@ -25,14 +32,16 @@ export function ogUrl(p: {
   label?: string;
   /** Reading time, date or project details for the byline. */
   meta?: string;
+  /** A post's slug: the card draws the post's glyph from it. */
+  glyph?: string;
 }) {
-  // OG images are cached as immutable. Bump the affected card version when artwork changes.
-  const q = new URLSearchParams({ v: p.type === "home" ? "10" : "9" });
+  const q = new URLSearchParams({ v: p.type && Object.hasOwn(OG_VERSION, p.type) ? OG_VERSION[p.type] : OG_VERSION_DEFAULT });
   q.set("title", p.title);
   if (p.subtitle) q.set("subtitle", p.subtitle);
   if (p.type) q.set("type", p.type);
   if (p.label) q.set("label", p.label);
   if (p.meta) q.set("meta", p.meta);
+  if (p.glyph) q.set("glyph", p.glyph);
   return `${baseUrl}og?${q.toString()}`;
 }
 

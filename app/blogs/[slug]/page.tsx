@@ -44,6 +44,7 @@ export async function generateMetadata(props: any) {
     title,
     subtitle: description,
     type: "post",
+    glyph: post.slug,
     meta: `${readingTime(post.content)} min read · ${formatDate(publishedTime, false)}`,
   });
 
