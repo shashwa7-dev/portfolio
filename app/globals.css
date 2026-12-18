@@ -693,6 +693,53 @@ a {
   @apply border-b-0;
 }
 
+/* Blog kit: blog posts only (spec docs/superpowers/specs/2026-12-18-blog-kit-design.md).
+   Every rule sits under `.post-prose`, which only the post page's article
+   carries, so the case studies' shared `.prose` keeps its look. */
+
+/* Code in the site's palette: ink, the one accent on keywords, comments
+   receding. sugar-high reads these as whole colours (see :root). */
+.post-prose {
+  --sh-keyword: var(--signal);
+  --sh-comment: hsl(var(--subtle));
+  --sh-class: hsl(var(--foreground));
+  --sh-identifier: hsl(var(--foreground));
+  --sh-sign: hsl(var(--foreground));
+  --sh-string: hsl(var(--foreground));
+  --sh-jsxliterals: hsl(var(--foreground));
+  --sh-property: hsl(var(--foreground));
+  --sh-entity: hsl(var(--foreground));
+}
+.post-prose .sh__token--comment {
+  font-style: italic;
+}
+
+/* A fence is a card: a head naming the file or language with Copy, then the code. */
+.post-prose figure.code {
+  @apply overflow-hidden border border-border bg-card;
+  border-radius: 12px;
+}
+.post-prose figure.code[data-lang="output"] {
+  @apply bg-elevated;
+}
+.post-prose .code-head {
+  @apply flex items-center justify-between gap-4 py-1 pl-3 pr-1 font-mono text-xs text-muted-foreground;
+  border-bottom: 1px solid var(--line-soft);
+}
+.post-prose .code-head a {
+  @apply text-muted-foreground underline decoration-border-strong underline-offset-4 hover:text-foreground;
+}
+.post-prose figure.code pre {
+  @apply m-0 rounded-none border-0 bg-transparent;
+}
+.post-prose .code-copy {
+  @apply inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-muted-foreground hover:text-foreground;
+}
+.post-prose .code-copy:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+
 pre::-webkit-scrollbar {
   display: none;
 }

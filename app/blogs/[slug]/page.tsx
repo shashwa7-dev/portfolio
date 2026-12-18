@@ -127,7 +127,7 @@ export default async function Blog(props: any) {
             rendered and costs no layout pass. It returns null on a post with no
             headings, which is why there is no guard here. */}
         <StickyScrollSpyTOC sections={toc} />
-        <article className="prose mt-8">
+        <article className="prose post-prose mt-8">
           <CustomMDX source={post.content} />
         </article>
 

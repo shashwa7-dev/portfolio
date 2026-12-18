@@ -5,6 +5,8 @@ import { highlight } from "sugar-high";
 import remarkGfm from "remark-gfm";
 import React from "react";
 import { slugify } from "@/lib/toc";
+import { remarkCodeMeta } from "@/lib/blog/codeMeta";
+import CodeBlock from "@/components/blog/CodeBlock";
 
 interface TableProps {
   data: {
@@ -93,8 +95,9 @@ function Code({ children, className, ...props }: CodeProps) {
      sugar-high tokenises whatever it is handed, so box-drawing characters and
      arrows come out sprinkled with keyword and class colours, which reads as a
      syntax error rather than a picture. There is no language to detect and no
-     highlighting worth doing, so those blocks pass through unhighlighted. */
-  if (className?.includes("language-text")) {
+     highlighting worth doing, so those blocks pass through unhighlighted.
+     A fence marked `output` is a program's output, not source: the same. */
+  if (/(?:^|\s)language-(?:text|output)(?:\s|$)/.test(className ?? "")) {
     return (
       <code className={className} {...props}>
         {children}
@@ -146,6 +149,8 @@ const components = {
   Image: RoundedImage,
   a: CustomLink,
   code: Code,
+  /* Every fence gets a head (its file or language) and Copy. */
+  pre: CodeBlock,
   /* Pipe tables in a post become a raw `table`, not the `Table` component, so
      they need the scroll wrapper mapped on separately. Without this they are
      the one table path with no container, and since the table itself no longer
@@ -183,8 +188,11 @@ export function CustomMDX(props: CustomMDXProps) {
        * Placed after the spread deliberately: callers pass `source` and nothing
        * else, and a caller that did pass `options` would otherwise drop GFM
        * without any error to notice.
+       *
+       * `remarkCodeMeta` keeps a fence's meta string (`title="…" href="…"`),
+       * which MDX would drop, for `CodeBlock`'s head.
        */
-      options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+      options={{ mdxOptions: { remarkPlugins: [remarkGfm, remarkCodeMeta] } }}
     />
   );
 }
