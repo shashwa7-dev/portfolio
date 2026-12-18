@@ -90,6 +90,11 @@ export const duration = {
   figureRun: 1.8,
   /** One pulse of the chip a figure invites you to press (CSS only, three times). */
   figureInvite: 1.6,
+  /**
+   * A blog figure's line stroking on, once, as it first scrolls into view
+   * (CSS only, `--duration-figure-draw`). Its labels fade over `med`.
+   */
+  figureDraw: 0.6,
 } as const;
 
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
@@ -109,6 +114,8 @@ export const stagger = {
   tight: 0.04,
   /** Card grids, nav cards. */
   loose: 0.08,
+  /** A blog figure's marks drawing in, in data order (CSS only, `--figure-step`). */
+  figure: 0.06,
 } as const;
 
 

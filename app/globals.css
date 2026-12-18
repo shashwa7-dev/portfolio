@@ -432,6 +432,10 @@
   --duration-figure: 800ms;
   --duration-figure-invite: 1600ms;
   --ease-figure: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Blog figures' one-time draw-in. Mirror duration.figureDraw and
+     stagger.figure in lib/motionVariants.ts. */
+  --duration-figure-draw: 600ms;
+  --figure-step: 60ms;
   /* The holographic foil of the badge's strip (StarterPack.module.css). */
   --holo-foil:
     radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
@@ -816,6 +820,108 @@ a {
 .post-prose .code-copy:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: -2px;
+}
+
+/* Blog figures and media (components/blog/figures, components/blog/media).
+   Captions are numbered in page order, one counter per kind; a code fence is
+   a `figure.code` with no `data-count`, so it takes no number. */
+.post-prose {
+  counter-reset: figure video image;
+}
+.post-prose .post-fig > figcaption {
+  @apply mt-2 text-sm text-muted-foreground;
+}
+.post-prose .post-fig > figcaption::before {
+  @apply font-mono text-foreground;
+}
+.post-prose .post-fig[data-count="figure"] > figcaption::before {
+  counter-increment: figure;
+  content: "Figure " counter(figure) ": ";
+}
+.post-prose .post-fig[data-count="video"] > figcaption::before {
+  counter-increment: video;
+  content: "Video " counter(video) ": ";
+}
+.post-prose .post-fig[data-count="image"] > figcaption::before {
+  counter-increment: image;
+  content: "Image " counter(image) ": ";
+}
+
+/* The drawing: Plex Mono, ink in three strengths, the one accent. */
+.post-prose .fig-svg {
+  @apply font-mono;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.post-prose .fig-narrow {
+  max-width: 400px;
+  margin-inline: auto;
+}
+.post-prose .fig-svg line {
+  stroke-width: 1px;
+  stroke-linecap: round;
+  fill: none;
+}
+.post-prose .fig-svg .fig-dash {
+  stroke-dasharray: 4 4;
+}
+.post-prose .fig-svg .fig-ink { fill: hsl(var(--foreground)); stroke: hsl(var(--foreground)); }
+.post-prose .fig-svg .fig-soft { fill: hsl(var(--foreground) / 0.62); stroke: hsl(var(--foreground) / 0.62); }
+.post-prose .fig-svg .fig-label { fill: hsl(var(--foreground) / 0.5); stroke: hsl(var(--foreground) / 0.5); }
+.post-prose .fig-svg .fig-faint { fill: hsl(var(--foreground) / 0.25); stroke: hsl(var(--foreground) / 0.25); }
+.post-prose .fig-svg .fig-accent { fill: var(--signal); stroke: var(--signal); }
+.post-prose .fig-svg text { stroke: none; }
+.post-prose .fig-svg .fig-box { fill: hsl(var(--elevated)); stroke: hsl(var(--foreground) / 0.62); stroke-width: 1px; }
+.post-prose .fig-svg .fig-accentBox {
+  fill: color-mix(in srgb, var(--signal) 12%, hsl(var(--elevated)));
+  stroke: var(--signal);
+  stroke-width: 1px;
+}
+.post-prose .fig-svg .fig-bar { fill: hsl(var(--foreground) / 0.62); }
+.post-prose .fig-svg .fig-accentBar { fill: var(--signal); }
+.post-prose .fig-svg .fig-cell { fill: hsl(var(--foreground) / 0.25); }
+.post-prose .fig-svg .fig-accentCell { fill: var(--signal); }
+
+/* The draw-in (DrawIn): finished by default; armed blanks it, play draws it
+   once, lines stroking on and the rest fading, in data order. */
+.post-prose .fig-art[data-draw] .fig-draw {
+  stroke-dasharray: 1;
+}
+.post-prose .fig-art[data-draw="armed"] .fig-draw {
+  stroke-dashoffset: 1;
+}
+.post-prose .fig-art[data-draw="armed"] .fig-fade {
+  opacity: 0;
+}
+.post-prose .fig-art[data-draw="play"] .fig-draw {
+  transition: stroke-dashoffset var(--duration-figure-draw) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--figure-step));
+}
+.post-prose .fig-art[data-draw="play"] .fig-fade {
+  transition: opacity var(--duration-med) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--figure-step));
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-prose .fig-art[data-draw] :is(.fig-draw, .fig-fade) {
+    transition: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* Media: one frame for stills, GIFs and video, with a chip saying what it is. */
+.post-prose .post-media {
+  @apply relative overflow-hidden border border-border bg-elevated;
+  border-radius: 12px;
+}
+.post-prose .post-media img,
+.post-prose .post-media video {
+  @apply m-0;
+}
+.post-prose .post-media-chip {
+  @apply pointer-events-none absolute right-2 top-2 z-10 rounded-sm px-1.5 py-0.5 font-mono text-2xs text-muted-foreground;
+  background: hsl(var(--background) / 0.85);
 }
 
 pre::-webkit-scrollbar {
