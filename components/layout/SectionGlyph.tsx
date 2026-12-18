@@ -1,16 +1,4 @@
-/**
- * The glyph's pattern: an FNV-1a hash of the label, so a label always gets
- * the same mark and new sections need no hand-kept table. Four to seven dots
- * are lit, so none reads as empty or as a solid block.
- */
-function glyph(label: string): boolean[] {
-  let h = 2166136261;
-  for (const ch of label) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const dots = Array.from({ length: 9 }, (_, i) => ((h >>> i) & 1) === 1);
-  for (let i = 0; dots.filter(Boolean).length < 4; i += 2) dots[i % 9] = true;
-  for (let i = 1; dots.filter(Boolean).length > 7; i += 2) dots[i % 9] = false;
-  return dots;
-}
+import { glyph } from "@/lib/glyph";
 
 /**
  * The 3x3 dot-matrix glyph at the head of a section's label row, hashed from
