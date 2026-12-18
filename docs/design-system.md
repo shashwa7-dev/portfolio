@@ -483,3 +483,22 @@ Isometric drawings for the ShopOS stories: most loop, and one is driven by the r
 - Motion: a loop's parts carry keys in seconds (`lib/figures/clock.ts`: `track`, `cue`, `when`, `ball`), eased by `ease.figureMove` and `ease.figureFall`. Let parts leave through a tunnel, a bin or a housing, so the loop has no seam. Stepped figures use `--duration-figure`, `--ease-figure` and `duration.figureRun`. Nothing moves by itself under reduced motion.
 - A figure the reader drives sets `choose`: a labelled pin on each part and a hint under the drawing; the unpicked pin's dot pulses three times (`--duration-figure-invite`).
 - Every line ends on something. Check with the anatomy skill's `lines.mjs` before shipping a change.
+
+## Blog posts
+
+The blog kit (spec `docs/superpowers/specs/2026-12-18-blog-kit-design.md`). Part 1 covers type, code, notes, tables and thumbnails.
+
+- **Scope:** the post page's `<article>` carries `prose post-prose`. Every kit rule sits under `.post-prose` in `app/globals.css`, so the case studies, which share `.prose`, keep their look. Never style a post through bare `.prose`.
+- **Type:** body `text-lg` at line height 1.7 on the `--measure`; the title outside the article `text-3xl`; h2 `text-xl`, h3 `text-lg` semibold. The meta line (date, reading time) is Plex Mono `text-xs`, muted, tabular. Inline code is Plex Mono at 0.875em on `--elevated` with a 1px `--border` and a 5px radius. Doto never appears inside a post.
+- **Code fences** become `components/blog/CodeBlock.tsx`: a card with a head and Copy (`CopyButton`, the copy pattern of `CopyEmailTrigger`, through `lib/clipboard.ts`, which never throws). The head names the file from the fence's meta, otherwise the language (`languageLabel` in `lib/blog/codeMeta.ts`, "Text" when unknown):
+
+  ````md
+  ```ts title="lib/dismiss.ts" href="https://github.com/me/repo/blob/main/lib/dismiss.ts#L1-L4"
+  ```
+  ````
+
+  Values are bare or quoted with either quote; a quoted value keeps spaces and `=`. `href` links the title (http and https only). `remarkCodeMeta` carries the meta through MDX. Fences marked `text` (diagrams) or `output` (a program's output, on `--elevated`) are not highlighted. Highlighting uses the site palette under `.post-prose`: keywords in `--signal`, comments in `--subtle` italic, everything else ink.
+- **Notes** are GFM footnotes (`[^1]`). Markers are Plex Mono `text-2xs` in `--signal`. From 1280px `components/blog/Sidenotes.tsx` copies each note into the right margin (200px wide, 40px right of the measure), level with its marker and pushed down when it would overlap the one above (`placeNotes`, 16px gap); the footnote section is then visually hidden but still read by screen readers. Below 1280px, or without JavaScript, that section is the endnotes. Notes are plain (DM Sans `text-sm`, muted), not `MarginNote`.
+- **Contents:** `StickyScrollSpyTOC` sits on the left (`left-6`, from `xl`), so the right margin is free for notes.
+- **Tables:** heads Plex Mono `text-2xs` uppercase, `tracking-label`, muted; a `--border-strong` rule under the head row, `--line` between rows, no zebra, no outer box.
+- **Thumbnails:** `components/blog/PostGlyph.tsx`, the section glyph hashed from the post slug (`lib/glyph.ts`: `glyph`, `glyphAccent`) drawn large in the lower left of an 8:5 `--elevated` card: lit dots ink at 85%, unlit at 10%, one lit dot in `--signal`. It shows beside each `/blogs` row (from `sm`), at the top of the post, and on the post's `/og` card (`ogUrl({ glyph: slug })`, paper white dots and `#22c7ad`). A new post needs no drawing. Frontmatter `image` feeds only the BlogPosting schema. Post cards have their own OG version in `OG_VERSION` (`lib/seo.ts`): bump only the type whose card changed.
