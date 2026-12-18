@@ -17,7 +17,7 @@ export default function Figure({
   count = "figure",
 }: {
   caption: string;
-  children: ReactNode;
+  children?: ReactNode;
   count?: FigureCount;
 }) {
   if (typeof caption !== "string" || !caption.trim()) {

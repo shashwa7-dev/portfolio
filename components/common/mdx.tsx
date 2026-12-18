@@ -7,6 +7,14 @@ import React from "react";
 import { slugify } from "@/lib/toc";
 import { remarkCodeMeta } from "@/lib/blog/codeMeta";
 import CodeBlock from "@/components/blog/CodeBlock";
+import Figure from "@/components/blog/figures/Figure";
+import Flow, { Step } from "@/components/blog/figures/Flow";
+import Sequence, { Message, Work } from "@/components/blog/figures/Sequence";
+import Grid from "@/components/blog/figures/Grid";
+import Bars, { Bar } from "@/components/blog/figures/Bars";
+import Still from "@/components/blog/media/Still";
+import Loop from "@/components/blog/media/Loop";
+import Demo from "@/components/blog/media/Demo";
 
 interface TableProps {
   data: {
@@ -167,6 +175,21 @@ const components = {
     </div>
   ),
   Table,
+  /* The blog kit's figures and media (docs/design-system.md, "Blog posts").
+     A figure is a parent tag holding part tags with string attributes; bad
+     input fails the build with a message naming the figure. */
+  Figure,
+  Flow,
+  Step,
+  Sequence,
+  Message,
+  Work,
+  Grid,
+  Bars,
+  Bar,
+  Still,
+  Loop,
+  Demo,
 };
 
 interface CustomMDXProps {

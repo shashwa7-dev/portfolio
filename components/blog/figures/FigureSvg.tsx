@@ -5,6 +5,9 @@ import { DRAW_STEPS_MAX } from "@/lib/blog/figures/drawIn";
 /** Half the arrowhead's width. */
 const HEAD_HALF = 3.5;
 
+/** Two decimals is finer than a pixel and keeps the markup short. */
+const r = (n: number) => Math.round(n * 100) / 100;
+
 function step(order: number): CSSProperties {
   return { "--i": Math.min(order, DRAW_STEPS_MAX) } as CSSProperties;
 }
@@ -17,10 +20,10 @@ function renderMark(mark: Mark, i: number) {
       return (
         <line
           key={i}
-          x1={mark.x1}
-          y1={mark.y1}
-          x2={mark.x2}
-          y2={mark.y2}
+          x1={r(mark.x1)}
+          y1={r(mark.y1)}
+          x2={r(mark.x2)}
+          y2={r(mark.y2)}
           pathLength={draws ? 1 : undefined}
           className={`fig-${mark.tone} ${draws ? "fig-draw" : "fig-dash fig-fade"}`}
           style={step(mark.order)}
@@ -32,7 +35,7 @@ function renderMark(mark: Mark, i: number) {
         <path
           key={i}
           d={`M0 0 L${-HEAD} ${-HEAD_HALF} L${-HEAD} ${HEAD_HALF} Z`}
-          transform={`translate(${mark.x} ${mark.y}) rotate(${mark.angle})`}
+          transform={`translate(${r(mark.x)} ${r(mark.y)}) rotate(${r(mark.angle)})`}
           className={`fig-${mark.tone} fig-fade`}
           style={step(mark.order)}
         />
@@ -41,10 +44,10 @@ function renderMark(mark: Mark, i: number) {
       return (
         <rect
           key={i}
-          x={mark.x}
-          y={mark.y}
-          width={mark.w}
-          height={mark.h}
+          x={r(mark.x)}
+          y={r(mark.y)}
+          width={r(mark.w)}
+          height={r(mark.h)}
           rx={mark.fill === "box" || mark.fill === "accentBox" ? 6 : 2}
           className={`fig-${mark.fill} fig-fade`}
           style={step(mark.order)}
@@ -54,8 +57,8 @@ function renderMark(mark: Mark, i: number) {
       return (
         <text
           key={i}
-          x={mark.x}
-          y={mark.y}
+          x={r(mark.x)}
+          y={r(mark.y)}
           fontSize={mark.size}
           textAnchor={mark.anchor}
           className={`fig-${mark.tone} fig-fade`}
