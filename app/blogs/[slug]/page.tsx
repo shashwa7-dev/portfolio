@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import Container from "@/components/layout/Container";
 import CopyMarkdown from "@/components/common/CopyMarkdown";
 import PostGlyph from "@/components/blog/PostGlyph";
+import Sidenotes from "@/components/blog/Sidenotes";
 
 export async function generateStaticParams() {
   let posts = getBlogPosts();
@@ -106,8 +107,8 @@ export default async function Blog(props: any) {
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLd(post)) }}
         />
-        <h1 className="text-lg font-semibold text-balance">{post.metadata.title}</h1>
-        <div className="mt-1 flex items-center gap-2 font-sans text-xs text-muted-foreground">
+        <h1 className="text-3xl font-semibold text-balance">{post.metadata.title}</h1>
+        <div className="mt-2 flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground">
           <span>{formatDate(post.metadata.publishedAt)}</span>
           <span aria-hidden className="text-border-strong">
             ·
@@ -130,6 +131,7 @@ export default async function Blog(props: any) {
         <article className="prose post-prose mt-8">
           <CustomMDX source={post.content} />
         </article>
+        <Sidenotes />
 
         <CopyMarkdown slug={post.slug} />
 

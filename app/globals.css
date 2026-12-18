@@ -697,6 +697,67 @@ a {
    Every rule sits under `.post-prose`, which only the post page's article
    carries, so the case studies' shared `.prose` keeps its look. */
 
+/* Post type: a larger body than the case studies' 14px. Headings stay the
+   prose's own (h2 keeps its rule), only their sizes change. */
+.post-prose {
+  @apply text-lg;
+  line-height: 1.7;
+}
+.post-prose > h1 {
+  @apply text-3xl font-semibold;
+}
+.post-prose > h2 {
+  @apply text-xl;
+}
+.post-prose > h3 {
+  @apply text-lg font-semibold;
+}
+.post-prose :not(pre) > code {
+  @apply bg-elevated px-1 py-0.5 font-mono text-foreground;
+  font-size: 0.875em;
+  border: 1px solid hsl(var(--border));
+  border-radius: 5px;
+}
+
+/* Footnote markers: small mono numbers in the accent. */
+.post-prose sup a[data-footnote-ref] {
+  @apply font-mono text-2xs text-signal no-underline;
+}
+
+/* Tables: mono heads, a strong rule under them, hairlines between rows, no box. */
+.post-prose th {
+  @apply font-mono text-2xs font-medium uppercase tracking-label text-muted-foreground;
+}
+.post-prose thead th {
+  border-bottom-color: hsl(var(--border-strong));
+}
+.post-prose tbody td {
+  border-bottom-color: var(--line);
+}
+
+/* Endnotes: the footnote section below 1280px or without JavaScript. */
+.post-prose section[data-footnotes] {
+  @apply text-sm text-muted-foreground;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+/* From 1280px `Sidenotes` copies the notes into the margin. The section stays
+   for screen readers (visually hidden) and comes back if focus lands in it. */
+@media (min-width: 1280px) {
+  .post-prose.has-sidenotes section[data-footnotes]:not(:focus-within) {
+    @apply sr-only;
+  }
+}
+.post-sidenote {
+  @apply text-sm text-muted-foreground;
+}
+.post-sidenote-n {
+  @apply font-mono text-xs text-signal;
+}
+.post-sidenote p {
+  @apply m-0 inline;
+}
+
 /* Code in the site's palette: ink, the one accent on keywords, comments
    receding. sugar-high reads these as whole colours (see :root). */
 .post-prose {
