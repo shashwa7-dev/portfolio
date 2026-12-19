@@ -785,17 +785,21 @@ a {
   font-style: italic;
 }
 
-/* A fence is a card: a head naming the file or language with Copy, then the code. */
+/* A fence is framed like a drawn figure and the project cards (GalleryFrame):
+   the grey shell, with the head naming the file or language and Copy on it,
+   around a white card holding the code. A program's output has no white card:
+   it sits on the shell's grey, so it never reads as code. */
 .post-prose figure.code {
-  @apply overflow-hidden border border-border bg-card;
-  border-radius: 12px;
+  @apply rounded-xl border border-border-strong bg-elevated p-0.5 sm:p-1;
 }
-.post-prose figure.code[data-lang="output"] {
-  @apply bg-elevated;
+.post-prose .code-card {
+  @apply overflow-hidden rounded-lg bg-card;
+}
+.post-prose figure.code[data-lang="output"] .code-card {
+  @apply bg-transparent;
 }
 .post-prose .code-head {
-  @apply flex items-center justify-between gap-4 py-1 pl-3 pr-1 font-mono text-xs text-muted-foreground;
-  border-bottom: 1px solid var(--line-soft);
+  @apply flex min-h-8 items-center justify-between gap-4 pl-2 font-mono text-xs text-muted-foreground;
 }
 .post-prose .code-head a {
   @apply text-muted-foreground underline decoration-border-strong underline-offset-4 hover:text-foreground;

@@ -123,6 +123,12 @@ describe("figure CSS", () => {
       expect(css).toContain(`.post-prose .post-fig[data-count="${kind}"] > figcaption::before`);
     }
   });
+  it("frames a code fence like a drawn figure: the head on the shell, then the code in the white card", () => {
+    const out = html(createElement(CodeBlock, null, createElement("code", { className: "language-ts" }, "const a = 1;")));
+    expect(out).toMatch(/^<figure class="code"[^>]*><div class="code-head">.*<\/div><div class="code-card"><pre/);
+    expect(css).toMatch(/\.post-prose figure\.code \{\s*@apply rounded-xl border border-border-strong bg-elevated p-0\.5 sm:p-1;/);
+    expect(css).toMatch(/\.post-prose \.code-card \{\s*@apply [^;]*rounded-lg bg-card/);
+  });
   it("gives a code fence no number", () => {
     const out = html(createElement(CodeBlock, null, createElement("code", { className: "language-ts" }, "const a = 1;")));
     expect(out).toContain('class="code"');

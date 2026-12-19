@@ -5,8 +5,8 @@ import CopyButton from "./CopyButton";
 type CodeProps = { className?: string; children?: unknown; "data-meta"?: string };
 
 /**
- * A post's code fence: the `pre` MDX renders, wrapped in a card with a head.
- * The head names the file from the fence's meta (`title="…"`, linked when it
+ * A post's code fence, framed like a drawn figure and the project cards: a
+ * head on the grey shell, then the `pre` MDX renders in a white card. The head names the file from the fence's meta (`title="…"`, linked when it
  * also has an `href`), or else the language, and carries Copy. Copy gets the
  * fence's raw source, not the highlighted markup.
  */
@@ -33,7 +33,9 @@ export default function CodeBlock({ children, ...props }: ComponentPropsWithoutR
         )}
         {source ? <CopyButton text={source} /> : null}
       </div>
-      <pre {...props}>{children}</pre>
+      <div className="code-card">
+        <pre {...props}>{children}</pre>
+      </div>
     </figure>
   );
 }
