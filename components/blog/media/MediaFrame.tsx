@@ -19,6 +19,7 @@ export default function MediaFrame({
   chip,
   aspect,
   frameRef,
+  where,
   children,
 }: {
   count: Exclude<FigureCount, "figure">;
@@ -26,10 +27,12 @@ export default function MediaFrame({
   chip?: string;
   aspect?: { width: number; height: number };
   frameRef?: Ref<HTMLDivElement>;
+  /** Who is asking, for the build error: `<Still src="...">`. */
+  where: string;
   children: ReactNode;
 }) {
   if (typeof caption !== "string" || !caption.trim()) {
-    throw new Error(`Post ${count}: every ${count} needs a caption that states its point`);
+    throw new Error(`${where}: caption="..." is required and states its point`);
   }
   return (
     <figure className="post-fig" data-count={count}>

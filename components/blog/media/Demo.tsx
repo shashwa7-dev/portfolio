@@ -37,9 +37,9 @@ export default function Demo({
   }, [started]);
 
   return (
-    <MediaFrame count="video" caption={caption} chip={started ? undefined : chip} aspect={aspect}>
+    <MediaFrame where={where} count="video" caption={caption} chip={started ? undefined : chip} aspect={aspect}>
       {started ? (
-        <video ref={video} src={src} controls autoPlay playsInline className="absolute inset-0 h-full w-full" />
+        <video ref={video} src={src} controls autoPlay playsInline tabIndex={-1} aria-label={caption} className="absolute inset-0 h-full w-full" />
       ) : (
         <>
           <Image src={poster} alt="" fill sizes={POST_IMAGE_SIZES} className="object-cover" />

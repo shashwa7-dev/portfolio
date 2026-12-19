@@ -31,7 +31,8 @@ export function layoutGrid({ total, highlight, label }: GridData, variant: Varia
   const marks: Mark[] = [];
 
   // The count, then the label: on the same line when it fits, wrapped below it when not.
-  const count = `${highlight} of ${total}`;
+  // With nothing highlighted the count is just the total, not "0 of 48".
+  const count = highlight ? `${highlight} of ${total}` : String(total);
   marks.push({ type: "text", x: 0, y: TEXT.body * 0.8, text: count, size: TEXT.body, tone: "ink", anchor: "start", order: 0 });
   let headBottom = TEXT.body;
   if (label) {

@@ -434,8 +434,9 @@
   --ease-figure: cubic-bezier(0.32, 0.72, 0, 1);
   /* Blog figures' one-time draw-in. Mirror duration.figureDraw and
      stagger.figure in lib/motionVariants.ts. */
-  --duration-figure-draw: 600ms;
-  --figure-step: 60ms;
+  --duration-figure-draw: 1000ms;
+  --ease-figure-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --figure-step: 160ms;
   /* The holographic foil of the badge's strip (StarterPack.module.css). */
   --holo-foil:
     radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
@@ -701,21 +702,9 @@ a {
    Every rule sits under `.post-prose`, which only the post page's article
    carries, so the case studies' shared `.prose` keeps its look. */
 
-/* Post type: a larger body than the case studies' 14px. Headings stay the
-   prose's own (h2 keeps its rule), only their sizes change. */
-.post-prose {
-  @apply text-lg;
-  line-height: 1.7;
-}
-.post-prose > h1 {
-  @apply text-3xl font-semibold;
-}
-.post-prose > h2 {
-  @apply text-xl;
-}
-.post-prose > h3 {
-  @apply text-lg font-semibold;
-}
+/* Post type is the prose's own, the same as every work page: 14px on a
+   24px line, headings at that size in semibold, h2 with its rule (chosen
+   2026-12-19; a 17px body read bigger than the rest of the site). */
 .post-prose :not(pre) > code {
   @apply bg-elevated px-1 py-0.5 font-mono text-foreground;
   font-size: 0.875em;
@@ -871,10 +860,19 @@ a {
 .post-prose .fig-svg .fig-label { fill: hsl(var(--foreground) / 0.5); stroke: hsl(var(--foreground) / 0.5); }
 .post-prose .fig-svg .fig-faint { fill: hsl(var(--foreground) / 0.25); stroke: hsl(var(--foreground) / 0.25); }
 .post-prose .fig-svg .fig-accent { fill: var(--signal); stroke: var(--signal); }
-.post-prose .fig-svg text { stroke: none; }
-.post-prose .fig-svg .fig-box { fill: hsl(var(--elevated)); stroke: hsl(var(--foreground) / 0.62); stroke-width: 1px; }
+/* Text and arrowheads are fills only: the tone rules above also set a
+   stroke, so these need the extra element to outrank them. Text gets a halo
+   in the card's colour instead, so a label crossing a lifeline stays clean. */
+.post-prose .fig-svg text[class] {
+  stroke: hsl(var(--card));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.post-prose .fig-svg path.fig-head { stroke: none; }
+.post-prose .fig-svg .fig-box { fill: hsl(var(--card)); stroke: hsl(var(--foreground) / 0.62); stroke-width: 1px; }
 .post-prose .fig-svg .fig-accentBox {
-  fill: color-mix(in srgb, var(--signal) 12%, hsl(var(--elevated)));
+  fill: color-mix(in srgb, var(--signal) 12%, hsl(var(--card)));
   stroke: var(--signal);
   stroke-width: 1px;
 }
@@ -883,10 +881,13 @@ a {
 .post-prose .fig-svg .fig-cell { fill: hsl(var(--foreground) / 0.25); }
 .post-prose .fig-svg .fig-accentCell { fill: var(--signal); }
 
-/* The draw-in (DrawIn): finished by default; armed blanks it, play draws it
-   once, lines stroking on and the rest fading, in data order. */
+/* The draw-in (DrawIn): finished by default; armed blanks it, play draws it,
+   in data order: solid lines stroke on from their start, dashed ones are
+   uncovered the way they run, arrowheads land as their line arrives, and
+   the rest fades in. */
 .post-prose .fig-art[data-draw] .fig-draw {
-  stroke-dasharray: 1;
+  /* The gap is longer than the path, so an undrawn line leaves no round-cap dot. */
+  stroke-dasharray: 1 2;
 }
 .post-prose .fig-art[data-draw="armed"] .fig-draw {
   stroke-dashoffset: 1;
@@ -894,19 +895,68 @@ a {
 .post-prose .fig-art[data-draw="armed"] .fig-fade {
   opacity: 0;
 }
+.post-prose .fig-art[data-draw] .fig-reveal {
+  clip-path: inset(0 0 0 0);
+}
+.post-prose .fig-art[data-draw="armed"] .fig-reveal-r { clip-path: inset(0 100% 0 0); }
+.post-prose .fig-art[data-draw="armed"] .fig-reveal-l { clip-path: inset(0 0 0 100%); }
+.post-prose .fig-art[data-draw="armed"] .fig-reveal-d { clip-path: inset(0 0 100% 0); }
+.post-prose .fig-art[data-draw="armed"] .fig-reveal-u { clip-path: inset(100% 0 0 0); }
 .post-prose .fig-art[data-draw="play"] .fig-draw {
-  transition: stroke-dashoffset var(--duration-figure-draw) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * var(--figure-step));
+  transition: stroke-dashoffset calc(var(--duration-figure-draw) / var(--figure-speed, 1)) var(--ease-figure-draw);
+  transition-delay: calc(var(--i, 0) * var(--figure-step) / var(--figure-speed, 1));
+}
+.post-prose .fig-art[data-draw="play"] .fig-reveal {
+  transition: clip-path calc(var(--duration-figure-draw) / var(--figure-speed, 1)) var(--ease-figure-draw);
+  transition-delay: calc(var(--i, 0) * var(--figure-step) / var(--figure-speed, 1));
 }
 .post-prose .fig-art[data-draw="play"] .fig-fade {
-  transition: opacity var(--duration-med) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * var(--figure-step));
+  transition: opacity calc(var(--duration-figure-draw) * 0.6 / var(--figure-speed, 1)) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--figure-step) / var(--figure-speed, 1));
 }
-@media (prefers-reduced-motion: reduce) {
+/* A head waits for its line: it lands as the stroke reaches it. */
+.post-prose .fig-art[data-draw="play"] .fig-head {
+  transition: opacity calc(var(--duration-figure-draw) * 0.2 / var(--figure-speed, 1)) var(--ease-out);
+  transition-delay: calc((var(--i, 0) * var(--figure-step) + var(--duration-figure-draw) * 0.75) / var(--figure-speed, 1));
+}
+@media (prefers-reduced-motion: reduce), print {
   .post-prose .fig-art[data-draw] :is(.fig-draw, .fig-fade) {
     transition: none;
     stroke-dashoffset: 0;
     opacity: 1;
+  }
+  .post-prose .fig-art[data-draw] .fig-reveal {
+    transition: none;
+    clip-path: none;
+  }
+}
+
+/* A drawn figure (DrawIn): the project cards' shell (GalleryFrame's grey,
+   border-strong edge, 12px corners and 2px, then 4px, of padding) around a
+   white card holding only the drawing; Replay and the speed sit on the shell
+   under it. The controls stay hidden (not removed, so nothing shifts) until
+   hydrated, and are gone under reduced motion, where nothing animates. */
+.post-prose .fig-shell {
+  @apply rounded-xl border border-border-strong bg-elevated p-0.5 sm:p-1;
+}
+.post-prose .fig-card {
+  @apply rounded-lg bg-card px-2 py-4 sm:px-6;
+}
+.post-prose .fig-controls {
+  @apply mt-0.5 flex items-center justify-between gap-2 font-mono text-xs;
+}
+.post-prose .fig-controls:not([data-ready]) {
+  visibility: hidden;
+}
+.post-prose .fig-speed {
+  @apply flex items-center;
+}
+.post-prose .fig-speed .code-copy[aria-pressed="true"] {
+  @apply text-foreground;
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-prose .fig-controls {
+    display: none;
   }
 }
 

@@ -23,6 +23,12 @@ export const ease = {
   /** A looping figure's parts: a machine's start and stop, and something dropping. */
   figureMove: [0.45, 0.05, 0.25, 1],
   figureFall: [0.5, 0, 0.9, 0.6],
+  /**
+   * A blog figure's line drawing on (CSS only, `--ease-figure-draw`): even
+   * in, even out, so it reads as a pen moving. An ease-out drew most of the
+   * line in its first frames and looked like a fade.
+   */
+  figureDraw: [0.65, 0, 0.35, 1] as const,
 } as const;
 
 export const duration = {
@@ -91,10 +97,11 @@ export const duration = {
   /** One pulse of the chip a figure invites you to press (CSS only, three times). */
   figureInvite: 1.6,
   /**
-   * A blog figure's line stroking on, once, as it first scrolls into view
-   * (CSS only, `--duration-figure-draw`). Its labels fade over `med`.
+   * A blog figure's line stroking on as it first scrolls into view, or on
+   * Replay (CSS only, `--duration-figure-draw`). Its labels fade over 60% of
+   * it. Both divide by the reader's speed (`--figure-speed`, `DRAW_SPEEDS`).
    */
-  figureDraw: 0.6,
+  figureDraw: 1,
 } as const;
 
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
@@ -115,7 +122,7 @@ export const stagger = {
   /** Card grids, nav cards. */
   loose: 0.08,
   /** A blog figure's marks drawing in, in data order (CSS only, `--figure-step`). */
-  figure: 0.06,
+  figure: 0.16,
 } as const;
 
 

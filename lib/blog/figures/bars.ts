@@ -4,7 +4,8 @@ import { atMostOneAccent, flag, number, optionalText, text } from "./parse";
 export type Bar = { label: string; value: number; accent: boolean };
 export type BarsData = { unit?: string; bars: Bar[] };
 
-export const BARS_LIMITS = { min: 2, max: 8 } as const;
+/** `maxUnit` leaves the narrow canvas room for a bar beside the widest value. */
+export const BARS_LIMITS = { min: 2, max: 8, maxUnit: 12 } as const;
 
 export function parseBars(title: string, unit: unknown, raw: Record<string, unknown>[]): BarsData {
   const where = `Bars "${title}"`;
@@ -18,7 +19,9 @@ export function parseBars(title: string, unit: unknown, raw: Record<string, unkn
     return { label: text(props, "label", at), value, accent: flag(props, "accent") };
   });
   atMostOneAccent(bars.map((b) => b.accent), where);
-  return { unit: optionalText({ unit }, "unit", where), bars };
+  const u = optionalText({ unit }, "unit", where);
+  if (u && u.length > BARS_LIMITS.maxUnit) throw new Error(`${where}: unit="${u}" is longer than ${BARS_LIMITS.maxUnit} characters`);
+  return { unit: u, bars };
 }
 
 const EDGE = 0.5;

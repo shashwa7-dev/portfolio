@@ -16,6 +16,9 @@ describe("parseGrid", () => {
     it(`refuses total=${total}`, () => expect(() => parseGrid("T", { total })).toThrow(/Grid "T"/));
   }
   it("refuses a highlight above the total", () => expect(() => parseGrid("T", { total: "4", highlight: "5" })).toThrow(/highlight/));
+  it("counts just the total with nothing highlighted", () => {
+    expect(texts(layoutGrid(parseGrid("T", { total: "48" }), "wide").marks)[0].text).toBe("48");
+  });
   it("defaults the highlight to none", () => expect(parseGrid("T", { total: "4" })).toEqual({ total: 4, highlight: 0, label: undefined }));
 });
 
@@ -52,6 +55,9 @@ describe("parseBars", () => {
   it("refuses negative and non-numbers", () => {
     expect(() => parseBars("T", undefined, [{ label: "a", value: "-1" }, two[1]])).toThrow(/0 or more/);
     expect(() => parseBars("T", undefined, [{ label: "a", value: "Infinity" }, two[1]])).toThrow(/plain number/);
+  });
+  it("refuses a unit too long for the phone layout", () => {
+    expect(() => parseBars("T", "milliseconds per request", two)).toThrow(/longer than 12/);
   });
   it("refuses two accents", () => {
     expect(() => parseBars("T", undefined, [{ ...two[0], accent: true }, { ...two[1], accent: true }])).toThrow(/only one part/);
@@ -104,7 +110,7 @@ describe("<Grid> and <Bars>", () => {
         createElement(Bar, { key: 2, label: "b", value: "2" }),
       ])
     );
-    expect(grid.match(/<svg/g)).toHaveLength(2);
-    expect(bars.match(/<svg/g)).toHaveLength(2);
+    expect(grid.match(/<svg[^>]*class="fig-svg/g)).toHaveLength(2);
+    expect(bars.match(/<svg[^>]*class="fig-svg/g)).toHaveLength(2);
   });
 });

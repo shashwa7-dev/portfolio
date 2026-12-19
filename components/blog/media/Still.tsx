@@ -27,9 +27,10 @@ export default function Still({
   if (typeof alt !== "string" || !alt.trim()) throw new Error(`${where}: alt="..." is required`);
   const w = dimension(width, "width", where);
   const h = dimension(height, "height", where);
-  const gif = /\.gif$/i.test(src);
+  // A query string (`a.gif?v=2`) still names a GIF.
+  const gif = /\.gif(?:[?#]|$)/i.test(src);
   return (
-    <MediaFrame count="image" caption={caption} chip={chip ?? (gif ? "gif" : undefined)}>
+    <MediaFrame where={where} count="image" caption={caption} chip={chip ?? (gif ? "gif" : undefined)}>
       <Image src={src} alt={alt} width={w} height={h} sizes={POST_IMAGE_SIZES} unoptimized={gif} className="block h-auto w-full" />
     </MediaFrame>
   );

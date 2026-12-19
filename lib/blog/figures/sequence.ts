@@ -7,7 +7,8 @@ export type SeqItem =
 
 export type SeqData = { actors: string[]; items: SeqItem[] };
 
-export const SEQ_LIMITS = { minActors: 2, maxActors: 4, maxItems: 14 } as const;
+/** `maxActorName` keeps four names apart across the wide canvas (their lanes are 165 units apart). */
+export const SEQ_LIMITS = { minActors: 2, maxActors: 4, maxItems: 14, maxActorName: 16 } as const;
 
 export function parseSequence(
   title: string,
@@ -21,6 +22,8 @@ export function parseSequence(
     throw new Error(`${where}: needs ${SEQ_LIMITS.minActors} to ${SEQ_LIMITS.maxActors} actors, has ${actors.length}`);
   }
   if (new Set(actors.map((a) => a.toLowerCase())).size !== actors.length) throw new Error(`${where}: an actor is named twice`);
+  const long = actors.find((a) => a.length > SEQ_LIMITS.maxActorName);
+  if (long) throw new Error(`${where}: actor "${long}" is longer than ${SEQ_LIMITS.maxActorName} characters`);
   if (raw.length === 0 || raw.length > SEQ_LIMITS.maxItems) {
     throw new Error(`${where}: needs 1 to ${SEQ_LIMITS.maxItems} messages and steps, has ${raw.length}`);
   }
@@ -151,7 +154,7 @@ function narrow({ items }: SeqData): Layout {
   let y = EDGE;
 
   items.forEach((item, o) => {
-    const head = item.kind === "message" ? `${item.from} → ${item.to}`.toUpperCase() : `${numbers.get(item)} · ${item.on.toUpperCase()}`;
+    const head = item.kind === "message" ? `${item.from} -> ${item.to}`.toUpperCase() : `${numbers.get(item)} · ${item.on.toUpperCase()}`;
     const headLines = wrap(head, room, TEXT.label);
     const label = wrap(item.label, room, TEXT.body);
     const note = item.note ? wrap(item.note, room, TEXT.label) : [];

@@ -15,36 +15,44 @@ export default function Figure({
   caption,
   children,
   count = "figure",
+  where = "<Figure>",
+  bare = false,
 }: {
   caption: string;
   children?: ReactNode;
   count?: FigureCount;
+  /** Who is asking, for the build error: `Flow "Title"`. */
+  where?: string;
+  /** The children draw their own card (a drawn figure's `DrawIn`, with its controls under it). */
+  bare?: boolean;
 }) {
   if (typeof caption !== "string" || !caption.trim()) {
-    throw new Error("<Figure>: every figure needs a caption that states its point");
+    throw new Error(`${where}: caption="..." is required and states the figure's point`);
   }
   return (
     <figure className="post-fig" data-count={count}>
-      <div className={FIGURE_CARD}>{children}</div>
+      {bare ? children : <div className={FIGURE_CARD}>{children}</div>}
       <figcaption>{caption}</figcaption>
     </figure>
   );
 }
 
-/** A data figure: both layouts of one drawing in the frame, with the draw-in. */
+/** A data figure: both layouts of one drawing in the card, with the draw-in and its Replay and speed. */
 export function DrawnFigure({
   title,
   caption,
   wide,
   narrow,
+  where,
 }: {
   title: string;
   caption: string;
   wide: Layout;
   narrow: Layout;
+  where: string;
 }) {
   return (
-    <Figure caption={caption}>
+    <Figure caption={caption} where={where} bare>
       <DrawIn>
         <FigureSvg layout={wide} title={title} variant="wide" />
         <FigureSvg layout={narrow} title={title} variant="narrow" />

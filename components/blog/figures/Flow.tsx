@@ -20,5 +20,5 @@ export const Step = partOutside("Step", "Flow");
 export default function Flow({ title, caption, children }: { title: string; caption: string; children?: ReactNode }) {
   const name = figureTitle(title, "Flow");
   const steps = parseFlow(name, collectParts(children, [Step], `Flow "${name}"`).map((p) => p.props));
-  return <DrawnFigure title={name} caption={caption} wide={layoutFlow(steps, "wide")} narrow={layoutFlow(steps, "narrow")} />;
+  return <DrawnFigure where={`Flow "${name}"`} title={name} caption={caption} wide={layoutFlow(steps, "wide")} narrow={layoutFlow(steps, "narrow")} />;
 }

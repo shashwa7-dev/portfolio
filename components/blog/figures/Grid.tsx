@@ -22,5 +22,5 @@ export default function Grid({
 }) {
   const name = figureTitle(title, "Grid");
   const data = parseGrid(name, { total, highlight, label });
-  return <DrawnFigure title={name} caption={caption} wide={layoutGrid(data, "wide")} narrow={layoutGrid(data, "narrow")} />;
+  return <DrawnFigure where={`Grid "${name}"`} title={name} caption={caption} wide={layoutGrid(data, "wide")} narrow={layoutGrid(data, "narrow")} />;
 }

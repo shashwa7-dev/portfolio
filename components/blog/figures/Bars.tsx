@@ -18,5 +18,5 @@ export const Bar = partOutside("Bar", "Bars");
 export default function Bars({ title, caption, unit, children }: { title: string; caption: string; unit?: string; children?: ReactNode }) {
   const name = figureTitle(title, "Bars");
   const data = parseBars(name, unit, collectParts(children, [Bar], `Bars "${name}"`).map((p) => p.props));
-  return <DrawnFigure title={name} caption={caption} wide={layoutBars(data, "wide")} narrow={layoutBars(data, "narrow")} />;
+  return <DrawnFigure where={`Bars "${name}"`} title={name} caption={caption} wide={layoutBars(data, "wide")} narrow={layoutBars(data, "narrow")} />;
 }

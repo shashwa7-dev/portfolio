@@ -54,6 +54,7 @@ Shashwat picked 1 on 2026-12-18 (approaches screen). Two third-party skills were
 ### 1. Type and spacing
 - **Scope (my call):** posts only. `.prose` is shared with the case studies (`StudyBody`, `prose work-story`), which keep their 14px `text-reading`. The post page's `<article>` gets an added `post-prose` class, and every new rule in this kit is scoped under it, so case studies and work pages do not change.
 - Body DM Sans `text-lg` (15 to 17px, about 16 on desktop), line height 1.7, at the existing `--measure` (704px reading width). Title `text-3xl` (30px; the mockup's 34 has no key and does not earn one), h2 `text-xl` (20), h3 `text-lg` semibold. No new scale keys.
+- **Changed 2026-12-19 (Shashwat, from a side-by-side):** the 17px body read bigger than the rest of the site, so posts now use the prose's own type like every work page: body `text-reading` (14px on 24px), title `work-title`, h2 and h3 at body size, semibold, h2 ruled.
 - Post meta (date, reading time, first tag) in Plex Mono 12, muted, tabular numerals.
 - Inline code in Plex Mono at 0.875em on `--elevated` with a 1px `--border` and a 5px radius.
 - Vertical rhythm stays in the existing `.prose > * + *` rules; figures, code and tables get the larger gap the prose already gives `pre`/`figure`.

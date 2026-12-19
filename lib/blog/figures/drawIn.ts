@@ -20,5 +20,13 @@ export function drawInStart({
 /** Marks past this order share its delay, so a long figure does not keep drawing for seconds. */
 export const DRAW_STEPS_MAX = 12;
 
-/** How much of a figure must be visible before it plays. */
-export const DRAW_THRESHOLD = 0.35;
+/**
+ * A figure plays once its top has passed this far up the viewport. Set by
+ * position, not by the visible share of the figure, which a figure taller
+ * than about three screens could never reach.
+ */
+export const DRAW_ROOT_MARGIN = "0px 0px -35% 0px";
+
+/** The reader's draw-in speeds, as multipliers; the middle one is the default. */
+export const DRAW_SPEEDS = [0.5, 1, 2] as const;
+export type DrawSpeed = (typeof DRAW_SPEEDS)[number];

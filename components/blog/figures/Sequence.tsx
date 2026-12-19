@@ -32,5 +32,5 @@ export default function Sequence({
 }) {
   const name = figureTitle(title, "Sequence");
   const data = parseSequence(name, actors, collectParts(children, [Message, Work], `Sequence "${name}"`));
-  return <DrawnFigure title={name} caption={caption} wide={layoutSequence(data, "wide")} narrow={layoutSequence(data, "narrow")} />;
+  return <DrawnFigure where={`Sequence "${name}"`} title={name} caption={caption} wide={layoutSequence(data, "wide")} narrow={layoutSequence(data, "narrow")} />;
 }

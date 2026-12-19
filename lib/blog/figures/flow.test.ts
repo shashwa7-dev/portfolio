@@ -109,7 +109,7 @@ describe("<Flow>", () => {
         createElement(Step, { key: 2, label: "b" }),
       ])
     );
-    expect(out.match(/<svg/g)).toHaveLength(2);
+    expect(out.match(/<svg[^>]*class="fig-svg/g)).toHaveLength(2);
     expect(out.match(/<figcaption/g)).toHaveLength(1);
   });
   it("fails a Step outside a Flow", () => {

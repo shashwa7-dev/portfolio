@@ -18,6 +18,10 @@ describe("Still", () => {
     expect(out).toContain('<span class="post-media-chip">gif</span>');
     expect(out).toContain('data-count="image"');
   });
+  it("knows a GIF behind a query string", () => {
+    const out = html(createElement(Still, { src: "/a.gif?v=2", alt: "A thing moving", width: "400", height: "300", caption: "It moves." }));
+    expect(out).not.toContain("/_next/image");
+  });
   it("gives a plain still no chip", () => {
     const out = html(createElement(Still, { src: "/a.webp", alt: "A thing", width: "400", height: "300", caption: "It sits." }));
     expect(out).not.toContain("post-media-chip");

@@ -12,10 +12,19 @@ function step(order: number): CSSProperties {
   return { "--i": Math.min(order, DRAW_STEPS_MAX) } as CSSProperties;
 }
 
+/** Which way a line runs, on its longer axis: right, left, down or up. */
+export function direction(line: { x1: number; y1: number; x2: number; y2: number }): "r" | "l" | "d" | "u" {
+  const dx = line.x2 - line.x1;
+  const dy = line.y2 - line.y1;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? "r" : "l";
+  return dy >= 0 ? "d" : "u";
+}
+
 function renderMark(mark: Mark, i: number) {
   switch (mark.type) {
     case "line": {
-      // A solid line strokes on; a dashed one already has a dash pattern, so it fades.
+      // A solid line strokes on. A dashed one already has a dash pattern, so
+      // it is uncovered instead, by a clip sliding the way the line runs.
       const draws = !mark.dashed;
       return (
         <line
@@ -25,7 +34,7 @@ function renderMark(mark: Mark, i: number) {
           x2={r(mark.x2)}
           y2={r(mark.y2)}
           pathLength={draws ? 1 : undefined}
-          className={`fig-${mark.tone} ${draws ? "fig-draw" : "fig-dash fig-fade"}`}
+          className={`fig-${mark.tone} ${draws ? "fig-draw" : `fig-dash fig-reveal fig-reveal-${direction(mark)}`}`}
           style={step(mark.order)}
         />
       );
@@ -36,7 +45,7 @@ function renderMark(mark: Mark, i: number) {
           key={i}
           d={`M0 0 L${-HEAD} ${-HEAD_HALF} L${-HEAD} ${HEAD_HALF} Z`}
           transform={`translate(${r(mark.x)} ${r(mark.y)}) rotate(${r(mark.angle)})`}
-          className={`fig-${mark.tone} fig-fade`}
+          className={`fig-${mark.tone} fig-head fig-fade`}
           style={step(mark.order)}
         />
       );

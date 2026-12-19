@@ -107,7 +107,7 @@ export default async function Blog(props: any) {
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLd(post)) }}
         />
-        <h1 className="text-3xl font-semibold text-balance">{post.metadata.title}</h1>
+        <h1 className="work-title text-balance">{post.metadata.title}</h1>
         <div className="mt-2 flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground">
           <span>{formatDate(post.metadata.publishedAt)}</span>
           <span aria-hidden className="text-border-strong">

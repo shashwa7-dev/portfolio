@@ -29,7 +29,7 @@ export default function Loop({
   const video = { src, poster, width: dimension(width, "width", where), height: dimension(height, "height", where) };
   const { frameRef, playing, toggle } = useVideoLoop<HTMLDivElement>();
   return (
-    <MediaFrame count="video" caption={caption} chip={chip} aspect={video} frameRef={frameRef}>
+    <MediaFrame where={where} count="video" caption={caption} chip={chip} aspect={video} frameRef={frameRef}>
       <LoopVideo video={video} />
       <VideoToggle playing={playing} onToggle={toggle} label={caption} />
     </MediaFrame>

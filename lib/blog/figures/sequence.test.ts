@@ -18,6 +18,7 @@ describe("parseSequence", () => {
     ["one actor", "A", ok, /2 to 4 actors/],
     ["five actors", "A, B, C, D, E", ok, /2 to 4 actors/],
     ["a duplicate actor", "A, a", ok, /named twice/],
+    ["a long actor name", "Browser running the storefront, B", [msg("B", "Browser running the storefront", "x")], /longer than 16/],
     ["an unknown actor", "A, B", [msg("A", "Server", "hi")], /<Message> 1: to="Server" is not one of the actors/],
     ["a message to itself", "A, B", [msg("A", "A", "hi")], /use <Work>/],
     ["no items", "A, B", [], /1 to 14/],
@@ -80,7 +81,7 @@ describe("layoutSequence narrow", () => {
   it("is a transcript: no lifelines, a header per item, top to bottom", () => {
     expect(lines(layout.marks).every((l) => l.x1 === l.x2 && l.x1 < 10)).toBe(true);
     const heads = texts(layout.marks).filter((t) => /^[A-Z0-9]/.test(t.text) && t.size === 12 && t.tone !== "soft");
-    expect(heads[0].text).toBe("BROWSER → BACKEND");
+    expect(heads[0].text).toBe("BROWSER -> BACKEND");
     expect(heads[1].text).toBe("1 · BACKEND");
     expect(heads.map((h) => h.y)).toEqual([...heads.map((h) => h.y)].sort((a, b) => a - b));
   });
@@ -110,7 +111,7 @@ describe("<Sequence>", () => {
         createElement(Work, { key: 2, on: "B", label: "think" }),
       ])
     );
-    expect(out.match(/<svg/g)).toHaveLength(2);
+    expect(out.match(/<svg[^>]*class="fig-svg/g)).toHaveLength(2);
   });
   it("fails a Work outside a Sequence", () => {
     expect(() => renderToStaticMarkup(createElement(Work, { on: "B", label: "x" }))).toThrow(/inside <Sequence>/);
