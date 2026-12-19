@@ -11,6 +11,12 @@ All four parts are built. Left before merging:
 
 Read first, in order: this section, `docs/superpowers/plans/2026-12-19-blog-kit-part-4-skill.md`, `.claude/skills/blog-kit/SKILL.md`.
 
+## Session 2026-12-19 (last): code theme
+
+Picked by Shashwat from mockups in the companion (`code-theme.html`, then `code-font.html`): code in a post takes JetBrains' colour roles tuned to the site (keywords `--signal`, strings terracotta, numbers and constants ink-blue, properties plum, punctuation and comments receding; dark values too; each at least 5:1 on its card), set in **Fira Code** with ligatures, posts only (his call: not site-wide; heads, figures and the rest keep Plex Mono). Built in the `.post-prose` block of `app/globals.css` and `lib/blog/codeFont.ts` (next/font, `--font-code` on the article in the post page and `/dev/blog-kit`). The spec, `docs/design-system.md` and the skill record it as the one exception to one-accent for code.
+
+Verified: `npm test` 896 pass; `tsc` clean; lint 0 errors; verify all pass; build passes; both bundle checks pass. In the build, Fira Code's Latin file is preloaded on post pages only (not `/`, `/blogs`, `/work/shopos`), and the article carries the font variable. Fira Code has no italic, so comments are a synthesised slant (as in the mockup). Verify C04 bans `JetBrains_Mono`, so that font was never an option.
+
 ## Session 2026-12-19 (last): whole-branch review
 
 One whole-branch review (fresh agent, 578eec1..52b7e4e): no critical issues, "ready with fixes". Fixed (uncommitted until Shashwat OKs):

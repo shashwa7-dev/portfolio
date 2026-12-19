@@ -118,7 +118,7 @@ Also: at most one `accent` per figure; a lane cannot fork again (split it into t
 
 ## Paint
 
-Paint is automatic: ink lines and text, boxes on the card, one accent in spearmint (`--signal`). The author picks only which part is the `accent` (the one idea worth looking at) and what `fails`. Red means "what went wrong" and nothing else. Never add a second accent colour, a hex value or a `text-[Npx]` size (verify check C38), Doto type, or a `style` or `className` on a kit part. The look of Sequence and Flow is settled: do not restyle them unless Shashwat asks.
+Paint is automatic: ink lines and text, boxes on the card, one accent in spearmint (`--signal`). The author picks only which part is the `accent` (the one idea worth looking at) and what `fails`. Red means "what went wrong" and nothing else. Code is the one exception: its syntax colours (spearmint keywords, terracotta strings, blue numbers, plum properties) and its Fira Code face come from the stylesheet, so a fence needs nothing but its language. Never add a second accent colour, a hex value or a `text-[Npx]` size (verify check C38), Doto type, or a `style` or `className` on a kit part. The look of Sequence and Flow is settled: do not restyle them unless Shashwat asks.
 
 ## Audit a post: find the passages that need a figure
 

@@ -82,6 +82,7 @@ Shashwat picked 1 on 2026-12-18 (approaches screen). Two third-party skills were
 ### 4. Code
 - Every fenced block gets a head row: a file name (`title="lib/nudges/dismiss.ts"`), linked to its source lines with "↗" when `href` is given, otherwise the language name ("Bash", "TypeScript", "Text"); a Copy button on the right (Phosphor copy icon, label changes to "Copied").
 - Highlighting stays `sugar-high`, recoloured to the site palette: keywords in `--signal`, comments in `--subtle` italic, everything else ink. The existing `language-text` passthrough stays.
+- (2026-12-19, Shashwat, from mockups in the companion: this overrides the one-accent rule for code only.) Code takes JetBrains' colour roles tuned to the site: keywords `--signal`, strings terracotta, numbers and constants ink-blue, properties plum, punctuation and comments receding, with dark values; and the code (blocks and inline) is set in Fira Code, loaded only where posts render. Code heads, figures and the rest of the site keep Plex Mono and the one accent.
 - A fence marked `output` renders as a terminal-output block on `--elevated`.
 - How the title and href reach the component (fence meta string via a small remark plugin, or a `<Code title href>` MDX component) is the builder's call; fence meta is preferred so posts stay plain Markdown.
 

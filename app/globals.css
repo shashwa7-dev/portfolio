@@ -772,18 +772,35 @@ a {
   @apply mt-4;
 }
 
-/* Code in the site's palette: ink, the one accent on keywords, comments
-   receding. sugar-high reads these as whole colours (see :root). */
+/* Code in a post: JetBrains' colour roles tuned to the site (Shashwat's pick,
+   2026-12-19, over ink with one accent). Keywords keep the accent; strings
+   terracotta, numbers and constants (sugar-high's "class") ink-blue,
+   properties plum, punctuation and comments receding. Each is at least 5:1 on
+   its code card. sugar-high reads these as whole colours (see :root). */
 .post-prose {
   --sh-keyword: var(--signal);
   --sh-comment: hsl(var(--subtle));
-  --sh-class: hsl(var(--foreground));
+  --sh-class: #2b56a6;
   --sh-identifier: hsl(var(--foreground));
-  --sh-sign: hsl(var(--foreground));
-  --sh-string: hsl(var(--foreground));
-  --sh-jsxliterals: hsl(var(--foreground));
-  --sh-property: hsl(var(--foreground));
+  --sh-sign: hsl(35 5% 42%);
+  --sh-string: #9a4a26;
+  --sh-jsxliterals: #9a4a26;
+  --sh-property: #7b3f8f;
   --sh-entity: hsl(var(--foreground));
+}
+.dark .post-prose {
+  --sh-class: #86aef0;
+  --sh-identifier: hsl(35 6% 90%);
+  --sh-sign: hsl(35 5% 62%);
+  --sh-string: #e39a72;
+  --sh-jsxliterals: #e39a72;
+  --sh-property: #cf9be0;
+  --sh-entity: hsl(35 6% 90%);
+}
+/* Fira Code for the code itself, blocks and inline; the heads stay Plex. */
+.post-prose pre code,
+.post-prose :not(pre) > code {
+  font-family: var(--font-code), var(--font-mono), ui-monospace, monospace;
 }
 .post-prose .sh__token--comment {
   font-style: italic;

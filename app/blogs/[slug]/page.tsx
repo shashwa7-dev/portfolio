@@ -14,6 +14,7 @@ import Container from "@/components/layout/Container";
 import CopyMarkdown from "@/components/common/CopyMarkdown";
 import PostGlyph from "@/components/blog/PostGlyph";
 import Sidenotes from "@/components/blog/Sidenotes";
+import { codeFont } from "@/lib/blog/codeFont";
 
 export async function generateStaticParams() {
   let posts = getBlogPosts();
@@ -128,7 +129,7 @@ export default async function Blog(props: any) {
             rendered and costs no layout pass. It returns null on a post with no
             headings, which is why there is no guard here. */}
         <StickyScrollSpyTOC sections={toc} />
-        <article className="prose post-prose mt-8">
+        <article className={`prose post-prose mt-8 ${codeFont.variable}`}>
           <CustomMDX source={post.content} />
         </article>
         <Sidenotes />
