@@ -4,6 +4,23 @@ Updated 2026-12-19 (late). Branch `feat/blog-kit`, not pushed. Everything is com
 
 ## Start here (next session)
 
+**Open from the last session (2026-12-19, after the code theme), in this order:**
+
+1. **Nudge playground for `building-a-nudge-service.mdx`** (Shashwat, 2026-12-19; replaces the GIF idea, which he stopped). Small interactive React demos of each kind of nudge that a reader can play with inside the post, **rebuilt in the site's own design**: no Sloosh branding, names, logos or copy, so the post stays employer-free (memory `nudge-service-article`). "We worked on it, so we can use the real work as the reference, but make our own components."
+   - **Start with `superpowers:brainstorming`** (it is a feature, not a tweak), then mockups in the visual companion before code (memory `show-visual-options-first`).
+   - **Scope (Shashwat, 2026-12-19, final): keep it simple.** The reader sees every kind of nudge (banner, toast, floating card, centre dialog, badge, gate) with one simple interaction each (show it, dismiss it). No engine controls and no decision readout: he asked for that once, then took it back as overcomplicated. Take the Sloosh code as the reference and turn it into our own components in the site's design; copy no assets, names or copy from that repo.
+   - **Reference source** (read, don't copy): `~/Desktop/work-shopos/shopos-ui/apps/sloosh/modules/nudges/` (`contract.ts`, `catalog.ts`, `presentation.ts`, `config.ts`, `components/`), `apps/sloosh/components/nudges/` (feature card, credit nudges, limited offer, all-runs-used, credits unlocked), `apps/sloosh/components/gating/` (gating, feature gate, credit gate, canvas limit, premium wall), `apps/sloosh/components/announcements/` (the announcement bar and its rotation). Design spec: `shopos-ui/docs/superpowers/specs/2026-06-26-nudge-components-design.md` (five patterns: `home_banner`, `toast` inline and card, `slide_out`, `badge`, and a pure `NudgeRenderer`). Pacing: `apps/shopos-pro/modules/nudges/PACING-DESIGN.md`. The live dev gallery, for looking only: `http://localhost:3100/dev/nudge-gallery` (he runs it).
+   - **Fit with the kit:** a post can only use components registered in `components/common/mdx.tsx` with string attributes (`blockJS` stays on), so it would be one client component, e.g. `<NudgePlayground />`, lazy-loaded so the post stays light. Tactile `Button`, Phosphor icons from `/ssr`, tokens only (C38), motion tokens from `lib/motionVariants.ts`, reduced motion respected, keyboard and screen-reader friendly. The blog-kit skill and `docs/design-system.md` need a line for it.
+   - Leftovers from the GIF attempt (safe to delete): `.cache/gifs/` (a small CDP driver `cdp.mjs` and `record.mjs`; Chrome was stopped).
+2. **Post thumbnails** (not approved yet; he moved on to the GIFs before answering). Three minimal isometric drawings in the ShopOS figure style, one spearmint part each: a card file with the picked card raised (nudge post), a pen plotter finishing a smiley face (drawing-faces), a desk mailbox with a letter in the slot and the flag up (Truffy). Draft: `.cache/thumbs/draw.ts` (git-ignored; `npx tsx .cache/thumbs/draw.ts` writes `out.json`; CSS in `.cache/thumbs/art.css` + `extra.css`, the case-study `Figure.module.css` flattened plus a static `.f-lit[data-lit]` and `.f-drawn`). Companion screen `thumbs.html` (glyph vs drawing, light and dark, the `/blogs` list at 96px). If he approves: they replace `PostGlyph` on `/blogs`, the post top and the `/og` card (satori: inline colours, no CSS variables), per post by slug, with the glyph kept as the fallback for a post with no drawing; move the drawings into `lib/figures/` (or `lib/blog/thumbs/`) with a test like `figures.test.ts`; update CLAUDE.md's blog-kit bullet ("Every post's thumbnail is its glyph"), `docs/design-system.md` and the skill.
+3. **The `anatomy` skill** was installed this session (`npx skills add https://github.com/wheresryan22/anatomy --skill anatomy`), into `.claude/skills/anatomy/` (27 MB, 25 MB of it `examples/`), and `skills-lock.json` changed (anatomy added; the installer also rewrote the file to version 2 and re-hashed `emil-design-eng`). **Uncommitted: ask whether to commit it** (or git-ignore `examples/`). Its publish script pushes to a public gallery: never run it without his yes.
+4. Then the merge of `feat/blog-kit` (local merge or PR: he has not picked).
+
+Servers left running: the dev server on port 3001 and the visual companion (`.superpowers/brainstorm/1504-1797666782`, port 51220).
+
+**Earlier list (done):**
+
+
 All four parts are built. Left before merging:
 
 1. ~~One whole-branch review~~ done 2026-12-19 (see "whole-branch review" below).
