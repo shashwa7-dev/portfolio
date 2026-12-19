@@ -132,7 +132,7 @@ function Lanes({ lanes, fork, joinAt }: { lanes: FlowLane[]; fork: "end" | "join
       ))}
       {fork === "join" && joinAt && (
         <>
-          <span className="flow-carry flow-draw" aria-hidden="true" style={draw(lanes[0].steps[0].at)} />
+          <span className="flow-carry flow-draw" aria-hidden="true" style={draw(joinAt)} />
           <span className="flow-join flow-draw" aria-hidden="true" style={draw(joinAt)} />
         </>
       )}

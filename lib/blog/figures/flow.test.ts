@@ -130,6 +130,9 @@ describe("<Flow>", () => {
     expect(j).toContain('data-fork="join"');
     expect(j).toContain("after A or B");
     expect(j).toContain("flow-join");
+    // The stub of main rail under the join draws with the join, not with the fork.
+    const join = j.match(/class="flow-join[^"]*"[^>]*style="([^"]*)"/)?.[1];
+    expect(j.match(/class="flow-carry[^"]*"[^>]*style="([^"]*)"/)?.[1]).toBe(join);
     const three = render([step("a"), lane("x", steps(1)), lane("y", steps(1)), lane("z", steps(1)), step("b")]);
     expect(three).toContain("after A, B or C");
   });
@@ -162,6 +165,19 @@ describe("Flow CSS", () => {
   });
   it("sizes the dots in rem, so they grow with the reader's text", () => {
     expect(flowRules).toMatch(/\.flow-dot \{[^}]*size-6/);
+  });
+  it("ends each lane's dot under its own last step: only a join stretches lanes to the tallest", () => {
+    expect(flowRules).not.toMatch(/\n\.post-prose \.flow-lane-box > \.flow-steps(?: > \.flow-step:last-child)? \{[^}]*flex: 1/);
+    expect(flowRules).toMatch(/\.flow\[data-fork="join"\] \.flow-lane-box > \.flow-steps \{[^}]*flex: 1/);
+    expect(flowRules).toMatch(/\.flow\[data-fork="join"\] \.flow-lane-box > \.flow-steps > \.flow-step:last-child \{[^}]*flex: 1/);
+  });
+  it("side by side, the main rail stops at the fork and comes back only below the join", () => {
+    for (const n of ["2", "3"]) {
+      const carry = flowRules.match(new RegExp(`\\.flow\\[data-lanes="${n}"\\] \\.flow-carry \\{[^}]*\\}`))?.[0] ?? "";
+      expect(carry).toContain("bottom: 0;");
+      expect(carry).toContain("height: calc(var(--flow-step-gap) / 2);");
+      expect(carry).not.toContain("top: 0;");
+    }
   });
   it("animates opacity and transform only, and hides nothing unless armed", () => {
     expect(flowRules).not.toMatch(/transition[^;]*\b(height|width|top|left)\b/);

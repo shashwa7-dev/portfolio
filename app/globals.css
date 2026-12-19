@@ -1110,10 +1110,14 @@ a {
 }
 .post-prose .flow-lane-box > .flow-steps {
   display: flex;
-  flex: 1;
   flex-direction: column;
 }
-.post-prose .flow-lane-box > .flow-steps > .flow-step:last-child {
+/* Lanes that join stretch to the tallest, so every lane's rail reaches the
+   join bar. Lanes that end do not, so each end dot sits under its own last step. */
+.post-prose .flow[data-fork="join"] .flow-lane-box > .flow-steps {
+  flex: 1;
+}
+.post-prose .flow[data-fork="join"] .flow-lane-box > .flow-steps > .flow-step:last-child {
   flex: 1;
 }
 .post-prose .flow-lane-box > .flow-steps > .flow-step:last-child > .flow-body > .flow-text {
@@ -1177,9 +1181,11 @@ a {
   .post-prose .flow[data-lanes="2"] .flow-carry {
     display: block;
     position: absolute;
+    /* Only the stub from the join bar down to the next step: the lanes' own
+       rails carry the line between the bars, so no box is drawn. */
     left: calc(var(--flow-dot) / 2 - 0.5px);
-    top: 0;
     bottom: 0;
+    height: calc(var(--flow-step-gap) / 2);
     width: 1px;
     background: hsl(var(--border-strong));
     transform-origin: top;
@@ -1217,9 +1223,11 @@ a {
   .post-prose .flow[data-lanes="3"] .flow-carry {
     display: block;
     position: absolute;
+    /* Only the stub from the join bar down to the next step: the lanes' own
+       rails carry the line between the bars, so no box is drawn. */
     left: calc(var(--flow-dot) / 2 - 0.5px);
-    top: 0;
     bottom: 0;
+    height: calc(var(--flow-step-gap) / 2);
     width: 1px;
     background: hsl(var(--border-strong));
     transform-origin: top;
