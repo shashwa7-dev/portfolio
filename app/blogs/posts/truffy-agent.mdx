@@ -10,7 +10,7 @@ I put a chat assistant on this site that answers questions about my work. It can
 
 A chat box that can send email is a spam relay wearing a friendly face. Anyone who can type into it can make my server deliver mail. This post is mostly about the parts that stop that happening.
 
-<Image src="/projects/project_truffy.jpg" width="783" height="843" alt="The chat assistant answering a question in a small panel on the site" />
+<Still src="/projects/project_truffy.jpg" width="783" height="843" alt="The chat assistant answering a question in a small panel on the site" caption="The assistant answers in a small panel on the site." />
 
 It runs on Next.js API routes, Google Gemini Pro, and NodeMailer, in TypeScript. Answers stream back token by token over Server-Sent Events, so you see the reply forming instead of watching a spinner.
 
@@ -22,19 +22,24 @@ Every message hits one API route, which first decides what you are asking for.
 
 If it reads as a question, it goes to Gemini and streams back. If it reads as "email Shashwat," it enters a separate flow that collects an address, a subject and a message, checks all three, shows you a preview, and only then sends. Nothing leaves the server before you confirm.
 
-The steps run in this order:
-
-| Step | What it does |
-|---|---|
-| Detect | Recognises that you want to send an email rather than ask a question |
-| Collect | Asks for your address, a subject and a message, one at a time |
-| Validate | Checks each field before accepting it |
-| Preview | Shows you exactly what will be sent |
-| Rate check | Confirms you have not already used up the hour |
+<Flow title="The assistant answers a question or sends an email" caption="One route decides. Only the email lane can cost me anything, so it carries every check.">
+  <Step label="/api/chat" note="Every message hits one route, which decides what you are asking for." />
+  <Lane label="a question">
+    <Step label="Gemini" note="Answers from the site's memory file." />
+    <Step label="stream" note="Tokens come back over Server-Sent Events." />
+  </Lane>
+  <Lane label="an email">
+    <Step label="collect" note="Address, subject, message, one at a time." />
+    <Step label="validate" note="Each field, before it is accepted." fails="asks for that field again" />
+    <Step label="preview" note="Shows exactly what will be sent." />
+    <Step label="rate check" note="Three an hour, per sender and per session." fails="says when to try again" />
+    <Step label="send" note="NodeMailer, only after you confirm." accent />
+  </Lane>
+</Flow>
 
 Collecting one field at a time was not the first design. Asking for everything at once produced messages with an empty subject and a body that said "hi", because people answer the last question they read.
 
-<Image src="/projects/project_truffy3.jpg" width="1280" height="720" alt="The assistant showing a preview of the message before sending" />
+<Still src="/projects/project_truffy3.jpg" width="1280" height="720" alt="The assistant showing a preview of the message before sending" caption="Nothing is sent until you have seen this preview." />
 
 ## Rate limiting
 

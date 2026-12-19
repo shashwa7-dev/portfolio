@@ -21,7 +21,7 @@ export function dismiss(id: string, days: number) {
   <Step label="Send" copies="email, in-app" note="Every channel the account has turned on." />
 </Flow>
 
-<Flow title="Truffy answers a question or sends an email" caption="One route decides. Only the email lane can cost me anything, so it carries every check.">
+<Flow title="The assistant answers a question or sends an email" caption="One route decides. Only the email lane can cost me anything, so it carries every check.">
   <Step label="/api/chat" note="Every message hits one route, which decides what you are asking for." />
   <Lane label="a question">
     <Step label="Gemini" note="Answers from the site's memory file." />
