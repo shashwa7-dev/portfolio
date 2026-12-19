@@ -933,20 +933,24 @@ a {
   }
 }
 
-/* A drawn figure (DrawIn): one card, the drawing, then a foot under a
-   hairline with the count on the left and Replay and the speed on the right.
+/* A drawn figure (DrawIn), framed like a project card (GalleryFrame): the
+   grey shell, a border-strong edge, 12px corners and 2px, then 4px, of
+   padding, around a white 8px card holding only the drawing; then a foot on
+   the shell with the count on the left and Replay and the speed on the right.
    The controls stay hidden (not removed, so nothing shifts) until hydrated,
    and are gone under reduced motion, where nothing animates; the count stays,
    so the foot is never empty. */
+.post-prose .fig-shell {
+  @apply rounded-xl border border-border-strong bg-elevated p-0.5 sm:p-1;
+}
 .post-prose .fig-card {
-  @apply overflow-hidden rounded-xl border border-border bg-card;
-  box-shadow: 0 1px 0 hsl(var(--foreground) / 0.04);
+  @apply rounded-lg bg-card;
 }
 .post-prose .fig-art {
   @apply px-2 py-4 sm:px-6;
 }
 .post-prose .fig-foot {
-  @apply flex min-h-8 items-center justify-between gap-2 border-t border-border pl-3 pr-1 font-mono text-xs text-muted-foreground;
+  @apply flex min-h-8 items-center justify-between gap-2 pl-2 font-mono text-xs text-muted-foreground;
 }
 .post-prose .fig-controls {
   @apply flex items-center gap-2;

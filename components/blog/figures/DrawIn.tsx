@@ -5,7 +5,8 @@ import { ArrowCounterClockwise } from "@phosphor-icons/react/ssr";
 import { DRAW_ROOT_MARGIN, DRAW_SPEEDS, drawInStart, type DrawSpeed } from "@/lib/blog/figures/drawIn";
 
 /**
- * A drawn figure's one card: the drawing, then a foot with the count from the
+ * A drawn figure, framed like a project card: the grey shell around a white
+ * card holding the drawing, then a foot on the shell with the count from the
  * data on the left and Replay and the speed on the right. The draw-in plays
  * once as the figure first scrolls into view. The server renders the finished
  * drawing; only a figure still below the fold when this runs is blanked
@@ -59,9 +60,11 @@ export default function DrawIn({ count, children }: { count: string; children: R
   };
 
   return (
-    <div className="fig-card">
-      <div ref={ref} className="fig-art" style={{ "--figure-speed": speed } as CSSProperties}>
-        {children}
+    <div className="fig-shell">
+      <div className="fig-card">
+        <div ref={ref} className="fig-art" style={{ "--figure-speed": speed } as CSSProperties}>
+          {children}
+        </div>
       </div>
       <div className="fig-foot">
         <span className="fig-count">{count}</span>

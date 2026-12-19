@@ -147,3 +147,7 @@ Checked against the code (`DrawIn.tsx`, `Figure.tsx`, `Flow.tsx`, `drawIn.ts`, t
 4. **`DrawnFigure`'s shape.** It now takes the drawing as children plus the count, so `Flow` passes its list and the SVG kinds pass their two `FigureSvg`s. `DRAW_STEPS_MAX` (12) still caps the order, so a 21-step forked figure does not draw for seconds.
 
 Nothing else changes: the markdown route serves the raw MDX, so the new `<Lane>` and `copies` read fine there as they are.
+
+## Change (2026-12-19, after the first build)
+
+Shashwat asked for the diagram wrapper to match the homepage project cards, as on 2026-12-19 morning. So "The card, for every drawn figure" no longer holds as one surface: a drawn figure sits in `.fig-shell` (`GalleryFrame`'s grey, a 1px `border-strong` edge, 12px corners, 2px then 4px of padding) around `.fig-card` (white, 8px corners, the drawing only), and the foot (count left, Replay and speed right) sits on the shell under the card, with no hairline. The caption and everything else stand.

@@ -73,16 +73,18 @@ describe("figure CSS", () => {
     const { DRAW_ROOT_MARGIN } = await import("./drawIn");
     expect(DRAW_ROOT_MARGIN).toBe("0px 0px -35% 0px");
   });
-  it("draws one card: the drawing, then a foot with the count, Replay and the speeds; then the caption", async () => {
+  it("frames the drawing like a project card: the shell, the white card, then a foot with the count, Replay and the speeds; then the caption", async () => {
     const { DrawnFigure } = await import("@/components/blog/figures/Figure");
     const out = html(createElement(DrawnFigure, { caption: "C.", where: "x", count: "4 steps" }, createElement("p", null, "art")));
-    expect(out).not.toContain("fig-shell");
+    expect(out).toMatch(/^<figure[^>]*><div class="fig-shell"><div class="fig-card"><div[^>]*class="fig-art"/);
     expect(out.indexOf("fig-card")).toBeLessThan(out.indexOf("fig-art"));
     expect(out.indexOf("fig-art")).toBeLessThan(out.indexOf("fig-foot"));
     expect(out.indexOf("4 steps")).toBeLessThan(out.indexOf("Replay"));
     expect(out.indexOf("Replay")).toBeLessThan(out.indexOf("<figcaption"));
     expect(out.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(out).toContain('aria-label="Drawing speed"');
+    // The foot sits on the shell, under the card, not inside it.
+    expect(out).toContain('art</p></div></div><div class="fig-foot">');
     expect(out).toMatch(/0\.5x.*1x.*2x/);
   });
   it("keeps the count when reduced motion removes the controls", () => {
