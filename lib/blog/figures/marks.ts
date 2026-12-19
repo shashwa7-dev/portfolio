@@ -13,13 +13,15 @@ export type Variant = "wide" | "narrow";
  *
  * wide: shown from `sm`. The post measure is 704px less the gutter (32px a
  * side) less the card's `sm:px-6` (24px a side), 592px at most; at a 640px
- * screen the gutter is 3vw (19.2px) a side, so 640 - 38.4 - 48 = 553px.
+ * screen the gutter is 3vw (19.2px) a side, and `.fig-shell` takes its 1px
+ * border and `sm:p-1` (4px) a side, so 640 - 38.4 - 48 - 10 = 543px.
  * narrow: below `sm`. A 320px phone less the 18px gutter and the card's
- * `px-2` (8px) a side is 268px; `.fig-narrow` caps it at 400px.
+ * `px-2` (8px) a side is 268px, less the shell's border and `p-0.5` (2px) a
+ * side, 262px; `.fig-narrow` caps it at 400px.
  */
 export const CANVAS: Record<Variant, { width: number; minRender: number }> = {
-  wide: { width: 592, minRender: 553 },
-  narrow: { width: 268, minRender: 268 },
+  wide: { width: 592, minRender: 543 },
+  narrow: { width: 268, minRender: 262 },
 };
 
 /** Text sizes in canvas units: small labels and numbers, and the words themselves. */

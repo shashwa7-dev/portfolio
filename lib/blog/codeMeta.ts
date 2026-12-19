@@ -21,8 +21,10 @@ export function parseCodeMeta(meta: string | null | undefined): { title?: string
 const LABELS: Record<string, string> = {
   ts: "TypeScript",
   tsx: "TypeScript",
+  typescript: "TypeScript",
   js: "JavaScript",
   jsx: "JavaScript",
+  javascript: "JavaScript",
   bash: "Bash",
   sh: "Bash",
   shell: "Bash",
@@ -32,6 +34,7 @@ const LABELS: Record<string, string> = {
   rust: "Rust",
   python: "Python",
   py: "Python",
+  env: "Env",
   output: "Output",
 };
 
@@ -46,14 +49,17 @@ export function languageLabel(className: string | undefined): string {
   return (lang && Object.hasOwn(LABELS, lang) && LABELS[lang]) || "Text";
 }
 
-type Node = { type: string; meta?: string | null; data?: Record<string, unknown>; children?: Node[] };
+type Node = { type: string; lang?: string | null; meta?: string | null; data?: Record<string, unknown>; children?: Node[] };
 
 /**
  * MDX drops a fence's meta string on the way to HTML. This keeps it on the
  * `code` element as `data-meta`, where `CodeBlock` reads the file head from it.
+ * A fence with no language becomes `text`, so it is shown unhighlighted, as
+ * the blog-kit skill promises.
  */
 export function remarkCodeMeta() {
   const visit = (node: Node) => {
+    if (node.type === "code") node.lang ??= "text";
     if (node.type === "code" && node.meta) {
       const data = (node.data ??= {});
       const props = (data.hProperties ??= {}) as Record<string, unknown>;

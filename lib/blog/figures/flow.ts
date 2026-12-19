@@ -58,6 +58,7 @@ function readStep(props: Record<string, unknown>, at: string): Omit<FlowStep, "n
   const copies = rawCopies === undefined ? [] : rawCopies.split(",").map((c) => c.trim());
   if (rawCopies !== undefined) {
     if (copies.some((c) => !c)) throw new Error(`${at}: copies="${rawCopies}" has an empty copy`);
+    if (new Set(copies).size !== copies.length) throw new Error(`${at}: copies="${rawCopies}" names a copy twice`);
     if (copies.length < FLOW_LIMITS.minCopies || copies.length > FLOW_LIMITS.maxCopies) {
       throw new Error(`${at}: copies takes ${FLOW_LIMITS.minCopies} to ${FLOW_LIMITS.maxCopies} names, has ${copies.length}`);
     }

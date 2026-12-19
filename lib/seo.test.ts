@@ -8,7 +8,7 @@ describe("ogUrl", () => {
     expect(params({ title: "t", type: "post" }).get("v")).toBe("10");
   });
 
-  it("other cards keep version 9", () => {
+  it("other cards keep their own versions", () => {
     expect(params({ title: "t", type: "project" }).get("v")).toBe("9");
     expect(params({ title: "t" }).get("v")).toBe("9");
     expect(params({ title: "t", type: "home" }).get("v")).toBe("10");

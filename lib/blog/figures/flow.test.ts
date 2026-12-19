@@ -44,6 +44,7 @@ describe("parseFlow refuses", () => {
     ["five copies", [step("a", { copies: "a, b, c, d, e" }), step("b")], /2 to 4/],
     ["a trailing comma in copies", [step("a", { copies: "a, b," }), step("b")], /empty/],
     ["a blank copy", [step("a", { copies: "a,,b" }), step("b")], /empty/],
+    ["a copy named twice", [step("a", { copies: "a, b, a" }), step("b")], /twice/],
     ["a long word in a name", [step(long), step("b")], /22 characters/],
     ["a long word in a note", [step("a", { note: `see ${long}` }), step("b")], /22 characters/],
     ["a long word in a copy", [step("a", { copies: `b, ${long}` }), step("b")], /22 characters/],
