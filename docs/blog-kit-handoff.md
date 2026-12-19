@@ -4,10 +4,24 @@ Updated 2026-12-19 (late). Branch `feat/blog-kit`, not pushed. Everything is com
 
 ## Start here (next session)
 
-1. Part 4: the `blog-kit` skill and its verify check (spec "Plan shape"). Fold in "read a post, find the concepts that need a figure", and point the skill at `lib/blog/posts.test.ts`, which already keeps posts on the kit; the verify check can lean on it rather than repeat it. Write its plan with `superpowers:writing-plans`, build it lean.
-2. Before merging: one whole-branch review (none has run since Part 1), then `superpowers:finishing-a-development-branch`.
+All four parts are built. Left before merging:
 
-Read first, in order: this section, `docs/superpowers/plans/2026-12-19-blog-kit-part-3-posts.md`, `docs/design-system.md` "Blog posts".
+1. One whole-branch review (none has run since Part 1), with `npm run build` and both bundle checks.
+2. Then `superpowers:finishing-a-development-branch`.
+
+Read first, in order: this section, `docs/superpowers/plans/2026-12-19-blog-kit-part-4-skill.md`, `.claude/skills/blog-kit/SKILL.md`.
+
+## Session 2026-12-19 (later still): Part 4, the skill and C38
+
+Plan `docs/superpowers/plans/2026-12-19-blog-kit-part-4-skill.md`. Commits `707d62c` (the plan) to the handoff commit.
+
+- **C38** (`scripts/verify-simplification.sh`): no hex colour used as paint (right after a quote, `=` or `:`) and no `text-[Npx]` in posts (fenced code skipped), `components/blog` or `lib/blog` (tests skipped). Anchor hrefs are cut out before matching. Seen failing with exactly 3 on two probe files (the colour beside an anchor caught; anchors, "PR #123", inline code and the fence left alone), passing after they were deleted.
+- **The skill** (`.claude/skills/blog-kit/SKILL.md`): which piece for which idea, how each is written, captions and alt, the limits table, paint, the audit workflow (report candidates with draft MDX and captions, change nothing until Shashwat picks), failure modes, verify. It points at `lib/blog/posts.test.ts` and does not repeat it.
+- **Drift test** (`lib/blog/skill.test.ts`): the skill names every kit component imported into `components/common/mdx.tsx`, and its limits rows match `FLOW_LIMITS`, `SEQ_LIMITS`, `GRID_LIMITS`, `BARS_LIMITS`. Seen failing (no file), then passing.
+- **Docs:** the CLAUDE.md blog-kit bullet and `docs/design-system.md` "Blog posts" name the skill and C38.
+- **Dry run** (Task 3): a fresh agent audited the drawing-faces post with only the skill and changed nothing. Its gaps were fixed in the skill: tables (data tables that read well may stay), fences with no language (shown as text, never a diagram), lists longer than a Flow allows, the hand-drawn `Figure` (`aria-label`, `--destructive` only for what went wrong), Grid not for failures, `title` and `href` both optional, and the audit also flags rule breaks already in the post and marks candidates that need a new asset.
+- **Open for Shashwat** (from the dry run, not acted on): `unit="%"` in `Bars` renders "70 %" with a space; the agent proposed figures for the drawing-faces post (a six-pass Flow for the paint order, Bars for the presentation table), but Part 3 settled that post, so nothing changed; it also read the picker caption as describing the picture, though he approved it in Part 3.
+- Deviation from the plan: its Step 2 expected the rest of the script to pass with the probes in; C01 also caught the `.tsx` probe's `text-[13px]` (it already covers `.tsx`), which is right.
 
 ## Session 2026-12-19 (late): Part 3, the posts on the kit
 
