@@ -21,7 +21,7 @@ export function dismiss(id: string, days: number) {
   <Step label="Send" copies="email, in-app" note="Every channel the account has turned on." />
 </Flow>
 
-<Flow title="Truffy answers a question or sends an email" caption="One route decides; each lane ends on its own.">
+<Flow title="Truffy answers a question or sends an email" caption="One route decides. Only the email lane can cost me anything, so it carries every check.">
   <Step label="/api/chat" note="Every message hits one route, which decides what you are asking for." />
   <Lane label="a question">
     <Step label="Gemini" note="Answers from the site's memory file." />
@@ -30,7 +30,9 @@ export function dismiss(id: string, days: number) {
   <Lane label="an email">
     <Step label="collect" note="Address, subject, message, one at a time." />
     <Step label="validate" note="Each field, before it is accepted." fails="asks for that field again" />
-    <Step label="preview" note="Shows exactly what will be sent." accent />
+    <Step label="preview" note="Shows exactly what will be sent." />
+    <Step label="rate check" note="Three an hour, per sender and per session." fails="says when to try again" />
+    <Step label="send" note="NodeMailer, only after you confirm." accent />
   </Lane>
 </Flow>
 
