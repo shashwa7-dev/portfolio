@@ -1,13 +1,28 @@
 # Blog kit handoff
 
-Updated 2026-12-19 (night). Branch `feat/blog-kit`, not pushed. Everything is committed; last commit is this handoff.
+Updated 2026-12-19 (late). Branch `feat/blog-kit`, not pushed. Everything is committed; last commit is this handoff.
 
 ## Start here (next session)
 
-1. Ask Shashwat what he saw on the dev server (`npm run dev -- -p 3001`; `/blogs/building-a-nudge-service` and `/dev/blog-kit`, light and dark, phone width). The Flow rail and lane lines were never looked at in a browser by me: they are the likeliest thing to need adjusting (CSS in the "Flow" sub-block of `app/globals.css`, after the draw-in rules).
-2. Then Part 3 (posts onto the kit, scope below): write its plan with `superpowers:writing-plans`, build it lean. Then Part 4, the `blog-kit` skill.
+1. Part 4: the `blog-kit` skill and its verify check (spec "Plan shape"). Fold in "read a post, find the concepts that need a figure", and point the skill at `lib/blog/posts.test.ts`, which already keeps posts on the kit; the verify check can lean on it rather than repeat it. Write its plan with `superpowers:writing-plans`, build it lean.
+2. Before merging: one whole-branch review (none has run since Part 1), then `superpowers:finishing-a-development-branch`.
 
-Read first, in order: this section, `docs/superpowers/specs/2026-12-19-flow-steps-design.md` (its "Review" and "Change" sections at the end), `components/blog/figures/Flow.tsx`, `lib/blog/figures/flow.ts`.
+Read first, in order: this section, `docs/superpowers/plans/2026-12-19-blog-kit-part-3-posts.md`, `docs/design-system.md` "Blog posts".
+
+## Session 2026-12-19 (late): Part 3, the posts on the kit
+
+Plan `docs/superpowers/plans/2026-12-19-blog-kit-part-3-posts.md`. Commits `47da3cc` to this handoff.
+
+- **Seen on the dev server** (Chrome, 1440 and 390, light and dark): Flow, Sequence and the nudge post's Figure 2 looked right. Two Flow faults, side by side only, both fixed at Shashwat's OK (`47da3cc`): a join drew the main rail between the fork and join bars, so it read as a box (`.flow-carry` is now only the stub from the join bar to the next step, drawn with the join); a lane that ends early had its end dot level with the longest lane's (only `data-fork="join"` stretches lanes now). Re-checked in the browser after the fix.
+- **Truffy post** (`3bd79f9`): the step table is a Flow (`/api/chat`, then "a question": Gemini, stream; "an email": collect, validate, preview, rate check, send, accent on send). Its title says "The assistant", since the post never names Truffy. Two captioned `Still`s.
+- **Drawing-faces post**: three captioned `Still`s. No Flow for "Deciding and drawing are separate" (Shashwat: not needed).
+- **Captions**: approved by Shashwat as drafted (table in the plan's Task 1).
+- **Guard**: `lib/blog/posts.test.ts` fails on a bare `<Image`, a `text` fence, or a `Still` whose caption is empty or equals its alt. Seen failing on the pre-change posts, passing after.
+- `/dev/blog-kit`'s Truffy Flow matches the post. The `truffy` fixture in `flow.test.ts` stays the spec's three-step version (its draw orders are pinned there).
+
+Verified: `npm test` 888 pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors (the 16 old warnings); `bash scripts/verify-simplification.sh` all pass; `npm run build` passes; both bundle checks pass; `curl` 200 on both posts (1 `fig-shell` and 3 figcaptions on Truffy, 3 figcaptions on drawing-faces).
+
+Open, for a later look: under the draw-in, the join's stub and bar start together, so the stub begins before the bar reaches it (a few frames; delay it if it shows). The 1200 x 1500 portrait still is about 800px tall in the column; Shashwat did not object.
 
 ## Session 2026-12-19 (night): Flow steps, the frame, built
 
@@ -25,7 +40,7 @@ Verified (quick check, at Shashwat's request no review and no build this time; m
 
 Open, for a later look: the Flow tests check markup and CSS text, not geometry, so the side-by-side fork and join bars (their `calc()` widths) are unproven until seen; `display: contents` on `.flow-lane` (a plain `div`, so no semantics lost).
 
-## Part 3 scope (found 2026-12-19)
+## Part 3 scope (found 2026-12-19, done the same day)
 
 - Truffy post (`truffy-agent.mdx`): two `<Image>` become `<Still>` with captions; the five-step table becomes a `Flow` with a fork (question to Gemini, email through collect, validate, preview, rate check, send), which needs the lanes from the new spec.
 - Drawing-faces post (`drawing-faces-with-code.mdx`): three `<Image>` become `<Still>` with captions. Keep the paint-order list and the presentation table as they are. Optional: a `Flow` for "Deciding and drawing are separate"; Shashwat has not answered whether he wants it.
