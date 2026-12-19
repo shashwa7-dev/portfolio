@@ -20,7 +20,7 @@ One house style for every post. The full reference is `docs/design-system.md`, "
 |---|---|---|
 | Ordered steps, a pipeline, one decision that forks | `<Flow>` with `<Step>` and `<Lane>` | The order does not matter (use a list) |
 | Two to four parties trading requests in order | `<Sequence>` with `<Message>` and `<Work>` | Only one party acts (use a Flow) |
-| A share of a whole, "12 of 48" | `<Grid>` | The total is over 200 (say it in words) |
+| A share of a whole, "12 of 48" | `<Grid>` | The total is over 200, or the share is a failure (Grid's accent is spearmint, never red) |
 | Comparing 2 to 8 numbers | `<Bars>` with `<Bar>` | One number (put it in the sentence) |
 | Anything else that must be drawn | hand-drawn SVG inside `<Figure>` | One of the four kinds above fits |
 | A screenshot or a GIF | `<Still>` | |
@@ -33,6 +33,8 @@ One house style for every post. The full reference is `docs/design-system.md`, "
 | An aside | a footnote, `[^1]` | It is part of the argument (keep it in the text) |
 
 Not a figure: a short unordered list, a single number (bold it in the sentence), or anything one sentence already makes clear. One figure per idea.
+
+More steps than a Flow allows: group them into at most six named passes, or split the idea into two figures. A long list whose order is the content but has no flow to it (a paint order, a checklist) can stay a list.
 
 ### How each is written
 
@@ -73,6 +75,7 @@ A figure is a parent tag holding part tags with **string attributes only**. `nex
 - **Flow:** steps go down a numbered rail. Each step is a mono `label` over a sans `note`. `copies="a, b"` draws chips for parallel copies, and `fails="..."` adds a red note for what happens when the step fails. One fork of `<Lane>`s is allowed. Lanes end if nothing follows them, and join if a main step comes after.
 - **Sequence:** `actors` lists the parties in order. A `<Message>` goes `from` one actor `to` another (`dashed` for maybe or async), and a `<Work>` is a step `on` one actor. Both take an optional `note`.
 - **Grid:** the first `highlight` squares of `total` take the accent.
+- **Hand-drawn `<Figure>`:** only when no kind fits. Give the `<svg>` `role="img"` and an `aria-label` (that is its accessible name; `Figure` takes no `title`). Paint with `currentColor`, `var(--signal)` for the one accent and `var(--destructive)` only for what went wrong. Keep words out of it where you can: a kit figure keeps its text readable at phone width, a hand drawing scales its text down with it.
 - **Media:** a GIF stays a GIF (`Still` serves it unoptimized; never convert it to WebP). `chip="loop · 6s"` overrides the frame's chip.
 
 ### Code
@@ -83,12 +86,12 @@ export function dismiss() {}
 ```
 ````
 
-The head names the file from `title`, or else the language. `href` (http or https) links the title. Values may be bare or quoted. A fence marked `output` is shown as output, not highlighted. Never use a `text` fence for a diagram: that is what figures are for.
+Both are optional: add `title` when the code is a real file (or an excerpt of one), and `href` when that file is public. The head names the file from `title`, or else the language. `href` (http or https) links the title. Values may be bare or quoted. A fence marked `output` is shown as output, not highlighted. A fence with no language is shown as plain text, the same as `text`. Never use either for a diagram or a drawing: that is what figures are for. A plain list that reads as code (a paint order) may stay one.
 
 ### Notes and tables
 
 - Footnotes (`[^1]` plus `[^1]: text`) sit in the right margin from 1280px and become endnotes below that. Keep them short: they are plain sans text, not the homepage's handwritten `MarginNote`.
-- Tables: only the two patterns above. Mono heads, hairline rows, no zebra. A cell may be bolded to mark the winner.
+- Tables: before/after and timeline are the two shapes for those ideas. A small table of other data that reads well may stay a table; turn it into `Bars` only when the comparison is the point. Mono heads, hairline rows, no zebra. A cell may be bolded to mark the winner.
 
 ## Captions and alt
 
@@ -129,7 +132,8 @@ Paint is automatic: ink lines and text, boxes on the card, one accent in spearmi
    - "X of Y".
 3. For each candidate, name the kind from the table above, draft its MDX within the limits, and draft its caption.
 4. Keep a candidate only when the figure says something the paragraph does not make easy. Lists and tables that already read well stay as they are.
-5. Report a table: the passage (by its first words), the kind, why, the draft MDX and the draft caption. **Change nothing in the post** until Shashwat picks. If he declines one, drop it.
+5. Note, apart from the candidates, anything already in the post that breaks this skill: a caption that describes the picture, a bare `<Image>`, a diagram in a fence.
+6. Report a table, most useful first: the passage (by its first words), the kind, why, whether it needs a new asset (a screenshot, a clip), the draft MDX and the draft caption. **Change nothing in the post** until Shashwat picks. If he declines one, drop it.
 
 ## Failure modes
 
