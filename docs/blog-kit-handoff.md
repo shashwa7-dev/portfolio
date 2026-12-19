@@ -1,33 +1,29 @@
 # Blog kit handoff
 
-Updated 2026-12-19 (evening). Branch `feat/blog-kit`, not pushed. Last commit `fa8ea93`. **Nothing from 2026-12-19 is committed** (see "Uncommitted" below); Shashwat has not yet said yes to the commit.
+Updated 2026-12-19 (night). Branch `feat/blog-kit`, not pushed. Everything is committed; last commit is this handoff.
 
 ## Start here (next session)
 
-1. **Ask Shashwat the one open decision: is `Flow` drawn in HTML or SVG?** Both are written up in `docs/superpowers/specs/2026-12-19-flow-steps-design.md`, "Approaches considered", "Rendering". My recommendation is HTML; he asked "why not SVG?" and wanted to decide tomorrow. The rest of that spec is agreed (he picked the layout in the companion and said "looks fine" to the branching).
-2. Once decided, update that section of the spec (and "Calls I made", item 1), get his approval of the spec, then **ask to commit** the uncommitted work below as one commit (figure frame, draw-in, media, post type) before building on it.
-3. Then invoke `superpowers:writing-plans` on the spec and build it lean (memory `lean-plan-execution`).
-4. Part 3 (posts onto the kit) and Part 4 (the `blog-kit` skill) follow; scope for Part 3 is in "Part 3 scope" below.
+1. Ask Shashwat what he saw on the dev server (`npm run dev -- -p 3001`; `/blogs/building-a-nudge-service` and `/dev/blog-kit`, light and dark, phone width). The Flow rail and lane lines were never looked at in a browser by me: they are the likeliest thing to need adjusting (CSS in the "Flow" sub-block of `app/globals.css`, after the draw-in rules).
+2. Then Part 3 (posts onto the kit, scope below): write its plan with `superpowers:writing-plans`, build it lean. Then Part 4, the `blog-kit` skill.
 
-Read first, in order: this section, the new spec, `components/blog/figures/DrawIn.tsx`, `lib/blog/figures/flow.ts`, the "Blog figures and media" block in `app/globals.css` (around line 814).
+Read first, in order: this section, `docs/superpowers/specs/2026-12-19-flow-steps-design.md` (its "Review" and "Change" sections at the end), `components/blog/figures/Flow.tsx`, `lib/blog/figures/flow.ts`.
 
-## Session 2026-12-19 (evening): Flow redesign, design only
+## Session 2026-12-19 (night): Flow steps, the frame, built
 
-No code changed. What happened:
+Plan `docs/superpowers/plans/2026-12-19-flow-steps.md`. Commits `9b34b96` (the day's earlier figure work, committed with his OK) to `30bc160`, then this handoff.
 
-- Shashwat looked at the nudge post: the figures "don't look polished", and "flow is just one horizontal line, not sure when to break or how to structure it".
-- Found on the page (1440px, light): words broken mid-token in Flow boxes (`top_bann|er`), everything in Plex Mono, equal-height boxes mostly empty, branches hung on a dashed stub, tiny arrows, a double border from `fig-shell` around `fig-card`, and "Figure 2:" in mono at body size beside a smaller sans caption.
-- Visual companion, screen 1 (`flow-structure.html`): A steps down the page, B a row of names with notes below, C today's row fixed. All three with the new card and caption. **A picked.**
-- Screen 2 (`flow-branching.html`): A when it branches. Three marks: chips for copies of one step, lanes for a real fork (end or join), a red "fails" side note. Truffy's question-or-email flow and a made-up cache fork that joins, desktop and phone. **"Looks fine."**
-- Today's `branch` cannot draw a real fork at all (it only hangs copies off a step), so the lanes are new work either way.
-- Spec written and builder-checked (two gaps found and settled in it: a forked figure needs only 1 main step; stacked lanes draw one after another).
-- Mockups are in `.superpowers/brainstorm/90955-1797623300/content/` (git-ignored). The companion server was stopped; restart it with the brainstorming skill's `scripts/start-server.sh --project-dir <repo>` to show them again (same folder, open the newest file or the named one).
+- **Decided:** Flow is HTML, not SVG (Shashwat, 2026-12-19). Recorded in the spec.
+- **Flow** (`d1f635c`): an ordered list down a numbered rail; `copies` chips, a red `fails` note, one fork of 2 or 3 `Lane`s that end (a dot) or join (a main step after them; "after A or B" while stacked). Lanes sit side by side from a 33rem card (two) or 49rem (three), stacked otherwise; `parseFlow` bakes in both draw orders and the container query picks one. Every word is capped at 22 characters (`FLOW_LIMITS.maxWord`) so nothing breaks inside a word. `branch` is gone. `Lane` is registered in `components/common/mdx.tsx`.
+- **Card** (`aeea965`, then `0706517`): first built as one surface per the spec, then, at Shashwat's request, back to the project cards' frame: `.fig-shell` (`GalleryFrame`'s grey) around a white `.fig-card`, with the foot on the shell (a count from the data, Replay, speed). Counts: `flowCount`, `sequenceCount`, `gridCount`, `barsCount`, `plural` in `parse.ts`. The speed fix from the old open point is in: `replay(speed)` writes `--figure-speed` itself.
+- **Code fences** (`30bc160`): the same frame, the head with Copy on the shell above a white `.code-card`; an `output` fence has no white card.
+- **Captions:** "FIGURE 2" in small uppercase mono, no colon, caption in sans at the same size (`text-xs`).
+- **Posts:** the nudge post's Figure 2 has one `NudgeSlot` with `copies` and a reworded note ("one per placement; each picks the highest priority nudge for its name"): **show Shashwat**. `/dev/blog-kit` has three Flows (plain with copies and fails, Truffy's fork that ends, a cache fork that joins).
+- **Docs:** `docs/design-system.md` "Blog posts", the CLAUDE.md blog-kit bullet, a dated note in the 2026-12-18 spec.
 
-Verified this session (no code changed since the earlier gates): `npm test` 855 pass; `bash scripts/verify-simplification.sh` all pass; `npx tsc --noEmit` clean outside `.next/`. `curl`: the nudge post and `/dev/blog-kit` return 200.
+Verified (quick check, at Shashwat's request no review and no build this time; memory `lean-plan-execution`): `npm test` 876 pass; `npx tsc --noEmit` clean; `npm run lint` 0 errors (the 16 old warnings); `bash scripts/verify-simplification.sh` all pass. `curl` on the dev server: the nudge post and `/dev/blog-kit` 200, 6 `fig-shell` on the specimen, 5 `code-card` on the post. **Not run:** `npm run build` and the two bundle checks; run them before merging.
 
-## Uncommitted (all from 2026-12-19, ask before committing)
-
-26 files: the figure frame, slower draw-in, Replay and speed, post type matching the work pages, media frame tweaks (detail in the next section), plus this handoff, `docs/design-system.md`, the 2026-12-18 spec's dated note, and the new spec `docs/superpowers/specs/2026-12-19-flow-steps-design.md` (untracked). Note: the new spec replaces the frame from the section below (`fig-shell` + `fig-card` + controls under the shell) with one card and a foot, so that part will change again once built.
+Open, for a later look: the Flow tests check markup and CSS text, not geometry, so the side-by-side fork and join bars (their `calc()` widths) are unproven until seen; `display: contents` on `.flow-lane` (a plain `div`, so no semantics lost).
 
 ## Part 3 scope (found 2026-12-19)
 
@@ -40,7 +36,7 @@ Verified this session (no code changed since the earlier gates): `npm test` 855 
 - chrome-devtools screenshots cannot be saved to the scratchpad (outside its workspace roots); take them inline, or under the repo's git-ignored `.superpowers/`.
 - A full-page screenshot freezes the mockups' CSS draw-in mid-way; remove the `play` class before judging the finished look.
 
-## Earlier on 2026-12-19: figure frame, draw-in, post type (uncommitted)
+## Earlier on 2026-12-19: figure frame, draw-in, post type (committed in 9b34b96)
 
 What Shashwat decided, each from a side-by-side in the visual companion:
 
@@ -56,7 +52,7 @@ Verified (2026-12-19, after the last change): `npm test` 104 files, 855 tests pa
 Review: no separate code review this session; the diff is small. Open points worth a look next time:
 - The speed buttons call `setSpeed` then `replay()` in the same click; the new `--figure-speed` reaches the DOM on the next render, which should land before the `requestAnimationFrame` that plays. If a speed change ever replays at the old speed, set the variable on the element directly in `replay`.
 
-## Next step
+## Next step (from the morning, superseded by "Start here")
 
 1. Ask Shashwat to look at the nudge post and `/dev/blog-kit` (light and dark, phone width), then whether to commit (one commit for the figure, media and type work is the obvious cut).
 2. Then Part 3 of the plan shape: the nudge post is on the kit already; check `drawing-faces-with-code.mdx` and `truffy-agent.mdx` for anything that should become a kit figure or `Still` (none has a `text` diagram or a Markdown image today), and write the Part 3 plan only if there is work. Then Part 4, the `blog-kit` skill (fold in "read a post, find the concepts that need a figure").
@@ -126,7 +122,7 @@ Left open: every Copy button is named just "Copy" (consider "Copy code" or the f
 - From 1280px the endnotes are visually hidden, not removed, so screen readers keep them; the margin copies are `aria-hidden` and their links leave the tab order.
 - h2 keeps the prose's ruled `article-heading`; only its size changed.
 
-## Next step
+## Next step (from the morning, superseded by "Start here")
 
 Write the Part 2 (figures) plan from spec sections 3 and 6 (`docs/superpowers/specs/2026-12-18-blog-kit-design.md`), then build it. Read first: this file, the spec, CLAUDE.md's "blog kit" bullet, `docs/design-system.md` "Blog posts". Work lean: build the tasks back to back, run the checks once, one review at the end.
 

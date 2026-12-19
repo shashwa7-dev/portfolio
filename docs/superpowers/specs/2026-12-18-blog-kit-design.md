@@ -71,7 +71,7 @@ Shashwat picked 1 on 2026-12-18 (approaches screen). Two third-party skills were
 - `Figure`: the blog's frame. The shared card (`rounded-lg bg-elevated`), no border; the figure caption below in 13px muted DM Sans starting with a mono "Figure N:" (numbered in page order automatically, like `.section-no`). Captions state the takeaway, not the picture.
 - Four data-driven kinds, each rendering a wide SVG (shown from the `sm` breakpoint) and a narrow SVG (below it) from one prop set:
   - `Sequence`: actors across the top, lifelines, ordered messages (solid, dashed for "maybe/async"), optional second line per message.
-  - `Flow`: numbered boxes ("01", "02") joined by arrows, with optional branch boxes; on phones the row turns into a column.
+  - `Flow`: numbered boxes ("01", "02") joined by arrows, with optional branch boxes; on phones the row turns into a column. (2026-12-19: replaced by steps down a rail with lanes, in HTML; see `2026-12-19-flow-steps-design.md`.)
   - `Grid`: one square per unit, a count and a highlighted subset.
   - `Bars`: horizontal bars with value labels, one highlighted bar. Check the `dataviz` skill for form and contrast.
 - Paint: lines and text in `--foreground` (lifelines at 25% opacity, secondary text at 62%, labels at 50%), box fill `--elevated`, the accent element in `--signal`, exactly one accent idea per figure. Text in Plex Mono, never below 11px at rendered phone width.
