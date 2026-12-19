@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type { TFigure } from "@/lib/caseStudies/types";
 import type { TLoop } from "@/lib/figures";
 import { ease } from "@/lib/motionVariants";
-import FigureFrame, { FIGURE_CARD } from "./FigureFrame";
-import VideoToggle from "./VideoToggle";
+import FigureFrame from "./FigureFrame";
+import { FIGURE_CARD } from "@/components/common/figureCard";
+import { cn } from "@/lib/utils";
+import VideoToggle from "@/components/media/VideoToggle";
 import styles from "./Figure.module.css";
 
 type Stop = [offset: number, x: number, y: number, alpha: number, ease: "move" | "line" | "fall"];
@@ -92,7 +94,7 @@ export default function LoopFigure({ figure, art, loop }: { figure: TFigure; art
 
   return (
     <FigureFrame title={title} steps={steps} now={line} caption={caption}>
-      <div ref={card} className={FIGURE_CARD}>
+      <div ref={card} className={cn(FIGURE_CARD, "mt-2")}>
         <div role="img" aria-label={alt} className={styles.art} dangerouslySetInnerHTML={{ __html: art }} />
         <VideoToggle playing={playing} onToggle={() => controls.current?.want(!playing)} label={title} />
       </div>

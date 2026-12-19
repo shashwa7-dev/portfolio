@@ -23,5 +23,3 @@ export default function FigureFrame({ title, steps, now, caption, children }: { 
     </figure>
   );
 }
-
-export const FIGURE_CARD = "relative mt-2 rounded-lg bg-elevated px-2 py-4 sm:px-6";

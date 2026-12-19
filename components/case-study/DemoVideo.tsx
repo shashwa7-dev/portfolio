@@ -1,9 +1,9 @@
 "use client";
 
 import type { TClip } from "@/lib/caseStudies/types";
-import LoopVideo from "./LoopVideo";
-import VideoToggle from "./VideoToggle";
-import { useVideoLoop } from "./useVideoLoop";
+import LoopVideo from "@/components/media/LoopVideo";
+import VideoToggle from "@/components/media/VideoToggle";
+import { useVideoLoop } from "@/components/media/useVideoLoop";
 
 /** One captioned product recording, looping while it is on screen. */
 export default function DemoVideo({ clip }: { clip: TClip }) {

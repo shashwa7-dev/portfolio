@@ -11,7 +11,7 @@ import {
 export type { TocSection };
 
 /**
- * A table of contents pinned to the right of the viewport, collapsed to a
+ * A table of contents pinned to the left of the viewport, collapsed to a
  * column of rules until you approach it.
  *
  * Collapsed by default because a long read already has one column of text and a
@@ -48,7 +48,7 @@ export default function StickyScrollSpyTOC({
          so tabbing into it reveals the labels: without that a keyboard user
          moves through links they cannot read. */
       className={cn(
-        "group fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 xl:block",
+        "group fixed left-6 top-1/2 z-30 hidden -translate-y-1/2 xl:block",
         /* Capped and scrolled, like the mobile sheet. Rows grow from 14px to
            24px on hover, so a post with thirty headings expands to 720px and
            pushes its first and last entries off a laptop screen with no way to
@@ -84,31 +84,12 @@ export default function StickyScrollSpyTOC({
                 onClick={(e) => go(e, s.id)}
                 aria-current={current ? "location" : undefined}
                 className={cn(
-                  "flex h-3.5 items-center justify-end gap-3 rounded pl-3 outline-hidden",
+                  "flex h-3.5 items-center justify-start gap-3 rounded pr-3 outline-hidden",
                   "transition-[height] duration-base ease-out motion-reduce:transition-none",
                   "group-hover:h-6 group-focus-within:h-6",
                   "focus-visible:ring-2 focus-visible:ring-ring"
                 )}
               >
-                {/* The expanded width is capped to the gutter, not to the
-                    label. Both routes that use this set a 704px column, so at
-                    the xl breakpoint there are 236px between the column and the
-                    right edge; a wider panel would open on top of the text it
-                    is indexing. 2xl has room for the whole label, so it gets
-                    it, and anything longer truncates rather than pushing left.
-                    `title` carries the full text either way. */}
-                <span
-                  title={s.label}
-                  className={cn(
-                    "max-w-0 truncate text-right text-xs leading-none opacity-0",
-                    "transition-[max-width,opacity] duration-base ease-out motion-reduce:transition-none",
-                    "group-hover:max-w-40 group-hover:opacity-100 group-focus-within:max-w-40 group-focus-within:opacity-100",
-                    "2xl:group-hover:max-w-60 2xl:group-focus-within:max-w-60",
-                    current ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  {s.label}
-                </span>
                 {/* The rule is the control at rest. The current one is longer
                     as well as darker, so position survives a screenshot in
                     greyscale and does not rely on colour alone. */}
@@ -121,6 +102,25 @@ export default function StickyScrollSpyTOC({
                       : "w-3 bg-border-strong group-hover:bg-muted-foreground"
                   )}
                 />
+                {/* The expanded width is capped to the gutter, not to the
+                    label. Both routes that use this set a 704px column, so at
+                    the xl breakpoint there are 236px between the column and the
+                    left edge; a wider panel would open on top of the text it
+                    is indexing. 2xl has room for the whole label, so it gets
+                    it, and anything longer truncates rather than pushing right.
+                    `title` carries the full text either way. */}
+                <span
+                  title={s.label}
+                  className={cn(
+                    "max-w-0 truncate text-left text-xs leading-none opacity-0",
+                    "transition-[max-width,opacity] duration-base ease-out motion-reduce:transition-none",
+                    "group-hover:max-w-40 group-hover:opacity-100 group-focus-within:max-w-40 group-focus-within:opacity-100",
+                    "2xl:group-hover:max-w-60 2xl:group-focus-within:max-w-60",
+                    current ? "text-foreground" : "text-muted-foreground"
+                  )}
+                >
+                  {s.label}
+                </span>
               </a>
             </li>
           );

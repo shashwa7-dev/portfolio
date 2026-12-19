@@ -51,3 +51,6 @@ pnpm-lock.yaml
 
 # Brainstorm companion mockups
 .superpowers/
+
+# The anatomy skill's example drawings (25 MB): reinstall the skill to get them.
+/.claude/skills/anatomy/examples/

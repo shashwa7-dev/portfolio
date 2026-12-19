@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { glyph, glyphAccent } from "@/lib/glyph";
 
 export const runtime = "nodejs";
 
@@ -50,6 +51,43 @@ function titleLines(title: string) {
   return [title.slice(0, split), title.slice(split + 1)];
 }
 
+/**
+ * A post's glyph, the same pattern as `PostGlyph` from the same hash. Satori
+ * has no CSS variables, so the colours are literals: paper white dots on the
+ * card's dark gradient and the dark theme's spearmint for the accent.
+ */
+const DOT = 14;
+const DOT_GAP = 8;
+
+function GlyphMark({ slug }: { slug: string }) {
+  const dots = glyph(slug);
+  const accent = glyphAccent(slug);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", marginBottom: 24 }}>
+      {[0, 1, 2].map((row) => (
+        <div key={row} style={{ display: "flex", marginTop: row ? DOT_GAP : 0 }}>
+          {[0, 1, 2].map((col) => {
+            const i = row * 3 + col;
+            return (
+              <div
+                key={col}
+                style={{
+                  width: DOT,
+                  height: DOT,
+                  marginLeft: col ? DOT_GAP : 0,
+                  borderRadius: DOT / 2,
+                  backgroundColor:
+                    i === accent ? "#22c7ad" : dots[i] ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)",
+                }}
+              />
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const singleLine = {
   width: 820,
   whiteSpace: "nowrap",
@@ -62,6 +100,7 @@ export async function GET(request: Request) {
   const title = clamp(searchParams.get("title") || "", 90) || "Shashwat Tripathi";
   const subtitle = clamp(searchParams.get("subtitle") || "", 160);
   const meta = clamp(searchParams.get("meta") || "", 48);
+  const glyphSlug = (searchParams.get("glyph") || "").slice(0, 120);
   const { dmRegular, dmSemiBold, onInk, flightSrc } = await (assets ??= readAssets());
   const lines = titleLines(title);
   const longest = Math.max(...lines.map(line => line.length));
@@ -102,6 +141,7 @@ export async function GET(request: Request) {
           background: "linear-gradient(180deg, rgba(10,10,10,0) 52%, rgba(10,10,10,0.65) 79%, rgba(10,10,10,0.86) 100%)",
         }} />
         <div style={{ display: "flex", flexDirection: "column" }}>
+          {glyphSlug ? <GlyphMark slug={glyphSlug} /> : null}
           {lines.map((line, index) => (
             <div key={index} style={{
               ...singleLine,

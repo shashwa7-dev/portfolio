@@ -70,6 +70,10 @@ Notifications, by contrast, are a communication mechanism with a fairly settled 
 
 So a nudge system has to treat shape as something that varies, not something fixed. That is why the payload further down carries the shape, the slot and the page as three separate fields, and it is the thing I did not plan for on the first attempt.
 
+Here are six of those shapes in one pretend app. Bring each one in, then say no to it the way a user would.
+
+<NudgePlayground caption="Shape and place change with every nudge. How easy it is to say no does not." />
+
 ## The scope of work
 
 The job was a set of messages driven by account state. The product had a free tier, a paid tier, a credit balance you spend down, and a few features people could pick up in any order.
@@ -121,40 +125,18 @@ Simple enough on a whiteboard. Here is what actually went wrong on the way there
 
 Here is the whole round trip. One request on page load, two small ones after that.
 
-```text
-BROWSER                        BACKEND
-   |
-   |  GET /nudges/active
-   |--------------------------->|
-   |                            |  1  read the account
-   |                            |     plan, credits, milestones
-   |                            |
-   |                            |  2  who qualifies?
-   |                            |
-   |                            |  3  drop the dead ones
-   |                            |     finished / capped / in quiet period
-   |                            |
-   |                            |  4  pacing
-   |                            |     quiet window? daily cap?
-   |                            |
-   |                            |  5  sort by priority
-   |                            |
-   |  [ { id, pattern,          |
-   |      placement, routes,    |
-   |      content } ]           |
-   |<---------------------------|
-   |
-   |  keep the ones whose routes match this page
-   |  put each into the slot named by placement
-   |  draw the shape named by pattern
-   |  one per slot, highest priority wins
-   |
-   |  POST /nudges/:id/view
-   |--------------------------->|  count + 1, stop at the limit
-   |
-   |  POST /nudges/:id/dismiss
-   |--------------------------->|  quiet until now + N days
-```
+<Sequence title="The whole round trip between the browser and the backend" caption="The backend does all the deciding in one request; the browser only places what comes back." actors="Browser, Backend">
+  <Message from="Browser" to="Backend" label="GET /nudges/active" />
+  <Work on="Backend" label="read the account" note="plan, credits, milestones" />
+  <Work on="Backend" label="who qualifies?" />
+  <Work on="Backend" label="drop the dead ones" note="finished / capped / in quiet period" />
+  <Work on="Backend" label="pacing" note="quiet window? daily cap?" />
+  <Work on="Backend" label="sort by priority" />
+  <Message from="Backend" to="Browser" label="[ { id, pattern, placement, routes, content } ]" dashed />
+  <Work on="Browser" label="keep the ones whose routes match this page" note="each goes in the slot its placement names, drawn as its pattern; one per slot, highest priority wins" />
+  <Message from="Browser" to="Backend" label="POST /nudges/:id/view" note="count + 1, stop at the limit" />
+  <Message from="Browser" to="Backend" label="POST /nudges/:id/dismiss" note="quiet until now + N days" />
+</Sequence>
 
 Steps 3 and 4 are the two that took me longest to get right, and they are different jobs. Step 3 asks **is this nudge still alive at all.** Step 4 asks **is now a good moment.**
 
@@ -238,24 +220,12 @@ Notice what is missing. There is no row saying "show this user a low-credit nudg
 
 Four pieces, none of which know what any nudge means.
 
-```text
-<NudgeProvider>                one per app, inside the logged-in layout
-   |  polls /nudges/active
-   |  holds the list
-   |
-   +--> route filter           does this page match its routes?
-   |
-   +--> <NudgeSlot name="top_banner">
-   |         picks the highest priority nudge for this slot
-   |         |
-   |         +--> <NudgeRenderer>
-   |                 switch (pattern) -> Banner | Toast | Card | SlideOut
-   |                 resolves icon name -> component
-   |                 reports view / click / dismiss
-   |
-   +--> <NudgeSlot name="bottom_toast">
-   +--> <NudgeSlot name="floating">
-```
+<Flow title="The four frontend pieces a nudge passes through" caption="Data only flows one way, and adding a slot means mounting one more NudgeSlot.">
+  <Step label="NudgeProvider" note="one per app; polls /nudges/active and holds the list" />
+  <Step label="route filter" note="does this page match its routes?" />
+  <Step label="NudgeSlot" copies="top_banner, bottom_toast, floating" note="one per placement; each picks the highest priority nudge for its name" accent />
+  <Step label="NudgeRenderer" note="draws the pattern, resolves the icon, reports view, click and dismiss" />
+</Flow>
 
 Add a slot by mounting one more `<NudgeSlot>`. Add a nudge by writing a `NudgeDefinition` on the backend. Those are the only two moves, and only one of them touches the frontend.
 

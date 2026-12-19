@@ -187,6 +187,26 @@ count C36 "no hologram references"      0 grep -rnE --exclude=tokens.test.ts --e
 # C37: the first screen's old cells and rule cells stay gone (the intro plan).
 count C37 "no old cells or rule cells"  0 grep -rnE --exclude=grid.test.ts "data-rule|data-cell=\"(contact|tag|gap-left|gap-mid|stats)\"" app components lib
 
+# C38: posts and the blog kit paint with the site's tokens (spec
+# docs/superpowers/specs/2026-12-18-blog-kit-design.md, section 9; the
+# blog-kit skill). No literal colour and no text-[Npx] in a post, in
+# components/blog or in lib/blog. A colour literal is a hex value used as
+# paint: right after a quote, `=` or `:` (an attribute or a CSS declaration).
+# So anchors (`(#bad)`, `href="#add"`), issue numbers ("PR #123") and inline
+# code (`#fff`) are not colours (an anchor href is cut out first), and fenced code in a post is skipped, since a
+# post about CSS may show one. grep -o reports each occurrence, so a colour
+# on a line that also holds an anchor is still caught. Tests are left out:
+# they may spell a colour to assert it absent. The other post rules (no bare
+# <Image>, no text diagrams, captioned stills) are lib/blog/posts.test.ts's.
+C38_PAINT="([\"'=]|:[[:space:]]*)#([[:xdigit:]]{8}|[[:xdigit:]]{6}|[[:xdigit:]]{4}|[[:xdigit:]]{3})\\b|text-\\[[0-9.]+px\\]"
+c38() {
+  {
+    awk 'FNR==1{f=0} /^[[:space:]]*(```|~~~)/{f=!f; next} !f{print FILENAME":"FNR":"$0}' app/blogs/posts/*.mdx
+    grep -rnE --include='*.ts' --include='*.tsx' --exclude='*.test.ts' "" components/blog lib/blog
+  } | sed -E "s/href=[\"']#[^\"']*//g" | grep -oE "^[^:]+:[0-9]+:|$C38_PAINT" | awk '/^[^:]+:[0-9]+:$/{at=$0; next} {print at $0}'
+}
+count C38 "no literal colours or px sizes in posts" 0 c38
+
 echo ""
 if [ "$FAILED" = 0 ]; then
   printf '\033[32mAll checks pass.\033[0m\n\n'

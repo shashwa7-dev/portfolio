@@ -7,7 +7,7 @@ import next from "eslint-config-next";
  * turned off.
  */
 export default defineConfig([
-  globalIgnores([".next/**", ".cache/**", ".superpowers/**", ".agents/**", "public/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", ".cache/**", ".superpowers/**", ".agents/**", ".claude/skills/**", "public/**", "next-env.d.ts"]),
   {
     extends: [...next],
     rules: {
