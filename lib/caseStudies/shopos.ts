@@ -33,12 +33,8 @@ export const shoposStory: TOrgStory = {
               text: "Anything Sloosh-only plugs in through optional hooks, so ShopOS kept working untouched.",
             },
             {
-              term: "Plans you can see",
-              text: "Locked features tell you which plan opens them before you click. If the server says no, the right upgrade dialog opens, not an error.",
-            },
-            {
-              term: "Credits and upgrades",
-              text: "Low-credit banners, a welcome-credits card for new users, and a small celebration when an upgrade goes through.",
+              term: "Feature gating",
+              text: "A gated feature shows the plan that unlocks it, so you know before you click. If you still run into a limit, you get that plan's upgrade, not an error message.",
             },
           ],
         },
