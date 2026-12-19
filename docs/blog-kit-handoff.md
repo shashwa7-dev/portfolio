@@ -6,10 +6,26 @@ Updated 2026-12-19 (late). Branch `feat/blog-kit`, not pushed. Everything is com
 
 All four parts are built. Left before merging:
 
-1. One whole-branch review (none has run since Part 1), with `npm run build` and both bundle checks.
+1. ~~One whole-branch review~~ done 2026-12-19 (see "whole-branch review" below).
 2. Then `superpowers:finishing-a-development-branch`.
 
 Read first, in order: this section, `docs/superpowers/plans/2026-12-19-blog-kit-part-4-skill.md`, `.claude/skills/blog-kit/SKILL.md`.
+
+## Session 2026-12-19 (last): whole-branch review
+
+One whole-branch review (fresh agent, 578eec1..52b7e4e): no critical issues, "ready with fixes". Fixed (uncommitted until Shashwat OKs):
+- `languageLabel` had no `javascript`, `typescript` or `env`, so 10 of the 16 fences in the drawing-faces and Truffy posts said "Text". Added; `codeMeta.test.ts` now fails if any language a post's fences use has no label.
+- A fence with no language was highlighted (the paint-order list painted "in" as a keyword), though the skill says it is plain text. `remarkCodeMeta` now gives it `lang = "text"`; tested.
+- `CANVAS.minRender` predated `.fig-shell`: now 543 (wide) and 262 (narrow), border and padding taken off. All figures still pass `layoutProblems`.
+- `parseFlow` rejects a copy named twice (it gave duplicate React keys); the misnamed `seo.test.ts` case is renamed.
+- The winning table cell: spec section 5 allowed an accent cell, the skill said bold, and nothing drew either. Shashwat picked the accent from a side-by-side (companion screen `winning-cell.html`): a bold cell (`**70%**`) is `--signal` (`.post-prose td strong`), one per table. The drawing-faces post's 70% is marked. Skill, `docs/design-system.md` and the spec say so.
+
+Verified after the fixes: `npm test` 896 pass; `tsc` clean; lint 0 errors (the 16 old warnings); verify all pass; `npm run build` passes; both bundle checks pass. In the built HTML: drawing-faces shows JavaScript heads and its bare fence is `language-text` with no highlight spans; Truffy shows TypeScript (3) and Env (1).
+
+Left open:
+- C38: "Fixed in PR: #123" (a colon before it) is a false positive; a hex inside a JS template literal and `hsl()` / `rgb()` literals are missed; the awk fence toggle ignores fence length; a broken pipeline reads as 0 (PASS). Low risk today.
+- Every Copy is "Copy" and every Replay is "Replay"; an `aria-label` naming the figure or file would fix both.
+
 
 ## Session 2026-12-19 (later still): Part 4, the skill and C38
 

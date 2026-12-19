@@ -86,7 +86,7 @@ Shashwat picked 1 on 2026-12-18 (approaches screen). Two third-party skills were
 - How the title and href reach the component (fence meta string via a small remark plugin, or a `<Code title href>` MDX component) is the builder's call; fence meta is preferred so posts stay plain Markdown.
 
 ### 5. Tables
-- Two sanctioned patterns: before/after (Behaviour, Before, After) and timeline (Date, Event). Mono uppercase 11px heads, hairline rows in `--line`, no zebra stripes or boxes. A cell may take the accent to mark the winner. Existing `.table-scroll` wrapper stays.
+- Two sanctioned patterns: before/after (Behaviour, Before, After) and timeline (Date, Event). Mono uppercase 11px heads, hairline rows in `--line`, no zebra stripes or boxes. A cell may take the accent to mark the winner. Existing `.table-scroll` wrapper stays. (2026-12-19: Shashwat picked the accent over plain bold from a side-by-side; the author bolds the cell, `**70%**`, and `.post-prose td strong` paints it `--signal`.)
 
 ### 6. Demos and media
 - Video, GIF and stills share one frame: `--elevated`, 1px `--border`, 12px radius, always a numbered caption ("Video 1:", "Image 1:").

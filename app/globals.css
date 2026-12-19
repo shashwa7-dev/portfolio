@@ -727,6 +727,10 @@ a {
 .post-prose tbody td {
   border-bottom-color: var(--line);
 }
+/* The winning cell: a bold cell (`**70%**`) takes the accent. One per table. */
+.post-prose td strong {
+  color: var(--signal);
+}
 
 /* Endnotes: the footnote section below 1280px or without JavaScript. */
 .post-prose section[data-footnotes] {

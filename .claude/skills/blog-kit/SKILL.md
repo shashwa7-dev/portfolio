@@ -91,7 +91,7 @@ Both are optional: add `title` when the code is a real file (or an excerpt of on
 ### Notes and tables
 
 - Footnotes (`[^1]` plus `[^1]: text`) sit in the right margin from 1280px and become endnotes below that. Keep them short: they are plain sans text, not the homepage's handwritten `MarginNote`.
-- Tables: before/after and timeline are the two shapes for those ideas. A small table of other data that reads well may stay a table; turn it into `Bars` only when the comparison is the point. Mono heads, hairline rows, no zebra. A cell may be bolded to mark the winner.
+- Tables: before/after and timeline are the two shapes for those ideas. A small table of other data that reads well may stay a table; turn it into `Bars` only when the comparison is the point. Mono heads, hairline rows, no zebra. To mark the winner, bold that one cell (`| femme | **70%** |`): a bold cell shows in spearmint. One per table, and only when the table exists to show that number.
 
 ## Captions and alt
 
