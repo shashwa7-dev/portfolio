@@ -29,6 +29,13 @@ export const ease = {
    * line in its first frames and looked like a fade.
    */
   figureDraw: [0.65, 0, 0.35, 1] as const,
+  /**
+   * The drawer curve (CSS only, `--ease-drawer`): a bar opening and pushing
+   * the page down, the next message pushing the last one out, a dialog
+   * scaling in. The nudge playground in the nudge post. Same numbers as
+   * `figure`, a different job, so it has its own name.
+   */
+  drawer: [0.32, 0.72, 0, 1] as const,
 } as const;
 
 export const duration = {
@@ -102,6 +109,27 @@ export const duration = {
    * it. Both divide by the reader's speed (`--figure-speed`, `DRAW_SPEEDS`).
    */
   figureDraw: 1,
+  /**
+   * One message's turn in the nudge playground's top banner (CSS only,
+   * `--duration-nudge-turn`): the current pill or segment fills over it,
+   * linear, and its end moves the banner on (under reduced motion too, the
+   * segment shown full). A clock, not a transition, so it sits outside the
+   * UI budget.
+   */
+  nudgeTurn: 7,
+  /**
+   * How long the playground's toast stays before it hides itself, held while
+   * hovered or focused (JS only). Only while its slideshow is stopped:
+   * playing, the slideshow's dwell owns the timing.
+   */
+  nudgeToast: 4,
+  /**
+   * The playground's slideshow: how long each nudge stays before it goes and
+   * the next comes in (`--duration-nudge-dwell`, the current step's bar fills
+   * over it, linear). Long enough to read a nudge and see the banner's own
+   * clock run; held while hovered or focused. A clock, outside the UI budget.
+   */
+  nudgeDwell: 6,
 } as const;
 
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */

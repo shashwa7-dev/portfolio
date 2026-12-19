@@ -437,6 +437,11 @@
   --duration-figure-draw: 1000ms;
   --ease-figure-draw: cubic-bezier(0.65, 0, 0.35, 1);
   --figure-step: 160ms;
+  /* The nudge playground (components/blog/figures/nudge). Mirror ease.drawer,
+     duration.nudgeTurn and duration.nudgeDwell in lib/motionVariants.ts. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-nudge-turn: 7s;
+  --duration-nudge-dwell: 6s;
   /* The holographic foil of the badge's strip (StarterPack.module.css). */
   --holo-foil:
     radial-gradient(ellipse 22% 14% at 50% 50%, #f7a6e6 0%, #f7a6e600 70%),
@@ -992,6 +997,850 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .post-prose .fig-controls {
     display: none;
+  }
+}
+
+/* Nudge playground (components/blog/figures/NudgePlayground.tsx, the nudge
+   post): a plain pretend app window in a drawn figure's shell (`.fig-shell`,
+   `.fig-card`), one nudge at a time, shown in turn by a slideshow, and one
+   slim row under it on the shell (the kind's count, name and what it does; a
+   timeline along its bottom). Every show and
+   hide is a transition keyed on `data-open`, not a keyframe, so a nudge
+   turned round mid-flight goes back from where it is; every exit is
+   ease-out and faster than its entrance. The banner opens and the dialogs
+   scale on the drawer curve (`--ease-drawer`). Its layout follows its own
+   width (a container query), its touch targets the pointer. Reduced motion:
+   fades only. */
+.post-prose .np {
+  --np-scrim: hsl(var(--foreground) / 0.28);
+  /* A floating nudge: a 1px ring, a short contact shadow, then a soft lift.
+     Dark keeps the ring in white and lets the lift fall into the page. */
+  --np-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.07),
+    0 1px 2px -1px oklch(0 0 0 / 0.08),
+    0 2px 4px 0 oklch(0 0 0 / 0.04),
+    0 12px 24px -12px oklch(0 0 0 / 0.16);
+  /* The composer sits on the canvas: the ring and the contact shadow only. */
+  --np-rest: 0 0 0 1px var(--line), 0 1px 2px -1px oklch(0 0 0 / 0.06);
+  --np-soft: color-mix(in oklch, hsl(var(--foreground)) 10%, transparent);
+  --np-tint: color-mix(in srgb, var(--signal) 13%, hsl(var(--card)));
+  --np-tint-line: color-mix(in srgb, var(--signal) 26%, hsl(var(--card)));
+  --np-empty: color-mix(in srgb, hsl(var(--muted-foreground)) 32%, transparent);
+  container-type: inline-size;
+  @apply text-sm;
+}
+.dark .post-prose .np {
+  --np-scrim: hsl(var(--background) / 0.6);
+  --np-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.08),
+    0 12px 24px -12px oklch(0 0 0 / 0.6);
+  --np-rest: 0 0 0 1px var(--line);
+  --np-soft: color-mix(in oklch, hsl(var(--background)) 78%, transparent);
+}
+.post-prose .np :where(p) {
+  margin: 0;
+}
+.post-prose .np :focus-visible:not(.btn-tactile) {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+/* Without JavaScript the window is a still picture: no controls that do nothing. */
+.post-prose .np:not([data-ready]) .np-track {
+  visibility: hidden;
+}
+.post-prose .np-mono {
+  @apply font-mono text-2xs tracking-label text-muted-foreground;
+}
+.post-prose .np-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+/* A quiet icon button: close, the bell. */
+.post-prose .np-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-prose .np-icon:hover {
+    background: color-mix(in oklch, hsl(var(--foreground)) 7%, transparent);
+    color: hsl(var(--foreground));
+  }
+}
+/* Pressed: a shade deeper than hover, on every pointer. */
+.post-prose :is(.np-icon, .np-navlink):active {
+  background: color-mix(in oklch, hsl(var(--foreground)) 11%, transparent);
+  color: hsl(var(--foreground));
+}
+.post-prose .np-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* The window: a header and a quiet canvas, nothing else. */
+.post-prose .np-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 22.5rem;
+  overflow: hidden;
+}
+.post-prose .np-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.post-prose .np-brand {
+  @apply flex min-w-0 items-center gap-2 text-reading font-semibold;
+}
+.post-prose .np-mark {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.post-prose .np-mark::before,
+.post-prose .np-mark::after {
+  content: "";
+  position: absolute;
+  border-radius: 4px;
+}
+.post-prose .np-mark::before {
+  inset: 0 5px 5px 0;
+  background: hsl(var(--foreground));
+}
+.post-prose .np-mark::after {
+  inset: 5px 0 0 5px;
+  border: 1.5px solid hsl(var(--foreground));
+  background: hsl(var(--card));
+}
+.post-prose .np-head-end {
+  @apply ml-auto flex items-center gap-1;
+}
+.post-prose .np-navlink {
+  @apply inline-flex h-7 items-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap text-muted-foreground;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-prose .np-navlink:hover {
+    background: color-mix(in oklch, hsl(var(--foreground)) 5%, transparent);
+    color: hsl(var(--foreground));
+  }
+}
+.post-prose .np-bell svg {
+  width: 16px;
+  height: 16px;
+}
+.post-prose .np-canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px;
+  background: hsl(var(--background));
+}
+.post-prose .np-ctitle {
+  @apply text-base font-semibold text-foreground;
+}
+.post-prose .np-ctitle + .np-mono {
+  margin-top: 2px;
+}
+.post-prose .np-composer {
+  @apply mt-auto flex h-11 items-center gap-2 rounded-xl bg-card pr-2 pl-4 text-sm;
+  width: min(25rem, 100%);
+  border: 1px solid transparent;
+  box-shadow: var(--np-rest);
+}
+.post-prose .np-composer > span {
+  @apply flex-1 truncate text-muted-foreground;
+}
+
+/* Shared enter and exit. */
+.post-prose .np-nudge {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    visibility 0s linear var(--duration-fast);
+}
+.post-prose .np-nudge[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s;
+}
+.post-prose .np-surface {
+  /* One radius for every floating nudge (the composer's too); the 1px
+     transparent border keeps an edge in forced colours, which drop shadows. */
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: hsl(var(--popover));
+  box-shadow: var(--np-shadow);
+}
+.post-prose .np-title {
+  @apply text-base leading-snug font-semibold text-foreground;
+}
+.post-prose .np-text {
+  @apply text-sm text-muted-foreground;
+}
+
+/* 1. Top banner: opens by growing its grid row (never height) on the drawer
+   curve, so it pushes the page down; 300ms in, 200ms out, since every frame
+   reflows the page under it. A wide window gets a slim bar tinted with the
+   accent; a narrow one (below 30rem) a small card with story-style bars. */
+.post-prose .np-banner-wrap {
+  display: grid;
+  flex: none;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+.post-prose .np-banner-wrap[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--duration-med) var(--ease-drawer),
+    visibility 0s;
+}
+.post-prose .np-banner-wrap > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.post-prose .np-banner {
+  @apply flex items-center gap-3 text-sm;
+  min-height: 40px;
+  padding: 0 8px 0 16px;
+  background: var(--np-tint);
+  border-bottom: 1px solid var(--np-tint-line);
+}
+/* One slide per message: the next pushes the current one up and out, a full
+   bar height each way; waiting messages sit below, unseen. A leaving one goes
+   faster than the next comes in. */
+.post-prose .np-msgs {
+  display: grid;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+}
+.post-prose .np-msg {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(100%);
+  transition: none;
+}
+.post-prose .np-msg[data-at="here"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--duration-med) var(--ease-out),
+    transform var(--duration-med) var(--ease-out),
+    visibility 0s;
+}
+.post-prose .np-msg[data-at="gone"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+.post-prose .np-bico {
+  display: grid;
+  flex: none;
+  color: var(--signal);
+}
+.post-prose .np-bico svg {
+  width: 16px;
+  height: 16px;
+}
+.post-prose .np-blabel {
+  @apply flex-none font-semibold whitespace-nowrap;
+  color: var(--signal);
+}
+.post-prose .np-btext {
+  @apply min-w-0 truncate text-foreground;
+}
+.post-prose .np-bshort {
+  display: none;
+}
+.post-prose .np-link {
+  @apply ml-0.5 inline-flex flex-none items-center gap-0.5 font-semibold whitespace-nowrap;
+  color: var(--signal);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+.post-prose .np-link svg {
+  width: 12px;
+  height: 12px;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-prose .np-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .post-prose .np-link:hover svg {
+    transform: translateX(2px);
+  }
+  .post-prose .np-banner > .np-icon:hover {
+    background: color-mix(in srgb, var(--signal) 14%, transparent);
+  }
+}
+/* The pager: the current dot opens into a pill that fills over the message's
+   turn, linear (a clock). The fill is the rotation's timer, so pausing it
+   (hover, keyboard focus, a hidden tab) pauses the bar and keeps the time left. */
+.post-prose .np-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+}
+.post-prose .np-pager button {
+  display: grid;
+  place-items: center start;
+  height: 20px;
+  padding: 0 3px;
+}
+.post-prose .np-pager button::before,
+.post-prose .np-fill {
+  grid-area: 1 / 1;
+  height: 6px;
+  border-radius: 99px;
+}
+.post-prose .np-pager button::before {
+  content: "";
+  width: 6px;
+  background: var(--np-empty);
+  transition: width var(--duration-med) var(--ease-out);
+}
+.post-prose .np-pager button[aria-current="true"]::before {
+  width: 22px;
+}
+.post-prose .np-fill {
+  width: 100%;
+  background: var(--signal);
+  clip-path: inset(0 100% 0 0 round 99px);
+}
+.post-prose .np-fill[data-turning] {
+  animation: nudge-turn var(--duration-nudge-turn) linear forwards;
+}
+.post-prose .np-pager[data-paused] .np-fill {
+  animation-play-state: paused;
+}
+@keyframes nudge-turn {
+  to {
+    clip-path: inset(0 0 0 0 round 99px);
+  }
+}
+/* Reduced motion keeps the clock but shows the current segment full. */
+@keyframes nudge-hold {
+  from,
+  to {
+    clip-path: inset(0 0 0 0 round 99px);
+  }
+}
+
+/* 2. Toast: rises its own height above the composer and leaves the same way. */
+.post-prose .np-toast {
+  @apply flex items-center gap-2 text-sm text-foreground;
+  position: absolute;
+  left: 16px;
+  bottom: 68px;
+  z-index: 3;
+  width: min(25rem, calc(100% - 32px));
+  padding: 8px 8px 8px 16px;
+  transform: translateY(100%);
+}
+.post-prose .np-toast[data-open] {
+  transition-duration: var(--duration-slow), var(--duration-slow), 0s;
+}
+.post-prose .np-toast p {
+  flex: 1;
+}
+
+/* 3. Floating card: bottom right, up 8px and in. */
+.post-prose .np-card {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  width: 17rem;
+  overflow: hidden;
+  transform: translateY(8px);
+}
+.post-prose .np-art {
+  position: relative;
+  height: 104px;
+  background:
+    radial-gradient(120% 90% at 20% 10%, color-mix(in oklch, hsl(var(--card)) 70%, transparent), transparent 60%),
+    linear-gradient(160deg, hsl(var(--elevated)), color-mix(in oklch, hsl(var(--border-strong)) 70%, hsl(var(--elevated))));
+  border-bottom: 1px solid var(--line);
+}
+/* The close button on the art: round, on a frosted chip, so it reads on
+   the gradient. */
+.post-prose .np-art .np-icon {
+  border-radius: 999px;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: color-mix(in oklch, hsl(var(--popover)) 80%, transparent);
+  box-shadow: 0 0 0 1px var(--line-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-prose .np-art .np-icon:hover {
+    background: hsl(var(--popover));
+  }
+}
+.post-prose .np-stack {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  width: 92px;
+  height: 64px;
+}
+.post-prose .np-stack i {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 1px hsl(var(--border-strong)), 0 4px 10px -4px var(--np-soft);
+}
+.post-prose .np-stack i:nth-child(1) { transform: translateX(-50%) rotate(-10deg) translate(-18px, 4px); }
+.post-prose .np-stack i:nth-child(2) { transform: translateX(-50%) rotate(6deg) translate(16px, 2px); }
+.post-prose .np-stack i:nth-child(3) { transform: translateX(-50%); }
+.post-prose .np-stack i:nth-child(3)::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: hsl(var(--border-strong));
+}
+.post-prose .np-stack i:nth-child(3)::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: hsl(var(--elevated));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+.post-prose .np-card-body {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+}
+.post-prose .np-tag {
+  @apply mb-1 inline-flex items-center gap-1.5;
+}
+
+/* 4 and 6. Centre dialog and gate: scale from 0.95 at the centre (a modal, so
+   no trigger origin) on the drawer curve, the backdrop fading alongside and
+   letting clicks through while it closes. */
+.post-prose .np-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--np-scrim);
+}
+.post-prose .np-scrim,
+.post-prose .np-scrim[data-open] {
+  transition-timing-function: var(--ease-drawer);
+}
+.post-prose .np-scrim:not([data-open]) {
+  pointer-events: none;
+}
+.post-prose .np-modal {
+  position: relative;
+  width: min(23.75rem, 100%);
+  overflow: hidden;
+  border-radius: 12px;
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    transform var(--duration-fast) var(--ease-drawer),
+    opacity var(--duration-fast) var(--ease-drawer);
+}
+.post-prose .np-scrim[data-open] .np-modal {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--duration-base) var(--ease-drawer),
+    opacity var(--duration-base) var(--ease-drawer);
+}
+.post-prose .np-modal .np-art {
+  height: 112px;
+}
+.post-prose .np-modal-body {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px 20px;
+}
+.post-prose .np-modal-body .np-title {
+  @apply text-lg;
+}
+.post-prose .np-actions {
+  @apply mt-3 flex justify-end gap-2;
+}
+.post-prose .np-frame {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 112px;
+  height: 76px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 1px hsl(var(--border-strong)), 0 8px 18px -8px var(--np-soft);
+}
+.post-prose .np-frame::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: hsl(var(--border-strong));
+}
+.post-prose .np-frame::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 20px;
+  border-radius: 6px;
+  background: hsl(var(--elevated));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+.post-prose .np-tick {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: hsl(var(--card));
+  box-shadow: 0 0 0 3px hsl(var(--card));
+}
+.post-prose .np-tick svg {
+  width: 12px;
+  height: 12px;
+}
+.post-prose .np-gauge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  gap: 10px;
+  width: 200px;
+  transform: translate(-50%, -50%);
+}
+.post-prose .np-gauge-track {
+  height: 14px;
+  padding: 3px;
+  border-radius: 7px;
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border-strong));
+}
+.post-prose .np-gauge-track b {
+  display: block;
+  width: 6px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--signal);
+}
+.post-prose .np-gauge-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 5. Badge: the dot on the bell just appears and goes; the tag fades. */
+.post-prose .np-bell .np-bell-dot,
+.post-prose .np-bell .np-bell-dot[data-open] {
+  transition: none;
+}
+.post-prose .np-bell-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 2px hsl(var(--card));
+}
+.post-prose .np-newtag {
+  @apply inline-flex h-5 items-center gap-1.5 rounded-full bg-card px-2 text-2xs font-semibold text-foreground;
+  box-shadow: inset 0 0 0 1px hsl(var(--border-strong));
+}
+
+/* The player: one slim row on the shell under the card, no buttons. The
+   count, the name and what the kind does, left-aligned, in a block that is
+   always exactly two lines tall (clamped to two), so stepping never moves
+   the page; and along the row's bottom the timeline: a 2px track, a segment
+   per kind, story style (the ones before the current full, the current
+   filling over the slideshow's dwell, the rest empty; full while stopped).
+   Each segment is a button (choosing one shows its kind and stops the
+   slideshow), its target taller than its bar (the row's full height on a
+   coarse pointer) without adding height; the words over it let presses
+   through. */
+.post-prose .np-foot {
+  position: relative;
+  padding: 8px 8px 12px;
+}
+/* The count in its own column, 12px before the copy, so both lines of the
+   copy start on one edge; their first baselines line up. */
+.post-prose .np-now {
+  @apply text-ui text-muted-foreground;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 12px;
+  pointer-events: none;
+}
+.post-prose .np-count {
+  @apply font-mono text-meta text-muted-foreground;
+  font-variant-numeric: tabular-nums;
+}
+.post-prose .np-copy {
+  display: -webkit-box;
+  height: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-wrap: pretty;
+}
+.post-prose .np-name {
+  @apply font-medium text-foreground;
+}
+.post-prose .np-track {
+  position: absolute;
+  bottom: 0;
+  left: 6px;
+  right: 6px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: 12px;
+}
+.post-prose .np-track button {
+  display: grid;
+  align-items: end;
+  padding: 0 2px;
+}
+.post-prose .np-track button::before,
+.post-prose .np-seg-fill {
+  grid-area: 1 / 1;
+  height: 2px;
+  border-radius: 99px;
+}
+.post-prose .np-track button::before {
+  content: "";
+  background: var(--np-empty);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+.post-prose .np-track button[data-seg="done"]::before {
+  background: var(--signal);
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-prose .np-track button[data-seg="next"]:hover::before {
+    background: hsl(var(--muted-foreground));
+  }
+}
+.post-prose .np-track button:focus-visible {
+  outline: none;
+}
+.post-prose .np-track button:focus-visible::before {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 3px;
+}
+.post-prose .np-seg-fill {
+  background: var(--signal);
+  clip-path: inset(0 100% 0 0 round 99px);
+}
+.post-prose .np-seg-fill:is([data-fill="filling"], [data-fill="held"]) {
+  animation: nudge-turn var(--duration-nudge-dwell) linear forwards;
+}
+.post-prose .np-seg-fill[data-fill="held"] {
+  animation-play-state: paused;
+}
+.post-prose .np-seg-fill[data-fill="full"] {
+  clip-path: inset(0 0 0 0 round 99px);
+}
+/* Touch: every segment's target is the row's full height. */
+@media (pointer: coarse) {
+  .post-prose .np-track {
+    height: 100%;
+  }
+}
+
+/* A narrow window: the card and composer across. */
+@container (width < 34rem) {
+  .post-prose .np-card {
+    left: 16px;
+    width: auto;
+  }
+  .post-prose .np-composer {
+    width: 100%;
+  }
+}
+/* Phones: a taller window, and the banner as a small card inset from the
+   window's edges, its messages short, with a bar per message under them
+   (past full, current filling, next empty). */
+@container (width < 30rem) {
+  .post-prose .np-window {
+    height: 25rem;
+  }
+  .post-prose .np-banner-wrap {
+    background: hsl(var(--background));
+  }
+  .post-prose .np-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "msg x" "bar bar";
+    align-items: center;
+    column-gap: 4px;
+    min-height: 0;
+    margin: 8px 8px 0;
+    padding: 4px 4px 12px 12px;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--np-tint-line);
+  }
+  .post-prose .np-msgs {
+    grid-area: msg;
+  }
+  .post-prose .np-banner > .np-icon {
+    grid-area: x;
+  }
+  .post-prose .np-msg {
+    padding-block: 6px;
+  }
+  .post-prose .np-blabel,
+  .post-prose .np-btext {
+    display: none;
+  }
+  .post-prose .np-bshort {
+    @apply block min-w-0 flex-1 truncate font-semibold text-foreground;
+  }
+  .post-prose .np-pager {
+    grid-area: bar;
+    gap: 4px;
+    padding-right: 8px;
+  }
+  .post-prose .np-pager button {
+    flex: 1;
+    height: 8px;
+    padding: 0;
+    place-items: center stretch;
+  }
+  .post-prose .np-pager button::before,
+  .post-prose .np-fill {
+    height: 3px;
+  }
+  .post-prose .np-pager button::before,
+  .post-prose .np-pager button[aria-current="true"]::before {
+    width: 100%;
+    transition: none;
+  }
+  .post-prose .np-pager button[data-done] .np-fill {
+    clip-path: inset(0 0 0 0 round 99px);
+  }
+}
+@container (width < 20rem) {
+  .post-prose .np-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .post-prose .np-actions [data-variant="default"] {
+    order: -1;
+  }
+}
+@container (width < 17.5rem) {
+  .post-prose .np-brand > span:last-child {
+    display: none;
+  }
+}
+
+/* Reduced motion: fades only. Nothing slides, scales or pushes the page. The
+   banner still turns every 7s, its current segment shown full (the clock
+   runs `nudge-hold`, kept at its length against the global rule that cuts
+   every animation short). The global rule keeps only colour and opacity
+   transitions, so these restate each fade with its visibility step. */
+@media (prefers-reduced-motion: reduce) {
+  .post-prose .np :is(.np-toast, .np-card, .np-modal, .np-msg) {
+    transform: none !important;
+  }
+  .post-prose .np-nudge {
+    transition: opacity var(--duration-fast) var(--ease-out), visibility 0s linear var(--duration-fast) !important;
+  }
+  .post-prose .np-nudge[data-open],
+  .post-prose .np-msg[data-at="here"] {
+    transition: opacity var(--duration-base) var(--ease-out), visibility 0s !important;
+  }
+  .post-prose .np-msg[data-at="gone"] {
+    transition: opacity var(--duration-fast) var(--ease-out), visibility 0s linear var(--duration-fast) !important;
+  }
+  .post-prose .np-modal,
+  .post-prose .np-scrim[data-open] .np-modal {
+    transition: opacity var(--duration-base) var(--ease-out) !important;
+  }
+  .post-prose .np-bell :is(.np-bell-dot, .np-bell-dot[data-open]),
+  .post-prose .np-banner-wrap {
+    transition: none !important;
+  }
+  .post-prose .np-fill[data-turning] {
+    animation-name: nudge-hold;
+    animation-duration: var(--duration-nudge-turn) !important;
   }
 }
 

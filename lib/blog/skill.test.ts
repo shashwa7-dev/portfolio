@@ -32,7 +32,7 @@ describe("the blog-kit skill", () => {
   it("names every kit component registered for MDX", () => {
     const names = kitComponents(mdx);
     expect([...names].sort()).toEqual(
-      ["Figure", "Flow", "Lane", "Step", "Sequence", "Message", "Work", "Grid", "Bars", "Bar", "Still", "Loop", "Demo"].sort()
+      ["Figure", "Flow", "Lane", "Step", "Sequence", "Message", "Work", "Grid", "Bars", "Bar", "NudgePlayground", "Still", "Loop", "Demo"].sort()
     );
     for (const name of names) expect(skill, name).toContain(`\`<${name}`);
   });

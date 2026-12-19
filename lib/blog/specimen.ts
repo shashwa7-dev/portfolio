@@ -82,6 +82,10 @@ export function dismiss(id: string, days: number) {
   </svg>
 </Figure>
 
+## Nudge playground
+
+<NudgePlayground caption="Shape and place change with every nudge. How easy it is to say no does not." />
+
 ## Media
 
 <Still src="/blogs/portraits/crowd-shashwa7.webp" alt="A grid of generated portraits" width="1800" height="1094" caption="A still takes the image counter, not the figure one." />

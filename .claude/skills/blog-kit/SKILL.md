@@ -23,6 +23,7 @@ One house style for every post. The full reference is `docs/design-system.md`, "
 | A share of a whole, "12 of 48" | `<Grid>` | The total is over 200, or the share is a failure (Grid's accent is spearmint, never red) |
 | Comparing 2 to 8 numbers | `<Bars>` with `<Bar>` | One number (put it in the sentence) |
 | Anything else that must be drawn | hand-drawn SVG inside `<Figure>` | One of the four kinds above fits |
+| The kinds of nudge, each in its real place in an app (the nudge post only) | `<NudgePlayground>` | Anywhere else: it is one fixed demo, not a general piece |
 | A screenshot or a GIF | `<Still>` | |
 | A short silent loop | `<Loop>` | It needs sound or a scrubber (use Demo) |
 | A longer demo with sound and controls | `<Demo>` | |
@@ -76,6 +77,7 @@ A figure is a parent tag holding part tags with **string attributes only**. `nex
 - **Sequence:** `actors` lists the parties in order. A `<Message>` goes `from` one actor `to` another (`dashed` for maybe or async), and a `<Work>` is a step `on` one actor. Both take an optional `note`.
 - **Grid:** the first `highlight` squares of `total` take the accent.
 - **Hand-drawn `<Figure>`:** only when no kind fits. Give the `<svg>` `role="img"` and an `aria-label` (that is its accessible name; `Figure` takes no `title`). Paint with `currentColor`, `var(--signal)` for the one accent and `var(--destructive)` only for what went wrong. Keep words out of it where you can: a kit figure keeps its text readable at phone width, a hand drawing scales its text down with it.
+- **NudgePlayground:** `<NudgePlayground caption="..." />`, nothing else. A plain pretend app window that shows one nudge at a time at its real place (top banner, toast, floating card, centre dialog, badge, gate) as a slideshow while in view, and one slim row under it (what each kind does, and a six-step timeline the reader taps to stop the slideshow and pick a kind) for the reader to step through them and turn them down. Its app, copy and motion are fixed in `components/blog/figures/nudge/Playground.tsx`; the post writes only the caption. It is the kit's one interactive figure: use it once, in the nudge post, and do not grow it into a general demo frame.
 - **Media:** a GIF stays a GIF (`Still` serves it unoptimized; never convert it to WebP). `chip="loop · 6s"` overrides the frame's chip.
 
 ### Code

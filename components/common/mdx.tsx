@@ -12,6 +12,7 @@ import Flow, { Lane, Step } from "@/components/blog/figures/Flow";
 import Sequence, { Message, Work } from "@/components/blog/figures/Sequence";
 import Grid from "@/components/blog/figures/Grid";
 import Bars, { Bar } from "@/components/blog/figures/Bars";
+import NudgePlayground from "@/components/blog/figures/NudgePlayground";
 import Still from "@/components/blog/media/Still";
 import Loop from "@/components/blog/media/Loop";
 import Demo from "@/components/blog/media/Demo";
@@ -188,6 +189,7 @@ const components = {
   Grid,
   Bars,
   Bar,
+  NudgePlayground,
   Still,
   Loop,
   Demo,
