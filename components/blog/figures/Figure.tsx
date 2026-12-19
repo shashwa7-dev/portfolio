@@ -23,7 +23,7 @@ export default function Figure({
   count?: FigureCount;
   /** Who is asking, for the build error: `Flow "Title"`. */
   where?: string;
-  /** The children draw their own card (a drawn figure's `DrawIn`, with its controls under it). */
+  /** The children draw their own card (a drawn figure's `DrawIn`, with its foot inside it). */
   bare?: boolean;
 }) {
   if (typeof caption !== "string" || !caption.trim()) {
@@ -37,26 +37,32 @@ export default function Figure({
   );
 }
 
-/** A data figure: both layouts of one drawing in the card, with the draw-in and its Replay and speed. */
+/** A data figure: its drawing in the one card, with the count, the draw-in and its Replay and speed. */
 export function DrawnFigure({
-  title,
   caption,
-  wide,
-  narrow,
   where,
+  count,
+  children,
 }: {
-  title: string;
   caption: string;
-  wide: Layout;
-  narrow: Layout;
   where: string;
+  /** A short count from the data for the card's foot: "4 steps". */
+  count: string;
+  children?: ReactNode;
 }) {
   return (
     <Figure caption={caption} where={where} bare>
-      <DrawIn>
-        <FigureSvg layout={wide} title={title} variant="wide" />
-        <FigureSvg layout={narrow} title={title} variant="narrow" />
-      </DrawIn>
+      <DrawIn count={count}>{children}</DrawIn>
     </Figure>
+  );
+}
+
+/** Both layouts of one SVG drawing, wide from `sm` and narrow below it. */
+export function SvgPair({ title, wide, narrow }: { title: string; wide: Layout; narrow: Layout }) {
+  return (
+    <>
+      <FigureSvg layout={wide} title={title} variant="wide" />
+      <FigureSvg layout={narrow} title={title} variant="narrow" />
+    </>
   );
 }

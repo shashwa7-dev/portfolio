@@ -42,3 +42,8 @@ export function figureTitle(title: unknown, kind: string): string {
   if (typeof title !== "string" || !title.trim()) throw new Error(`<${kind}>: title="..." is required (it names the drawing for screen readers)`);
   return title.trim();
 }
+
+/** "1 step", "4 steps": a figure card's count. */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}

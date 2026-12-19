@@ -1,5 +1,5 @@
 import { CANVAS, TEXT, arrow, linesHeight, textLines, textWidth, wrap, type Layout, type Mark, type Variant } from "./marks";
-import { atMostOneAccent, flag, optionalText, text } from "./parse";
+import { atMostOneAccent, flag, optionalText, plural, text } from "./parse";
 
 export type SeqItem =
   | { kind: "message"; from: string; to: string; label: string; note?: string; dashed: boolean; accent: boolean }
@@ -179,4 +179,11 @@ function narrow({ items }: SeqData): Layout {
     marks.push({ type: "line", x1: RAIL, y1: dots[i - 1].y + DOT + 3, x2: RAIL, y2: dots[i].y - 3, tone: "faint", dashed: dots[i].dashed, order: i });
   }
   return { width, height: Math.ceil(y - ITEM_GAP + EDGE * 2), marks };
+}
+
+/** The card's count: "4 messages · 6 steps" (a `Work` is a numbered step). */
+export function sequenceCount(d: SeqData): string {
+  const messages = d.items.filter((i) => i.kind === "message").length;
+  const steps = d.items.length - messages;
+  return [messages && plural(messages, "message"), steps && plural(steps, "step")].filter(Boolean).join(" · ");
 }

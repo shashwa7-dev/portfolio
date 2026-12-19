@@ -114,3 +114,13 @@ describe("<Grid> and <Bars>", () => {
     expect(bars.match(/<svg[^>]*class="fig-svg/g)).toHaveLength(2);
   });
 });
+
+describe("counts", () => {
+  it("words the Grid's and the Bars' data", async () => {
+    const { gridCount } = await import("./grid");
+    const { barsCount } = await import("./bars");
+    expect(gridCount({ total: 48, highlight: 12, label: "sends" })).toBe("12 of 48 sends");
+    expect(gridCount({ total: 30, highlight: 0 })).toBe("30 squares");
+    expect(barsCount({ bars: [{ label: "a", value: 1, accent: false }, { label: "b", value: 2, accent: false }] })).toBe("2 bars");
+  });
+});

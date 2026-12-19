@@ -1,5 +1,5 @@
 import { CANVAS, TEXT, textLines, textWidth, wrap, type Layout, type Mark, type Variant } from "./marks";
-import { number, optionalText } from "./parse";
+import { number, optionalText, plural } from "./parse";
 
 /** One square per unit; the first `highlight` of them are the accent. */
 export type GridData = { total: number; highlight: number; label?: string };
@@ -59,4 +59,10 @@ export function layoutGrid({ total, highlight, label }: GridData, variant: Varia
   }
   const rows = Math.ceil(total / cols);
   return { width, height: Math.ceil(top + rows * cell + (rows - 1) * gap + EDGE), marks };
+}
+
+/** The card's count: "12 of 48 sends", or "30 squares" with nothing highlighted. */
+export function gridCount(d: GridData): string {
+  const unit = d.label ?? "squares";
+  return d.highlight > 0 ? `${d.highlight} of ${d.total} ${unit}` : plural(d.total, unit, unit);
 }

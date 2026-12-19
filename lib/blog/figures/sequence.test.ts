@@ -117,3 +117,16 @@ describe("<Sequence>", () => {
     expect(() => renderToStaticMarkup(createElement(Work, { on: "B", label: "x" }))).toThrow(/inside <Sequence>/);
   });
 });
+
+describe("sequenceCount", () => {
+  it("counts messages, then numbered steps, omitting a zero part", async () => {
+    const { sequenceCount } = await import("./sequence");
+    const items = [
+      ...["a", "b", "c", "d"].map((l) => msg("A", "B", l)),
+      ...["1", "2", "3", "4", "5", "6"].map((l) => work("B", l)),
+    ];
+    expect(sequenceCount(parseSequence("T", "A, B", items))).toBe("4 messages · 6 steps");
+    expect(sequenceCount(parseSequence("T", "A, B", [msg("A", "B", "x"), msg("B", "A", "y")]))).toBe("2 messages");
+    expect(sequenceCount(parseSequence("T", "A, B", [msg("A", "B", "x")]))).toBe("1 message");
+  });
+});

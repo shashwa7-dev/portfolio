@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { figureTitle } from "@/lib/blog/figures/parse";
-import { layoutSequence, parseSequence } from "@/lib/blog/figures/sequence";
-import { DrawnFigure } from "./Figure";
+import { sequenceCount, layoutSequence, parseSequence } from "@/lib/blog/figures/sequence";
+import { DrawnFigure, SvgPair } from "./Figure";
 import { collectParts, partOutside } from "./parts";
 
 /** A call between two actors: `<Message from="A" to="B" label="..." note="..." />`, `dashed` for maybe or async. */
@@ -32,5 +32,9 @@ export default function Sequence({
 }) {
   const name = figureTitle(title, "Sequence");
   const data = parseSequence(name, actors, collectParts(children, [Message, Work], `Sequence "${name}"`));
-  return <DrawnFigure where={`Sequence "${name}"`} title={name} caption={caption} wide={layoutSequence(data, "wide")} narrow={layoutSequence(data, "narrow")} />;
+  return (
+    <DrawnFigure where={`Sequence "${name}"`} caption={caption} count={sequenceCount(data)}>
+      <SvgPair title={name} wide={layoutSequence(data, "wide")} narrow={layoutSequence(data, "narrow")} />
+    </DrawnFigure>
+  );
 }

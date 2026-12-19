@@ -817,23 +817,25 @@ a {
 .post-prose {
   counter-reset: figure video image;
 }
+/* The label ("FIGURE 2") in small uppercase mono, the caption beside it in
+   sans at the same size. */
 .post-prose .post-fig > figcaption {
-  @apply mt-2 text-sm text-muted-foreground;
+  @apply mt-2 text-xs text-muted-foreground;
 }
 .post-prose .post-fig > figcaption::before {
-  @apply font-mono text-foreground;
+  @apply mr-2 font-mono uppercase tracking-label text-foreground;
 }
 .post-prose .post-fig[data-count="figure"] > figcaption::before {
   counter-increment: figure;
-  content: "Figure " counter(figure) ": ";
+  content: "Figure " counter(figure);
 }
 .post-prose .post-fig[data-count="video"] > figcaption::before {
   counter-increment: video;
-  content: "Video " counter(video) ": ";
+  content: "Video " counter(video);
 }
 .post-prose .post-fig[data-count="image"] > figcaption::before {
   counter-increment: image;
-  content: "Image " counter(image) ": ";
+  content: "Image " counter(image);
 }
 
 /* The drawing: Plex Mono, ink in three strengths, the one accent. */
@@ -931,19 +933,23 @@ a {
   }
 }
 
-/* A drawn figure (DrawIn): the project cards' shell (GalleryFrame's grey,
-   border-strong edge, 12px corners and 2px, then 4px, of padding) around a
-   white card holding only the drawing; Replay and the speed sit on the shell
-   under it. The controls stay hidden (not removed, so nothing shifts) until
-   hydrated, and are gone under reduced motion, where nothing animates. */
-.post-prose .fig-shell {
-  @apply rounded-xl border border-border-strong bg-elevated p-0.5 sm:p-1;
-}
+/* A drawn figure (DrawIn): one card, the drawing, then a foot under a
+   hairline with the count on the left and Replay and the speed on the right.
+   The controls stay hidden (not removed, so nothing shifts) until hydrated,
+   and are gone under reduced motion, where nothing animates; the count stays,
+   so the foot is never empty. */
 .post-prose .fig-card {
-  @apply rounded-lg bg-card px-2 py-4 sm:px-6;
+  @apply overflow-hidden rounded-xl border border-border bg-card;
+  box-shadow: 0 1px 0 hsl(var(--foreground) / 0.04);
+}
+.post-prose .fig-art {
+  @apply px-2 py-4 sm:px-6;
+}
+.post-prose .fig-foot {
+  @apply flex min-h-8 items-center justify-between gap-2 border-t border-border pl-3 pr-1 font-mono text-xs text-muted-foreground;
 }
 .post-prose .fig-controls {
-  @apply mt-0.5 flex items-center justify-between gap-2 font-mono text-xs;
+  @apply flex items-center gap-2;
 }
 .post-prose .fig-controls:not([data-ready]) {
   visibility: hidden;

@@ -1,5 +1,5 @@
 import { CANVAS, TEXT, linesHeight, textLines, textWidth, wrap, type Layout, type Mark, type Variant } from "./marks";
-import { atMostOneAccent, flag, number, optionalText, text } from "./parse";
+import { atMostOneAccent, flag, number, optionalText, plural, text } from "./parse";
 
 export type Bar = { label: string; value: number; accent: boolean };
 export type BarsData = { unit?: string; bars: Bar[] };
@@ -73,4 +73,9 @@ export function layoutBars({ unit, bars }: BarsData, variant: Variant): Layout {
   });
 
   return { width, height: Math.ceil(y - ROW_GAP + EDGE), marks };
+}
+
+/** The card's count: "2 bars". */
+export function barsCount(d: BarsData): string {
+  return plural(d.bars.length, "bar");
 }

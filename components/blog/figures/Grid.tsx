@@ -1,6 +1,6 @@
-import { layoutGrid, parseGrid } from "@/lib/blog/figures/grid";
+import { gridCount, layoutGrid, parseGrid } from "@/lib/blog/figures/grid";
 import { figureTitle } from "@/lib/blog/figures/parse";
-import { DrawnFigure } from "./Figure";
+import { DrawnFigure, SvgPair } from "./Figure";
 
 /**
  * One square per unit, the highlighted share in the accent, with its count:
@@ -22,5 +22,9 @@ export default function Grid({
 }) {
   const name = figureTitle(title, "Grid");
   const data = parseGrid(name, { total, highlight, label });
-  return <DrawnFigure where={`Grid "${name}"`} title={name} caption={caption} wide={layoutGrid(data, "wide")} narrow={layoutGrid(data, "narrow")} />;
+  return (
+    <DrawnFigure where={`Grid "${name}"`} caption={caption} count={gridCount(data)}>
+      <SvgPair title={name} wide={layoutGrid(data, "wide")} narrow={layoutGrid(data, "narrow")} />
+    </DrawnFigure>
+  );
 }

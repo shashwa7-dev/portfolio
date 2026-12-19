@@ -73,16 +73,27 @@ describe("figure CSS", () => {
     const { DRAW_ROOT_MARGIN } = await import("./drawIn");
     expect(DRAW_ROOT_MARGIN).toBe("0px 0px -35% 0px");
   });
-  it("wraps a drawn figure in the shell, its card first, then Replay and the speeds, then the caption", async () => {
+  it("draws one card: the drawing, then a foot with the count, Replay and the speeds; then the caption", async () => {
     const { DrawnFigure } = await import("@/components/blog/figures/Figure");
-    const layout = { width: 592, height: 10, marks: [] };
-    const out = html(createElement(DrawnFigure, { title: "T", caption: "C.", wide: layout, narrow: { ...layout, width: 268 }, where: "x" }));
-    expect(out.indexOf("fig-shell")).toBeLessThan(out.indexOf("fig-card"));
-    expect(out.indexOf("fig-art")).toBeLessThan(out.indexOf("Replay"));
+    const out = html(createElement(DrawnFigure, { caption: "C.", where: "x", count: "4 steps" }, createElement("p", null, "art")));
+    expect(out).not.toContain("fig-shell");
+    expect(out.indexOf("fig-card")).toBeLessThan(out.indexOf("fig-art"));
+    expect(out.indexOf("fig-art")).toBeLessThan(out.indexOf("fig-foot"));
+    expect(out.indexOf("4 steps")).toBeLessThan(out.indexOf("Replay"));
     expect(out.indexOf("Replay")).toBeLessThan(out.indexOf("<figcaption"));
     expect(out.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(out).toContain('aria-label="Drawing speed"');
     expect(out).toMatch(/0\.5x.*1x.*2x/);
+  });
+  it("keeps the count when reduced motion removes the controls", () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.post-prose \.fig-controls \{\s*display: none;/);
+    expect(css).not.toMatch(/\.fig-count[^{]*\{[^}]*display: none/);
+  });
+  it("labels captions in small uppercase mono with no colon", () => {
+    expect(css).toContain('content: "Figure " counter(figure);');
+    expect(css).toContain('content: "Video " counter(video);');
+    expect(css).toContain('content: "Image " counter(image);');
+    expect(css).toMatch(/\.post-fig > figcaption::before \{[^}]*uppercase/);
   });
   it("draws lines on an even curve, uncovers dashed lines the way they run, and lands heads late", () => {
     
