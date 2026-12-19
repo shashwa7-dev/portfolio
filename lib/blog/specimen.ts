@@ -15,11 +15,35 @@ export function dismiss(id: string, days: number) {
 ## Flow
 
 <Flow title="How an event becomes a nudge" caption="Only one step decides anything; the rest move data.">
-  <Step label="Receive" note="the raw event" />
-  <Step label="Retry" note="on a 5xx" branch />
-  <Step label="Dedupe" note="one per account and day" accent />
-  <Step label="Pace" note="quiet window, daily cap" />
-  <Step label="Send" />
+  <Step label="Receive" note="The raw event, as the backend sends it." fails="retries on a 5xx" />
+  <Step label="Dedupe" note="One per account and day." accent />
+  <Step label="Pace" note="Quiet window, daily cap." />
+  <Step label="Send" copies="email, in-app" note="Every channel the account has turned on." />
+</Flow>
+
+<Flow title="Truffy answers a question or sends an email" caption="One route decides; each lane ends on its own.">
+  <Step label="/api/chat" note="Every message hits one route, which decides what you are asking for." />
+  <Lane label="a question">
+    <Step label="Gemini" note="Answers from the site's memory file." />
+    <Step label="stream" note="Tokens come back over Server-Sent Events." />
+  </Lane>
+  <Lane label="an email">
+    <Step label="collect" note="Address, subject, message, one at a time." />
+    <Step label="validate" note="Each field, before it is accepted." fails="asks for that field again" />
+    <Step label="preview" note="Shows exactly what will be sent." accent />
+  </Lane>
+</Flow>
+
+<Flow title="A cached read" caption="Both lanes end in the same answer, so they join.">
+  <Step label="request" note="A page asks for the active nudges." />
+  <Lane label="hit">
+    <Step label="read cache" note="Fresh for a minute." />
+  </Lane>
+  <Lane label="miss">
+    <Step label="fetch origin" note="Asks the backend." />
+    <Step label="write cache" note="Keeps it for the next page." />
+  </Lane>
+  <Step label="respond" note="The same list either way." />
 </Flow>
 
 ## Sequence

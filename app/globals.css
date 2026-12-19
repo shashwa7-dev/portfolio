@@ -966,6 +966,294 @@ a {
   }
 }
 
+/* Flow (components/blog/figures/Flow.tsx): numbered steps down a rail, an
+   ordered list. Each step is a 1.5rem dot and its text; the rail under a dot
+   sits in the step's text block, so it reaches whatever comes next. A fork
+   stacks its lanes, each hung off the main rail by a trunk, until the card
+   gives every lane about 200px of text (two lanes from 33rem, three from
+   49rem); then they sit side by side under a fork bar, and a bar joins them
+   back when a step follows. The draw-in moves opacity and transform only;
+   `--i` takes the stacked order, or the side-by-side one. */
+.post-prose .flow {
+  container: flow / inline-size;
+  --flow-dot: 1.5rem;
+  --flow-gap: 0.75rem;
+  --flow-col: calc(var(--flow-dot) + var(--flow-gap));
+  --flow-step-gap: 1.25rem;
+  --flow-lane-gap: 1rem;
+}
+.post-prose .flow-steps {
+  @apply m-0 list-none p-0;
+}
+.post-prose .flow-step {
+  @apply m-0 p-0;
+  display: grid;
+  grid-template-columns: var(--flow-dot) minmax(0, 1fr);
+  column-gap: var(--flow-gap);
+}
+.post-prose .flow-dot {
+  @apply size-6 flex items-center justify-center rounded-full border border-border-strong bg-card font-mono text-2xs text-foreground;
+  position: relative;
+  z-index: 1;
+  align-self: start;
+}
+.post-prose .flow-step[data-accent] > .flow-dot {
+  border-color: var(--signal);
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 12%, hsl(var(--card)));
+}
+.post-prose .flow-body {
+  @apply flex min-w-0 flex-col;
+}
+.post-prose .flow-text {
+  position: relative;
+  flex: 1;
+  padding-bottom: var(--flow-step-gap);
+}
+.post-prose .flow-step:last-child:not([data-forks]) > .flow-body > .flow-text {
+  padding-bottom: 0;
+}
+.post-prose .flow-step[data-forks] > .flow-body > .flow-text {
+  padding-bottom: var(--flow-gap);
+}
+.post-prose .flow-rail {
+  position: absolute;
+  left: calc(var(--flow-dot) / 2 - var(--flow-col) - 0.5px);
+  top: var(--flow-dot);
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--border-strong));
+  transform-origin: top;
+}
+.post-prose .flow-name {
+  @apply block font-mono text-sm text-foreground;
+  line-height: var(--flow-dot);
+  overflow-wrap: normal;
+}
+.post-prose .flow-step[data-accent] > .flow-body .flow-name {
+  color: var(--signal);
+}
+.post-prose .flow-note {
+  @apply m-0 font-sans text-sm text-muted-foreground;
+  line-height: 1.2rem;
+  overflow-wrap: normal;
+}
+.post-prose .flow-after {
+  @apply block font-mono text-2xs text-muted-foreground;
+}
+.post-prose .flow-copies {
+  @apply my-1 flex list-none flex-wrap gap-1 p-0;
+}
+.post-prose .flow-copy {
+  @apply m-0 rounded-md border border-border bg-elevated px-1.5 py-0.5 font-mono text-2xs text-foreground;
+}
+.post-prose .flow-copy[data-accent] {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.post-prose .flow-fails {
+  @apply mb-0 mt-1.5 inline-flex items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 font-mono text-2xs;
+  color: hsl(var(--destructive));
+  border-color: hsl(var(--destructive));
+}
+
+/* The fork, stacked: a grid on the step's two columns, pulled back under the
+   main rail; each lane is a trunk in the rail column and a box beside it. */
+.post-prose .flow-lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--flow-dot) minmax(0, 1fr);
+  column-gap: var(--flow-gap);
+  margin-left: calc(var(--flow-col) * -1);
+}
+.post-prose .flow-lane {
+  display: contents;
+}
+.post-prose .flow-trunk {
+  position: relative;
+  justify-self: center;
+  width: 1px;
+  background: hsl(var(--border-strong));
+  transform-origin: top;
+}
+.post-prose .flow[data-fork="end"] .flow-lane:last-child > .flow-trunk {
+  align-self: start;
+  height: calc(var(--flow-dot) / 2);
+}
+/* The tick from the trunk to the lane's own rail, at the head's middle. */
+.post-prose .flow-trunk::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--flow-dot) / 2);
+  width: calc(var(--flow-col) + var(--flow-dot) / 2);
+  height: 1px;
+  background: hsl(var(--border-strong));
+}
+.post-prose .flow-lane-box {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-bottom: var(--flow-lane-gap);
+}
+.post-prose .flow[data-fork="end"] .flow-lane:last-child > .flow-lane-box {
+  padding-bottom: 0;
+}
+.post-prose .flow-lane-box > .flow-steps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.post-prose .flow-lane-box > .flow-steps > .flow-step:last-child {
+  flex: 1;
+}
+.post-prose .flow-lane-box > .flow-steps > .flow-step:last-child > .flow-body > .flow-text {
+  padding-bottom: 0;
+}
+.post-prose .flow-lane-head {
+  @apply m-0 font-mono text-2xs uppercase tracking-label text-muted-foreground;
+  line-height: var(--flow-dot);
+  padding-left: var(--flow-col);
+}
+.post-prose .flow-drop {
+  position: absolute;
+  left: calc(var(--flow-dot) / 2 - 0.5px);
+  top: calc(var(--flow-dot) / 2);
+  height: calc(var(--flow-dot) / 2);
+  width: 1px;
+  background: hsl(var(--border-strong));
+  transform-origin: top;
+}
+.post-prose .flow-end {
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 0.25rem 0 0 calc(var(--flow-dot) / 2 - 3px);
+  border-radius: 9999px;
+  background: hsl(var(--border-strong));
+}
+.post-prose .flow-fork,
+.post-prose .flow-join,
+.post-prose .flow-carry {
+  display: none;
+}
+.post-prose .flow-draw {
+  --i: var(--i-stack);
+}
+@container flow (min-width: 33rem) {
+  .post-prose .flow[data-lanes="2"] .flow-draw { --i: var(--i-par); }
+  .post-prose .flow[data-lanes="2"] .flow-after { display: none; }
+  .post-prose .flow[data-lanes="2"] .flow-lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--flow-lane-gap);
+    padding-top: var(--flow-gap);
+    padding-left: var(--flow-col);
+  }
+  .post-prose .flow[data-lanes="2"] .flow-trunk { display: none; }
+  .post-prose .flow[data-lanes="2"] .flow-lane-box { padding-bottom: 0; }
+  .post-prose .flow[data-lanes="2"] .flow-drop { top: calc(var(--flow-gap) * -1); height: calc(var(--flow-gap) + var(--flow-dot)); }
+  .post-prose .flow[data-lanes="2"] .flow-fork,
+  .post-prose .flow[data-lanes="2"] .flow-join {
+    display: block;
+    position: absolute;
+    left: calc(var(--flow-dot) / 2);
+    height: 1px;
+    /* From the main rail to the last lane's rail. */
+    width: calc(var(--flow-col) + (2 - 1) * ((100% - var(--flow-col) - (2 - 1) * var(--flow-lane-gap)) / 2 + var(--flow-lane-gap)));
+    background: hsl(var(--border-strong));
+  }
+  .post-prose .flow[data-lanes="2"] .flow-fork { top: 0; transform-origin: left; }
+  .post-prose .flow[data-lanes="2"][data-fork="join"] .flow-lanes { padding-bottom: var(--flow-step-gap); }
+  .post-prose .flow[data-lanes="2"] .flow-join { bottom: calc(var(--flow-step-gap) / 2); transform-origin: right; }
+  .post-prose .flow[data-lanes="2"] .flow-carry {
+    display: block;
+    position: absolute;
+    left: calc(var(--flow-dot) / 2 - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: hsl(var(--border-strong));
+    transform-origin: top;
+  }
+  .post-prose .flow[data-lanes="2"][data-fork="join"] .flow-lane-box > .flow-steps > .flow-step:last-child .flow-rail {
+    bottom: calc(var(--flow-step-gap) / -2);
+  }
+  .post-prose .flow[data-lanes="2"][data-fork="end"] .flow-lane:last-child > .flow-lane-box { padding-bottom: 0; }
+}
+@container flow (min-width: 49rem) {
+  .post-prose .flow[data-lanes="3"] .flow-draw { --i: var(--i-par); }
+  .post-prose .flow[data-lanes="3"] .flow-after { display: none; }
+  .post-prose .flow[data-lanes="3"] .flow-lanes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--flow-lane-gap);
+    padding-top: var(--flow-gap);
+    padding-left: var(--flow-col);
+  }
+  .post-prose .flow[data-lanes="3"] .flow-trunk { display: none; }
+  .post-prose .flow[data-lanes="3"] .flow-lane-box { padding-bottom: 0; }
+  .post-prose .flow[data-lanes="3"] .flow-drop { top: calc(var(--flow-gap) * -1); height: calc(var(--flow-gap) + var(--flow-dot)); }
+  .post-prose .flow[data-lanes="3"] .flow-fork,
+  .post-prose .flow[data-lanes="3"] .flow-join {
+    display: block;
+    position: absolute;
+    left: calc(var(--flow-dot) / 2);
+    height: 1px;
+    /* From the main rail to the last lane's rail. */
+    width: calc(var(--flow-col) + (3 - 1) * ((100% - var(--flow-col) - (3 - 1) * var(--flow-lane-gap)) / 3 + var(--flow-lane-gap)));
+    background: hsl(var(--border-strong));
+  }
+  .post-prose .flow[data-lanes="3"] .flow-fork { top: 0; transform-origin: left; }
+  .post-prose .flow[data-lanes="3"][data-fork="join"] .flow-lanes { padding-bottom: var(--flow-step-gap); }
+  .post-prose .flow[data-lanes="3"] .flow-join { bottom: calc(var(--flow-step-gap) / 2); transform-origin: right; }
+  .post-prose .flow[data-lanes="3"] .flow-carry {
+    display: block;
+    position: absolute;
+    left: calc(var(--flow-dot) / 2 - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: hsl(var(--border-strong));
+    transform-origin: top;
+  }
+  .post-prose .flow[data-lanes="3"][data-fork="join"] .flow-lane-box > .flow-steps > .flow-step:last-child .flow-rail {
+    bottom: calc(var(--flow-step-gap) / -2);
+  }
+  .post-prose .flow[data-lanes="3"][data-fork="end"] .flow-lane:last-child > .flow-lane-box { padding-bottom: 0; }
+}
+
+/* Flow's draw-in: dots, text and heads rise and fade, rails grow down, the
+   fork and join bars grow across, by transform only. */
+.post-prose .fig-art[data-draw="armed"] .flow-rise {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.post-prose .fig-art[data-draw="armed"] :is(.flow-rail, .flow-trunk, .flow-drop, .flow-carry) {
+  transform: scaleY(0);
+}
+.post-prose .fig-art[data-draw="armed"] :is(.flow-fork, .flow-join) {
+  transform: scaleX(0);
+}
+.post-prose .fig-art[data-draw="armed"] .flow-end {
+  opacity: 0;
+}
+.post-prose .fig-art[data-draw="play"] :is(.flow-rise, .flow-end) {
+  transition: opacity calc(var(--duration-figure-draw) * 0.6 / var(--figure-speed, 1)) var(--ease-out),
+    transform calc(var(--duration-figure-draw) * 0.6 / var(--figure-speed, 1)) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--figure-step) / var(--figure-speed, 1));
+}
+.post-prose .fig-art[data-draw="play"] :is(.flow-rail, .flow-trunk, .flow-drop, .flow-carry, .flow-fork, .flow-join) {
+  transition: transform calc(var(--duration-figure-draw) / var(--figure-speed, 1)) var(--ease-figure-draw);
+  transition-delay: calc(var(--i, 0) * var(--figure-step) / var(--figure-speed, 1));
+}
+@media (prefers-reduced-motion: reduce), print {
+  .post-prose .fig-art[data-draw] .flow-draw {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
 /* Media: one frame for stills, GIFs and video, with a chip saying what it is. */
 .post-prose .post-media {
   @apply relative overflow-hidden border border-border bg-elevated;

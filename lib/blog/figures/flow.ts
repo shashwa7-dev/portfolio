@@ -1,146 +1,134 @@
-import { CANVAS, TEXT, arrow, linesHeight, textLines, wrap, type Layout, type Mark, type Variant } from "./marks";
-import { atMostOneAccent, flag, optionalText, text } from "./parse";
+import { atMostOneAccent, flag, optionalText, plural, text } from "./parse";
 
-/** One box of a Flow. A `branch` hangs off the main step before it. */
-export type FlowStep = { label: string; note?: string; branch: boolean; accent: boolean };
+/**
+ * A Flow as steps down a numbered rail (spec 2026-12-19-flow-steps-design).
+ * Its MDX parts, read in order: main `Step`s, at most one fork of 2 or 3
+ * `Lane`s, and main `Step`s after it, which make the lanes join.
+ */
+export type FlowPart =
+  | { part: "Step"; props: Record<string, unknown> }
+  | { part: "Lane"; props: Record<string, unknown>; parts: FlowPart[] };
 
-export const FLOW_LIMITS = { minMain: 2, maxMain: 5, maxBranches: 3 } as const;
+/** A part's place in the draw-in: with the lanes side by side (`par`), or stacked one after another (`stack`). */
+export type DrawAt = { par: number; stack: number };
 
-export function parseFlow(title: string, raw: Record<string, unknown>[]): FlowStep[] {
+export type FlowStep = {
+  /** "1", "2", or "A1" in a lane. */
+  n: string;
+  label: string;
+  note?: string;
+  accent: boolean;
+  copies: string[];
+  fails?: string;
+  at: DrawAt;
+};
+export type FlowLane = { letter: "A" | "B" | "C"; label: string; steps: FlowStep[]; end: DrawAt };
+export type FlowData = { before: FlowStep[]; lanes: FlowLane[]; after: FlowStep[] };
+
+/**
+ * `maxWord`: no word of any Flow text may break inside itself, so none may be
+ * wider than the narrowest column, a stacked lane on a 320px phone (about
+ * 184px, 23 Plex Mono characters at 13px).
+ */
+export const FLOW_LIMITS = {
+  maxMain: 6,
+  minMainNoFork: 2,
+  minLanes: 2,
+  maxLanes: 3,
+  minLaneSteps: 1,
+  maxLaneSteps: 5,
+  minCopies: 2,
+  maxCopies: 4,
+  maxWord: 22,
+} as const;
+
+const LETTERS = ["A", "B", "C"] as const;
+
+function words(value: string | undefined, key: string, at: string): void {
+  if (!value) return;
+  const long = value.split(/\s+/).find((w) => w.length > FLOW_LIMITS.maxWord);
+  if (long) throw new Error(`${at}: "${long}" in ${key} is over ${FLOW_LIMITS.maxWord} characters, so it would break inside the word`);
+}
+
+function readStep(props: Record<string, unknown>, at: string): Omit<FlowStep, "n" | "at"> {
+  const label = text(props, "label", at);
+  const note = optionalText(props, "note", at);
+  const fails = optionalText(props, "fails", at);
+  const rawCopies = optionalText(props, "copies", at);
+  const copies = rawCopies === undefined ? [] : rawCopies.split(",").map((c) => c.trim());
+  if (rawCopies !== undefined) {
+    if (copies.some((c) => !c)) throw new Error(`${at}: copies="${rawCopies}" has an empty copy`);
+    if (copies.length < FLOW_LIMITS.minCopies || copies.length > FLOW_LIMITS.maxCopies) {
+      throw new Error(`${at}: copies takes ${FLOW_LIMITS.minCopies} to ${FLOW_LIMITS.maxCopies} names, has ${copies.length}`);
+    }
+  }
+  words(label, "label", at);
+  words(note, "note", at);
+  words(fails, "fails", at);
+  for (const c of copies) words(c, "copies", at);
+  return { label, note, accent: flag(props, "accent"), copies, fails };
+}
+
+export function parseFlow(title: string, parts: FlowPart[]): FlowData {
   const where = `Flow "${title}"`;
-  const steps = raw.map((props, i) => {
-    const at = `${where}, step ${i + 1}`;
-    return {
-      label: text(props, "label", at),
-      note: optionalText(props, "note", at),
-      branch: flag(props, "branch"),
-      accent: flag(props, "accent"),
-    };
-  });
-  const main = steps.filter((s) => !s.branch).length;
-  if (main < FLOW_LIMITS.minMain || main > FLOW_LIMITS.maxMain) {
-    throw new Error(`${where}: needs ${FLOW_LIMITS.minMain} to ${FLOW_LIMITS.maxMain} main steps, has ${main}`);
+  const firstLane = parts.findIndex((p) => p.part === "Lane");
+  const lastLane = parts.findLastIndex((p) => p.part === "Lane");
+  if (firstLane >= 0 && parts.slice(firstLane, lastLane + 1).some((p) => p.part !== "Lane")) {
+    throw new Error(`${where}: one fork per figure: its lanes go together, with no step between them`);
   }
-  if (steps[0].branch) throw new Error(`${where}: the first step cannot be a branch`);
-  let run = 0;
-  for (const step of steps) {
-    run = step.branch ? run + 1 : 0;
-    if (run > FLOW_LIMITS.maxBranches) throw new Error(`${where}: at most ${FLOW_LIMITS.maxBranches} branches per step`);
+  const forked = firstLane >= 0;
+  const beforeParts = forked ? parts.slice(0, firstLane) : parts;
+  const laneParts = forked ? (parts.slice(firstLane, lastLane + 1) as Extract<FlowPart, { part: "Lane" }>[]) : [];
+  const afterParts = forked ? parts.slice(lastLane + 1) : [];
+
+  const main = beforeParts.length + afterParts.length;
+  if (!forked && (main < FLOW_LIMITS.minMainNoFork || main > FLOW_LIMITS.maxMain)) {
+    throw new Error(`${where}: needs ${FLOW_LIMITS.minMainNoFork} to ${FLOW_LIMITS.maxMain} steps, has ${main}`);
   }
-  atMostOneAccent(steps.map((s) => s.accent), where);
-  return steps;
-}
-
-const PAD = 10;
-const GAP = 28; // between main boxes, room for the arrow (wide)
-const DROP = 24; // between rows (narrow), or from a box to its branch
-const STACK = 14; // between branch boxes
-const INDENT = 24; // narrow branches
-const SPINE = 10; // narrow: the line the main steps run down
-const LEAD_BODY = 18;
-const LEAD_NOTE = 17;
-const EDGE = 0.5; // keeps a 1px stroke inside the canvas
-
-type Group = { main: FlowStep; n: number; branches: FlowStep[] };
-
-function groups(steps: FlowStep[]): Group[] {
-  const out: Group[] = [];
-  for (const step of steps) {
-    if (step.branch) out[out.length - 1].branches.push(step);
-    else out.push({ main: step, n: out.length + 1, branches: [] });
-  }
-  return out;
-}
-
-/** A box's text, wrapped to its inner width; its height follows. */
-function content(step: FlowStep, width: number, numbered: boolean) {
-  const inner = width - PAD * 2;
-  const label = wrap(step.label, inner, TEXT.body);
-  const note = step.note ? wrap(step.note, inner, TEXT.label) : [];
-  const numberH = numbered ? TEXT.label + 6 : 0;
-  const noteH = note.length ? 6 + linesHeight(note.length, TEXT.label, LEAD_NOTE) : 0;
-  const height = PAD * 2 + numberH + linesHeight(label.length, TEXT.body, LEAD_BODY) + noteH;
-  return { label, note, height };
-}
-
-function box(
-  step: FlowStep,
-  at: { x: number; y: number; w: number; h: number; n?: number },
-  text: ReturnType<typeof content>,
-  order: number
-): Mark[] {
-  const marks: Mark[] = [{ type: "rect", x: at.x, y: at.y, w: at.w, h: at.h, fill: step.accent ? "accentBox" : "box", order }];
-  // Walks down the box as `content` measured it: number, label, note.
-  const x = at.x + PAD;
-  let top = at.y + PAD;
-  if (at.n !== undefined) {
-    const n = String(at.n).padStart(2, "0");
-    marks.push({ type: "text", x, y: top + TEXT.label * 0.8, text: n, size: TEXT.label, tone: step.accent ? "accent" : "label", anchor: "start", order });
-    top += TEXT.label + 6;
-  }
-  marks.push(...textLines(text.label, { x, y: top + TEXT.body * 0.8, size: TEXT.body, tone: "ink", order, leading: LEAD_BODY }));
-  top += linesHeight(text.label.length, TEXT.body, LEAD_BODY);
-  if (text.note.length) {
-    top += 6;
-    marks.push(...textLines(text.note, { x, y: top + TEXT.label * 0.8, size: TEXT.label, tone: "soft", order, leading: LEAD_NOTE }));
-  }
-  return marks;
-}
-
-export function layoutFlow(steps: FlowStep[], variant: Variant): Layout {
-  const { width } = CANVAS[variant];
-  const gs = groups(steps);
-  const marks: Mark[] = [];
-  let order = 0;
-
-  if (variant === "wide") {
-    const w = (width - EDGE * 2 - GAP * (gs.length - 1)) / gs.length;
-    const mains = gs.map((g) => content(g.main, w, true));
-    const h = Math.max(...mains.map((c) => c.height));
-    let bottom = EDGE + h;
-    gs.forEach((g, i) => {
-      const x = EDGE + i * (w + GAP);
-      if (i > 0) marks.push(...arrow(x - GAP + 4, EDGE + h / 2, x - 3, EDGE + h / 2, "soft", order++));
-      marks.push(...box(g.main, { x, y: EDGE, w, h, n: g.n }, mains[i], order++));
-      let y = EDGE + h;
-      for (const branch of g.branches) {
-        const c = content(branch, w, false);
-        const top = y + (y === EDGE + h ? DROP : STACK);
-        marks.push({ type: "line", x1: x + w / 2, y1: y, x2: x + w / 2, y2: top, tone: "soft", dashed: true, order: order++ });
-        marks.push(...box(branch, { x, y: top, w, h: c.height }, c, order++));
-        y = top + c.height;
-      }
-      bottom = Math.max(bottom, y);
-    });
-    return { width, height: Math.ceil(bottom + EDGE), marks };
-  }
-
-  // Narrow: one column. The main steps run down a spine on the left; branches
-  // sit indented between their step and the next, joined by a dashed elbow.
-  let y = EDGE;
-  gs.forEach((g, i) => {
-    const c = content(g.main, width - EDGE * 2, true);
-    const top = y;
-    marks.push(...box(g.main, { x: EDGE, y: top, w: width - EDGE * 2, h: c.height, n: g.n }, c, order++));
-    y = top + c.height;
-    const spineTop = y;
-    let lastMid = y;
-    for (const branch of g.branches) {
-      const bc = content(branch, width - INDENT - EDGE, false);
-      const btop = y + STACK;
-      const mid = btop + Math.min(bc.height / 2, PAD + TEXT.body);
-      marks.push({ type: "line", x1: SPINE, y1: mid, x2: INDENT, y2: mid, tone: "soft", dashed: true, order: order++ });
-      marks.push(...box(branch, { x: INDENT, y: btop, w: width - INDENT - EDGE, h: bc.height }, bc, order++));
-      y = btop + bc.height;
-      lastMid = mid;
+  if (forked) {
+    if (beforeParts.length === 0) throw new Error(`${where}: a fork needs a step before it to fork from`);
+    if (main > FLOW_LIMITS.maxMain) throw new Error(`${where}: at most ${FLOW_LIMITS.maxMain} main steps, has ${main}`);
+    if (laneParts.length < FLOW_LIMITS.minLanes || laneParts.length > FLOW_LIMITS.maxLanes) {
+      throw new Error(`${where}: a fork has 2 or 3 lanes, has ${laneParts.length}`);
     }
-    const next = i < gs.length - 1;
-    if (next) {
-      y += DROP;
-      marks.push(...arrow(SPINE, spineTop, SPINE, y - 2, "soft", order++));
-    } else if (g.branches.length) {
-      marks.push({ type: "line", x1: SPINE, y1: spineTop, x2: SPINE, y2: lastMid, tone: "soft", dashed: true, order: order++ });
+  }
+
+  const lanesRead = laneParts.map((lane, j) => {
+    const at = `${where}, lane ${LETTERS[j]}`;
+    const label = text(lane.props, "label", at);
+    words(label, "label", at);
+    if (lane.parts.some((p) => p.part === "Lane")) throw new Error(`${at}: a lane cannot fork again; split it into two figures`);
+    if (lane.parts.length < FLOW_LIMITS.minLaneSteps || lane.parts.length > FLOW_LIMITS.maxLaneSteps) {
+      throw new Error(`${at}: a lane has ${FLOW_LIMITS.minLaneSteps} to ${FLOW_LIMITS.maxLaneSteps} steps, has ${lane.parts.length}`);
     }
+    return { label, steps: lane.parts.map((p, m) => readStep(p.props, `${at} step ${m + 1}`)) };
   });
-  return { width, height: Math.ceil(y + EDGE), marks };
+
+  const k = beforeParts.length;
+  const lengths = lanesRead.map((l) => l.steps.length);
+  const longest = Math.max(0, ...lengths);
+  const total = lengths.reduce((a, b) => a + b, 0);
+  const sumBefore = (j: number) => lengths.slice(0, j).reduce((a, b) => a + b, 0);
+
+  const before = beforeParts.map((p, i) => ({ ...readStep(p.props, `${where}, step ${i + 1}`), n: String(i + 1), at: { par: i, stack: i } }));
+  const lanes: FlowLane[] = lanesRead.map((l, j) => ({
+    letter: LETTERS[j],
+    label: l.label,
+    steps: l.steps.map((s, m) => ({ ...s, n: `${LETTERS[j]}${m + 1}`, at: { par: k + m, stack: k + sumBefore(j) + m } })),
+    end: { par: k + lengths[j], stack: k + sumBefore(j + 1) },
+  }));
+  const after = afterParts.map((p, i) => ({
+    ...readStep(p.props, `${where}, step ${k + i + 1}`),
+    n: String(k + i + 1),
+    at: forked ? { par: k + longest + i, stack: k + total + i } : { par: k + i, stack: k + i },
+  }));
+
+  atMostOneAccent([...before, ...lanes.flatMap((l) => l.steps), ...after].map((s) => s.accent), where);
+  return { before, lanes, after };
+}
+
+/** The card's count: "4 steps", or "1 fork · 6 steps" counting every lane's steps. */
+export function flowCount(d: FlowData): string {
+  const n = d.before.length + d.after.length + d.lanes.reduce((a, l) => a + l.steps.length, 0);
+  return d.lanes.length ? `1 fork · ${plural(n, "step")}` : plural(n, "step");
 }

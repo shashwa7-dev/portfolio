@@ -219,9 +219,7 @@ Four pieces, none of which know what any nudge means.
 <Flow title="The four frontend pieces a nudge passes through" caption="Data only flows one way, and adding a slot means mounting one more NudgeSlot.">
   <Step label="NudgeProvider" note="one per app; polls /nudges/active and holds the list" />
   <Step label="route filter" note="does this page match its routes?" />
-  <Step label="NudgeSlot" note='name="top_banner": picks the highest priority nudge' accent />
-  <Step label="NudgeSlot" note='name="bottom_toast"' branch />
-  <Step label="NudgeSlot" note='name="floating"' branch />
+  <Step label="NudgeSlot" copies="top_banner, bottom_toast, floating" note="one per placement; each picks the highest priority nudge for its name" accent />
   <Step label="NudgeRenderer" note="draws the pattern, resolves the icon, reports view, click and dismiss" />
 </Flow>
 

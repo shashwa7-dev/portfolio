@@ -8,7 +8,7 @@ import { slugify } from "@/lib/toc";
 import { remarkCodeMeta } from "@/lib/blog/codeMeta";
 import CodeBlock from "@/components/blog/CodeBlock";
 import Figure from "@/components/blog/figures/Figure";
-import Flow, { Step } from "@/components/blog/figures/Flow";
+import Flow, { Lane, Step } from "@/components/blog/figures/Flow";
 import Sequence, { Message, Work } from "@/components/blog/figures/Sequence";
 import Grid from "@/components/blog/figures/Grid";
 import Bars, { Bar } from "@/components/blog/figures/Bars";
@@ -181,6 +181,7 @@ const components = {
   Figure,
   Flow,
   Step,
+  Lane,
   Sequence,
   Message,
   Work,
