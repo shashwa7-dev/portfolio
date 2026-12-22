@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils"
  * `ghost`, `link` and `destructive` stay flat shadcn variants. Nothing uses
  * them as a CTA today; the API keeps them.
  *
- * Sizes: `sm` 32px, `default` 36px, `lg` 40px, all at `text-sm` (13px on
- * this scale, which has no 14px step); `xl` 48px at `text-body` (16px) on
+ * Sizes: `sm` 32px, `default` 36px, `lg` 40px, all at `text-sm` (14px);
+ * `xl` 48px at `text-body` (16px) on
  * desktop, `--h-xl` on phones (44 to 52.8px), with an 11px radius set in the
  * tactile block (Say hi's two buttons).
  *

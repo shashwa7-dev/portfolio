@@ -1,7 +1,7 @@
 /**
  * A small dot-matrix icon drawn from a bitmap ("#" lit, "." unlit), in the
- * same dot language as the section glyphs (SectionLabel) and the Doto label
- * face. It reuses `.section-glyph`, so inside any `.section-head` it ripples
+ * same dot language as the section glyphs (SectionLabel).
+ * It reuses `.section-glyph`, so inside any `.section-head` it ripples
  * corner to corner on hover, exactly like a section label's glyph.
  */
 export const GLYPHS = {

@@ -125,7 +125,7 @@ Built on his own time, outside ShopOS and Dehidden. Each has a page at `/project
 
 ## Proof points (stats)
 
-The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ years of experience. The desktop timeline marks joining ShopOS in January 2026 and building Sloosh in September 2026.
+The homepage's first screen shows three of these: 1M+ users reached, 12+ products shipped and 5+ years of experience. The desktop timeline marks joining ShopOS in January 2026 and building Sloosh in September 2026. It also plays as a short, soft tune: click or tap it to start, and again to stop.
 
 - **1M+** users reached, Coinbase × Polygon NFT
 - **12+** production products shipped, across ShopOS (Sloosh, Spacelab, the ShopOS app) & Dehidden (9)

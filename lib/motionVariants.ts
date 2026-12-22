@@ -36,6 +36,8 @@ export const ease = {
    * `figure`, a different job, so it has its own name.
    */
   drawer: [0.32, 0.72, 0, 1] as const,
+  /** The homepage timeline's dots rising into the tune's wave and back (CSS only, `--ease-tune`). */
+  tune: [0.77, 0, 0.175, 1] as const,
 } as const;
 
 export const duration = {
@@ -79,6 +81,16 @@ export const duration = {
    * `--duration-ticker` on phones (the desktop strip uses `strip`).
    */
   ticker: 30,
+  /** A project card's glow brightening and its picture growing 2% on hover (CSS only, `--duration-card`). */
+  card: 0.35,
+  /**
+   * The timeline as a tune (CSS only, `--duration-tune-*`): a dot struck, a
+   * dot settling, the wave rising. They follow the music, a beat of 0.42s,
+   * so they sit outside the UI budget.
+   */
+  tuneHit: 0.14,
+  tuneRest: 0.42,
+  tuneWave: 0.7,
   /** Homepage grid: the caption/strip text swap. */
   swap: 0.16,
   /**
@@ -134,6 +146,11 @@ export const duration = {
 
 /** The matrix boot's stagger between dots, in ms (mirrors `--dot-boot-step`). */
 export const DOT_BOOT_STEP_MS = 11;
+
+/** The tune's wave, its stagger between dots, in ms (mirrors `--tune-step`). */
+export const TUNE_STEP_MS = 9;
+/** How long a timeline logo stays up when its note plays, in ms. */
+export const HOP_MS = 170;
 
 /** A stat clip starts this long after the intro, in ms (mirrors `--clip-lead`). */
 export const CLIP_LEAD_MS = 300;

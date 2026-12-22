@@ -7,10 +7,12 @@ export default function WorkPreviewVideo({
   src,
   poster,
   title,
+  buttonClassName,
 }: {
   src: string;
   poster: string;
   title: string;
+  buttonClassName: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByUser = useRef(false);
@@ -60,7 +62,6 @@ export default function WorkPreviewVideo({
     <>
       <video
         ref={videoRef}
-        className="home-work-video block aspect-video w-full rounded-lg object-cover"
         src={src}
         poster={poster}
         aria-hidden
@@ -73,11 +74,11 @@ export default function WorkPreviewVideo({
       />
       <button
         type="button"
-        className="absolute bottom-2 left-2 z-10 grid size-7 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-signal"
+        className={buttonClassName}
         aria-label={`${playing ? "Pause" : "Play"} ${title} preview`}
         onClick={togglePlayback}
       >
-        <Icon aria-hidden weight="fill" className="size-3.5" />
+        <Icon aria-hidden weight="fill" className="size-3" />
       </button>
     </>
   );

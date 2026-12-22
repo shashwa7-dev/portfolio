@@ -18,7 +18,7 @@ describe("wrap", () => {
     expect(wrap("", 100, 12)).toEqual([]);
     expect(wrap("   ", 100, 12)).toEqual([]);
   });
-  it("measures Plex Mono at 0.6em", () => {
+  it("measures DM Mono at 0.6em", () => {
     expect(textWidth("abcd", 10)).toBe(24);
   });
 });

@@ -1,4 +1,40 @@
+import { workProjectToCard, type ProjectCardData } from "./projectCards";
 import type { TSideProject } from "./projectsData";
+import { getOrganization } from "./workData";
+
+export type FeaturedWork = ProjectCardData & {
+  description: string;
+  /** Plays in place of the still, with a pause button. */
+  video?: string;
+};
+
+const coinbase = getOrganization("dehidden")!.projects.find((p) => p.slug === "coinbase-polygon-nft")!;
+
+/** The homepage's Work cards, in order: the first runs the full width, the others share a row. */
+export const featuredWork: FeaturedWork[] = [
+  {
+    href: "/work/shopos/sloosh",
+    title: "Sloosh",
+    description: "The creator app from ShopOS. It opens on real work you can recreate.",
+    thumbnail: "/projects/sloosh-preview.jpg",
+    video: "/projects/sloosh-preview.mp4",
+    tone: "haldi",
+    marks: ["/home/logos/shopos.webp", "/home/logos/sloosh.webp"],
+  },
+  {
+    ...workProjectToCard("dehidden", coinbase),
+    description: "1M+ users, and 100K+ claims on day one.",
+  },
+  {
+    href: "/work/shopos/spacelab",
+    title: "Spacelab",
+    description: "Build AI workflows with all the latest models.",
+    thumbnail: "/projects/spacelab-preview.jpg",
+    video: "/projects/spacelab-preview.mp4",
+    tone: "phiroza",
+    marks: ["/home/logos/shopos.webp"],
+  },
+];
 
 /**
  * The side projects the homepage names, in order, newest first. The full list

@@ -96,7 +96,7 @@ export default async function CardPage() {
             two lines and the fan drops beneath it rather than squeezing the
             words into three. */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <h1 className="text-foreground text-lg font-semibold">
+          <h1 className="text-foreground type-page">
             Mint your souvenir card
           </h1>
           <CardFan w={26} />

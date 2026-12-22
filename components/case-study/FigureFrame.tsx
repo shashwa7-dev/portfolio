@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export default function FigureFrame({ title, steps, now, caption, children }: { title: string; steps: string[]; now: number; caption: string; children: ReactNode }) {
   return (
     <figure>
-      <p className="work-label">{title}</p>
+      <p className="type-small text-subtle">{title}</p>
       {children}
       {/* Every line holds its place, so the page below never jumps as they change. */}
       <div aria-hidden className="mt-2 grid text-sm text-foreground">
@@ -19,7 +19,7 @@ export default function FigureFrame({ title, steps, now, caption, children }: { 
           <li key={line}>{line}</li>
         ))}
       </ol>
-      <figcaption className="mt-1 text-xs text-muted-foreground">{caption}</figcaption>
+      <figcaption className="mt-1 text-sm text-muted-foreground">{caption}</figcaption>
     </figure>
   );
 }

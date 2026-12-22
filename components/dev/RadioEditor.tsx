@@ -101,7 +101,7 @@ export default function RadioEditor() {
 
   return (
     <div>
-      <p className="font-label text-2xs uppercase tracking-label text-subtle">Dev only</p>
+      <p className="font-mono text-xs uppercase tracking-label text-subtle">Dev only</p>
       <h1 className="mt-2 text-foreground text-lg font-semibold">Vice FM editor</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         The first song is the theme and always plays first; the rest are shuffled. Changes are only written to
@@ -175,7 +175,7 @@ export default function RadioEditor() {
         {list.map((t, i) => (
           <li key={t.id} className="p-3">
             <div className="grid items-center gap-2 md:grid-cols-[2.5rem_1fr_1fr_auto]">
-              <span className="font-label text-xs text-subtle">{i === 0 ? "Theme" : i + 1}</span>
+              <span className="font-mono text-xs text-subtle">{i === 0 ? "Theme" : i + 1}</span>
               <input className={input} aria-label={`Title of song ${i + 1}`} value={t.title} onChange={(e) => update(i, { title: e.target.value })} />
               <input className={input} aria-label={`Artist of song ${i + 1}`} value={t.artist} onChange={(e) => update(i, { artist: e.target.value })} />
               <div className="flex flex-wrap gap-1.5">

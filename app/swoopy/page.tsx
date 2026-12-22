@@ -400,10 +400,10 @@ export default function SwoopyPage() {
           className="mx-auto mb-5 rounded-2xl border border-border bg-card p-2"
         />
         <Label>Free Chrome extension</Label>
-        <h1 className="mt-caption text-foreground text-lg font-semibold">
+        <h1 className="mt-caption text-foreground type-page">
           Swoopy fetches the images Chrome won&apos;t.
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
+        <p className="mx-auto mt-4 max-w-xl type-lead text-muted-foreground">
           That Instagram post. That Pinterest pin. That logo hiding in the code. If it&apos;s on your screen, right-click and Swoopy saves it, lets you export a lighter WebP, or breaks it down into colors you can use. Hover anything to see its font, or capture part of the page as a tidy image.
         </p>
         <div className="mt-after-heading flex justify-center">
@@ -445,10 +445,10 @@ export default function SwoopyPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           {scenarios.map((s) => (
             <div key={s.title} className="rounded-lg border border-border bg-card p-5">
-              <span className="inline-block rounded-sm border border-border px-2 py-0.5 font-mono text-2xs uppercase tracking-label text-subtle">
+              <span className="inline-block rounded-sm border border-border px-2 py-0.5 font-mono text-xs uppercase tracking-label text-subtle">
                 {s.tag}
               </span>
-              <h3 className="mt-3 text-base font-semibold text-foreground">{s.title}</h3>
+              <h3 className="mt-3 type-item text-foreground">{s.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
             </div>
           ))}
@@ -466,7 +466,7 @@ export default function SwoopyPage() {
             <div key={f.title} className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
               <div className={i % 2 === 1 ? "md:order-2" : undefined}>
                 <f.icon size={24} className="text-foreground" aria-hidden />
-                <h3 className="mt-3 text-foreground text-base font-medium">{f.title}</h3>
+                <h3 className="mt-3 type-item text-foreground">{f.title}</h3>
                 <p className="mt-2 text-muted-foreground">{f.body}</p>
               </div>
               <div className="flex justify-center rounded-lg border border-border bg-muted px-6 pt-6">
@@ -555,7 +555,7 @@ export default function SwoopyPage() {
           <a href="/swoopy/privacy.html" className={linkClass}>Privacy Policy</a>
           <Link href="/swoopy/changelog" className={linkClass}>Version history</Link>
         </p>
-        <h3 className="mt-10 text-sm font-medium text-foreground">Find Swoopy on</h3>
+        <h3 className="mt-10 type-item text-foreground">Find Swoopy on</h3>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {/* Third-party badges: plain <img> on purpose, they are remote SVGs. */}
           <a href="https://launchbuff.com/products/swoopy-0a6yk6" target="_blank" rel="noopener noreferrer" title="Featured on LaunchBuff">

@@ -99,7 +99,7 @@ export default function CompareFrame({
         </span>
         {children}
       </div>
-      <figcaption className="mt-2 text-xs text-muted-foreground">{caption}</figcaption>
+      <figcaption className="mt-2 text-sm text-muted-foreground">{caption}</figcaption>
     </figure>
   );
 }

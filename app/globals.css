@@ -53,6 +53,11 @@
   --input: 36 16% 89.5%;
   --ring: 35 9% 30%;
   --radius: 0.75rem;
+  /* The type roles that shrink on phones (type-* below). */
+  --fs-page: 1.75rem;
+  --fs-section: 1.3125rem;
+  --fs-number: 1.6875rem;
+  --fs-lead: 1rem;
   /* Expose the Tailwind reading scale to CSS modules. */
   --measure: theme(maxWidth.reading);
   --reading-gutter: theme(spacing.gutter);
@@ -253,14 +258,9 @@
 }
 
 @layer utilities {
-  /* The label face (Doto, a dot-matrix face) reads small, so its sizes run
-     up from the scale: text-2xs 10px to 11px, text-xs 11px to 12.1px.
-     Compound selectors, so they beat the plain size utilities. */
-  .font-label.text-2xs { font-size: 0.6875rem; }
-  .font-label.text-xs { font-size: 0.75625rem; }
   /* The section eyebrow above each homepage title (Section.tsx). */
   /* The dotted leader from a section label to its count (Section.tsx): a
-     row of round dots, echoing the dot-matrix label face. */
+     row of round dots, echoing the section glyph. */
   .section-leader {
     height: 4px;
     background-image: radial-gradient(circle, hsl(var(--border-strong)) 1.2px, transparent 1.5px);
@@ -392,6 +392,24 @@
   --duration-dock-morph: 280ms;
   --ease-dock-morph: cubic-bezier(0.77, 0, 0.175, 1);
   --duration-slow: 240ms;
+  /* A project card's glow and picture on hover. */
+  --duration-card: 350ms;
+  /* The timeline's tune (useTimelineTune.ts): a dot or logo struck, a dot
+     settling, the wave rising, its stagger per dot, and its ease in and out.
+     Mirror duration.tune*, TUNE_STEP_MS and ease.tune. */
+  --duration-tune-hit: 140ms;
+  --duration-tune-rest: 420ms;
+  --duration-tune-wave: 700ms;
+  --tune-step: 9ms;
+  --ease-tune: cubic-bezier(0.77, 0, 0.175, 1);
+  /* The project cards' six colours (ProjectCard.module.css mixes each into a
+     surface and two glows, per theme). Names from lib/projectCards.ts. */
+  --card-haldi: #e6ab2a;
+  --card-neel: #2b4a94;
+  --card-phiroza: #3f8f93;
+  --card-jamun: #5b3968;
+  --card-mehndi: #6f7d2c;
+  --card-geru: #a4552f;
   --duration-hero: 500ms;
 
   /* Decorative sweeps only, never a state change. Deliberately outside the
@@ -605,6 +623,53 @@ a {
   @apply font-medium;
 }
 
+/* The type hierarchy (spec docs/superpowers/specs/2026-12-22-type-hierarchy-design.md):
+   eight roles, one size each, across the site. A page picks a role, never a
+   size. Colour is separate: a role is never resized or reweighted to look
+   quieter. Body, small text and details are also the scale's `text-base`,
+   `text-sm` and `font-mono text-xs`, the same values. */
+@media (width >= 640px) {
+  :root {
+    --fs-page: 2.125rem;
+    --fs-section: 1.5rem;
+    --fs-number: 2.125rem;
+    --fs-lead: 1.125rem;
+  }
+}
+@utility type-page {
+  @apply font-sans font-normal tracking-tight text-balance;
+  font-size: var(--fs-page);
+  line-height: 1.12;
+}
+@utility type-section {
+  @apply font-serif font-normal;
+  font-size: var(--fs-section);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+@utility type-number {
+  @apply font-sans font-medium tracking-tight;
+  font-size: var(--fs-number);
+  line-height: 1;
+}
+@utility type-lead {
+  @apply font-sans text-lg font-normal tracking-normal;
+}
+@utility type-item {
+  @apply font-sans font-medium tracking-normal;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+@utility type-body {
+  @apply font-sans text-base font-normal tracking-normal;
+}
+@utility type-small {
+  @apply font-sans text-sm font-normal tracking-normal;
+}
+@utility type-meta {
+  @apply font-mono text-xs font-normal tabular-nums tracking-normal;
+}
+
 /* Only siblings create space. The article wrapper sets its own gap from the header. */
 .prose {
   @apply text-reading text-pretty text-foreground;
@@ -622,7 +687,7 @@ a {
   @apply mt-after-heading;
 }
 .prose > :is(h1, h2, h3, h4) {
-  @apply relative scroll-mt-20 font-sans text-reading font-semibold;
+  @apply relative scroll-mt-20;
 }
 .prose > :is(ul, ol) > li + li {
   @apply mt-1.5;
@@ -639,38 +704,11 @@ a {
   @apply mt-4;
 }
 
-@utility article-heading {
-  @apply flex items-center gap-4 text-reading font-semibold;
-  &::after {
-    content: "";
-    @apply h-px flex-1 bg-border;
-  }
-}
 .prose > h2 {
-  @apply article-heading;
+  @apply type-section;
 }
-
-/* Work pages: every org, project and case study under /work, and the side
-   projects that share their layout. Four levels, told apart by size and grey,
-   never by weight, with no rules or boxes. The layouts may differ; these do not. */
-@utility work-title {
-  @apply text-2xl font-normal tracking-tighter text-foreground sm:text-3xl;
-}
-@utility work-name {
-  @apply text-xl font-normal tracking-tight text-foreground sm:text-2xl;
-}
-@utility work-label {
-  @apply text-sm font-normal text-subtle;
-}
-@utility work-item {
-  @apply text-base font-normal text-foreground;
-}
-/* A case study's own headings, in place of the blog's ruled ones. */
-.prose.work-story > h2 {
-  @apply block text-xl font-normal tracking-tight;
-  &::after {
-    content: none;
-  }
+.prose > :is(h3, h4) {
+  @apply type-item;
 }
 
 .prose strong {
@@ -707,9 +745,6 @@ a {
    Every rule sits under `.post-prose`, which only the post page's article
    carries, so the case studies' shared `.prose` keeps its look. */
 
-/* Post type is the prose's own, the same as every work page: 14px on a
-   24px line, headings at that size in semibold, h2 with its rule (chosen
-   2026-12-19; a 17px body read bigger than the rest of the site). */
 .post-prose :not(pre) > code {
   @apply bg-elevated px-1 py-0.5 font-mono text-foreground;
   font-size: 0.875em;
@@ -719,12 +754,12 @@ a {
 
 /* Footnote markers: small mono numbers in the accent. */
 .post-prose sup a[data-footnote-ref] {
-  @apply font-mono text-2xs text-signal no-underline;
+  @apply font-mono text-xs text-signal no-underline;
 }
 
 /* Tables: mono heads, a strong rule under them, hairlines between rows, no box. */
 .post-prose th {
-  @apply font-mono text-2xs font-medium uppercase tracking-label text-muted-foreground;
+  @apply font-mono text-xs font-medium uppercase tracking-label text-muted-foreground;
 }
 .post-prose thead th {
   border-bottom-color: hsl(var(--border-strong));
@@ -802,7 +837,7 @@ a {
   --sh-property: #cf9be0;
   --sh-entity: hsl(35 6% 90%);
 }
-/* Fira Code for the code itself, blocks and inline; the heads stay Plex. */
+/* Fira Code for the code itself, blocks and inline; the heads stay DM Mono. */
 .post-prose pre code,
 .post-prose :not(pre) > code {
   font-family: var(--font-code), var(--font-mono), ui-monospace, monospace;
@@ -811,7 +846,7 @@ a {
   font-style: italic;
 }
 
-/* A fence is framed like a drawn figure and the project cards (GalleryFrame):
+/* A fence is framed like a drawn figure:
    the grey shell, with the head naming the file or language and Copy on it,
    around a white card holding the code. A program's output has no white card:
    it sits on the shell's grey, so it never reads as code. */
@@ -868,7 +903,7 @@ a {
   content: "Image " counter(image);
 }
 
-/* The drawing: Plex Mono, ink in three strengths, the one accent. */
+/* The drawing: DM Mono, ink in three strengths, the one accent. */
 .post-prose .fig-svg {
   @apply font-mono;
   width: 100%;
@@ -963,8 +998,7 @@ a {
   }
 }
 
-/* A drawn figure (DrawIn), framed like a project card (GalleryFrame): the
-   grey shell, a border-strong edge, 12px corners and 2px, then 4px, of
+/* A drawn figure (DrawIn), framed like a code fence: the grey shell, a border-strong edge, 12px corners and 2px, then 4px, of
    padding, around a white 8px card holding only the drawing; then a foot on
    the shell with the count on the left and Replay and the speed on the right.
    The controls stay hidden (not removed, so nothing shifts) until hydrated,
@@ -1049,7 +1083,7 @@ a {
   visibility: hidden;
 }
 .post-prose .np-mono {
-  @apply font-mono text-2xs tracking-label text-muted-foreground;
+  @apply font-mono text-xs tracking-label text-muted-foreground;
 }
 .post-prose .np-dot {
   width: 6px;
@@ -1618,7 +1652,7 @@ a {
   box-shadow: 0 0 0 2px hsl(var(--card));
 }
 .post-prose .np-newtag {
-  @apply inline-flex h-5 items-center gap-1.5 rounded-full bg-card px-2 text-2xs font-semibold text-foreground;
+  @apply inline-flex h-5 items-center gap-1.5 rounded-full bg-card px-2 text-xs font-semibold text-foreground;
   box-shadow: inset 0 0 0 1px hsl(var(--border-strong));
 }
 
@@ -1870,7 +1904,7 @@ a {
   column-gap: var(--flow-gap);
 }
 .post-prose .flow-dot {
-  @apply size-6 flex items-center justify-center rounded-full border border-border-strong bg-card font-mono text-2xs text-foreground;
+  @apply size-6 flex items-center justify-center rounded-full border border-border-strong bg-card font-mono text-xs text-foreground;
   position: relative;
   z-index: 1;
   align-self: start;
@@ -1917,20 +1951,20 @@ a {
   overflow-wrap: normal;
 }
 .post-prose .flow-after {
-  @apply block font-mono text-2xs text-muted-foreground;
+  @apply block font-mono text-xs text-muted-foreground;
 }
 .post-prose .flow-copies {
   @apply my-1 flex list-none flex-wrap gap-1 p-0;
 }
 .post-prose .flow-copy {
-  @apply m-0 rounded-md border border-border bg-elevated px-1.5 py-0.5 font-mono text-2xs text-foreground;
+  @apply m-0 rounded-md border border-border bg-elevated px-1.5 py-0.5 font-mono text-xs text-foreground;
 }
 .post-prose .flow-copy[data-accent] {
   border-color: var(--signal);
   color: var(--signal);
 }
 .post-prose .flow-fails {
-  @apply mb-0 mt-1.5 inline-flex items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 font-mono text-2xs;
+  @apply mb-0 mt-1.5 inline-flex items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 font-mono text-xs;
   color: hsl(var(--destructive));
   border-color: hsl(var(--destructive));
 }
@@ -1994,7 +2028,7 @@ a {
   padding-bottom: 0;
 }
 .post-prose .flow-lane-head {
-  @apply m-0 font-mono text-2xs uppercase tracking-label text-muted-foreground;
+  @apply m-0 font-mono text-xs uppercase tracking-label text-muted-foreground;
   line-height: var(--flow-dot);
   padding-left: var(--flow-col);
 }
@@ -2150,7 +2184,7 @@ a {
   @apply m-0;
 }
 .post-prose .post-media-chip {
-  @apply pointer-events-none absolute right-2 top-2 z-10 rounded-sm px-1.5 py-0.5 font-mono text-2xs text-muted-foreground;
+  @apply pointer-events-none absolute right-2 top-2 z-10 rounded-sm px-1.5 py-0.5 font-mono text-xs text-muted-foreground;
   background: hsl(var(--background) / 0.85);
 }
 
@@ -3606,7 +3640,7 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
    From 1024px each is a two-cell row on the hero's L1 (HERO.spine, held
    equal by lib/homepage/grid.test.ts): a --line hairline on top, L1 drawn
    as the label cell's right border. The label cell holds the meta row on
-   top and the Doto title at its bottom-left; the content cell is a size
+   top and the title at its bottom-left; the content cell is a size
    container, so a margin note places itself by the room it has
    (MarginNote.tsx). Below 1024px (spec "Phones", "Sections") the head
    stacks over the content: the meta row, then the title row, then the
@@ -3632,7 +3666,7 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
     min-width: 0;
     padding: var(--s-4) var(--phone-side) var(--s-6);
   }
-  /* The section's number: metadata, so mono at the meta size, not the dot face. */
+  /* The section's number: metadata, so mono at the meta size. */
   .section-no-mono {
     @apply font-mono text-meta tabular-nums text-subtle;
   }
@@ -4275,11 +4309,93 @@ body:has([data-hero] > [data-dock-away]) [data-chat-bubble]:has(> button):not(:f
     &:has(.active) .busy:not(.active) {
       background: hsl(var(--foreground) / 0.34);
     }
+    /* The timeline plays as a tune (components/home/useTimelineTune.ts).
+       `data-tune` lifts the dots along the melody, `data-near` is the dot's
+       distance from the one sounding, `data-done` a month already played.
+       A dot swells fast with its note and settles slowly, as the note does.
+       Only the wave is staggered: a late colour or scale would light up
+       behind the music. */
+    /* A sketched paper boat, its keel the hotspot, so it floats on the dots (scripts/timeline-cursor.mjs). */
+    cursor: url("/home/boat.png") 14 23, pointer;
+    cursor: image-set(url("/home/boat.png") 1x, url("/home/boat@2x.png") 2x) 14 23, pointer;
+    border-radius: 6px;
+    .marks button { cursor: inherit; }
+    .ticks i {
+      transition:
+        transform var(--duration-tune-rest) var(--ease-tune),
+        background-color var(--duration-med),
+        scale var(--duration-tune-rest) var(--ease-out);
+    }
+    &[data-tune] .segment .ticks i {
+      transform: translateY(var(--lift));
+      transition-duration: var(--duration-tune-wave), var(--duration-med), var(--duration-tune-rest);
+      transition-delay: calc(var(--dot) * var(--tune-step)), 0ms, 0ms;
+      scale: 1.1;
+    }
+    &[data-tune] .segment .ticks i[data-done] { background: hsl(var(--foreground) / 0.75); }
+    &[data-tune] .segment .ticks i[data-near="3"] { scale: 1.17; }
+    &[data-tune] .segment .ticks i[data-near="2"] { scale: 1.27; }
+    &[data-tune] .segment .ticks i[data-near="1"] { scale: 1.42; }
+    &[data-tune] .segment .ticks i[data-near="0"] {
+      background: var(--signal);
+      scale: 1.9;
+      transition-duration: var(--duration-tune-wave), var(--duration-tune-hit), var(--duration-tune-hit);
+    }
+    &[data-tune] .segment .ticks i.busy[data-near="0"] { scale: 1.6 1.4; }
+    .marks button { transition: transform var(--duration-tune-rest) var(--ease-out); }
+    .marks button[data-hop] {
+      transform: translateY(-4px) scale(1.12);
+      transition-duration: var(--duration-tune-hit);
+    }
     @media (prefers-reduced-motion: reduce) {
       .marks button :is(img, svg) {
         transition: none;
         transform: none !important;
       }
+      .marks button[data-hop] { transform: none; }
+      .ticks i,
+      &[data-tune] .segment .ticks i {
+        transform: none;
+        scale: 1 !important;
+        transition: background-color var(--duration-base);
+      }
+    }
+  }
+  .home-hero .pulse-key:focus-visible + .pulse {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 6px;
+  }
+  /* "Click to play", on the year row's free right end. Shown once a visit. */
+  .pulse-hint {
+    position: absolute;
+    top: 10px;
+    right: 0;
+    pointer-events: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    @apply text-xs;
+    transition: opacity var(--duration-swap) ease;
+    @starting-style { opacity: 0; }
+  }
+  /* One line under the dots: the launch being played. */
+  .pulse-line {
+    @apply font-mono text-sm text-muted-foreground;
+    margin-top: 8px;
+    min-height: 1.55em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    b {
+      font-weight: 400;
+      color: hsl(var(--foreground));
+    }
+    span {
+      transition: opacity var(--duration-swap) ease;
+    }
+    @starting-style {
+      span { opacity: 0; }
     }
   }
   .pulse-tip {

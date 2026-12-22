@@ -66,7 +66,7 @@ export default function ChoiceFigure({ figure, art, choose }: { figure: TFigure;
               aria-pressed={step === i}
               onClick={() => pick(i)}
               style={{ left: `${left}%`, top: `${foot}%` }}
-              className={`absolute flex min-h-8 -translate-x-1/2 -translate-y-full items-center gap-1.5 whitespace-nowrap rounded-full border bg-background py-1 pl-2.5 pr-3 font-sans text-xs text-foreground transition-[border-color,transform] duration-fast ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97] pointer-coarse:min-h-10 ${
+              className={`absolute flex min-h-8 -translate-x-1/2 -translate-y-full items-center gap-1.5 whitespace-nowrap rounded-full border bg-background py-1 pl-2.5 pr-3 font-sans text-sm text-foreground transition-[border-color,transform] duration-fast ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97] pointer-coarse:min-h-10 ${
                 step === i ? "border-signal" : "border-border-strong"
               }`}
             >
@@ -75,7 +75,7 @@ export default function ChoiceFigure({ figure, art, choose }: { figure: TFigure;
             </button>
           ))}
         </div>
-        <p aria-hidden className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <p aria-hidden className="mt-2 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
           <HandTap className="size-4" />
           {choose.hint}
         </p>

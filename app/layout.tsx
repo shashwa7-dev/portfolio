@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Doto } from "next/font/google";
+import { DM_Mono, DM_Sans, Instrument_Serif } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import "./globals.css";
 import { baseUrl } from "./sitemap";
@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 import GlobalOverlays from "@/components/GlobalOverlays";
 import UmamiAnalytics from "@/components/Umami";
 import NoScript from "@/components/NoScript";
-import { cardHand, cardSticker, cardMono } from "@/lib/card/fonts";
+import { cardHand, cardSticker } from "@/lib/card/fonts";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 
@@ -25,25 +25,21 @@ const dmSans = DM_Sans({
   variable: "--font-sans",
 });
 
-/**
- * The label face: the small uppercase lines (role, local time, tags, dates,
- * eyebrows). A dot-matrix face, variable so `font-label` can pin a weight
- * heavy enough for the dots to read at 10px. Code and key caps stay on the
- * mono face.
- */
-const doto = Doto({
+/** Metadata, labels and code: dates, counts, the clock, captions. */
+const dmMono = DM_Mono({
   subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
-  variable: "--font-label",
+  variable: "--font-mono",
 });
 
-/**
- * The mono face is declared once, in lib/card/fonts.ts, and reused here as
- * cardMono so the visitor-card canvas and the rest of the site share a
- * single self-hosted IBM Plex Mono rather than shipping it twice. See that
- * file for the full reasoning.
- */
-const plexMono = cardMono;
+/** The display face: section titles, stat numbers, timeline years and the footer's Site links. */
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-serif",
+});
 
 const homeImage = ogUrl({ title: "Shashwat Tripathi", subtitle: ROLE, type: "home" });
 const socialTitle = "Shashwat Tripathi · Frontend / Design Engineer";
@@ -130,7 +126,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`bg-background text-foreground border-border ${dmSans.variable} ${doto.variable} ${plexMono.variable} ${cardHand.variable} ${cardSticker.variable} font-sans`}
+        className={`bg-background text-foreground border-border ${dmSans.variable} ${dmMono.variable} ${instrumentSerif.variable} ${cardHand.variable} ${cardSticker.variable} font-sans`}
       >
         <NoScript />
         <MotionConfig reducedMotion="user">

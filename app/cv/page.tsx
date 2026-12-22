@@ -8,7 +8,7 @@ import Container from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { baseUrl } from "@/app/sitemap";
 import { ogUrl } from "@/lib/seo";
-import { parseCv, inlineHtml, displayName, dotSeparated, headerFacts, type CvBlock } from "@/lib/cv";
+import { parseCv, inlineHtml, displayName, sentenceCase, dotSeparated, headerFacts, type CvBlock } from "@/lib/cv";
 
 const PDF = "/shashwat-tripathi-cv.pdf";
 
@@ -65,12 +65,12 @@ export default function CvPage() {
             rather than floating above the document. */}
         <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
           <div className="space-y-3">
-            <h1 className="text-lg font-semibold">CV</h1>
+            <h1 className="type-page">CV</h1>
             <p className="max-w-[52ch] text-muted-foreground">
               Five years of frontend for AI and Web3 products, from ShopOS back to
               Dehidden. Read it here, or take the one-page PDF.
             </p>
-            <p className="font-label text-xs text-subtle">One page · PDF · {pdfKb} KB</p>
+            <p className="font-mono text-xs text-subtle">One page · PDF · {pdfKb} KB</p>
           </div>
           <Button asChild size="sm" className="self-start sm:self-auto">
             <a href={PDF} download>
@@ -98,11 +98,11 @@ export default function CvPage() {
           <header className="flex items-start justify-between gap-4 sm:gap-6">
             <div className="min-w-0">
               {/* An h2: the page's h1 is "CV" in the header above. */}
-              <h2 className="text-foreground font-dot text-base font-semibold">
+              <h2 className="text-foreground type-section">
                 {displayName(cv.name)}
               </h2>
               <Facts line={cv.title} className="mt-1 text-sm text-muted-foreground md:text-base" />
-              <div className="mt-3 space-y-1 font-label text-xs leading-relaxed text-subtle [&_a]:transition-colors [&_a]:duration-fast [&_a]:ease-out [&_a]:hover:text-foreground">
+              <div className="mt-3 space-y-1 font-mono text-xs leading-relaxed text-subtle [&_a]:transition-colors [&_a]:duration-fast [&_a]:ease-out [&_a]:hover:text-foreground">
                 {cv.contact.map((line) => (
                   <Facts key={line} line={line} />
                 ))}
@@ -173,18 +173,18 @@ function Block({ block }: { block: CvBlock }) {
       return (
         // The site's section label row (glyph, dot label, dotted leader,
         // number), so the CV's heads match the homepage's.
-        <SectionLabel label={block.text} className="cv-section mt-article mb-after-heading" />
+        <SectionLabel label={sentenceCase(block.text)} className="cv-section mt-article mb-after-heading" />
       );
     case "role":
       return (
         // Title left, dates right from `sm` up, so the eye can run down the
         // right edge for the timeline. Stacked on a phone.
         <div className="mt-7 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
-          <h3 className="text-base font-semibold tracking-tight text-foreground">
+          <h3 className="type-item text-foreground">
             {block.title}
           </h3>
           <p
-            className="mt-1 shrink-0 font-label text-xs text-subtle sm:mt-0 [&_a]:underline [&_a]:decoration-border-strong [&_a]:underline-offset-4"
+            className="mt-1 shrink-0 font-mono text-xs text-subtle sm:mt-0 [&_a]:underline [&_a]:decoration-border-strong [&_a]:underline-offset-4"
             dangerouslySetInnerHTML={{ __html: inlineHtml(dotSeparated(block.meta)) }}
           />
         </div>
@@ -236,7 +236,7 @@ function Block({ block }: { block: CvBlock }) {
       );
     case "stack":
       return (
-        <p className="mt-3 font-label text-xs text-subtle">{block.text}</p>
+        <p className="mt-3 font-mono text-xs text-subtle">{block.text}</p>
       );
   }
 }

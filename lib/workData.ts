@@ -1,9 +1,12 @@
 import { StackName } from "@/components/common/StackIcon";
+import type { CardTone } from "@/lib/projectCards";
 import type { TPeriod } from "@/lib/tenure";
 
 export type TProject = {
   id: string;
   slug: string;
+  /** The colour of its card (`CARD_TONES`). Give neighbours in a grid different ones. */
+  tone: CardTone;
   title: string;
   partners?: string[];
   shortTitle?: string;
@@ -135,6 +138,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x1",
         slug: "playai-hub",
+        tone: "phiroza",
         title: "PlayAI Hub",
         shortTitle: "PlayAI Hub",
         featured: true,
@@ -168,6 +172,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x2",
         slug: "madrims",
+        tone: "haldi",
         title: "MadRims by PlayAI",
         shortTitle: "MadRims",
         description:
@@ -198,6 +203,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x4",
         slug: "coinbase-polygon-nft",
+        tone: "neel",
         partners: ["Coinbase", "Polygon"],
         title: "Coinbase × Polygon NFT",
         shortTitle: "CB × Polygon NFT",
@@ -225,6 +231,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0xPolygonCopilot",
         slug: "polygon-copilot",
+        tone: "jamun",
         partners: ["Polygon"],
         title: "Polygon Copilot",
         shortTitle: "Polygon Copilot",
@@ -256,6 +263,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0xNFTWrapped",
         slug: "nft-wrapped",
+        tone: "phiroza",
         title: "NFT Wrapped 2022",
         shortTitle: "NFT Wrapped",
         metric: "250+ wraps in 24h",
@@ -281,6 +289,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x6",
         slug: "playai-network",
+        tone: "geru",
         title: "PlayAI.network",
         shortTitle: "PlayAI Landing",
         description:
@@ -304,6 +313,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x3",
         slug: "agent-experience",
+        tone: "mehndi",
         title: "Agent Experience",
         shortTitle: "0xRogueAgent",
         description:
@@ -334,6 +344,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0x5",
         slug: "node-explorer",
+        tone: "neel",
         title: "Node Explorer",
         shortTitle: "Node Explorer",
         description:
@@ -356,6 +367,7 @@ export const organizations: TOrganization[] = [
       {
         id: "0xDehiddenQuest",
         slug: "dehidden-quest",
+        tone: "jamun",
         title: "Dehidden Quest × Web3Conf",
         shortTitle: "Web3Conf Quest",
         metric: "2,000+ attendees",

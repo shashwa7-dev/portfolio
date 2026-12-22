@@ -203,7 +203,7 @@
   mix-blend-mode: soft-light;
   background: linear-gradient(100deg, #ffffff00 30%, #ffffffa0 48%, #ffffff00 62%);
 }
-/* The name in the dot face (the site's label face, as `font-label`), reading
+/* The name in the site's mono, reading
    up the strip, centred below the clip's slot. */
 .name {
   position: absolute;
@@ -211,8 +211,7 @@
   top: calc(50% + 12px);
   transform: translate(-50%, -50%) rotate(-90deg);
   white-space: nowrap;
-  font-family: var(--font-label), ui-monospace, monospace;
-  font-variation-settings: "wght" 900, "ROND" 100;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 46px;
   line-height: 1;
   letter-spacing: 0.02em;

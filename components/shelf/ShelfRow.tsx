@@ -8,7 +8,7 @@ export const SHELF_ROW = "flex min-h-15 items-center gap-4 py-2";
 export function ShelfText({ name, sub }: { name: string; sub: string }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="block truncate text-foreground decoration-border-strong underline-offset-4 group-hover/row:underline">{name}</span>
+      <span className="type-item block truncate text-foreground decoration-border-strong underline-offset-4 group-hover/row:underline">{name}</span>
       <span className="block truncate text-sm text-muted-foreground">{sub}</span>
     </span>
   );
@@ -62,7 +62,7 @@ export function ShelfSection({ title, link, children }: { title: string; link?: 
   return (
     <section className="mt-article">
       <div className="mb-after-heading flex items-baseline justify-between gap-3">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="type-section">{title}</h2>
         {link}
       </div>
       {children}

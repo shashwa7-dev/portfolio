@@ -1,6 +1,8 @@
 # Handoff
 
-**Blog kit (current work, branch `feat/blog-kit`):** see `docs/blog-kit-handoff.md`. Everything below is older history.
+**Homepage cards, fonts and playable timeline (current work, built on `feat/home-cards`, awaiting his review):** see `docs/homepage-cards-handoff.md`.
+
+**Blog kit (merged in #103):** see `docs/blog-kit-handoff.md`. Everything below is older history.
 
 Updated 2026-12-13 (tenth session: the intro plan finished, then a design session for timeline logos and a torn wordmark). Read "Next: timeline logos and the torn wordmark" first, then "Now (tenth session)"; the sections below them are history.
 

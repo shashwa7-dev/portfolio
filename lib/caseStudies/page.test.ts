@@ -15,7 +15,7 @@ describe("a case study page", () => {
   it("runs title, meta line, summary, story, next link", () => {
     const order = [
       "<h1", "ShopOS app", "Aug 2026", "Product and system design", "end to end", "Back to ShopOS",
-      "Enterprise customers with several brands wanted to pay once.", 'class="prose work-story"', "Next case study",
+      "Enterprise customers with several brands wanted to pay once.", 'class="prose"', "Next case study",
     ].map((s) => html.indexOf(s));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));

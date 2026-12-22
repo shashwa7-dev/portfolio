@@ -10,12 +10,11 @@ import { Caveat, Alegreya_Sans_SC, IBM_Plex_Mono } from "next/font/google";
  * ctx.font and never strip or add quotes: mangling the quoting invalidates
  * the whole shorthand and silently keeps the previous font.
  *
- * cardMono reuses the site's IBM Plex Mono declaration rather than calling
- * next/font/google a second time with identical config. next/font treats
- * each call site as a distinct font load, so a second identical call would
- * have self-hosted the same weights again under a second family name: the
- * same font shipped twice. app/layout.tsx imports cardMono from here for its
- * --font-mono variable instead of declaring its own IBM_Plex_Mono instance.
+ * cardMono is the card's own: the site's mono is DM Mono (app/layout.tsx),
+ * and the card keeps IBM Plex Mono so an issued card never changes face.
+ * Nothing in the page's DOM is set in it, so it is not preloaded, and the
+ * browser would never fetch it for a canvas that draws once: wait for
+ * `loadCardFonts` before drawing.
  */
 export const cardHand = Caveat({
   subsets: ["latin"],
@@ -35,7 +34,8 @@ export const cardSticker = Alegreya_Sans_SC({
 export const cardMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-mono",
+  variable: "--font-card-mono",
+  preload: false,
   display: "swap",
 });
 
@@ -44,3 +44,10 @@ export const CARD_FONTS = {
   sticker: cardSticker.style.fontFamily,
   mono: cardMono.style.fontFamily,
 };
+
+/** Fetches every face the card draws with. A face that fails still resolves: the card draws in its fallback. */
+export async function loadCardFonts(): Promise<void> {
+  if (!document.fonts) return;
+  const faces = [`600 16px ${CARD_FONTS.hand}`, `italic 900 16px ${CARD_FONTS.sticker}`, `400 16px ${CARD_FONTS.mono}`, `500 16px ${CARD_FONTS.mono}`];
+  await Promise.allSettled(faces.map((face) => document.fonts.load(face)));
+}

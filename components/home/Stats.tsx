@@ -33,7 +33,7 @@ export default function Stats({
       >
         {!inline && <StatClip index={index} />}
         <div className="metric">
-          <span className="value font-dot">{stat.n}</span>
+          <span className="value type-number">{stat.n}</span>
           <span className="legend">
             {inline ? (
               <>

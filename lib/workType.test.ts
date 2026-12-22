@@ -15,22 +15,21 @@ import { sideProjectToCard, workProjectToCard } from "./projectCards";
 import { sideProjects } from "./projectsData";
 import { getOrganization, organizations } from "./workData";
 
-/** Every work page shares one set of type styles ("Work pages" in app/globals.css). */
+/** Every work page shares one set of type styles (the type-* roles in app/globals.css). */
 const classOf = (html: string, tag: string) =>
   [...html.matchAll(new RegExp(`<${tag}\\b[^>]*class="([^"]*)"`, "g"))].map((m) => m[1].split(" "));
 
 describe.each(organizations.map((o) => [o.slug] as const))("/work/%s", (slug) => {
-  it("uses the shared title, name and label, with no ruled or bold heading", async () => {
+  it("uses the shared type roles, with no bold heading", async () => {
     const html = renderToStaticMarkup(
       createElement(TooltipProvider, null, await OrgPage({ params: Promise.resolve({ org: slug }) })),
     );
     expect(classOf(html, "h1")).toHaveLength(1);
-    expect(classOf(html, "h1")[0]).toContain("work-title");
+    expect(classOf(html, "h1")[0]).toContain("type-page");
     const h2 = classOf(html, "h2");
     expect(h2.length).toBeGreaterThan(0);
-    for (const c of h2) expect(c.includes("work-name") || c.includes("work-label"), c.join(" ")).toBe(true);
-    for (const c of classOf(html, "h3")) expect(c.includes("work-label") || c.includes("work-item"), c.join(" ")).toBe(true);
-    expect(html).not.toContain("article-heading");
+    for (const c of h2) expect(c.includes("type-section") || c.includes("type-small"), c.join(" ")).toBe(true);
+    for (const c of classOf(html, "h3")) expect(c.includes("type-small") || c.includes("type-item"), c.join(" ")).toBe(true);
     expect(html).not.toMatch(/<(h[1-4]|dt)\b[^>]*font-semibold/);
   });
 });
@@ -46,18 +45,18 @@ it("gives a project page the same title and labels", () => {
       stack: [],
     }),
   );
-  expect(classOf(html, "h1")[0]).toContain("work-title");
+  expect(classOf(html, "h1")[0]).toContain("type-page");
   expect(classOf(html, "h2")).toHaveLength(2);
-  for (const c of classOf(html, "h2")) expect(c).toContain("work-label");
+  for (const c of classOf(html, "h2")) expect(c).toContain("type-section");
 });
 
-it("gives a case study the same title, and light headings in its story", () => {
+it("gives a case study the same title, and the prose headings in its story", () => {
   const study = caseStudies[0];
   const html = renderToStaticMarkup(
     createElement(StudyPage, { study, orgName: "ShopOS", productName: "Sloosh", next: nextCaseStudy(study) }),
   );
-  expect(classOf(html, "h1")[0]).toContain("work-title");
-  expect(html).toContain('class="prose work-story"');
+  expect(classOf(html, "h1")[0]).toContain("type-page");
+  expect(html).toContain('class="prose"');
 });
 
 describe("an org with projects", () => {
@@ -73,7 +72,6 @@ describe("an org with projects", () => {
     const card = renderToStaticMarkup(
       createElement(ProjectCard, {
         ...workProjectToCard("dehidden", projects[0]),
-        wide: true,
         sizes: "(max-width: 639px) 46vw, 204px",
       }),
     );
@@ -106,5 +104,5 @@ it("shows /projects as a grid of that same card", () => {
     const card = { ...sideProjectToCard(p), sizes: "(max-width: 639px) 46vw, 204px" };
     expect(html).toContain(renderToStaticMarkup(createElement(ProjectCard, card)));
   }
-  expect(classOf(html, "h1")[0]).toContain("work-title");
+  expect(classOf(html, "h1")[0]).toContain("type-page");
 });

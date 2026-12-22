@@ -3,7 +3,7 @@ import SectionLabel from "./SectionLabel";
 
 type Props = {
   id?: string;
-  /** The label above the title, e.g. "Work": a dot-matrix glyph, the label in the dot face, then a dotted leader. */
+  /** The label above the title, e.g. "Work": a dot-matrix glyph, the label in the section title style, then a dotted leader. */
   label?: string;
   title?: string;
   /** Right-aligned beside the label, e.g. a "View all" link. */
@@ -28,7 +28,7 @@ export default function Section({ id, label, title, action, width = "reading", c
         ) : (
           action && <div className="mb-2 flex justify-end">{action}</div>
         )}
-        {title && <h2 className="mb-after-heading text-lg font-semibold text-foreground">{title}</h2>}
+        {title && <h2 className="mb-after-heading type-section text-foreground">{title}</h2>}
         {children}
       </Container>
     </section>

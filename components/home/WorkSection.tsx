@@ -1,62 +1,21 @@
-import GalleryFrame from "@/components/common/GalleryFrame";
 import Image from "next/image";
-import Link from "next/link";
 import HomeSection from "@/components/home/HomeSection";
 import RowLink from "@/components/home/RowLink";
-import WorkPreviewVideo from "@/components/home/WorkPreviewVideo";
 import ProjectCard from "@/components/project/ProjectCard";
-import { workProjectToCard } from "@/lib/projectCards";
+import { featuredWork } from "@/lib/home";
 import { formatPeriod } from "@/lib/tenure";
-import { getOrganization, organizations } from "@/lib/workData";
+import { organizations } from "@/lib/workData";
 
-export default function WorkSection({ layout }: { layout?: "gallery" | "original" } = {}) {
-  const gallery = layout === "gallery";
-  const coinbase = layout
-    ? getOrganization("dehidden")?.projects.find(({ slug }) => slug === "coinbase-polygon-nft")
-    : undefined;
-
+export default function WorkSection({ layout }: { layout?: "gallery" } = {}) {
   return (
     <HomeSection id="experience" title="Work" count={`${organizations.length} roles`}>
-      {layout && (
-        <ul
-          className={gallery ? "mb-heading grid grid-cols-2 gap-3.5 text-base" : "home-work-previews"}
-          aria-label="Selected case studies"
-        >
-          <li className="relative">
-            <GalleryFrame enabled={gallery} slug="sloosh" title="Sloosh">
-              <WorkPreviewVideo
-                src="/projects/sloosh-preview.mp4"
-                poster="/projects/sloosh-preview.jpg"
-                title="Sloosh"
-              />
-            </GalleryFrame>
-            <Link href="/work/shopos#sloosh" className="home-link after:absolute after:inset-0">
-              <span className="home-link-label">Sloosh</span>
-            </Link>
-          </li>
-          {coinbase && (
-            <li>
-              {gallery ? (
-                <ProjectCard
-                  {...workProjectToCard("dehidden", coinbase)}
-                  wide
-                  sizes="(max-width: 704px) 46vw, 310px"
-                />
-              ) : (
-                <Link href={`/work/dehidden/${coinbase.slug}`} className="home-link block">
-                  <Image
-                    src={coinbase.thumbnail}
-                    alt=""
-                    width={640}
-                    height={400}
-                    sizes="(max-width: 520px) 72vw, 320px"
-                    className="aspect-video w-full rounded-lg object-cover"
-                  />
-                  <span className="home-link-label">{coinbase.shortTitle ?? coinbase.title}</span>
-                </Link>
-              )}
+      {layout === "gallery" && (
+        <ul className="mb-10 grid grid-cols-2 gap-2 min-[521px]:gap-3.5" aria-label="Selected case studies">
+          {featuredWork.map((work, i) => (
+            <li key={work.href} className={i === 0 ? "col-span-2" : undefined}>
+              <ProjectCard {...work} size={i === 0 ? "wide" : "half"} sizes="(max-width: 704px) 46vw, 310px" />
             </li>
-          )}
+          ))}
         </ul>
       )}
       <ul>

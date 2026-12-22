@@ -17,7 +17,7 @@ export const coinbaseSections: CaseStudySection[] = [
             className="w-full rounded-lg"
           />
         </a>
-        <figcaption className="text-center text-xs text-muted-foreground">
+        <figcaption className="text-center text-sm text-muted-foreground">
           Both paths lead back to the same verification step.
         </figcaption>
       </figure>
@@ -36,7 +36,7 @@ export const coinbaseSections: CaseStudySection[] = [
     heading: "Campaign results",
     body: "Coinbase reported more than 100,000 claims in one day. By the end of the campaign, 1,205,744 wallets had connected and 1,202,555 NFTs had been minted.",
     detail: (
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         Flow diagram, screens and{" "}
         <a className="underline underline-offset-4" href="/projects/coinbase-polygon/metrics.webp" target="_blank" rel="noopener noreferrer">
           campaign figures
@@ -65,7 +65,7 @@ export const coinbaseSections: CaseStudySection[] = [
             className="h-auto w-full rounded-md shadow-sm ring-1 ring-black/10"
           />
         </a>
-        <figcaption className="text-center text-xs text-muted-foreground">
+        <figcaption className="text-center text-sm text-muted-foreground">
           Jim Migdal, Head of Business Development at Coinbase
         </figcaption>
       </figure>

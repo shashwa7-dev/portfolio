@@ -434,10 +434,10 @@ const S7Bot = () => {
                   <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
                 </div>
                 <div>
-                  <h3 className="text-base leading-tight text-foreground">
+                  <h3 className="type-item text-foreground">
                     Truffy
                   </h3>
-                  <p className="font-label text-2xs uppercase tracking-label text-subtle">
+                  <p className="font-mono text-xs uppercase tracking-label text-subtle">
                     Gemini 2.5 Flash
                   </p>
                 </div>
@@ -618,7 +618,7 @@ const S7Bot = () => {
                   // Not `disabled`: that would drop focus mid-reply. sendMessage guards the submit.
                   readOnly={isStreaming}
                   aria-disabled={isStreaming || undefined}
-                  className="flex-1 px-3 py-2 rounded-lg border border-border bg-transparent text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+                  className="flex-1 px-3 py-2 rounded-lg border border-border bg-transparent text-lg sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
                 />
                 <Button
                   type="submit"

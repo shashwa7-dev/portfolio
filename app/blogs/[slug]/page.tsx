@@ -108,7 +108,7 @@ export default async function Blog(props: any) {
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLd(post)) }}
         />
-        <h1 className="work-title text-balance">{post.metadata.title}</h1>
+        <h1 className="type-page">{post.metadata.title}</h1>
         <div className="mt-2 flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground">
           <span>{formatDate(post.metadata.publishedAt)}</span>
           <span aria-hidden className="text-border-strong">
@@ -149,7 +149,7 @@ export default async function Blog(props: any) {
                 href={`/blogs/${newer.slug}`}
                 className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 transition-colors duration-base ease-out hover:border-border-strong"
               >
-                <span className="flex items-center gap-1.5 font-sans text-xs text-subtle">
+                <span className="flex items-center gap-1.5 font-sans text-sm text-subtle">
                   <ArrowLeft className="h-3 w-3" /> Newer
                 </span>
                 <span className="text-sm text-foreground">
@@ -165,7 +165,7 @@ export default async function Blog(props: any) {
                 href={`/blogs/${older.slug}`}
                 className="group flex flex-col gap-1 rounded-lg border border-border bg-card p-3.5 text-right transition-colors duration-base ease-out hover:border-border-strong sm:col-start-2"
               >
-                <span className="flex items-center justify-end gap-1.5 font-sans text-xs text-subtle">
+                <span className="flex items-center justify-end gap-1.5 font-sans text-sm text-subtle">
                   Older <ArrowRight className="h-3 w-3" />
                 </span>
                 <span className="text-sm text-foreground">

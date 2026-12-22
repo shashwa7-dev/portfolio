@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import config from "../../tailwind.config";
-import { CLIP_GAP_MS, CLIP_LEAD_MS, COPY_HOLD_MS, DOT_BOOT_STEP_MS, duration, ease } from "../motionVariants";
+import { CLIP_GAP_MS, CLIP_LEAD_MS, COPY_HOLD_MS, DOT_BOOT_STEP_MS, TUNE_STEP_MS, duration, ease } from "../motionVariants";
 
 const css = readFileSync("app/globals.css", "utf8");
 
@@ -98,6 +98,12 @@ describe("homepage grid tokens", () => {
     expect(CLIP_GAP_MS).toBe(260);
     expect(rootVar("--clip-gap")).toBe("260ms");
     expect(COPY_HOLD_MS).toBe(1600);
+    expect(rootVar("--duration-card")).toBe(`${duration.card * 1000}ms`);
+    expect(rootVar("--duration-tune-hit")).toBe(`${duration.tuneHit * 1000}ms`);
+    expect(rootVar("--duration-tune-rest")).toBe(`${duration.tuneRest * 1000}ms`);
+    expect(rootVar("--duration-tune-wave")).toBe(`${duration.tuneWave * 1000}ms`);
+    expect(rootVar("--tune-step")).toBe(`${TUNE_STEP_MS}ms`);
+    expect(rootVar("--ease-tune")).toBe(`cubic-bezier(${ease.tune.join(", ")})`);
     // The phone strip's loop: 30s a run holds its drift near 21px/s since the strip was halved (see motionVariants.ts).
     expect(duration.ticker).toBe(30);
     expect(rootVar("--duration-ticker")).toBe("30s");
@@ -113,10 +119,9 @@ describe("homepage grid tokens", () => {
     expect(rootVar("--fs-meta")).toBe("clamp(9.5px, 2.821vw, 12.1px)");
   });
 
-  it("wires the dot face and the colour keys", () => {
+  it("wires the display face and the colour keys", () => {
     const ext = config.theme!.extend as Record<string, Record<string, unknown>>;
-    expect(JSON.stringify(ext.fontFamily.dot)).toContain("var(--font-label)");
-    expect(JSON.stringify(ext.fontFamily.dot)).toContain('\\"wght\\" 900');
+    expect(JSON.stringify(ext.fontFamily.serif)).toContain("var(--font-serif)");
     expect(JSON.stringify(ext.colors.signal)).toContain("--signal");
     expect(JSON.stringify(ext.colors.line)).toContain("--line");
   });
@@ -150,9 +155,9 @@ describe("the LED strip and the readable year glyphs", () => {
     expect(v(theme, "--strip-led-off")).toMatch(/^hsl\(/);
   });
 
-  it("sets the words in the dot face, uppercase, over a gradient dot grid", () => {
+  it("sets the words in mono, uppercase, over a gradient dot grid", () => {
     const set = stripBlock.match(/\.strip-set\s*\{[^}]*text-transform[^}]*\}/)?.[0] ?? "";
-    expect(readFileSync("components/home/Strip.tsx", "utf8")).toMatch(/className="strip-set font-dot"/);
+    expect(readFileSync("components/home/Strip.tsx", "utf8")).toMatch(/className="strip-set font-mono font-medium"/);
     expect(set).toMatch(/text-transform:\s*uppercase/);
     expect(set).toMatch(/letter-spacing:\s*0\.02em/);
     expect(stripBlock).toMatch(/\.strip\s*\{[^}]*radial-gradient\(/);

@@ -50,7 +50,10 @@ echo ""
 echo "Typography"
 count C01 "no arbitrary text-[Npx]"      0 grep -rEoh "text-\[[0-9.]+px\]" --include=*.tsx app components
 count C02 "no arbitrary tracking-[Nem]"  0 grep -rEoh "tracking-\[[0-9.]+em\]|tracking-(wide|wider|widest)\b" --include=*.tsx app components
-count C03 "no font-serif"                0 grep -rEoh "font-serif" --include=*.tsx --include=*.ts app components lib
+# Instrument Serif is the section titles' face and nothing else (Shashwat,
+# 2026-12-22): it reaches the page through `type-section` in app/globals.css.
+# So no component asks for it, and the old mixed heading styles stay gone.
+count C03 "font-serif only through type-section" 0 grep -rEoh "[\" ]font-serif|work-(title|name|label|item)|article-heading" --include=*.tsx --include=*.ts app components
 count C04 "no Inter/Fraunces/JetBrains"  0 grep -rEoh "Fraunces|font-inter|JetBrains_Mono" --include=*.ts --include=*.tsx app lib tailwind.config.ts
 
 echo ""

@@ -134,7 +134,7 @@ export default function Offcod8Page() {
           {/* The greeting is the h1, and the letter says it again at the foot.
               That bookend is the writer's own move and the reason the heading
               is a sentence rather than a title. */}
-          <h1 className="text-foreground text-lg font-semibold">
+          <h1 className="text-foreground type-page">
             Thanks for dropping by.
           </h1>
 
@@ -163,7 +163,7 @@ export default function Offcod8Page() {
               sections below. They take the largest size on the page after the
               greeting, above even a section heading, because they are the
               sentences the paragraphs around them exist to arrive at. */}
-          <p className="py-2 text-lg font-medium text-foreground">
+          <p className="py-2 type-lead text-foreground">
             What am I actually doing with my life?
           </p>
 
@@ -184,7 +184,7 @@ export default function Offcod8Page() {
           <p>We&apos;re not supposed to know everything, all the time.</p>
 
           <section className="mt-article space-y-paragraph">
-            <h2 className="article-heading text-foreground">
+            <h2 className="type-section text-foreground">
               Before software, there was music.
             </h2>
 
@@ -246,7 +246,7 @@ export default function Offcod8Page() {
             {/* The sentence the section exists to arrive at, so it takes the
                 page's pivot size rather than the `<strong>` the draft put on
                 it. At this size the bold would be doing the same job twice. */}
-            <p className="py-2 text-lg font-medium text-foreground">
+            <p className="py-2 type-lead text-foreground">
               It was being around people who cared deeply about something.
             </p>
 
@@ -285,7 +285,7 @@ export default function Offcod8Page() {
           </section>
 
           <section className="mt-article space-y-paragraph">
-            <h2 className="article-heading text-foreground">
+            <h2 className="type-section text-foreground">
               Then came tech.
             </h2>
 
@@ -331,7 +331,7 @@ export default function Offcod8Page() {
           </section>
 
           <section className="mt-article space-y-paragraph">
-            <h2 className="article-heading text-foreground">
+            <h2 className="type-section text-foreground">
               But lately, I&apos;ve been thinking again.
             </h2>
 
@@ -390,7 +390,7 @@ export default function Offcod8Page() {
           </section>
 
           <section className="mt-article space-y-paragraph">
-            <h2 className="article-heading text-foreground">
+            <h2 className="type-section text-foreground">
               And maybe that&apos;s what life is.
             </h2>
 
@@ -422,7 +422,7 @@ export default function Offcod8Page() {
 
             <p>Maybe those aren&apos;t just things happening along the way.</p>
 
-            <p className="py-2 text-lg font-medium text-foreground">
+            <p className="py-2 type-lead text-foreground">
               Maybe they are the way.
             </p>
 
@@ -457,7 +457,7 @@ export default function Offcod8Page() {
               difficult life becomes,
             </p>
 
-            <p className="py-2 text-lg font-medium text-foreground">
+            <p className="py-2 type-lead text-foreground">
               I&apos;m going to rise.
             </p>
 
@@ -473,7 +473,7 @@ export default function Offcod8Page() {
           <section className="mt-article space-y-paragraph">
             {/* The draft ended this heading on an em dash. A comma carries the
                 same lean into the line under it. */}
-            <h2 className="article-heading text-foreground">
+            <h2 className="type-section text-foreground">
               And for everything that has brought me here,
             </h2>
 
@@ -549,7 +549,7 @@ export default function Offcod8Page() {
                 rather than following a sentence. Sized in `em` for the same
                 reason the line is sized in two steps, so it grows with the
                 type at `md` without a second class to keep in sync. */}
-            <p className="py-2 text-lg font-medium text-foreground">
+            <p className="py-2 type-lead text-foreground">
               I&apos;m excited to find out.{" "}
               <Smiley
                 aria-hidden="true"

@@ -101,10 +101,8 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-sans)", ...SANS],
         mono: ["var(--font-mono)", ...MONO],
-        // Labels: dot-matrix Doto, pinned heavy so the dots read at 10px. Code stays mono.
-        label: [["var(--font-label)", ...MONO].join(", "), { fontVariationSettings: '"wght" 900, "ROND" 100' }],
-        // Homepage grid: Doto 900 for stat numerals and section titles, no ROND.
-        dot: [["var(--font-label)", ...MONO].join(", "), { fontVariationSettings: '"wght" 900' }],
+        // Display: section titles, stat numbers, timeline years, the footer's Site links (verify check C03 counts its uses).
+        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
       },
       // Shared by the Reading homepage, content routes and MDX.
       maxWidth: { reading: "704px" },
@@ -121,12 +119,12 @@ const config: Config = {
         "after-heading": "0.75rem",
       },
       fontSize: {
-        reading: ['0.875rem', { lineHeight: '1.5rem' }],
+        reading: ['0.9375rem', { lineHeight: '1.6' }], // 15px, body
         '2xs': ['0.625rem',  { lineHeight: '1.4' }],   // 10px, mono labels
         xs:    ['0.75rem', { lineHeight: '1.45' }],    // 12px
-        sm:    ['0.8125rem', { lineHeight: '1.55' }],  // 13px
-        base:  ['clamp(0.875rem, 1.1vw, 0.9375rem)', { lineHeight: '1.45' }],
-        lg:    ['clamp(0.9375rem, 1.3vw, 1.0625rem)', { lineHeight: '1.55' }],
+        sm:    ['0.875rem', { lineHeight: '1.45' }],   // 14px, small text
+        base:  ['0.9375rem', { lineHeight: '1.6' }],   // 15px, body
+        lg:    ['var(--fs-lead)', { lineHeight: '1.5' }], // 18px, 16px on phones: the subtitle
         xl:    ['1.25rem',   { lineHeight: '1.4' }],   // 20px
         '2xl': ['1.5rem',    { lineHeight: '1.25' }],  // 24px
         '3xl': ['1.875rem',  { lineHeight: '1.15' }],  // 30px

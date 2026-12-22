@@ -2,6 +2,7 @@
 
 import { Pause, Play } from "@phosphor-icons/react/ssr";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { releaseSound, takeSound } from "@/lib/soundFocus";
 import { createPlayer, primeYouTube, type YouTubePlayer } from "./common/youtube";
 
 import styles from "./SiteMusic.module.css";
@@ -25,10 +26,23 @@ export default function SiteMusic({ onActivate }: { onActivate: () => void }) {
   const [state, setState] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
   const [volumeStep, setVolumeStep] = useState(1);
   const volume = useRef(volumeLevels[1]);
+  /** False once the timeline has taken the sound, until the next play. */
+  const wanted = useRef(false);
   const active = state === "playing" || state === "loading";
   const label = `${active ? "Pause" : "Play"} ${track}`;
 
   useEffect(() => () => player.current?.destroy(), []);
+
+  // The homepage timeline and this player take turns.
+  useEffect(() => {
+    if (!active) return;
+    takeSound("dock", () => {
+      wanted.current = false;
+      player.current?.pause();
+      setState("paused");
+    });
+    return () => releaseSound("dock");
+  }, [active]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,6 +64,7 @@ export default function SiteMusic({ onActivate }: { onActivate: () => void }) {
 
   useEffect(() => {
     if (state !== "loading") return;
+    wanted.current = true;
     let cancelled = false;
     function fail() {
       player.current?.destroy();
@@ -67,7 +82,11 @@ export default function SiteMusic({ onActivate }: { onActivate: () => void }) {
             player.current?.setVolume(volume.current);
             player.current?.play();
           },
-          onPlaying() { setState("playing"); },
+          // A pause while it was still loading may land after YouTube has started it.
+          onPlaying() {
+            if (wanted.current) setState("playing");
+            else player.current?.pause();
+          },
           onEnded() { player.current?.play(); },
           onError: fail,
         });

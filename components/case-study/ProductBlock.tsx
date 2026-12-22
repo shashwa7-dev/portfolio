@@ -25,7 +25,7 @@ export default function ProductBlock({
         <header className="space-y-2.5">
           <div className="flex items-center gap-3">
             <ProductMark src={product.logo} size={28} />
-            <h2 className="work-name">{product.name}</h2>
+            <h2 className="type-section">{product.name}</h2>
           </div>
           <p className="max-w-[60ch] text-reading text-pretty text-muted-foreground">{product.blurb}</p>
           <MetaLine
@@ -43,7 +43,7 @@ export default function ProductBlock({
       </div>
 
       <section className="space-y-4">
-        <h3 className="work-label">{studies.length > 1 ? "Case studies" : "Case study"}</h3>
+        <h3 className="type-small text-subtle">{studies.length > 1 ? "Case studies" : "Case study"}</h3>
         <ul className="space-y-6">
           {studies.map((study) => (
             <StudyRow key={study.slug} study={study} />
@@ -53,7 +53,7 @@ export default function ProductBlock({
 
       {product.did.map((group) => (
         <section key={group.heading} className="space-y-3.5">
-          <h3 className="work-label">{group.heading}</h3>
+          <h3 className="type-small text-subtle">{group.heading}</h3>
           <ul className="space-y-5">
             {group.items.map((item) => (
               <WorkItem key={item.term} item={item} />
@@ -71,7 +71,7 @@ function StudyRow({ study }: { study: TCaseStudy }) {
     <li className="group relative grid grid-cols-[104px_minmax(0,1fr)] items-start gap-3.5 sm:grid-cols-[148px_minmax(0,1fr)] sm:items-center sm:gap-5">
       <StudyDrawing slug={study.slug} />
       <div className="space-y-1">
-        <h4 className="text-lg font-normal text-pretty text-foreground">
+        <h4 className="type-item text-pretty text-foreground">
           <Link
             href={`/work/${study.org}/${study.slug}`}
             className="underline decoration-transparent underline-offset-4 transition-colors duration-fast ease-out after:absolute after:inset-0 after:rounded-lg group-hover:decoration-border-strong focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-signal"
@@ -88,7 +88,7 @@ function StudyRow({ study }: { study: TCaseStudy }) {
 function WorkItem({ item }: { item: TWorkItem }) {
   return (
     <li className="space-y-0.5">
-      <h4 className="work-item">{item.term}</h4>
+      <h4 className="type-item">{item.term}</h4>
       <p className="max-w-[64ch] text-reading text-pretty text-muted-foreground">
         {item.text}
         {item.link && (

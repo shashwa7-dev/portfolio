@@ -42,7 +42,7 @@ export default function ProjectsIndex({ projects }: { projects: TSideProject[] }
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast, ease: ease.out }}
-          className="grid grid-cols-2 gap-x-3.5 gap-y-heading sm:grid-cols-3"
+          className="grid grid-cols-2 gap-2 min-[521px]:gap-3.5 sm:grid-cols-3"
         >
           {shown.map((p) => (
             <li key={p.id}>

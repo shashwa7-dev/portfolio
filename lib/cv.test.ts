@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName, dotSeparated, headerFacts } from "./cv";
+import { displayName, sentenceCase, dotSeparated, headerFacts } from "./cv";
 
 describe("displayName", () => {
   it("title-cases the all-caps name the PDF header uses", () => {
@@ -29,5 +29,12 @@ describe("headerFacts", () => {
   });
   it("drops empty pieces", () => {
     expect(headerFacts("a ||  b |")).toEqual(["a", "b"]);
+  });
+});
+
+describe("sentenceCase", () => {
+  it("lowers an all-caps section head and leaves mixed case alone", () => {
+    expect(sentenceCase("SELECTED PROJECTS")).toBe("Selected projects");
+    expect(sentenceCase("Work at ShopOS")).toBe("Work at ShopOS");
   });
 });

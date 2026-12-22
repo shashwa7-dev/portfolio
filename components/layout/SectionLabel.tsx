@@ -16,7 +16,7 @@ export default function SectionLabel({ label, as: Tag = "h2", action, className 
       {Tag === "p" ? (
         <p><Label>{label}</Label></p>
       ) : (
-        <h2 className="font-dot text-base font-semibold text-foreground">{label}</h2>
+        <h2 className="type-section text-foreground">{label}</h2>
       )}
       {action && <span className="ml-auto">{action}</span>}
     </div>

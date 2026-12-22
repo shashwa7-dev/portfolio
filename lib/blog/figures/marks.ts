@@ -30,7 +30,7 @@ export const TEXT = { label: 12, body: 13 } as const;
 /** The smallest text, in CSS pixels, a figure may show at its smallest. */
 export const MIN_TEXT_PX = 11;
 
-/** IBM Plex Mono's advance: every glyph is 600/1000 of an em. */
+/** DM Mono's advance: every glyph is 600/1000 of an em. */
 const ADVANCE = 0.6;
 
 export type Tone = "ink" | "soft" | "label" | "faint" | "accent";
@@ -47,7 +47,7 @@ export type Mark =
 
 export type Layout = { width: number; height: number; marks: Mark[] };
 
-/** How wide a line of Plex Mono is, in the units of `size`. */
+/** How wide a line of DM Mono is, in the units of `size`. */
 export function textWidth(text: string, size: number): number {
   return text.length * ADVANCE * size;
 }

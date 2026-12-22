@@ -6,7 +6,7 @@ import { X } from "@phosphor-icons/react/ssr";
 import { ISSUES } from "@/lib/card/issues";
 import { specimenData } from "@/lib/card/specimens";
 import { drawTicket, CARD_W, CARD_H } from "@/lib/card/ticket";
-import { CARD_FONTS } from "@/lib/card/fonts";
+import { CARD_FONTS, loadCardFonts } from "@/lib/card/fonts";
 import { backdropFadeVariants, layoutMorph } from "@/lib/motionVariants";
 import type { CardData, IssueKey } from "@/lib/card/types";
 
@@ -123,7 +123,7 @@ export default function IssueLadder({ card }: { card: CardData | null }) {
      and shared across all five. A decode failure still draws, with mark null. */
   useEffect(() => {
     let cancelled = false;
-    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    const fontsReady = loadCardFonts();
     const img = new Image();
     img.src = MARK_SRC;
     const markReady = img
@@ -212,7 +212,7 @@ export default function IssueLadder({ card }: { card: CardData | null }) {
 
   return (
     <section className="mt-16">
-      <h2 className="text-xl font-semibold tracking-tight text-foreground">
+      <h2 className="type-section text-foreground">
         What you are rolling for
       </h2>
       <p className="mt-2 max-w-[58ch] text-sm text-muted-foreground">
@@ -288,7 +288,7 @@ export default function IssueLadder({ card }: { card: CardData | null }) {
                     column of its own; `shrink-0` keeps it there when the
                     name is long. */}
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="truncate text-sm font-semibold text-foreground">
+                  <p className="truncate type-item text-foreground">
                     {issue.name}
                     {mine && (
                       <span className="ml-2 font-mono text-2xs uppercase tracking-label text-subtle">

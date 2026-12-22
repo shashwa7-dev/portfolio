@@ -1,4 +1,3 @@
-import Label from "@/components/layout/Label";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import Image from "next/image";
 import Container from "@/components/layout/Container";
@@ -121,9 +120,10 @@ function Part({
       data-part
       className={cn("border-t border-border pt-8", first ? "mt-8" : "mt-14")}
     >
-      <Label className="block">{label}</Label>
-      <p className="mt-caption text-lg font-semibold tracking-tight text-foreground">
-        {title}
+      {/* One quiet line: a part groups the section titles under it, so it
+          must not compete with them. */}
+      <p className="type-small text-muted-foreground">
+        {label} · {title}
       </p>
     </div>
   );
@@ -134,7 +134,7 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <h2
       id={id}
-      className="article-heading mt-article mb-after-heading scroll-mt-24"
+      className="type-section mt-article mb-after-heading scroll-mt-24"
     >
       {children}
     </h2>
@@ -143,7 +143,7 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
 
 function H3({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mt-7 text-foreground text-reading font-medium">
+    <h3 className="mt-7 type-item text-foreground">
       {children}
     </h3>
   );
@@ -297,7 +297,7 @@ export default function CoffeePage() {
           break, so a section heading adding its own 40 on top left the part
           label stranded above a gap it had just created. */}
       <Container width="reading" className="[&>[data-part]+h2]:mt-6 [&>h2+p]:mt-after-heading [&>h3+p]:mt-after-heading">
-        <h1 className="text-lg font-semibold">
+        <h1 className="type-page">
           How I got into coffee
         </h1>
         <p className="mt-after-heading text-reading text-muted-foreground">
@@ -547,7 +547,7 @@ export default function CoffeePage() {
             `border-foreground` put full-strength ink around a card in both
             themes, which read as a warning box rather than as emphasis. */}
         <div className="my-8 rounded-2xl border border-border-strong bg-card p-6 md:p-8">
-          <p className="font-label text-2xs uppercase tracking-label text-subtle">
+          <p className="font-mono text-xs uppercase tracking-label text-subtle">
             If you remember one thing from this page
           </p>
           <p className="mt-caption text-base text-foreground">
@@ -623,7 +623,7 @@ export default function CoffeePage() {
               key={g.slug}
               className="flex flex-col gap-1 border-b border-border py-4 sm:flex-row sm:items-baseline sm:gap-6"
             >
-              <span className="font-label text-2xs uppercase tracking-label text-subtle sm:w-40 sm:shrink-0">
+              <span className="font-mono text-xs uppercase tracking-label text-subtle sm:w-40 sm:shrink-0">
                 {g.when}
               </span>
               <span className="min-w-0">
@@ -986,9 +986,9 @@ export default function CoffeePage() {
             </caption>
             <thead>
               <tr className="border-b border-border bg-elevated">
-                <th scope="col" className="px-5 py-3 font-label text-2xs uppercase tracking-label text-subtle">Roast</th>
-                <th scope="col" className="px-5 py-3 font-label text-2xs uppercase tracking-label text-subtle">Filter</th>
-                <th scope="col" className="px-5 py-3 font-label text-2xs uppercase tracking-label text-subtle">Espresso</th>
+                <th scope="col" className="px-5 py-3 font-mono text-xs uppercase tracking-label text-subtle">Roast</th>
+                <th scope="col" className="px-5 py-3 font-mono text-xs uppercase tracking-label text-subtle">Filter</th>
+                <th scope="col" className="px-5 py-3 font-mono text-xs uppercase tracking-label text-subtle">Espresso</th>
               </tr>
             </thead>
             <tbody>
@@ -1104,7 +1104,7 @@ export default function CoffeePage() {
                 />
               </div>
               <p className="text-sm font-semibold text-foreground">{s.name}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {s.note}
               </p>
             </div>
@@ -1300,13 +1300,13 @@ export default function CoffeePage() {
               <tr className="border-b border-border bg-elevated">
                 <th
                   scope="col"
-                  className="w-40 px-5 py-3 font-label text-2xs uppercase tracking-label text-subtle"
+                  className="w-40 px-5 py-3 font-mono text-xs uppercase tracking-label text-subtle"
                 >
                   Term
                 </th>
                 <th
                   scope="col"
-                  className="px-5 py-3 font-label text-2xs uppercase tracking-label text-subtle"
+                  className="px-5 py-3 font-mono text-xs uppercase tracking-label text-subtle"
                 >
                   What it means
                 </th>

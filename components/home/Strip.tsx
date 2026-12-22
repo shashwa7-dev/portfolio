@@ -6,7 +6,7 @@ import { contactEmail } from "@/lib/siteLinks";
 import { tickerControl } from "@/lib/ticker";
 
 /**
- * One run of the phrases is about 68 characters of Doto, each 0.6em of advance plus 0.02em of tracking (0.62em), plus
+ * One run of the phrases is about 68 characters of DM Mono, each 0.6em of advance plus 0.02em of tracking (0.62em), plus
  * three stars, so about 47em wide. The -50% drift is only seamless if one
  * sequence covers the whole strip and the fade it starts past. The words are
  * 0.0525 x 0.48 of the hero's height (since the strip was halved,
@@ -19,7 +19,7 @@ import { tickerControl } from "@/lib/ticker";
  */
 const REPEATS = 3;
 
-/** A 5 x 5 dot star (Doto has no star glyph), in the strip's dim ink. */
+/** A 5 x 5 dot star, in the strip's dim ink. */
 function Star() {
   const lit = [[2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 3], [2, 4]];
   return (
@@ -33,7 +33,7 @@ function Star() {
 
 function Phrases({ repeat }: { repeat?: boolean }) {
   return (
-    <ul aria-hidden={repeat || undefined} data-strip-repeat={repeat ? "" : undefined} className="strip-set font-dot">
+    <ul aria-hidden={repeat || undefined} data-strip-repeat={repeat ? "" : undefined} className="strip-set font-mono font-medium">
       {STRIP_PHRASES.map((phrase) => (
         <li key={phrase} data-lit={phrase === STRIP_PHRASES[0] ? "" : undefined}>
           {phrase}
