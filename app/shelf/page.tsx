@@ -55,7 +55,7 @@ export default async function ShelfPage() {
       <Container width="reading">
         <header className="space-y-caption">
           <Label>Shelf</Label>
-          <h1 className="work-title">Coffee, gear and music</h1>
+          <h1 className="type-page">Coffee, gear and music</h1>
         </header>
 
         <ShelfSection title="Coffee" link={<ShelfLink href="/coffee">How I got into it</ShelfLink>}>

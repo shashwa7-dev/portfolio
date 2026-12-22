@@ -40,7 +40,7 @@ function Arrow() {
  *
  * The label cell carries the section label row's pieces: the hashed glyph,
  * the section number (the page's `.section-no` counter, in mono here), a
- * dotted leader and the count, then the title in Doto at the bottom-left.
+ * dotted leader and the count, then the title in Instrument Serif at the bottom-left.
  * It is a `.section-head`, so hovering it ripples the glyph. With `href` the
  * whole cell is the link, named by `linkLabel`; the arrow is not a second
  * link. The content cell is a size container for the margin notes.
@@ -59,10 +59,10 @@ export default function HomeSection({ id, title, count, href, linkLabel, childre
         )}
       </div>
       {/* An 8px gap: at 1024px with a classic scrollbar the label cell has
-          about 279px inside, and "Projects" (Doto, 4.8em at 47.7px) plus the
+          about 279px inside, and "Projects" plus the
           40px arrow needs 277px with it (285px with a 16px gap). */}
       <div className="flex items-end justify-between gap-(--s-1)">
-        <h2 className="font-dot text-title tracking-normal text-foreground">{title}</h2>
+        <h2 className="type-section text-foreground">{title}</h2>
         {href && <Arrow />}
       </div>
     </>

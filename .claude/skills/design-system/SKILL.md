@@ -1,6 +1,6 @@
 ---
 name: portfolio-design-system
-description: Design system for this portfolio (warm paper/ink tokens, DM Sans + IBM Plex Mono type, Container/Section/Bento primitives, usage rules). Use when building or restyling UI in this repo.
+description: Design system for this portfolio (warm paper/ink tokens, DM Sans + DM Mono + Instrument Serif type, Container/Section/Bento primitives, usage rules). Use when building or restyling UI in this repo.
 ---
 
 Full reference: `docs/design-system.md`. This skill gives you the fast rules.
@@ -16,9 +16,9 @@ Full reference: `docs/design-system.md`. This skill gives you the fast rules.
 
 ## Typography
 
-- Headings: `font-sans` (DM Sans). There is NO serif face in this repo and `font-serif` fails `scripts/verify-simplification.sh` (C03). Display: `text-[clamp(2rem,5vw,2.75rem)] font-medium tracking-tight`. Section h2: `text-2xl md:text-3xl`.
+- Pick a role, never a size: `type-page` (34px), `type-section` (24px, the only use of Instrument Serif), `type-number` (34), `type-lead` (18), `type-item` (16, medium), `type-body` (15), `type-small` (14), `type-meta` (12, DM Mono). Table in `docs/design-system.md`, "The type hierarchy". Every heading needs one (`lib/typeRoles.test.ts`), and `font-serif` in a component fails `scripts/verify-simplification.sh` (C03).
 - Body: `font-sans` (DM Sans). Default size `text-base`, secondary text in `text-muted-foreground`.
-- Labels / eyebrows: `font-label` (Doto). Label component: `font-label text-xs uppercase tracking-label text-subtle`. Code: `font-mono` (IBM Plex Mono). Never `text-[Npx]` or `tracking-[Nem]` (verify checks C01, C02): use the scale (`text-2xs` to `text-4xl`, `tracking-label` / `tracking-tight` / `tracking-tighter`).
+- Labels / eyebrows: `font-mono` (DM Mono). Label component: `font-mono text-xs uppercase tracking-label text-subtle`. Never `text-[Npx]` or `tracking-[Nem]` (verify checks C01, C02): use the scale (`text-2xs` to `text-4xl`, `tracking-label` / `tracking-tight` / `tracking-tighter`).
 - No em-dashes in copy. Restructure sentences instead.
 
 ## Homepage pattern
@@ -33,7 +33,7 @@ The homepage (and the site footer) sit on the grid from `docs/superpowers/specs/
 </HomeSection>
 ```
 
-- `components/home/HomeSection.tsx`: a label cell (0 to L1: glyph, mono section number, leader, a mono count from the data, the Doto title at its foot) and a content cell (L1 to the edge), a `--line` hairline on top. With `href` the whole label cell is the link. Use it for every homepage section.
+- `components/home/HomeSection.tsx`: a label cell (0 to L1: glyph, mono section number, leader, a mono count from the data, the Instrument Serif title at its foot) and a content cell (L1 to the edge), a `--line` hairline on top. With `href` the whole label cell is the link. Use it for every homepage section.
 - `components/home/RowLink.tsx`: one row of a section list (optional media, a sans `text-row` title, mono `text-meta` dates, one line of `text-body`). Rows, not cards.
 - Text links on the homepage and in the footer use `.home-link` on the anchor and `.home-link-label` on the words (app/globals.css): the underline shows on hover and keyboard focus, and never draws in.
 - Tokens: `text-meta` / `text-ui` / `text-body` / `text-row` / `text-title` / `text-numeral` (`--fs-*`, scaled with the screen below 1024px, fixed above), spacing `--s-1` to `--s-6` (8 to 64 on desktop, written as `gap-(--s-2)` and the like), the gutter `--pad` (`min(1.25vw, 20px)`), hairlines `--line` / `--line-soft`, the accent `--signal` (`text-signal`), `--cell-hover`. Doto (`font-dot`) only for section titles and stat numerals; IBM Plex Mono only for metadata, never a sentence.

@@ -42,7 +42,7 @@ export default function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogLd(posts)) }}
       />
       <Container width="reading" className="space-y-8">
-        <h1 className="text-lg font-semibold">Blog</h1>
+        <h1 className="type-page">Blog</h1>
         <BlogPosts posts={posts} />
       </Container>
     </main>

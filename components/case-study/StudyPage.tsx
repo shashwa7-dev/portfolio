@@ -24,7 +24,7 @@ export default function StudyPage({
   return (
     <Container width="reading" className="space-y-12">
       <header className="space-y-after-heading">
-        <h1 className="work-title text-balance">{study.title}</h1>
+        <h1 className="type-page">{study.title}</h1>
         <MetaLine
           items={[
             productName,
@@ -50,7 +50,7 @@ export default function StudyPage({
 
       <footer className="border-t border-border pt-6">
         <Link href={`/work/${next.org}/${next.slug}`} className="group inline-flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Next case study</span>
+          <span className="text-sm text-muted-foreground">Next case study</span>
           <span className="inline-flex items-center gap-1.5 text-reading text-foreground">
             <span className="underline decoration-border-strong underline-offset-4 transition-colors duration-fast ease-out group-hover:decoration-foreground">
               {next.title}

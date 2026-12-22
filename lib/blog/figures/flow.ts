@@ -28,7 +28,7 @@ export type FlowData = { before: FlowStep[]; lanes: FlowLane[]; after: FlowStep[
 /**
  * `maxWord`: no word of any Flow text may break inside itself, so none may be
  * wider than the narrowest column, a stacked lane on a 320px phone (about
- * 184px, 23 Plex Mono characters at 13px).
+ * 184px, 23 DM Mono characters at 13px).
  */
 export const FLOW_LIMITS = {
   maxMain: 6,

@@ -16,7 +16,7 @@ import { slugify } from "@/lib/toc";
  */
 export default function StudyBody({ body }: { body: TStudyBlock[] }) {
   return (
-    <div className="prose work-story">
+    <div className="prose">
       {body.map((block, i) => (
         <Block key={i} block={block} />
       ))}

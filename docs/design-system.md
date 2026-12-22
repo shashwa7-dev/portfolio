@@ -57,12 +57,29 @@ The same block holds the timeline's dot colours (`--dot-off`, `--dot-span`, and 
 
 | Family | CSS var | Tailwind class | Use |
 |---|---|---|---|
-| DM Sans | `--font-sans` | `font-sans` | Body: headings, body copy, UI labels, navigation in Paper and dark |
-| Doto | `--font-label` | `font-label` | Labels: the small uppercase lines (role, local time, tags, dates, eyebrows, section labels). A dot-matrix face pinned to weight 900 with round dots; its `text-2xs` / `text-xs` run 10% large (11px / 12.1px) because the dots read small |
-| IBM Plex Mono | `--font-mono` | `font-mono` | Code: key caps, the visitor card, the CV's PDF, a post's code heads; and the Swoopy pages |
+| DM Sans | `--font-sans` | `font-sans` | Words and big numbers: page titles, item titles, body, links, navigation |
+| Instrument Serif | `--font-serif` | `font-serif`, only through `type-section` | Section titles and nothing else. Verify check C03 |
+| DM Mono | `--font-mono` | `font-mono` | Labels, dates, counts, the clock, timeline captions, key caps, a post's code heads. The souvenir card alone keeps IBM Plex Mono (`cardMono`, `--font-card-mono`, loaded by `loadCardFonts` before it draws), and so does the CV's PDF |
 | Fira Code | `--font-code` | (none; `.post-prose` code only) | The code in a blog post, blocks and inline (`lib/blog/codeFont.ts`, loaded only where posts render) |
 
-Fonts are loaded via Next.js font optimization (`next/font/google`) in `app/layout.tsx`. `font-display: swap` is implicit. There is no serif family and no `font-serif` Tailwind key: in Paper and dark, headings use `font-sans` like everything else, distinguished by weight and size, not typeface.
+Fonts are loaded via Next.js font optimization (`next/font/google`) in `app/layout.tsx`. `font-display: swap` is implicit. Apart from those, headings use `font-sans` like everything else, distinguished by weight and size, not typeface.
+
+### The type hierarchy
+
+Eight roles, one size each, across the site (spec `docs/superpowers/specs/2026-12-22-type-hierarchy-design.md`). Each is one utility in `app/globals.css` carrying font, size, weight, line height and tracking: pick a role, never a size. Colour is separate, and a role is never resized or reweighted to look quieter. `lib/typeRoles.test.ts` fails on a heading without one.
+
+| Role | Utility | Use | Font, weight | Desktop, phone (below 640px) |
+|---|---|---|---|---|
+| Page title | `type-page` | The page's one title | DM Sans 400 | 34, 28 |
+| Section title | `type-section` | A section, a product, a post's h2 | Instrument Serif 400 | 24, 21 |
+| Big number | `type-number` | The homepage stats, a project's results | DM Sans 500 | 34, 27 |
+| Subtitle | `type-lead`, `text-lg` | The line under a title | DM Sans 400 | 18, 16 |
+| Item title | `type-item` | A row, a book, a name, a post's h3 | DM Sans 500 | 16 |
+| Body | `type-body`, `text-base`, `text-reading` | Sentences | DM Sans 400 | 15 |
+| Small text | `type-small`, `text-sm` | Links, nav, captions, grey labels over lists, unit words | DM Sans 400 | 14 |
+| Details | `type-meta`, `font-mono text-xs` | Dates, counts, years, the clock | DM Mono 400, tabular | 12 |
+
+Outside it on purpose: the wordmark, the project cards' names (`ProjectCard.module.css`), Vice Hunt, the souvenir card, the CV's PDF, code, and text drawn inside figures. Text inputs are 16px on phones (`text-lg sm:text-sm`), so iOS does not zoom.
 
 ### Reading typography and spacing
 
@@ -74,22 +91,21 @@ Use the tokens in `tailwind.config.ts` for page content. The homepage reads thes
 | Page edges | `py-page` | 34–70px |
 | Between homepage sections | `pt-section` or `space-y-section` | 64–100px |
 | Below homepage headings | `mb-heading` | 22–28px |
-| Article body | `text-reading` | 14px with 24px line height |
+| Article body | `text-reading` | 15px with 24px line height |
 | Between article sections | `mt-article` or `space-y-article` | 40px |
 | Heading to body | `mt-after-heading` or `space-y-after-heading` | 12px |
 | Between paragraphs | `mt-paragraph` or `space-y-paragraph` | 14px |
 | Between entries | `space-y-entry` | 18–24px |
 | Title to subtitle | `mt-caption` | 2px |
-| Section heading | `font-dot text-base font-semibold` | 14–15px |
 | Metadata | `font-mono text-xs` | 12px |
 
 ### Previous homepage grid
 
 The homepage and the footer use three faces and nothing else, each with one job:
 
-- **Doto 900** (`font-dot`, no ROND) only for the stat numerals and the section titles.
+- **Instrument Serif** only for the section titles (`type-section`).
 - **DM Sans** for words: desktop 14 / 16 / 18 (`text-ui`, `text-body`, `text-row`).
-- **IBM Plex Mono** for metadata (dates, counts, the clock, handles) at desktop 12 (`text-meta`), never a sentence.
+- **DM Mono** for metadata (dates, counts, the clock, handles) at desktop 12 (`text-meta`), never a sentence.
 
 Exceptions: the wordmark (DM Sans 600, tracking -0.045em) and "/ creatives" (DM Sans italic, 300 only where it renders at 28px or more, else 400). The tag is 0.21 of the wordmark, 0.28 on phones (`Reading.module.css`).
 
@@ -114,9 +130,9 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 |---|---|---|---|
 | `text-2xs` | 10px | 1.4 | Mono labels |
 | `text-xs` | 12px | 1.45 | Eyebrows, fine print |
-| `text-sm` | 13px | 1.55 | Captions, helper text, timestamps |
-| `text-base` | 14–15px | 1.45 | Body copy (default) |
-| `text-lg` | 15–17px | 1.55 | Page titles and lede / intro paragraphs |
+| `text-sm` | 14px | 1.45 | Small text: links, captions, helper text |
+| `text-base` | 15px | 1.6 | Body copy (default) |
+| `text-lg` | 18px, 16px on phones | 1.5 | Subtitles |
 | `text-xl` | 20px | 1.4 | Sub-section headers (H3) |
 | `text-2xl` | 24px | 1.25 | Section titles (H2) |
 | `text-3xl` | 30px | 1.15 | Large headings |
@@ -131,16 +147,7 @@ Sizes and tracking come from `tailwind.config.ts` (`fontSize`, `letterSpacing`).
 
 ### Work pages
 
-Every page under `/work` (orgs, projects, case studies), and the side projects that share `components/project/CaseStudy.tsx`, uses four utilities from `app/globals.css`. Layouts may differ; these do not. Levels are told apart by size and grey, never by weight, with no rules or boxes. `lib/workType.test.ts` holds it.
-
-| Utility | Phone, then from 640px | Use |
-|---|---|---|
-| `work-title` | 24px, 30px | The page's `h1` |
-| `work-name` | 20px, 24px | A product, or an entry in an org's written log |
-| `work-label` | 13px, grey | Over a list or section: "Projects", "Case studies", "Impact" |
-| `work-item` | 15px | An item's name, over or beside muted text |
-
-A story's own headings are 20px regular (`.prose.work-story > h2`). The blog keeps its ruled headings.
+Every page under `/work` and the side projects that share `components/project/CaseStudy.tsx` use the same roles: `type-page` for the title, `type-section` for a product or a real section, `type-small text-subtle` for the label over a list inside one, `type-item` for an item's name. No rules, no boxes, no bold headings. `lib/workType.test.ts` holds it.
 
 ### Global typography settings
 
@@ -309,7 +316,7 @@ import Label from "@/components/layout/Label";
 <Label className="mb-3 block">With extra class</Label>
 ```
 
-Renders a `<span>` with `font-label text-xs uppercase tracking-label text-subtle`.
+Renders a `<span>` with `font-mono text-xs uppercase tracking-label text-subtle`.
 
 ---
 
@@ -464,7 +471,7 @@ Rules: exits animate faster than enters; keyboard surfaces (command palette, sho
 |---|---|
 | `app/globals.css` | CSS custom properties (color tokens, easing, animations) |
 | `tailwind.config.ts` | Token mapping to Tailwind classes, font families, custom screens |
-| `app/layout.tsx` | Font loading (DM Sans, IBM Plex Mono), `MotionConfig reducedMotion="user"` |
+| `app/layout.tsx` | Font loading (DM Sans, DM Mono, Instrument Serif), `MotionConfig reducedMotion="user"` |
 | `components/layout/Container.tsx` | Width-constrained wrapper |
 | `components/layout/Section.tsx` | Numbered section with eyebrow + title (`/swoopy`) |
 | `components/home/` | The homepage: `Hero` (the first-screen grid), `HomeSection` and `RowLink` (the sections below it) |
@@ -490,8 +497,8 @@ Isometric drawings for the ShopOS stories: most loop, and one is driven by the r
 The blog kit (spec `docs/superpowers/specs/2026-12-18-blog-kit-design.md`). Part 1 covers type, code, notes, tables and thumbnails; Part 2 figures and media. `/dev/blog-kit` (dev only) renders every piece through the real post pipeline. Part 4 wrote the rules down for agents as the `blog-kit` skill (`.claude/skills/blog-kit/SKILL.md`: which piece for which idea, captions, limits, the audit workflow); `lib/blog/skill.test.ts` fails when a registered piece or a limit drifts from it.
 
 - **Scope:** the post page's `<article>` carries `prose post-prose`. Every kit rule sits under `.post-prose` in `app/globals.css`, so the case studies, which share `.prose`, keep their look. Never style a post through bare `.prose`.
-- **Type:** the same as every work page (2026-12-19; the earlier 17px body read bigger than the rest of the site): body `text-reading` (14px on a 24px line) on the `--measure`, the prose's own; the title outside the article `work-title` (30px regular, tight); h2 and h3 at body size, semibold, h2 with its rule. The meta line (date, reading time) is Plex Mono `text-xs`, muted, tabular. Inline code is Fira Code at 0.875em on `--elevated` with a 1px `--border` and a 5px radius. Doto never appears inside a post.
-- **Code fences** become `components/blog/CodeBlock.tsx`: framed like a drawn figure and the project cards (the grey `GalleryFrame` shell, the head with Copy on it, the code in a white `.code-card`; an `output` fence has no white card), with a head and Copy (`CopyButton`, the copy pattern of `CopyEmailTrigger`, through `lib/clipboard.ts`, which never throws). The head names the file from the fence's meta, otherwise the language (`languageLabel` in `lib/blog/codeMeta.ts`, "Text" when unknown):
+- **Type:** the site's roles ("The type hierarchy"): the title outside the article `type-page`, body `text-reading` (15px) on the `--measure`, h2 `type-section` in Instrument Serif with no rule, h3 `type-item`. The meta line (date, reading time) is DM Mono `text-xs`, muted, tabular. Inline code is Fira Code at 0.875em on `--elevated` with a 1px `--border` and a 5px radius. Doto never appears inside a post.
+- **Code fences** become `components/blog/CodeBlock.tsx`: framed like a drawn figure (the grey shell, the head with Copy on it, the code in a white `.code-card`; an `output` fence has no white card), with a head and Copy (`CopyButton`, the copy pattern of `CopyEmailTrigger`, through `lib/clipboard.ts`, which never throws). The head names the file from the fence's meta, otherwise the language (`languageLabel` in `lib/blog/codeMeta.ts`, "Text" when unknown):
 
   ````md
   ```ts title="lib/dismiss.ts" href="https://github.com/me/repo/blob/main/lib/dismiss.ts#L1-L4"
@@ -499,9 +506,9 @@ The blog kit (spec `docs/superpowers/specs/2026-12-18-blog-kit-design.md`). Part
   ````
 
   Values are bare or quoted with either quote; a quoted value keeps spaces and `=`. `href` links the title (http and https only). `remarkCodeMeta` carries the meta through MDX. Fences marked `text` (diagrams) or `output` (a program's output, on `--elevated`) are not highlighted. Highlighting under `.post-prose` follows JetBrains' colour roles tuned to the site (Shashwat, 2026-12-19): keywords in `--signal`, strings terracotta (`#9a4a26`, dark `#e39a72`), numbers and constants ink-blue (`#2b56a6` / `#86aef0`), properties plum (`#7b3f8f` / `#cf9be0`), punctuation a softened grey, comments `--subtle` italic, the rest ink; each at least 5:1 on its card. The code itself (blocks and inline) is Fira Code (`lib/blog/codeFont.ts`, `--font-code`, ligatures on), loaded only by the post page and `/dev/blog-kit`; the code heads stay Plex Mono.
-- **Notes** are GFM footnotes (`[^1]`). Markers are Plex Mono `text-2xs` in `--signal`. From 1280px `components/blog/Sidenotes.tsx` copies each note into the right margin (200px wide, 40px right of the measure), level with its marker and pushed down when it would overlap the one above (`placeNotes`, 16px gap); the footnote section is then visually hidden but still read by screen readers. Below 1280px, or without JavaScript, that section is the endnotes. Notes are plain (DM Sans `text-sm`, muted), not `MarginNote`.
+- **Notes** are GFM footnotes (`[^1]`). Markers are DM Mono `text-2xs` in `--signal`. From 1280px `components/blog/Sidenotes.tsx` copies each note into the right margin (200px wide, 40px right of the measure), level with its marker and pushed down when it would overlap the one above (`placeNotes`, 16px gap); the footnote section is then visually hidden but still read by screen readers. Below 1280px, or without JavaScript, that section is the endnotes. Notes are plain (DM Sans `text-sm`, muted), not `MarginNote`.
 - **Contents:** `StickyScrollSpyTOC` sits on the left (`left-6`, from `xl`), so the right margin is free for notes.
-- **Tables:** heads Plex Mono `text-2xs` uppercase, `tracking-label`, muted; a `--border-strong` rule under the head row, `--line` between rows, no zebra, no outer box. The winning cell is the one bold cell (`**70%**`), drawn in `--signal`; one per table.
+- **Tables:** heads DM Mono `text-2xs` uppercase, `tracking-label`, muted; a `--border-strong` rule under the head row, `--line` between rows, no zebra, no outer box. The winning cell is the one bold cell (`**70%**`), drawn in `--signal`; one per table.
 - **Figures** (`components/blog/figures/`, layouts in `lib/blog/figures/`): written as a parent tag holding part tags with string attributes, because `next-mdx-remote` strips `{...}` expressions. Bad input (an unknown actor, two `accent` parts, `value="1,840"`, a part outside its parent) fails the build with a message naming the figure.
 
   ```mdx
@@ -512,9 +519,17 @@ The blog kit (spec `docs/superpowers/specs/2026-12-18-blog-kit-design.md`). Part
   <Figure caption="...">hand-drawn SVG</Figure>
   ```
 
-  `Flow` is HTML, not SVG (`components/blog/figures/Flow.tsx`, an ordered list, parsed in `lib/blog/figures/flow.ts`): numbered steps down a rail, each a mono name over a sans note; up to 6 main steps; `copies="a, b"` (2 to 4 chips), `fails="..."` (a red side note), one `accent`; at most one fork of 2 or 3 `Lane`s of 1 to 5 steps (numbered A1, B1), which end, or join when a main step follows. Lanes stack, and sit side by side once the card is 33rem wide (two) or 49rem (three); no word in a Flow may pass 22 characters, so nothing breaks inside a word. `Sequence`: 2 to 4 actors, up to 14 messages and `Work` steps (numbered), a transcript down a rail on phones. `Grid`: up to 200 squares, the first `highlight` in the accent. `Bars`: 2 to 8 bars, values plain numbers, text in ink and the accent on the mark only. The other kinds each draw a wide SVG (592 units, from `sm`) and a narrow one (268 units, at most 400px) from the same data; text is Plex Mono 12 or 13 units, so never under 11px (`layoutProblems` in `lib/blog/figures/check.ts`, asserted by every kind's tests). Paint: ink lines and text, lifelines and unlit cells at 25%, notes 62%, labels 50%, boxes on `--card`, one accent idea in `--signal`. A drawn figure (`DrawnFigure`, through `DrawIn`) is framed like a project card: `.fig-shell`, `GalleryFrame`'s grey with a 1px `border-strong` edge, 12px corners and 2px (4px from `sm`) of padding, around `.fig-card`, a white (`--card`) 8px card holding only the drawing; under it, on the shell, `.fig-foot`: a count from the data on the left ("1 fork · 6 steps", "4 messages · 6 steps", "12 of 48 sends", "2 bars"), Replay and the speed on the right. A hand-drawn `<Figure>` keeps `FIGURE_CARD` (`components/common/figureCard.ts`), shared with the case studies. The caption states the takeaway; CSS labels it "FIGURE N" (small uppercase mono, no colon) in page order, the caption in sans at the same size. The draw-in (`DrawIn`, `--duration-figure-draw` 1s on the even `--ease-figure-draw` curve, `--figure-step` 160ms, labels fading over 60% of the draw; solid lines stroke on from their start, dashed ones are uncovered by a clip the way they run (`fig-reveal-r`/`l`/`d`/`u`), and each arrowhead lands at 75% of its line's draw) plays once as a figure first scrolls in; a figure already on screen at load, reduced motion and no JavaScript show the finished drawing. In the foot, `DrawIn` puts Replay and a speed toggle (`DRAW_SPEEDS`: 0.5x, 1x, 2x, in the code head's `code-copy` style): picking a speed replays at it, through `--figure-speed`, which every draw-in duration and delay divides by. The controls stay hidden until hydrated and are gone under reduced motion; the count stays.
+  `Flow` is HTML, not SVG (`components/blog/figures/Flow.tsx`, an ordered list, parsed in `lib/blog/figures/flow.ts`): numbered steps down a rail, each a mono name over a sans note; up to 6 main steps; `copies="a, b"` (2 to 4 chips), `fails="..."` (a red side note), one `accent`; at most one fork of 2 or 3 `Lane`s of 1 to 5 steps (numbered A1, B1), which end, or join when a main step follows. Lanes stack, and sit side by side once the card is 33rem wide (two) or 49rem (three); no word in a Flow may pass 22 characters, so nothing breaks inside a word. `Sequence`: 2 to 4 actors, up to 14 messages and `Work` steps (numbered), a transcript down a rail on phones. `Grid`: up to 200 squares, the first `highlight` in the accent. `Bars`: 2 to 8 bars, values plain numbers, text in ink and the accent on the mark only. The other kinds each draw a wide SVG (592 units, from `sm`) and a narrow one (268 units, at most 400px) from the same data; text is DM Mono 12 or 13 units, so never under 11px (`layoutProblems` in `lib/blog/figures/check.ts`, asserted by every kind's tests). Paint: ink lines and text, lifelines and unlit cells at 25%, notes 62%, labels 50%, boxes on `--card`, one accent idea in `--signal`. A drawn figure (`DrawnFigure`, through `DrawIn`) is framed like a project card: `.fig-shell`, `GalleryFrame`'s grey with a 1px `border-strong` edge, 12px corners and 2px (4px from `sm`) of padding, around `.fig-card`, a white (`--card`) 8px card holding only the drawing; under it, on the shell, `.fig-foot`: a count from the data on the left ("1 fork · 6 steps", "4 messages · 6 steps", "12 of 48 sends", "2 bars"), Replay and the speed on the right. A hand-drawn `<Figure>` keeps `FIGURE_CARD` (`components/common/figureCard.ts`), shared with the case studies. The caption states the takeaway; CSS labels it "FIGURE N" (small uppercase mono, no colon) in page order, the caption in sans at the same size. The draw-in (`DrawIn`, `--duration-figure-draw` 1s on the even `--ease-figure-draw` curve, `--figure-step` 160ms, labels fading over 60% of the draw; solid lines stroke on from their start, dashed ones are uncovered by a clip the way they run (`fig-reveal-r`/`l`/`d`/`u`), and each arrowhead lands at 75% of its line's draw) plays once as a figure first scrolls in; a figure already on screen at load, reduced motion and no JavaScript show the finished drawing. In the foot, `DrawIn` puts Replay and a speed toggle (`DRAW_SPEEDS`: 0.5x, 1x, 2x, in the code head's `code-copy` style): picking a speed replays at it, through `--figure-speed`, which every draw-in duration and delay divides by. The controls stay hidden until hydrated and are gone under reduced motion; the count stays.
 - **Nudge playground** (`<NudgePlayground caption="..." />`, the nudge post only; `components/blog/figures/NudgePlayground.tsx` puts `nudge/Playground.tsx`, a client component, in a drawn figure's `.fig-shell`): the kit's one interactive figure. A plain pretend app window in the `.fig-card` (a header with "Workspace", Batch editor and the bell; a quiet canvas with a title and a composer; no landmarks), one nudge at a time. A slideshow shows the six in turn and loops: in, a dwell of `--duration-nudge-dwell` (6s), out, next. It runs only while the window is in view and plays each time it comes into view; hover or keyboard focus anywhere in the figure, and a hidden tab, hold it and keep the time left. There is no pause button: choosing a step stops it (the reader drives from then on, until the figure leaves the view and comes back), and under reduced motion it never plays, so the steps are the way through. The slideshow never moves focus, traps it, sets `aria-modal` or speaks: only what the reader opens does (a modal the reader opens takes focus and stops the slideshow; touching one the slideshow opened stops it too), and while it plays the toast does not time itself (pure rules in `lib/blog/slideshow.ts`). Under the card, on the shell, one slim row with no buttons in it, padded 8px (12px below, where the timeline runs) like `.fig-foot`: the count in mono `text-meta` in its own column, 12px before the copy, then the name (`text-ui`, medium, ink) and one short line on what the kind does (`text-ui`, muted), left-aligned in a block always exactly two lines tall (`2lh`) and clamped to two, so stepping never shifts the page (each line short enough to fit in a phone-width window), and along the row's bottom a 2px timeline, a segment per kind (past full, current filling over the dwell, future empty, full while stopped; `aria-current="step"`), each a button named "Show <kind>" with a taller invisible target (the row's full height on a coarse pointer). A visually hidden polite live line says what the kind does, then what the last press did; the slideshow's own changes stay quiet (`aria-live="off"`). Each kind comes in at its real place: a top banner that pushes the page down by growing its grid row and rotates three messages every 7s (a wide window: a slim bar tinted with `--signal`, an icon, an accent label, the sentence in ink, an accent link, dots whose current one is a filling pill; below a 30rem container: a small inset card with a short title and story-style segments, past full, current filling, next empty; the fill is the clock, `--duration-nudge-turn`, and hover or keyboard focus or a hidden tab pause it and keep the time left), a toast that rises above the composer and hides after 4s (`role="status"`, held the same way through `lib/blog/holdTimer.ts`), a floating card that rises 8px bottom right, a centre dialog and a gate that scale from 0.95 over a fading backdrop (focus moves in, Tab is trapped, Escape, the backdrop and their buttons close them, focus returns; the gate has no close button and Generate opens it too), and a badge (the bell's dot appears at once, the "New" tag fades; using either clears it). Motion is transitions on `data-open` (a nudge turned round mid-flight reverses from where it is): entrances `--duration-base` (the toast `--duration-slow`, the banner `--duration-med`), every exit `--duration-fast` (the banner `--duration-base`) and ease-out; the banner's opening and the dialogs on `--ease-drawer`, the rest on `--ease-out`. Reduced motion: fades only, and the banner still turns, its segment shown full. The step and message counters are pure (`lib/blog/nudgeSteps.ts`). Styles: the "Nudge playground" block in `app/globals.css`, tokens only. It names no employer.
 - **Media** (`components/blog/media/`): `Still` (image or GIF, GIFs `unoptimized`, `alt` required), `Loop` (short, silent, plays in view, the case studies' `LoopVideo`, `VideoToggle` and `useVideoLoop`, now in `components/media/`) and `Demo` (a lazy poster and a play button; the `<video controls>` only after the press). One frame (`.post-media`: `--elevated`, 1px `--border`, 12px radius), a mono chip ("gif", "loop", "video", or `chip="loop · 6s"`), and a caption numbered "Image N:" or "Video N:". Before/after (`Compare`) is not built yet: `CompareFrame` needs product logos and no post has one.
 - **Every post is on the kit** (`lib/blog/posts.test.ts`): a picture is a `Still` with a caption in other words than its alt, never a bare `<Image>`, and a diagram is a figure, never a `text` fence.
 - **No literal paint** (verify check C38): no hex colour used as paint and no `text-[Npx]` in a post (fenced code, inline code and anchors excepted), `components/blog` or `lib/blog` (tests excepted).
 - **Thumbnails:** `components/blog/PostGlyph.tsx`, the section glyph hashed from the post slug (`lib/glyph.ts`: `glyph`, `glyphAccent`) drawn large in the lower left of an 8:5 `--elevated` card: lit dots ink at 85%, unlit at 10%, one lit dot in `--signal`. It shows beside each `/blogs` row (from `sm`), at the top of the post, and on the post's `/og` card (`ogUrl({ glyph: slug })`, paper white dots and `#22c7ad`). A new post needs no drawing. Frontmatter `image` feeds only the BlogPosting schema. Post cards have their own OG version in `OG_VERSION` (`lib/seo.ts`): bump only the type whose card changed.
+
+## Project cards
+
+`components/project/ProjectCard.tsx` is the one card (homepage, `/work/<org>`, `/projects`), in three sizes: `wide`, `half`, `third`. Its surface and two glows are mixed in oklch from one of six tones (`--card-haldi`, `--card-neel`, `--card-phiroza`, `--card-jamun`, `--card-mehndi`, `--card-geru`), tuned per theme in `ProjectCard.module.css`. `tone` is required on every project record; neighbours in a grid get different ones. Partner marks sit bottom right on work cards only. Up to 520px a card is its name, picture and marks, with no line of text. If a colour or glow moves, re-measure the title contrast on phones (at least 6.5:1 dark, 9.7:1 light when built).
+
+## The timeline's tune
+
+`--duration-tune-hit`, `--duration-tune-rest`, `--duration-tune-wave`, `--tune-step` and `--ease-tune` mirror `duration.tune*`, `TUNE_STEP_MS` and `ease.tune`. They follow the music, not the UI budget. Reduced motion changes colour only. The cursor over it is a sketched paper boat, `public/home/boat.png` and `boat@2x.png`, drawn by `node scripts/timeline-cursor.mjs`.

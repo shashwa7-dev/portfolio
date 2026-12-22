@@ -1,0 +1,224 @@
+/* The project card (spec docs/homepage-cards-handoff.md). Each tone is mixed
+   in oklch: --l0/--c0 the surface, --l1 the glow in its own hue (top right),
+   --l2 the glow in a neighbour hue --q away (bottom left), --c1 both glows'
+   chroma, --h a small hue correction. */
+.card {
+  --l0: 0.885;
+  --c0: 0.5;
+  --l1: 0.8;
+  --l2: 0.82;
+  --c1: 0.86;
+  --h: 0;
+  --rim: rgb(0 0 0 / 0.05);
+  --round: 12px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+  color: hsl(var(--foreground));
+  background: oklch(from var(--p) var(--l0) calc(c * var(--c0)) calc(h + var(--h)));
+}
+
+.card[data-tone="haldi"] { --p: var(--card-haldi); --q: -32; }
+.card[data-tone="neel"] { --p: var(--card-neel); --q: 34; }
+.card[data-tone="phiroza"] { --p: var(--card-phiroza); --q: -38; }
+.card[data-tone="jamun"] { --p: var(--card-jamun); --q: 36; }
+.card[data-tone="mehndi"] { --p: var(--card-mehndi); --q: -26; }
+.card[data-tone="geru"] { --p: var(--card-geru); --q: -26; }
+
+:global(.dark) .card {
+  --l0: 0.35;
+  --c0: 0.78;
+  --l1: 0.6;
+  --l2: 0.5;
+  --c1: 1.05;
+  --rim: rgb(255 255 255 / 0.09);
+}
+:global(.dark) .card[data-tone="haldi"] { --l0: 0.45; --c0: 0.86; --l1: 0.74; --l2: 0.58; --h: -6; }
+:global(.dark) .card[data-tone="phiroza"] { --l0: 0.34; --l1: 0.54; }
+:global(.dark) .card[data-tone="neel"] { --l1: 0.56; }
+:global(.dark) .card[data-tone="mehndi"] { --l0: 0.39; --l1: 0.64; --h: 6; }
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.86;
+  transition: opacity var(--duration-card) var(--ease-out);
+  background:
+    radial-gradient(75% 95% at 100% 0%, oklch(from var(--p) var(--l1) calc(c * var(--c1)) calc(h + var(--h))), transparent),
+    radial-gradient(70% 90% at 8% 108%, oklch(from var(--p) var(--l2) calc(c * var(--c1)) calc(h + var(--h) + var(--q))), transparent);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--rim);
+}
+
+.text {
+  padding: 20px 20px 0;
+}
+
+.text a {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: inherit;
+  opacity: 1;
+  text-decoration: none;
+}
+
+/* The link covers the card, picture included: the picture is positioned and
+   comes later, so without the z-index it took the clicks. The marks and the
+   pause button sit above, at 2. */
+.text a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--round);
+}
+
+.text a:focus-visible {
+  outline: none;
+}
+
+.text a:focus-visible::after {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.text p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+  opacity: 0.88;
+}
+
+.shot {
+  position: relative;
+  margin: auto 0 0 20px;
+  padding-top: 18px;
+}
+
+.shot :is(img, video) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: left top;
+  border-top-left-radius: 8px;
+  transform-origin: 100% 100%;
+  transition: transform var(--duration-card) var(--ease-out);
+}
+
+.marks {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  pointer-events: none;
+}
+
+.marks > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff center / cover no-repeat;
+  box-shadow: 0 0 0 1.5px #fff, 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.marks > span + span {
+  margin-left: -5px;
+}
+
+.play {
+  position: absolute;
+  z-index: 2;
+  left: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+}
+
+.play:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.card[data-size="wide"] { flex-direction: row; }
+.card[data-size="wide"] .text { flex: 0 0 36%; padding: 24px 20px 24px 24px; }
+.card[data-size="wide"] .text a { font-size: 28px; }
+.card[data-size="wide"] .shot { flex: 1; min-width: 0; margin: 0; padding-top: 24px; }
+.card[data-size="wide"] .marks { right: 14px; bottom: 14px; }
+.card[data-size="wide"] .marks > span { width: 32px; height: 32px; }
+
+.card[data-size="half"] .shot :is(img, video) { aspect-ratio: 16 / 9; }
+
+.card[data-size="third"] .text { padding: 12px 14px 0; }
+.card[data-size="third"] .text a { font-size: 16px; letter-spacing: -0.01em; }
+.card[data-size="third"] .shot { margin-left: 14px; padding-top: 12px; }
+
+@media (hover: hover) {
+  .card:hover::before { opacity: 1; }
+  .card:hover .shot :is(img, video) { transform: scale(1.02); }
+}
+
+/* Phones: name, picture and marks only. */
+@media (width <= 520px) {
+  .card { --round: 10px; }
+  :global(.dark) .card[data-tone="haldi"] { --l0: 0.43; --l1: 0.52; }
+  :global(.dark) .card:is([data-tone="phiroza"], [data-tone="neel"]) { --l1: 0.52; }
+
+  .text p { display: none; }
+  .shot :is(img, video) { border-top-left-radius: 6px; }
+
+  .marks,
+  .card[data-size="wide"] .marks { right: 8px; bottom: 8px; }
+  .marks > span { width: 17px; height: 17px; }
+
+  .card[data-size="wide"] { flex-direction: column; }
+  .card[data-size="wide"] .text { flex: none; padding: 12px 14px 0; }
+  .card[data-size="wide"] .text a { font-size: 17px; }
+  /* Static, so the pause button places itself against the card: at the name's
+     right end, clear of the video's own button. Its tap area is 44px. */
+  .card[data-size="wide"] .shot { position: static; flex: none; margin-left: 14px; padding-top: 10px; }
+  .card[data-size="wide"] .shot video { aspect-ratio: 2 / 1; }
+  .card[data-size="wide"] .marks > span { width: 22px; height: 22px; }
+  .play { left: auto; bottom: auto; right: 9px; top: 9px; width: 24px; height: 24px; background: none; color: inherit; }
+  .play::after { content: ""; position: absolute; inset: -10px; }
+
+  .card[data-size="half"] .text { padding: 10px 11px 0; }
+  .card[data-size="half"] .text a { font-size: 14px; letter-spacing: -0.01em; }
+  .card[data-size="half"] .shot { position: static; margin-left: 11px; padding-top: 8px; }
+  /* Not 2:1, which cuts through the Coinbase picture's own logos. */
+  .card[data-size="half"] .shot :is(img, video) { aspect-ratio: 2.2 / 1; }
+  .card[data-size="half"] .play { right: 5px; top: 7px; }
+
+  .card[data-size="third"] .text { padding: 8px 9px 0; }
+  .card[data-size="third"] .text a { font-size: 13px; }
+  .card[data-size="third"] .shot { margin-left: 9px; padding-top: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot :is(img, video) { transition: none; }
+  .card:hover .shot :is(img, video) { transform: none; }
+}

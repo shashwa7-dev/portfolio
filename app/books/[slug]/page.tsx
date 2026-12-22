@@ -114,7 +114,7 @@ export default async function BookPage(props: Props) {
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
-            <h1 className="text-foreground text-lg font-semibold">{book.name}</h1>
+            <h1 className="text-foreground type-page">{book.name}</h1>
             {book.description && (
               <p className="text-reading text-muted-foreground">{book.description}</p>
             )}
@@ -135,11 +135,11 @@ export default async function BookPage(props: Props) {
 
         {total > 0 && (
           <section className="space-y-after-heading">
-            <h2 className="article-heading">Chapters</h2>
+            <h2 className="type-section">Chapters</h2>
             <ol>
               {book.chapters.map((chapter, index) => (
                 <li key={chapter.id} className="flex items-baseline gap-3.5 py-1.5 text-base">
-                  <span className="w-5 shrink-0 font-label text-2xs tabular-nums text-subtle">
+                  <span className="w-5 shrink-0 font-mono text-xs tabular-nums text-subtle">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className={cn("min-w-0 flex-1", chapter.completed ? "text-muted-foreground" : "text-foreground")}>

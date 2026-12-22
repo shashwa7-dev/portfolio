@@ -15,8 +15,8 @@ import { ROLE } from "@/lib/homepage/content";
 export default function Identity() {
   return (
     <>
-      <div data-badge-clear className="w-fit text-ui text-muted-foreground">
-        <h1 className="text-body font-medium text-foreground">
+      <div data-badge-clear className="w-fit type-small text-muted-foreground">
+        <h1 className="type-item text-foreground">
           <Image
             src="/images/avatar.png"
             alt=""
@@ -28,7 +28,7 @@ export default function Identity() {
           Shashwat Tripathi
         </h1>
         <p>{ROLE}</p>
-        <p className="mt-1.5 font-mono text-meta">
+        <p className="mt-1.5 type-meta">
           <IstClock /> <span aria-hidden>·</span>{" "}
           <span className="text-signal">
             <span aria-hidden>●</span> Open to work

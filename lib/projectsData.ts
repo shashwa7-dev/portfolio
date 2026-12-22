@@ -1,8 +1,11 @@
 import { StackName } from "@/components/common/StackIcon";
+import type { CardTone } from "@/lib/projectCards";
 
 export type TSideProject = {
   id: string;
   slug: string;
+  /** The colour of its card (`CARD_TONES`). Give neighbours in a grid different ones. */
+  tone: CardTone;
   title: string;
   icon?: string;
   tagline: string;
@@ -53,6 +56,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "swoopy",
     slug: "swoopy",
+    tone: "jamun",
     icon: "/swoopy/icons/swoopy.svg",
     route: "/swoopy",
     title: "Swoopy",
@@ -74,6 +78,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "santul",
     slug: "santul",
+    tone: "mehndi",
     icon: "/projects/santul-icon.webp",
     title: "Santul",
     isRecent: true,
@@ -137,6 +142,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "ganapati",
     slug: "ganapati",
+    tone: "phiroza",
     title: "Ganapati",
     tagline: "A sketchbook of Ganesha studies, hung in two pages.",
     description:
@@ -166,6 +172,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "mehfil",
     slug: "mehfil",
+    tone: "haldi",
     title: "Mehfil",
     tagline: "An evening gathering for music and poetry.",
     description:
@@ -233,6 +240,7 @@ export const sideProjects: TSideProject[] = [
   {
     id: "paper-noise",
     slug: "paper-noise",
+    tone: "neel",
     title: "PaperNoise",
     tagline: "Where pixels pretend to be paper.",
     description:
@@ -288,6 +296,7 @@ Built with React + Vite, this tool explores browser rendering and export edge ca
   {
     id: "kiryoku",
     slug: "kiryoku",
+    tone: "geru",
     title: "Kiryouku",
     tagline: "Productivity tool that blocks distracting sites",
     description:

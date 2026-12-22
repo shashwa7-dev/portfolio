@@ -24,16 +24,16 @@ const components: Components = {
 
   // Headings — kept smaller than page headings since these live inside a chat bubble.
   h1: ({ children }) => (
-    <h1 className="mt-3 mb-1 text-base font-semibold tracking-tight">{children}</h1>
+    <h1 className="mt-3 mb-1 type-item">{children}</h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mt-3 mb-1 text-base font-semibold tracking-tight">{children}</h2>
+    <h2 className="mt-3 mb-1 type-item">{children}</h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mt-2 mb-1 text-sm font-semibold tracking-tight">{children}</h3>
+    <h3 className="mt-2 mb-1 type-item">{children}</h3>
   ),
   h4: ({ children }) => (
-    <h4 className="mt-2 mb-1 font-label text-xs uppercase tracking-label text-subtle">
+    <h4 className="mt-2 mb-1 font-mono text-xs uppercase tracking-label text-subtle">
       {children}
     </h4>
   ),

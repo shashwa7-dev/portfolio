@@ -75,7 +75,7 @@ export default function CaseStudy({
   return (
     <Container width="reading" className="space-y-12">
       <header className="space-y-after-heading">
-        <h1 className="work-title">{title}</h1>
+        <h1 className="type-page">{title}</h1>
         {lede && <p className="text-reading text-muted-foreground">{lede}</p>}
         <MetaLine items={meta} />
         <BuiltWith stack={stack} />
@@ -86,7 +86,7 @@ export default function CaseStudy({
       <div className="space-y-12">
         {filled.map((s) => (
           <section key={s.heading} className="space-y-after-heading">
-            <h2 className="work-label">{s.heading}</h2>
+            <h2 className="type-section">{s.heading}</h2>
             {s.lines.length > 1 ? (
               <ul className="space-y-1.5">
                 {s.lines.map((line, i) => (
@@ -105,12 +105,12 @@ export default function CaseStudy({
 
         {hasResults && results && (
           <section className="space-y-after-heading">
-            <h2 className="work-label">Results</h2>
+            <h2 className="type-section">Results</h2>
             <div className="flex flex-wrap gap-x-10 gap-y-4">
               {results.map((r, i) => (
                 <div key={i}>
-                  <div className="text-xl font-normal tracking-tight text-foreground">{r.value}</div>
-                  <div className="text-xs text-subtle">{r.caption}</div>
+                  <div className="type-number text-foreground">{r.value}</div>
+                  <div className="mt-1 type-small text-subtle">{r.caption}</div>
                 </div>
               ))}
             </div>

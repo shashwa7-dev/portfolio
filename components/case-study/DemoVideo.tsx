@@ -19,7 +19,7 @@ export default function DemoVideo({ clip }: { clip: TClip }) {
         <LoopVideo video={clip.video} />
         <VideoToggle playing={playing} onToggle={toggle} label={clip.label} />
       </div>
-      <figcaption className="mt-2 text-xs text-muted-foreground">{clip.caption}</figcaption>
+      <figcaption className="mt-2 text-sm text-muted-foreground">{clip.caption}</figcaption>
     </figure>
   );
 }

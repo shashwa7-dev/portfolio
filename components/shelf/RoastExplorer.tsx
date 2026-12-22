@@ -53,7 +53,7 @@ export default function RoastExplorer() {
       <div className="border-b border-border p-5 md:p-6">
         <p
           id={id}
-          className="font-label text-2xs uppercase tracking-label text-subtle"
+          className="font-mono text-xs uppercase tracking-label text-subtle"
         >
           Drag to change the roast
         </p>
@@ -190,7 +190,7 @@ function RoastPanel({ stop }: { stop: RoastStop }) {
           style={{ "--roast": stop.beanFilter ?? "brightness(1)" } as CSSProperties}
         />
         <div className="min-w-0">
-          <p className="text-lg font-semibold tracking-tight text-foreground">
+          <p className="type-item text-foreground">
             {stop.name}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -204,14 +204,14 @@ function RoastPanel({ stop }: { stop: RoastStop }) {
         <Meter label="Body" value={stop.body} hint={stop.bodyHint} />
       </div>
 
-      <p className="mt-5 font-label text-2xs uppercase tracking-label text-subtle">
+      <p className="mt-5 font-mono text-xs uppercase tracking-label text-subtle">
         Tastes like
       </p>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
         {stop.taste}
       </p>
 
-      <p className="mt-5 font-label text-2xs uppercase tracking-label text-subtle">
+      <p className="mt-5 font-mono text-xs uppercase tracking-label text-subtle">
         Make it as
       </p>
       <ul className="mt-2 border-t border-border">
@@ -222,7 +222,7 @@ function RoastPanel({ stop }: { stop: RoastStop }) {
           >
             <span className="min-w-0">
               <span className="text-sm text-foreground">{b.method}</span>
-              <span className="ml-2 text-xs text-muted-foreground">{b.why}</span>
+              <span className="ml-2 text-sm text-muted-foreground">{b.why}</span>
             </span>
             <Verdict fit={b.fit} />
           </li>
@@ -242,7 +242,7 @@ function Verdict({ fit }: { fit: Fit }) {
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center gap-1.5 font-label text-2xs uppercase tracking-label",
+        "flex shrink-0 items-center gap-1.5 font-mono text-xs uppercase tracking-label",
         className
       )}
     >
@@ -268,7 +268,7 @@ function Meter({
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <span className="font-label text-2xs uppercase tracking-label text-subtle">
+        <span className="font-mono text-xs uppercase tracking-label text-subtle">
           {label}
         </span>
         <span
@@ -287,7 +287,7 @@ function Meter({
           ))}
         </span>
       </div>
-      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
         {hint}
       </p>
     </div>

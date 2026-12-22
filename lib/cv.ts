@@ -188,3 +188,8 @@ export function headerFacts(line: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+/** The PDF sets its section heads in capitals; the page writes them like every other section title. */
+export function sentenceCase(text: string): string {
+  return text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+}

@@ -14,7 +14,7 @@ const FOIL_BOX: CSSProperties = { left: FOIL_LAYER.x, top: FOIL_LAYER.y, width: 
  * The badge face: his figure runs the whole card, sharp. The social links are
  * paper-white icons on small chips in the top-right corner (the hero has no
  * social row: the badge carries them on desktop). Over the figure's left edge,
- * the strip is frosted holographic glass with the name in the dot face; the
+ * the strip is frosted holographic glass with the name in mono; the
  * simulation hook slides its `data-foil` and `data-glint` layers with the
  * swing and the mouse tilt (transforms only).
  * Specs: docs/superpowers/specs/2026-12-07-badge-holo-glass-design.md,

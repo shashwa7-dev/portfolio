@@ -17,7 +17,7 @@ export default function NotFound() {
             aria-hidden
             className="mx-auto h-14 w-40 bg-[url(/images/disconnected.svg)] bg-contain bg-center bg-no-repeat [mask-image:linear-gradient(to_right,transparent,black_16%,black_84%,transparent)]"
           />
-          <h1 className="mt-1 text-base font-semibold">
+          <h1 className="mt-1 type-item">
             <span className="mr-2 font-normal text-muted-foreground">404</span>{" "}
             Page not found
           </h1>

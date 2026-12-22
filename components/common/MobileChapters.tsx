@@ -230,7 +230,7 @@ export default function MobileChapters({
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="block truncate whitespace-nowrap text-xs font-medium"
+                  className="block truncate whitespace-nowrap text-sm font-medium"
                 >
                   {current?.label}
                 </motion.span>
@@ -269,7 +269,7 @@ export default function MobileChapters({
         )}
       >
         <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-          <p className="font-sans text-xs text-subtle">
+          <p className="font-sans text-sm text-subtle">
             {position > 0
               ? `Chapter ${position} of ${sections.length}`
               : `${sections.length} chapters`}
@@ -305,7 +305,7 @@ export default function MobileChapters({
                 >
                   <span
                     className={cn(
-                      "w-5 shrink-0 font-sans text-xs tabular-nums",
+                      "w-5 shrink-0 font-sans text-sm tabular-nums",
                       isCurrent ? "text-foreground" : "text-subtle"
                     )}
                   >
@@ -366,7 +366,7 @@ function ProgressRing({ position, total }: { position: number; total: number }) 
           className="dock-ring-fill transition-[stroke-dashoffset] duration-base ease-out motion-reduce:transition-none"
         />
       </svg>
-      <span className="font-sans text-xs tabular-nums">
+      <span className="font-sans text-sm tabular-nums">
         {position > 0 ? position : 1}
       </span>
     </span>

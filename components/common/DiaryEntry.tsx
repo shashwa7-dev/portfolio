@@ -22,7 +22,7 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
       <header className="space-y-2.5">
         <div className="flex items-center gap-3">
           {entry.logo && <ProductMark src={entry.logo} size={28} />}
-          <h2 className="work-name">{entry.title}</h2>
+          <h2 className="type-section">{entry.title}</h2>
         </div>
         <p className="text-reading text-muted-foreground">{entry.summary}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -43,7 +43,7 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
           return (
             <div key={i} className="grid gap-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
               {term ? (
-                <dt className="work-item">{term}</dt>
+                <dt className="type-item">{term}</dt>
               ) : (
                 <dt className="sr-only">Detail</dt>
               )}
@@ -57,8 +57,8 @@ export default function DiaryEntry({ entry }: { entry: TDiaryEntry }) {
 
       {entry.impact && (
         <div className="space-y-1">
-          <h3 className="work-label">Impact</h3>
-          <p className="work-item text-balance">{entry.impact}</p>
+          <h3 className="type-small text-subtle">Impact</h3>
+          <p className="type-body text-balance">{entry.impact}</p>
           {entry.impactDetail && (
             <p className="text-reading text-muted-foreground">{entry.impactDetail}</p>
           )}
@@ -96,7 +96,7 @@ function DiaryMediaGrid({ media }: { media?: TDiaryMedia[] }) {
         <figure key={i} className={slots.length % 2 === 1 && i === 0 ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"}>
           <div className="relative aspect-16/10 overflow-hidden rounded-lg bg-muted ring-1 ring-border">
             {!m.src ? (
-              <div className="flex h-full items-center justify-center border border-dashed border-border-strong p-4 text-center font-sans text-xs text-subtle">
+              <div className="flex h-full items-center justify-center border border-dashed border-border-strong p-4 text-center font-sans text-sm text-subtle">
                 {m.kind} slot
               </div>
             ) : m.kind === "video" ? (
@@ -114,7 +114,7 @@ function DiaryMediaGrid({ media }: { media?: TDiaryMedia[] }) {
               <Image src={m.src} alt={m.alt} fill sizes="(min-width: 640px) 380px, 100vw" className="object-cover" />
             )}
           </div>
-          <figcaption className="text-xs leading-relaxed text-subtle">{m.alt}</figcaption>
+          <figcaption className="text-sm leading-relaxed text-subtle">{m.alt}</figcaption>
         </figure>
       ))}
     </div>

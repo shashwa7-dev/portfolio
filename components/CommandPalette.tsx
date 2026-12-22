@@ -94,7 +94,7 @@ export default function CommandPalette() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search projects, sections, actions…"
-              className="w-full border-b border-border bg-transparent px-4 py-4 text-base text-foreground outline-hidden placeholder:text-subtle"
+              className="w-full border-b border-border bg-transparent px-4 py-4 text-lg sm:text-base text-foreground outline-hidden placeholder:text-subtle"
               aria-label="Search commands"
             />
             <div className="max-h-[50vh] overflow-y-auto p-2">
@@ -106,7 +106,7 @@ export default function CommandPalette() {
                 if (items.length === 0) return null;
                 return (
                   <div key={g} className="mb-1">
-                    <div className="px-3 pb-1 pt-2 font-label text-2xs uppercase tracking-label text-subtle">{g}</div>
+                    <div className="px-3 pb-1 pt-2 font-mono text-xs uppercase tracking-label text-subtle">{g}</div>
                     {items.map((c) => {
                       const idx = results.indexOf(c);
                       return (
@@ -125,7 +125,7 @@ export default function CommandPalette() {
                               {c.keys.map((k, i) => (
                                 <kbd
                                   key={`${c.id}-${i}`}
-                                  className={`grid h-[18px] min-w-[18px] place-items-center rounded-md border px-1 font-mono text-2xs ${
+                                  className={`grid h-[18px] min-w-[18px] place-items-center rounded-md border px-1 font-mono text-xs ${
                                     idx === active
                                       ? "border-accent-foreground/30 text-accent-foreground/80"
                                       : "border-border-strong text-subtle"

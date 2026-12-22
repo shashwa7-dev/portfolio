@@ -60,7 +60,7 @@ export default function VideoModal({
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 {title && (
-                  <h3 className="text-lg font-medium truncate">{title}</h3>
+                  <h3 className="type-item truncate">{title}</h3>
                 )}
                 <button
                   onClick={onClose}

@@ -69,7 +69,7 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
             <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-elevated ring-1 ring-border">
               <Image src={org.logo} alt="" fill sizes="40px" className="object-cover" />
             </span>
-            <h1 className="work-title">{org.name}</h1>
+            <h1 className="type-page">{org.name}</h1>
           </div>
           {intro && (
             <p className="text-reading text-muted-foreground">{intro}</p>
@@ -88,10 +88,10 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
         {/* With nothing else to show, the org's highlights, as plain text. */}
         {!story && !diary && org.projects.length === 0 && org.highlights.length > 0 && (
           <section className="space-y-after-heading">
-            <h2 className="work-label">Highlights</h2>
+            <h2 className="type-section">Highlights</h2>
             <ul className="space-y-1.5">
               {org.highlights.map((h, i) => (
-                <li key={i} className="work-item">{h}</li>
+                <li key={i} className="type-body">{h}</li>
               ))}
             </ul>
           </section>
@@ -101,15 +101,15 @@ export default async function OrgPage({ params }: { params: Promise<{ org: strin
         {org.projects.length > 0 && (
           <section className="space-y-after-heading">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="work-label">Projects</h2>
-              <span className="text-sm text-subtle tabular-nums">
+              <h2 className="type-section">Projects</h2>
+              <span className="type-meta text-subtle">
                 {org.projects.length} shipped
               </span>
             </div>
-            <ul className="grid grid-cols-2 gap-x-3.5 gap-y-heading sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-2 min-[521px]:gap-3.5 sm:grid-cols-3">
               {org.projects.map((p) => (
                 <li key={p.id}>
-                  <ProjectCard {...workProjectToCard(org.slug, p)} wide sizes="(max-width: 639px) 46vw, 204px" />
+                  <ProjectCard {...workProjectToCard(org.slug, p)} sizes="(max-width: 639px) 46vw, 204px" />
                 </li>
               ))}
             </ul>

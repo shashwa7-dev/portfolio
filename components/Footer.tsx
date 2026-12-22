@@ -37,11 +37,11 @@ export default function Footer() {
   return (
     <Container as="footer" className="site-footer">
       <div data-cell="identity" className="mb-entry">
-        <p className="text-lg font-semibold tracking-wordmark">
+        <p className="type-item tracking-wordmark">
           offcod8<span className="text-signal">.</span>{" "}
           <span className="font-normal italic tracking-normal text-muted-foreground">/ creatives</span>
         </p>
-        <div className="mt-caption text-base text-pretty text-muted-foreground">
+        <div className="mt-caption type-small text-pretty text-muted-foreground">
           <p>{ROLE}.</p>
           <p>{LEDE}</p>
         </div>

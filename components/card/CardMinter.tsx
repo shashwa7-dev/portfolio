@@ -7,7 +7,7 @@ import { ISSUES } from "@/lib/card/issues";
 import { isPerfect, issueFromTotal, pipTotal } from "@/lib/card/dice";
 import { serialFrom } from "@/lib/card/seed";
 import { drawTicket, CARD_W, CARD_H } from "@/lib/card/ticket";
-import { CARD_FONTS } from "@/lib/card/fonts";
+import { CARD_FONTS, loadCardFonts } from "@/lib/card/fonts";
 import { prefersReducedMotion } from "@/lib/card/reveal";
 import { EXIT_REVEAL, FULL_REVEAL } from "@/lib/card/revealSequence";
 import {
@@ -264,13 +264,9 @@ export default function CardMinter({
   }, []);
 
   /* Canvas draws text with whatever is loaded at draw time, so it has to wait
-     for the two webfonts or the first paint lands in a fallback face. */
+     for its webfonts or the first paint lands in a fallback face. */
   useEffect(() => {
-    if (!document.fonts) {
-      setFontsReady(true);
-      return;
-    }
-    document.fonts.ready.then(() => setFontsReady(true)).catch(() => setFontsReady(true));
+    void loadCardFonts().then(() => setFontsReady(true));
   }, []);
 
   /* The brand mark is optional: drawTicket accepts mark: null and renders the
@@ -907,7 +903,7 @@ export default function CardMinter({
                     cancelEditName();
                   }
                 }}
-                className="w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="w-full rounded-md border border-border bg-elevated px-3 py-2 text-lg sm:text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               />
             </div>
           )}

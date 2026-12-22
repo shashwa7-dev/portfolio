@@ -18,7 +18,7 @@ export default function ProjectsSection({ layout }: { layout?: "rows" | "gallery
       linkLabel="All projects"
     >
       {layout === "gallery" ? (
-        <ul className="grid grid-cols-3 gap-3.5">
+        <ul className="grid grid-cols-3 gap-2 min-[521px]:gap-3.5">
           {shown.map((p) => (
             <li key={p.id}>
               <ProjectCard {...sideProjectToCard(p)} />

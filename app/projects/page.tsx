@@ -36,7 +36,7 @@ export default function ProjectsPage() {
       <Container width="reading" className="space-y-8">
         <div className="space-y-caption">
           <Label>Projects</Label>
-          <h1 className="work-title">
+          <h1 className="type-page">
             Everything I&apos;ve shipped
           </h1>
         </div>

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MONTHS_SHORT } from "@/lib/homepage/months";
 import { groupMilestones, type Timeline } from "@/lib/homepage/timeline";
+import { buildTune, lift } from "@/lib/homepage/tune";
+import { type Launch, useTimelineTune } from "./useTimelineTune";
 
 type Selection = {
   year: number;
@@ -22,6 +24,22 @@ export default function Matrix({
 }) {
   const [active, setActive] = useState<Selection | null>(null);
   const strip = useRef<HTMLDivElement>(null);
+  /* The timeline is an instrument (lib/homepage/tune.ts): one dot is one beat. */
+  const { tune, launches } = useMemo(() => {
+    const launches = years.flatMap(({ year, months }) =>
+      months.map((entries, month): Launch | null =>
+        entries.length
+          ? {
+              when: MONTHS_SHORT[month] + " " + year,
+              what: entries.map((e) => (e.start ? "Joined " + e.title : e.title)).join(", "),
+            }
+          : null,
+      ),
+    );
+    const at = launches.flatMap((launch, month) => (launch ? [month] : []));
+    return { launches, tune: buildTune(years.length, at) };
+  }, [years]);
+  const { playing, hint, line, toggle, handlers } = useTimelineTune(strip, tune, launches);
   useLayoutEffect(() => {
     const el = strip.current;
     if (!el) return;
@@ -82,36 +100,19 @@ export default function Matrix({
     };
   }, [active]);
   return (
-    <div ref={strip} className="pulse" role="group" aria-label="Project timeline">
-      {years.map(({ year, months }) => {
+    <>
+    {/* The timeline itself is the control for a pointer. This button is for
+        keyboards and screen readers; its focus outlines the timeline. */}
+    <button type="button" className="sr-only pulse-key" onClick={toggle}>
+      {playing ? "Stop the timeline melody" : "Play the timeline as a melody"}
+    </button>
+    <div ref={strip} className="pulse" role="group" aria-label="Project timeline" {...handlers}>
+      {years.map(({ year, months }, y) => {
         const groups = groupMilestones(months);
         return (
           <div
             key={year}
             className="segment"
-            onPointerMove={(event) => {
-              if (event.pointerType !== "mouse" || groups.length === 0) return;
-              const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".marks button")];
-              const x = event.clientX;
-              const button = buttons.reduce((nearest, candidate) => {
-                const a = nearest.getBoundingClientRect();
-                const b = candidate.getBoundingClientRect();
-                return Math.abs(b.left + b.width / 2 - x) < Math.abs(a.left + a.width / 2 - x) ? candidate : nearest;
-              });
-              const rect = button.getBoundingClientRect();
-              const name = button.dataset.name!;
-              const months = button.dataset.months!.split(",").map(Number);
-              const label = button.getAttribute("aria-label")!;
-              setActive((current) => current?.year === year && current.name === name ? current : {
-                year, name, months, label,
-                x: rect.left + rect.width / 2,
-                top: rect.top,
-                bottom: rect.bottom,
-              });
-            }}
-            onPointerLeave={(event) => {
-              if (event.pointerType === "mouse") setActive(null);
-            }}
           >
             <div className="year-label">
               <span className="year-backdrop" aria-hidden="true">
@@ -149,8 +150,7 @@ export default function Matrix({
                     <button
                       type="button"
                       key={name}
-                      data-name={name}
-                      data-months={items.map((item) => item.month).join(",")}
+                                            data-at={items.map((item) => y * 12 + item.month).join(",")}
                       aria-label={label}
                       onPointerEnter={(e) => {
                         if (e.pointerType === "mouse") open(e.currentTarget);
@@ -163,7 +163,10 @@ export default function Matrix({
                           open(e.currentTarget);
                       }}
                       onBlur={close}
-                      onClick={(e) => open(e.currentTarget)}
+                      onClick={(e) => {
+                        // While the tune is on, any click stops it (the strip's handler).
+                        if (!playing) open(e.currentTarget);
+                      }}
                     >
                       {name === "side" ? (
                         <svg
@@ -204,11 +207,11 @@ export default function Matrix({
                       : undefined
                   }
                   style={
-                    entries.length
-                      ? {
-                          height: Math.min(100, 28 + 19 * entries.length) + "%",
-                        }
-                      : undefined
+                    {
+                      "--dot": y * 12 + i,
+                      "--lift": lift(tune.curve[y * 12 + i]) + "px",
+                      height: entries.length ? Math.min(100, 28 + 19 * entries.length) + "%" : undefined,
+                    } as CSSProperties
                   }
                 />
               ))}
@@ -231,5 +234,14 @@ export default function Matrix({
           document.body,
         )}
     </div>
+    {hint && !active && <span aria-hidden className="pulse-hint">{hint}</span>}
+    <p aria-hidden className="pulse-line">
+      {line && (
+        <span key={line.when}>
+          {line.when} <b>{line.what}</b>
+        </span>
+      )}
+    </p>
+    </>
   );
 }

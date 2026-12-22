@@ -44,7 +44,7 @@ export default function BooksPage() {
       />
       <Container width="reading" className="space-y-8">
         <div className="space-y-caption">
-          <h1 className="text-lg font-semibold">Book Shelf</h1>
+          <h1 className="type-page">Book Shelf</h1>
           <p className="text-muted-foreground">
             Books I've read and am currently reading.
           </p>
