@@ -29,18 +29,21 @@ Pages with markdown source return `text/markdown` when requested with
 - Homepage:    `/` (site summary)
 - Blog posts:  `/blogs/<slug>` (e.g. https://www.shashwa7.in/blogs/truffy-agent)
 - Org pages:   `/work/<org>` (includes long-form contributions log)
+- Films: `/creative/<slug>` (e.g. https://www.shashwa7.in/creative/good-kid)
 - ShopOS case studies: `/work/shopos/<slug>` (e.g. https://www.shashwa7.in/work/shopos/sloosh)
 
 Other pages return their default HTML representation regardless of Accept.
 
 ## What you'll find
 
-- `/`: homepage. The first screen (who, proof points, a timeline of the years), then Work, Writing, Currently, Projects, Questions and Say hi.
+- `/`: homepage. The first screen (who, a pinned film, proof points, a timeline of the years), then Work, Writing, Currently, Projects, Questions and Say hi.
 - `/work/<org>`: overview of a role + projects shipped + long-form contributions log.
 - `/work/<org>/<project>`: individual project case study.
 - `/work/shopos/<slug>`: five case studies on the decisions behind Sloosh, Spacelab and the ShopOS app.
 - `/blogs`: index of writing.
 - `/blogs/<slug>`: individual post.
+- `/creative`: films and other things made for fun.
+- `/creative/<slug>`: one film, with the choices behind its songs, silences and colours.
 - `/projects`: independent / side projects.
 - `/swoopy`: Swoopy, a free Chrome extension that saves the images Chrome won't (download, save as WebP, copy as PNG, palette as design tokens, SVG editor, a Site tab that reads any page's brand and design). Version history: `/swoopy/changelog`.
 - `/books`: reading list with notes.

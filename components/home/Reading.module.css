@@ -265,7 +265,7 @@
 
 .base.minimal :global(.home-hero) {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "identity" "mark" "lede" "links" "stats" "timeline";
+  grid-template-areas: "identity" "mark" "lede" "pin" "links" "stats" "timeline";
   row-gap: clamp(14px, 2vw, 22px);
   width: min(100%, var(--minimal-width));
   margin-inline: auto;

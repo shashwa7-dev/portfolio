@@ -1,4 +1,5 @@
 import { baseUrl } from "@/app/sitemap";
+import type { TFilm } from "@/lib/creative/types";
 import type { TSideProject } from "@/lib/projectsData";
 
 /**
@@ -182,5 +183,27 @@ export function breadcrumbLd(trail: { name: string; path: string }[]) {
       name: item.name,
       item: `${baseUrl}${item.path}`,
     })),
+  };
+}
+
+/** A film's link preview, drawn by `npm run og:films`. */
+export function filmImage(film: TFilm) {
+  return { url: `${baseUrl}og/film-${film.slug}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt: film.poster.alt };
+}
+
+/** A film's page: what search engines need to show it as a video. */
+export function videoLd(film: TFilm) {
+  const { youtubeId, minutes, seconds } = film.video;
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: film.title,
+    description: film.share.description,
+    thumbnailUrl: filmImage(film).url,
+    uploadDate: film.date,
+    duration: `PT${minutes}M${seconds}S`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${youtubeId}`,
+    url: `${baseUrl}creative/${film.slug}`,
+    author: AUTHOR_REF,
   };
 }

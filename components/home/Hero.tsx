@@ -3,11 +3,13 @@ import HeroIndex from "@/components/home/HeroIndex";
 import HeroInteractions from "@/components/home/HeroInteractions";
 import Identity from "@/components/home/Identity";
 import Matrix from "@/components/home/Matrix";
+import Pinned from "@/components/home/Pinned";
 import Stats, { type StatsLayout } from "@/components/home/Stats";
 import Strip from "@/components/home/Strip";
 import Wordmark from "@/components/home/Wordmark";
 import { LEDE } from "@/lib/homepage/content";
 import { buildTimeline } from "@/lib/homepage/timeline";
+import { pins } from "@/lib/pins";
 import { sideProjects } from "@/lib/projectsData";
 import { location } from "@/lib/siteLinks";
 
@@ -55,6 +57,7 @@ export default function Hero({
       <div data-cell="lede" className="home-cell">
         <p className="home-statement">{LEDE}</p>
       </div>
+      {minimal && <Pinned pins={pins} />}
       <div data-cell="index" className="home-cell">
         <HeroIndex localSectionLinks={localSectionLinks} />
       </div>

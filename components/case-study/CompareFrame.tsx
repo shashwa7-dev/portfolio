@@ -7,7 +7,8 @@ import { nudge } from "@/lib/caseStudies/text";
 import type { TProductTag } from "@/lib/caseStudies/types";
 import styles from "./CompareFrame.module.css";
 
-type TSide = TProductTag & { media: ReactNode };
+/** The logo is for products only: a film's two frames have none. */
+type TSide = Omit<TProductTag, "logo"> & { logo?: string; media: ReactNode };
 
 /**
  * Two pictures in one frame with a handle that wipes between them. Each
@@ -36,7 +37,7 @@ export default function CompareFrame({
   left: TSide;
   right: TSide;
   shape: { width: number; height: number };
-  caption: string;
+  caption?: string;
   ref?: Ref<HTMLDivElement>;
   children?: ReactNode;
 }) {
@@ -99,7 +100,7 @@ export default function CompareFrame({
         </span>
         {children}
       </div>
-      <figcaption className="mt-2 text-sm text-muted-foreground">{caption}</figcaption>
+      {caption && <figcaption className="mt-2 text-sm text-muted-foreground">{caption}</figcaption>}
     </figure>
   );
 }
@@ -115,7 +116,7 @@ function Side({ side, corner, className = "" }: { side: TSide; corner: "left" | 
         ))}
       </div>
       <span className={`pointer-events-none flex items-center gap-2 text-sm font-medium ${styles.name}`}>
-        <ProductMark src={side.logo} size={20} className="rounded-md" />
+        {side.logo && <ProductMark src={side.logo} size={20} className="rounded-md" />}
         <span>{side.label}</span>
       </span>
     </div>

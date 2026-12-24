@@ -20,6 +20,7 @@ describe("footer lists", () => {
       ["Writing", "/blogs"],
       ["Shelf", "/shelf"],
       ["CV", "/cv"],
+      ["Creative", "/creative"],
       ["Coffee", "/coffee"],
     ]);
     expect(footerExtras.map((l) => [l.label, l.href])).toEqual([

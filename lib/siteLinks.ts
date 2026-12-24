@@ -28,9 +28,10 @@ export const navLinks: NavLink[] = [
   { label: "CV", href: "/cv", match: "/cv" },
 ];
 
-/** The footer's Site column: the header's routes, then Coffee. */
+/** The footer's Site column: the header's routes, then Creative and Coffee. */
 export const footerSite: NavLink[] = [
   ...navLinks,
+  { label: "Creative", href: "/creative", match: "/creative" },
   { label: "Coffee", href: "/coffee", match: "/coffee" },
 ];
 

@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { breadcrumbLd } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 type Crumb = { name: string; path: string };
 
-export default function Breadcrumbs({ trail }: { trail: Crumb[] }) {
+/** `className` replaces the reading column's width, for a page with its own edges. */
+export default function Breadcrumbs({ trail, className = "mx-auto max-w-reading px-gutter" }: { trail: Crumb[]; className?: string }) {
   const items = [{ name: "Home", path: "" }, ...trail];
 
   return (
-    <nav aria-label="Breadcrumb" className="mx-auto mb-entry max-w-reading px-gutter text-sm text-muted-foreground print:hidden">
+    <nav aria-label="Breadcrumb" className={cn("mb-entry text-sm text-muted-foreground print:hidden", className)}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(items)).replace(/</g, "\\u003c") }}

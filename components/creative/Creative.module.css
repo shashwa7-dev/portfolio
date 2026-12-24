@@ -1,0 +1,236 @@
+/* The film pages under /creative. Two kinds of colour here: the film's own
+   (ink, yellow, grey: fixed, the same in both themes) and the site's tokens.
+   The three film sizes are the only type outside the site's roles, and only
+   these pages use them (docs/design-system.md, "Creative pages"). */
+.film {
+  --ink: #0d0c0b;
+  --yellow: #f4b400;
+  --grey: #c2bfba;
+  --film-title: clamp(2.25rem, 6vw, 4rem);
+  --film-heading: clamp(2rem, 4.2vw, 2.75rem);
+  --film-say: clamp(1.75rem, 4.4vw, 3rem);
+  --film-lead: clamp(1.1875rem, 2vw, 1.375rem);
+  --film-name: 1.75rem;
+  --side: clamp(20px, 4vw, 32px);
+  --edge: max(var(--side), calc((100% - 1016px) / 2));
+  --gap: 88px;
+  --stroke: var(--yellow);
+}
+@media (width > 760px) {
+  .film { --gap: 128px; }
+}
+/* Past the sheet's cap the colours still run to both edges of the screen, and
+   --edge keeps the words where they were. #top clips the scrollbar's width.
+   The sheet's side lines would cut through the page, so they go. */
+@media (width > 1600px) {
+  .film { margin-inline: calc(50% - 50vw); }
+  :global(.sheet):has(> .film) { border-color: transparent; }
+}
+.inner { padding-inline: var(--edge); }
+.section { padding-top: var(--gap); }
+
+/* Type */
+.title { font-size: var(--film-title); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+.heading {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin-bottom: 20px;
+  padding-bottom: 0.3em;
+  font-size: var(--film-heading);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+/* One hand-painted stroke under each title and each song's feeling. */
+.heading::after,
+.feeling::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.1em;
+  right: -0.25em;
+  bottom: 0;
+  height: 0.34em;
+  background: var(--stroke);
+  -webkit-mask: url("/creative/stroke-1.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/creative/stroke-1.svg") 0 0 / 100% 100% no-repeat;
+}
+.section:nth-of-type(even) .heading::after,
+.stage > li:nth-child(even) .feeling::after {
+  -webkit-mask-image: url("/creative/stroke-2.svg");
+  mask-image: url("/creative/stroke-2.svg");
+}
+.say { max-width: 19em; font-size: var(--film-say); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance; }
+.lead { max-width: 33em; font-size: var(--film-lead); line-height: 1.5; text-wrap: pretty; }
+.text { max-width: 38em; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+.lead + .text { margin-top: 24px; }
+.name { font-size: var(--film-name); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+
+/* Pictures: one frame for all of them */
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+  object-fit: cover;
+}
+:global(.dark) .shot { outline-color: oklch(1 0 0 / 0.1); }
+.sun .shot { outline-color: oklch(0 0 0 / 0.1); }
+
+/* Opening. It carries the site's dark tokens (`dark` on the element). */
+.hero { padding-block: 28px 64px; background: var(--ink); }
+.ask { margin-top: 20px; color: var(--yellow); font-size: clamp(1.375rem, 2.8vw, 2rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.lede { max-width: 32em; margin-top: 20px; font-size: 1.25rem; line-height: 1.5; }
+.video { position: relative; margin-top: 40px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #000; }
+.video > :is(img, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.play { position: absolute; inset: 0; width: 100%; border-radius: inherit; }
+.play:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+/* Top right: never over a face. */
+.pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding-inline: 14px 18px;
+  border-radius: 99px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+@media (width > 760px) {
+  .pill { top: 20px; right: 20px; height: 48px; padding-inline: 18px 22px; }
+}
+@media (hover: hover) {
+  .play:hover .pill { transform: scale(1.04); }
+}
+
+/* Why this album */
+.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.four .shot { aspect-ratio: 1.25; }
+
+/* People */
+.lone { display: grid; gap: 28px; align-items: center; margin-top: 36px; }
+.lone .shot, .duo .shot { aspect-ratio: 1.7; }
+.lone + .say { margin-top: 80px; }
+.lone .name { margin-bottom: 10px; }
+.lone .text { margin-top: 16px; }
+.duo { display: grid; gap: 56px; margin-top: 40px; }
+.duo .name { margin: 6px 0 10px; }
+.influence { display: flex; align-items: center; gap: 9px; margin-top: 22px; }
+.influence::before { content: ""; flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; background: #7a7771; }
+.influence[data-side="good"]::before { background: var(--yellow); }
+
+/* Why these songs: one at a time. Each song sets --tint. */
+.room { position: relative; isolation: isolate; }
+/* The current picture behind the section, out of focus. Only a slight tint, so
+   the words keep the page's own colours in both themes (--wall is its strength). */
+.walls {
+  --wall: 0.15;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(var(--gap) * -0.7);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  pointer-events: none;
+}
+.walls > div { position: absolute; inset: -80px; background: var(--tint); opacity: 0; filter: blur(26px) saturate(1.5); transition: opacity 600ms var(--ease-out); }
+.walls > [data-on] { opacity: var(--wall); }
+.walls img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+.stage { display: grid; margin-top: 40px; touch-action: pan-y pinch-zoom; }
+.stage > li { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 400ms var(--ease-out), visibility 0s linear 400ms; }
+.stage > [data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* The picture melts into its own light, and the feeling stands where it ends. */
+.stage .shot {
+  width: calc(100% + 2 * var(--side));
+  max-width: none;
+  margin-inline: calc(var(--side) * -1);
+  aspect-ratio: 2.1;
+  border-radius: 0;
+  outline: 0;
+  -webkit-mask: linear-gradient(#000 58%, transparent);
+  mask: linear-gradient(#000 58%, transparent);
+}
+/* Shown whole on ink; it fades later, so no lettering is lost. */
+.stage [data-whole] {
+  object-fit: contain;
+  background: var(--ink);
+  -webkit-mask-image: linear-gradient(#000 74%, transparent);
+  mask-image: linear-gradient(#000 74%, transparent);
+}
+.words { position: relative; display: grid; gap: 16px; margin-top: -36px; }
+.feeling { --stroke: var(--tint); position: relative; isolation: isolate; width: fit-content; padding-bottom: 0.2em; font-size: clamp(3.5rem, 10vw, 7rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; }
+.feeling::after { left: -0.04em; right: -0.12em; height: 0.24em; }
+/* The film's sound. The range input over it is the control; <i> is its needle. */
+.sound { position: relative; height: 88px; margin-top: 36px; }
+.sound svg { display: block; width: 100%; height: 100%; }
+.sound rect { fill: var(--tint); opacity: 0.4; transition: opacity var(--duration-base) var(--ease-out); }
+.sound [data-state="muffled"] { opacity: 0.2; }
+.sound [data-state="none"] { fill: hsl(var(--foreground)); opacity: 0.16; }
+.sound [data-on] { opacity: 1; }
+.sound [data-on][data-state="muffled"] { opacity: 0.55; }
+.sound [data-on][data-state="none"] { opacity: 0.4; }
+.sound input { position: absolute; z-index: 1; inset: -10px 0; width: 100%; height: calc(100% + 20px); margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.sound > i { position: absolute; top: -10px; bottom: -10px; width: 2px; margin-left: -1px; border-radius: 2px; background: hsl(var(--foreground)); pointer-events: none; }
+.sound > i::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; border-radius: 50%; background: hsl(var(--foreground)); box-shadow: 0 2px 8px rgb(0 0 0 / 0.5); transform: translateX(-50%); transition: transform var(--duration-fast) var(--ease-out); }
+.sound input:active + i::after { transform: translateX(-50%) scale(1.25); }
+.sound input:focus-visible + i::after { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
+.hint { margin-top: 32px; }
+@media (scripting: none) {
+  .stage { gap: 56px; }
+  .stage > li { grid-area: auto; opacity: 1; visibility: visible; }
+  .sound input, .sound > i, .hint { display: none; }
+}
+
+/* When to turn it down */
+.rules { display: grid; gap: 56px; margin-top: 44px; }
+.quiet { display: block; width: 100%; max-width: 320px; height: 48px; margin-bottom: 22px; fill: hsl(var(--muted-foreground) / 0.7); }
+.quiet[data-how="low"] { fill: hsl(var(--foreground)); }
+.quiet[data-how="wordless"] { fill: none; stroke: hsl(var(--foreground)); stroke-width: 1.5; }
+.rules dt { font-size: var(--film-name); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+
+/* What yellow means */
+.sun { --stroke: var(--ink); margin-top: var(--gap); padding-block: 80px; background: var(--yellow); color: var(--ink); }
+.offer { display: grid; gap: 28px; align-items: center; margin-top: 32px; }
+.offer .lead { font-size: clamp(1.375rem, 2.4vw, 1.75rem); line-height: 1.35; letter-spacing: -0.01em; }
+.offer .text { margin-top: 20px; }
+
+/* Why the colour comes and goes */
+.strip { width: 100%; height: 112px; margin-top: 48px; object-fit: fill; }
+.steps { display: grid; gap: 44px; margin-top: 48px; }
+.steps .shot { aspect-ratio: 1.6; }
+.pair { display: grid; gap: 28px; margin-top: 48px; }
+.pair .shot { aspect-ratio: 2.3; }
+
+/* How it got made */
+.made { display: grid; gap: 40px; align-items: start; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.compare { margin-top: 48px; }
+
+@media (width > 760px) {
+  .four { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 56px; }
+  .lone { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
+  .lone + .say { margin-top: 112px; }
+  .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; }
+  /* The picture and the sound fit one screen together. */
+  .stage .shot { width: 100%; margin-inline: 0; border-radius: 16px 16px 0 0; aspect-ratio: auto; height: clamp(260px, 100svh - 440px, 440px); }
+  .words { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: end; margin-top: -64px; }
+  /* Only the feeling may climb onto the picture; the small words start below it. */
+  .words > div { padding-top: 64px; }
+  .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; margin-top: 56px; }
+  .sun { padding-block: 112px; }
+  .offer { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; margin-top: 64px; }
+  .strip { height: 168px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 32px; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .made { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; }
+  .compare { margin-top: 64px; }
+}

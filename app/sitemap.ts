@@ -2,6 +2,7 @@ import { getBlogPosts } from "./blogs/utils";
 import { books } from "@/lib/books";
 import { getProjectPageProjects } from "@/lib/projectsData";
 import { caseStudies } from "@/lib/caseStudies";
+import { films } from "@/lib/creative";
 
 export const baseUrl = "https://www.shashwa7.in/";
 
@@ -19,6 +20,10 @@ export default async function sitemap() {
     },
     {
       url: `${baseUrl}books`,
+      lastModified: today,
+    },
+    {
+      url: `${baseUrl}creative`,
       lastModified: today,
     },
     {
@@ -68,5 +73,10 @@ export default async function sitemap() {
     lastModified: today,
   }));
 
-  return routes.concat(projects, studies, blogs, bookPages);
+  const filmPages = films.map((film) => ({
+    url: `${baseUrl}creative/${film.slug}`,
+    lastModified: film.date,
+  }));
+
+  return routes.concat(projects, studies, blogs, bookPages, filmPages);
 }
