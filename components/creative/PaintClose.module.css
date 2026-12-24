@@ -1,0 +1,145 @@
+/* The grey close you can paint on. Its colours are the film's, the same in
+   both themes: grey ground, ink words. */
+.paint {
+  position: relative;
+  overflow: hidden;
+  margin-block: var(--gap);
+  background: var(--grey);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Sideways strokes paint; an up or down swipe still scrolls the page. */
+.paint canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+/* Words and tools lie over the canvas and let the pointer through. */
+.over { position: relative; display: flex; flex-direction: column; min-height: 700px; padding: 80px var(--edge) 56px; pointer-events: none; }
+.line { max-width: 19em; font-size: var(--film-say); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance; }
+.tools { margin-top: auto; padding-top: 48px; }
+.hint { font-size: 1.125rem; font-weight: 500; text-wrap: balance; }
+.credit { max-width: 52em; margin-top: 40px; font-size: 0.875rem; line-height: 1.5; text-wrap: pretty; }
+/* After a dark colour of their own, the words get a thin edge in the grey. */
+.paint[data-halo] :is(.line, .hint, .credit) { paint-order: stroke fill; -webkit-text-stroke: 4px var(--grey); }
+.paint[data-halo] .line { -webkit-text-stroke-width: 6px; }
+
+/* The foot, all on the words' left edge: buckets, then one bar under them. */
+.foot { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 16px; }
+.tins { display: flex; justify-content: space-between; width: calc(100% + 8px); margin-inline: -4px; cursor: var(--brush, grab); pointer-events: auto; }
+.tins label { position: relative; display: block; width: 49px; height: 66px; padding: 4px 2px 0; border-radius: 12px; cursor: inherit; touch-action: none; }
+.tins input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.tins input[type="color"] { z-index: 2; padding: 0; border: 0; }
+.tins svg { display: block; width: 45px; height: 54px; overflow: visible; transition: transform var(--duration-base) var(--ease-out); }
+.paint [data-crown] { transform: scale(0.8, 0); transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+.tins label::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  height: 4px;
+  margin-left: -14px;
+  border-radius: 4px;
+  background: var(--ink);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+.tins label:has(:checked)::after { opacity: 1; transform: none; }
+.tins label:has(:checked) svg { transform: translateY(-4px); }
+.tins label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.paint[data-carry] .tins label:has(:checked) svg { opacity: 0.28; }
+.tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.own:has(:focus-visible) .tip { opacity: 1; }
+@media (hover: hover) {
+  .tins label:hover svg { transform: translateY(-4px) rotate(-4deg); }
+  .own:hover .tip { opacity: 1; }
+}
+
+/* Glass, after the dock's: the visitor's paint shows through. The frost is as
+   thin as ink words allow over the darkest colour someone can mix. */
+.bar {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #e4e2de;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    inset 0 0 6px 1px rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 3px 6px rgb(0 0 0 / 0.08),
+    0 12px 24px -8px rgb(0 0 0 / 0.24);
+  pointer-events: auto;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .bar {
+      background:
+        radial-gradient(ellipse 48% 52% at 26% 0%, rgb(255 255 255 / 0.5), transparent),
+        linear-gradient(175deg, rgb(255 255 255 / 0.3), transparent 42%, transparent 62%, rgb(255 255 255 / 0.2)),
+        rgb(255 255 255 / 0.5);
+      -webkit-backdrop-filter: blur(6px) saturate(180%);
+      backdrop-filter: blur(6px) saturate(180%);
+    }
+  }
+}
+.bar label { position: relative; flex: 1; }
+.bar input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bar :is(span, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding-inline: 8px;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* The selected pill is one element that slides between the two. */
+.pick { position: absolute; inset: 0; border-radius: 99px; background: var(--ink); }
+.bar label > span { position: relative; transition: color var(--duration-base) var(--ease-out); }
+.bar :checked + span { color: #fff; }
+.bar button { position: relative; flex: 1.15; margin-left: 9px; }
+.bar button::before { content: ""; position: absolute; left: -5px; top: 10px; bottom: 10px; width: 1px; background: rgb(13 12 11 / 0.2); }
+.bar button[aria-disabled="true"] { color: rgb(13 12 11 / 0.55); cursor: default; }
+.bar :focus-visible + span,
+.bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) {
+  .bar button:not([aria-disabled="true"]):hover { background: rgb(13 12 11 / 0.08); }
+}
+
+.held { position: absolute; top: 0; left: 0; width: 76px; height: 92px; pointer-events: none; transform-origin: 38px 32px; will-change: transform; }
+.held[hidden] { display: none; }
+.held svg { display: block; width: 76px; height: 92px; overflow: visible; transform-origin: 38px 45px; }
+
+@media (width > 760px) {
+  .over { min-height: 800px; padding-block: 112px 72px; }
+  .tins { gap: 6px; width: auto; margin-inline: -6px; }
+  .tins label { width: 80px; height: 98px; padding: 4px 4px 0; }
+  .tins svg { width: 72px; height: 86px; }
+  .tip { right: 50%; transform: translateX(50%); }
+  .bar { width: auto; max-width: none; }
+  .bar :is(span, button) { gap: 8px; padding-inline: 14px 18px; font-size: 0.9375rem; }
+}
+/* Nothing here works without scripts, so only the words stay. */
+@media (scripting: none) {
+  .tools { display: none; }
+  .over { min-height: 0; }
+}

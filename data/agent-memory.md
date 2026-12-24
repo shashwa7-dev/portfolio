@@ -161,8 +161,9 @@ Coinbase, Polygon, Play AI, ShopOS
 
 ## Around the site
 
-- **The homepage** opens on one screen: his name, role and live IST clock, the "Get in touch" email and copy buttons, the three proof points over a dot-matrix timeline of his years and ships, and a strip along the foot. Below it come Work, Writing, Currently (his everyday stack), Projects, Questions and Say hi (email him, copy the address, or find him on GitHub, LinkedIn and X).
-- **The footer**, on every page, links the site (Work, Projects, Writing, Shelf, CV, Coffee), his profiles and email, and the extras: the **Souvenir card** (`/card`), **Play Vice Hunt** (`/vice-hunt`, a small beach shooting game) and **For agents** (`/.well-known/llms.txt`, the index for AI agents).
+- **The homepage** opens on one screen: his name, role and live IST clock, the "Get in touch" email and copy buttons, the three proof points over a dot-matrix timeline of his years and ships, and a strip along the foot. Under his intro, a pinned line links to his film (it opens `/creative/good-kid`). Below the first screen come Work, Writing, Currently (his everyday stack), Projects, Questions and Say hi (email him, copy the address, or find him on GitHub, LinkedIn and X).
+- **The footer**, on every page, links the site (Work, Projects, Writing, Shelf, CV, Creative, Coffee), his profiles and email, and the extras: the **Souvenir card** (`/card`), **Play Vice Hunt** (`/vice-hunt`, a small beach shooting game) and **For agents** (`/.well-known/llms.txt`, the index for AI agents).
+- **Creative** (`/creative`) holds the films and other things he makes for fun. The first is **good kid, m.A.A.d city** (`/creative/good-kid`, December 2026), a 12:26 animated fan film about Eli and Ro, two friends in Compton in 2004. He wrote and directed it, and Claude drew every frame in code. The page plays the film and tells the choices behind its songs, its silences and its colours, and it ends on a canvas visitors can paint. It is a fan film: Kendrick Lamar has not made or approved it.
 - **Navigation** is a small dark pill docked at the bottom of the screen.
 
 ## Personal

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CASE_STUDY_SLUGS } from "@/lib/caseStudies/slugs";
+import { CREATIVE_SLUGS } from "@/lib/creative/slugs";
 
 /**
  * Content negotiation for AI agents — when a request includes
@@ -12,6 +13,7 @@ import { CASE_STUDY_SLUGS } from "@/lib/caseStudies/slugs";
 // Pre-compiled patterns to keep the per-request work cheap.
 const blogRoute = /^\/blogs\/([^/]+)\/?$/;
 const orgRoute = /^\/work\/([^/]+)\/?$/;
+const filmRoute = /^\/creative\/([^/]+)\/?$/;
 const workPageRoute = /^\/work\/([^/]+)\/([^/]+)\/?$/;
 
 export function proxy(req: NextRequest) {
@@ -42,6 +44,15 @@ export function proxy(req: NextRequest) {
     if (blog) {
       const res = NextResponse.rewrite(
         new URL(`/blogs/${blog[1]}/markdown`, req.url)
+      );
+      res.headers.append("Vary", "Accept");
+      return res;
+    }
+
+    const film = filmRoute.exec(pathname);
+    if (film && CREATIVE_SLUGS.includes(film[1])) {
+      const res = NextResponse.rewrite(
+        new URL(`/creative/${film[1]}/markdown`, req.url)
       );
       res.headers.append("Vary", "Accept");
       return res;
@@ -79,5 +90,5 @@ export function proxy(req: NextRequest) {
 // patterns admit anything under those prefixes; the per-request regex inside
 // `proxy()` filters to the exact shape we rewrite), and on the dev-only tools.
 export const config = {
-  matcher: ["/", "/blogs/:path*", "/work/:path*", "/dev/:path*"],
+  matcher: ["/", "/blogs/:path*", "/creative/:path*", "/work/:path*", "/dev/:path*"],
 };

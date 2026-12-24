@@ -1,0 +1,55 @@
+/* A 44px target around one line of text: the empty part is taken back. */
+.cell { grid-area: pin; min-width: 0; margin-block: -10px; }
+.line { position: relative; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; }
+.link { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; }
+.avatar { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+/* Avatars to choose from: the picked one has the ring. 32px targets, 4px apart. */
+.avatars { display: flex; gap: 4px; }
+.avatars button { padding: 2px; border-radius: 50%; opacity: 0.65; }
+.avatars button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 1.5px hsl(var(--foreground)); }
+.avatars button:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
+@media (hover: hover) {
+  .avatars button:hover { opacity: 1; }
+}
+.icon { flex-shrink: 0; color: hsl(var(--muted-foreground)); transition: transform var(--duration-base) var(--ease-out); }
+
+/* The print: paper, so the same in both themes. It hangs under the line, over the
+   page, and never takes the pointer, so nothing on the page moves. */
+.print { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .print {
+    position: absolute;
+    z-index: 20;
+    left: 24px;
+    top: calc(100% + 12px);
+    display: block;
+    width: 320px;
+    padding: 10px 10px 12px;
+    border-radius: 4px;
+    background: #fdfcf9;
+    color: #0d0c0b;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 5px rgb(0 0 0 / 0.1), 0 22px 40px -14px rgb(0 0 0 / 0.4);
+    transform: translateY(-8px) rotate(-1deg) scale(0.97);
+    /* It swings from its pin. */
+    transform-origin: 50% 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out),
+      visibility 0s linear var(--duration-fast);
+  }
+  .line:is(:hover, :has(:focus-visible)) .print {
+    transform: rotate(2.5deg);
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .line:is(:hover, :has(:focus-visible)) .icon { transform: translateY(2px) rotate(-12deg); }
+}
+.photo { display: block; width: 100%; height: auto; border-radius: 2px; }
+/* What it is, on the picture's top left corner. */
+.kind { position: absolute; top: 18px; left: 18px; padding: 2px 10px; border-radius: 99px; background: #0d0c0b; color: #fdfcf9; font-weight: 500; }
+.caption { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 10px 4px 0; }
+.tack { position: absolute; z-index: 1; top: -15px; left: calc(50% - 10px); width: 28px; height: 34px; filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.3)); }

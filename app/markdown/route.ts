@@ -92,6 +92,7 @@ function composeHomepageMarkdown(): string {
   lines.push("");
   lines.push(`- Blog posts: ${baseUrl}blogs`);
   lines.push(`- Side projects: ${baseUrl}projects`);
+  lines.push(`- Creative (films): ${baseUrl}creative`);
   lines.push(`- Reading list: ${baseUrl}books`);
   lines.push(`- Shelf: ${baseUrl}shelf`);
   lines.push(`- CV: ${baseUrl}cv`);

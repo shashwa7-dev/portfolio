@@ -1,0 +1,6 @@
+/* The film's own colours, the same in both themes. */
+.card { display: block; overflow: hidden; border-radius: 18px; background: #f4b400; color: #0d0c0b; }
+.card:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
+.poster { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.words { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; padding: 22px 24px; }
+.title { display: block; font-size: clamp(1.5rem, 3.6vw, 2.125rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }

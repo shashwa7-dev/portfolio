@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "og:issues": "tsx scripts/render-issue-og.ts",
+    "og:films": "tsx scripts/render-film-og.ts",
     "cv:pdf": "tsx scripts/render-cv-pdf.ts",
     "badge:frost": "tsx scripts/render-mascot-frost.ts",
     "home:backdrop-blur": "tsx scripts/render-backdrop-blur.ts"
